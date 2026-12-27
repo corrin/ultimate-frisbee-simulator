@@ -1,6 +1,8 @@
 # Ultimate Frisbee Simulator
 
-**Parked at the recorded replay milestone.** The long-term goal is to discover new Ultimate strategies through AI self-play and test whether real teams can use them. Each athlete must act on their own limited information. The [research direction](DIRECTION.md) explains the first experiment and the evidence needed before trusting tactical results.
+**Parked at the recorded replay milestone.** The long-term goal is to discover new Ultimate strategies through AI self-play and test whether real teams can use them. Each athlete must act on their own limited information. The [research direction](DIRECTION.md) explains the evidence needed before trusting tactical results.
+
+**[Pick a session](MILESTONES.md)** from 18 independent experiments and six optional combinations. Open [Milestones.html](Milestones.html) locally to select a card and copy its brief. After editing the graph or tables, run `python milestones.py` to rebuild the offline map.
 
 After cloning, open [Tracking.html](Tracking.html) locally for all 20 tracked sequences. No server or Python installation is needed. [Defender 05](Defender-05.mp4) is a 35-second spectator reconstruction. To include the full-game throw map, follow [the build steps](#browser-replay) once, then open `Ultimate.html` offline.
 
@@ -44,5 +46,5 @@ After editing the browser template or tracking code, regenerate both exports wit
 - [OpenSTARLab UFATrack](https://github.com/open-starlab/UFATrack/tree/ca55b4d5b1dbffe091d375d6fc009419089de3bf), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 20 CSVs in data are unmodified. The HTML extracts positions, converts metres to yards for display, and adds trails and estimated visibility. The video adapts sequence 10 into an animated reconstruction with generated poses, scenery and flight paths.
 - [UFA game events](https://www.backend.ufastats.com/api/v1/gameEvents?gameID=2025-06-27-OAK-SLC), [event definitions](https://www.docs.ufastats.com/events) and [official result](https://www.backend.ufastats.com/api/v1/games?date=2025-06-27). The league data is separate from the UFATrack licence. Check redistribution rights before publishing.
 
-The [framework decision](reports/Ultimate%20simulator%20framework%20selection.md) and [validation research](reports/Physics%20for%20Ultimate%20strategy%20discovery.md) cover later work. A useful next experiment is predicting a held-out player's reachable position from an earlier frame, before observing the rest of the cut.
+The [framework decision](reports/Ultimate%20simulator%20framework%20selection.md) and [validation research](reports/Physics%20for%20Ultimate%20strategy%20discovery.md) cover later work.
 

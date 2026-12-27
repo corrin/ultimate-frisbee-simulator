@@ -16,7 +16,9 @@ The parked replay reproduces player tracks and throw endpoints. It gives us a wa
 - **Open tactics.** Let athletes choose movement, attention, communication, fakes and throw intent. Standard stacks and forces are useful opponents. Avoid a strategy menu or bonuses for making a particular play. Test new strategies against human-like decisions, varied skill levels and opponents trained to counter them.
 - **Reuse first.** Keep MuJoCo for world state and PettingZoo Parallel for simultaneous decisions. Evaluate third-party aerodynamic models against measured throws. Benchmark 6 and 14 athletes headless before choosing training infrastructure. The [framework memo](reports/Ultimate%20simulator%20framework%20selection.md) distinguishes candidate libraries from integrated dependencies.
 
-## First session after the pause
+## Choose a question when resuming
+
+The [session map](MILESTONES.md) has independent entry points for movement, flight, perception, learning, tactics and replay. The examples below illustrate checks for movement and perception. Pick whichever question interests you.
 
 1. Pick a defender and freeze a possession before a cut. Give the predictor only the observed prefix. Predict reachable positions at 0.5 and 1 second using constant velocity, then compare a braking and turning model against that baseline.
 2. Hold out whole possessions. Record prediction error in metres and coverage of the predicted region by starting speed and turn angle. Use a second match before claiming transfer. Sampled coordinates alone cannot establish traction, gaze or intent.
