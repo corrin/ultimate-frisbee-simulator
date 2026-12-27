@@ -1,8 +1,28 @@
 # Ultimate Frisbee Simulator
 
-**Parked at the recorded replay milestone.** The long-term goal is to discover new Ultimate strategies through AI self-play and test whether real teams can use them. Each athlete must act on their own limited information. The [research direction](DIRECTION.md) explains the evidence needed before trusting tactical results.
+**[Watch D5 follow three cut commands](reports/d5-cut.mp4)** · [Compare paths](reports/d5-path.svg) · [Reproduce the benchmark](M01.md)
 
-**[Pick a session](MILESTONES.md)** from 18 independent experiments and six optional combinations. Open [Milestones.html](Milestones.html) locally to select a card and copy its brief. After editing the graph or tables, run `python milestones.py` to rebuild the offline map.
+DeepMind’s CMU humanoid and Microsoft’s MoCapAct controller complete the drill in MuJoCo. The mean speed is close, but the simulated defender misses the recorded turn. The clip shows the simulated player only. The pink sphere marks the active aim.
+
+**[Watch the simulated run and stop](Athlete.mp4)** · [Pelvis trace](reports/motivo.csv)
+
+The eight-second run uses [Meta Motivo S-1](https://huggingface.co/facebook/metamotivo-S-1) in [HumEnv](https://github.com/facebookresearch/humenv) and MuJoCo. The controller receives a 6 m/s locomotion objective for five seconds, then a standing objective. The measured speed emerges from the rollout. This is a pretrained motor skill with no athlete-specific fatigue or sprint calibration.
+
+### Run the athlete on Windows
+
+Use PowerShell from this folder with uv and FFmpeg available. Setup creates a separate CPU environment, downloads the model and reads 20,000 rows of Meta's inference buffer. Subsequent runs work offline.
+
+```powershell
+.\setup_athlete.ps1
+.venv\motivo\Scripts\python.exe motivo_run.py
+.venv\motivo\Scripts\python.exe movement_data.py
+```
+
+The data loader uses Kloppy for [Metrica Sports sample games 1 and 2](https://github.com/metrica-sports/sample-data) and reads the [UiA/Olympiatoppen 40 m sprint tests](https://doi.org/10.18710/PJONBM). The summary samples football at 5 Hz and excludes one inconsistent sprint row. These reference datasets are separate from the controller.
+
+### Ultimate reconstruction
+
+**[Follow the master plan](MILESTONES.md)** from [three inferred decisions](RECONSTRUCTION.md) to a 14-player reconstruction in 30 single-session milestones. Open [Milestones.html](Milestones.html) locally for progress and the next brief. Record the result and tick its row in the master plan, then run `python milestones.py` to rebuild the board.
 
 After cloning, open [Tracking.html](Tracking.html) locally for all 20 tracked sequences. No server or Python installation is needed. [Defender 05](Defender-05.mp4) is a 35-second spectator reconstruction. To include the full-game throw map, follow [the build steps](#browser-replay) once, then open `Ultimate.html` offline.
 
@@ -47,4 +67,3 @@ After editing the browser template or tracking code, regenerate both exports wit
 - [UFA game events](https://www.backend.ufastats.com/api/v1/gameEvents?gameID=2025-06-27-OAK-SLC), [event definitions](https://www.docs.ufastats.com/events) and [official result](https://www.backend.ufastats.com/api/v1/games?date=2025-06-27). The league data is separate from the UFATrack licence. Check redistribution rights before publishing.
 
 The [framework decision](reports/Ultimate%20simulator%20framework%20selection.md) and [validation research](reports/Physics%20for%20Ultimate%20strategy%20discovery.md) cover later work.
-
