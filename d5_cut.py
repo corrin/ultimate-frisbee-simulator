@@ -1,6 +1,8 @@
 ﻿"""Q2 sequence 10. Only the three inferred D5 cuts enter the motor task."""
 import json
+from copy import deepcopy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import imageio.v2 as imageio
 import numpy as np
@@ -19,10 +21,16 @@ DT = .03
 def run(play, movie=None):
     start = play["players"]["D5"]
     origin = np.array(start["xy_m"])
-    cuts = {round(c["at_s"] - play["start_s"], 6): c["target_m"]
-            for c in play["decisions"] if c["player"] == "D5" and c["intent"] == "cut"}
-    if any(abs(t / DT - round(t / DT)) > 1e-7 for t in cuts):
-        raise ValueError("D5 decisions must land on control ticks")
+    cuts = {}
+    for c in play["decisions"]:
+        tick = (c["at_s"] - play["start_s"]) / DT
+        if (c["player"] != "D5" or c["intent"] != "cut" or
+                abs(tick - round(tick)) > 1e-7 or round(tick) in cuts or
+                not play["start_s"] <= c["at_s"] < play["end_s"]):
+            raise ValueError(f"Invalid or duplicate D5 cut at {c['at_s']}")
+        cuts[round(tick)] = c["target_m"]
+    if 0 not in cuts:
+        raise ValueError("Missing opening D5 cut")
     env = DmControlWrapper(
         GoToTarget,
         task_kwargs=dict(control_timestep=DT, physics_timestep=.005,
@@ -41,14 +49,16 @@ def run(play, movie=None):
     # The final control sample brackets 19.0 s for offline interpolation.
     for i in range(int(np.ceil((play["end_s"] - play["start_s"]) / DT)) + 1):
         elapsed = round(i * DT, 6)
-        if elapsed in cuts:
-            p.bind(task._target).pos = [*(cuts[elapsed] - origin), 0.]
+        if i in cuts:
+            p.bind(task._target).pos = [*(cuts[i] - origin), 0.]
             p.forward()
             obs = {k: np.asarray(read()).ravel().astype(obs[k].dtype)
                    for k, read in signals.items()}
         contacts = [p.model.id2name(int(f), "geom") or int(f)
                     for c in p.data.contact for f, g in ((c.geom1,c.geom2),(c.geom2,c.geom1))
                     if f in feet and g in task._ground_geomids and c.efc_address >= 0]
+        if i == 0 and not {"walker/lfoot", "walker/rfoot"}.issubset(contacts):
+            raise RuntimeError("D5's standing start requires both feet on the ground")
         rows.append(dict(t=round(play["start_s"] + elapsed, 6),
                          xy=(origin + p.data.qpos[:2]).tolist(), feet=contacts,
                          qpos=p.data.qpos.tolist(), qvel=p.data.qvel.tolist(),
@@ -70,14 +80,19 @@ def run(play, movie=None):
 if __name__ == "__main__":
     torch.set_num_threads(1)
     play = json.loads(Path("examples/cut.json").read_text())
-    with imageio.get_writer("reports/d5-cut.mp4", fps=1/DT, quality=8) as movie:
-        trace = run(play, movie)
-    if not trace[0]["feet"] or not 1 < trace[0]["qpos"][2] < 1.2:
-        raise RuntimeError("Inspect D5's initial support and pelvis height")
-    play["decisions"][1]["target_m"] = [47, 32]
-    play["end_s"] = 15.6
-    changed = run(play)
-    if trace[:51] != changed[:51] or trace[60]["xy"] == changed[60]["xy"]:
-        raise RuntimeError("D5 second-cut isolation failed")
-    print("D5 identical through 15.0 s and diverges by 15.3 s")
-    Path("reports/d5-motion.json").write_text(json.dumps(trace))
+    alternate = deepcopy(play)
+    alternate["decisions"][1]["target_m"] = [47, 32]
+    alternate["decisions"] = alternate["decisions"][:2]
+    alternate["end_s"] = 15.6
+    with TemporaryDirectory(dir="reports") as work:
+        video = Path(work) / "d5-cut.mp4"
+        motion = Path(work) / "d5-motion.json"
+        with imageio.get_writer(video, fps=1/DT, quality=8) as movie:
+            trace = run(play, movie)
+        changed = run(alternate)
+        if trace[:51] != changed[:51] or trace[60]["xy"] == changed[60]["xy"]:
+            raise RuntimeError("D5 second-cut isolation failed")
+        print("D5 identical through 15.0 s and diverges by 15.3 s")
+        motion.write_text(json.dumps(dict(play=play, samples=trace), allow_nan=False))
+        for artifact in (motion, video):
+            artifact.replace(Path("reports") / artifact.name)

@@ -6,3 +6,5 @@ __pycache__/
 /data/events.json
 /data/reference/
 .ruff_cache/
+/MUJOCO_LOG.TXT
+/upstream/

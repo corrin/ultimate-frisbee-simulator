@@ -13,7 +13,8 @@ if (!(Test-Path $python)) {
 Invoke-CheckedProgram uv @('pip','install','--python',$python,'--torch-backend','cpu',
     'https://github.com/facebookresearch/metamotivo/archive/ff8dcc55cf58f766d365ab0be23a021a7e34d53d.zip',
     'https://github.com/facebookresearch/humenv/archive/0548761a19b783c6a3548a14a8c4ea1ca35e94af.zip',
-    'torch==2.16.0','tensordict','huggingface-hub','pot','tqdm','kloppy==3.19.1')
+    'torch==2.16.0','tensordict','huggingface-hub','pot','tqdm','kloppy==3.19.1',
+    'fsspec[http]==2026.9.0','h5py')
 
 function Save-TrackingFile($Source, $Dest) {
     if (Test-Path $Dest) { return }
