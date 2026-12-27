@@ -1,0 +1,48 @@
+# Ultimate Frisbee Simulator
+
+**Parked at the recorded replay milestone.** The long-term goal is to discover new Ultimate strategies through AI self-play and test whether real teams can use them. Each athlete must act on their own limited information. The [research direction](DIRECTION.md) explains the first experiment and the evidence needed before trusting tactical results.
+
+After cloning, open [Tracking.html](Tracking.html) locally for all 20 tracked sequences. No server or Python installation is needed. [Defender 05](Defender-05.mp4) is a 35-second spectator reconstruction. To include the full-game throw map, follow [the build steps](#browser-replay) once, then open `Ultimate.html` offline.
+
+## Try these three checks
+
+1. **Player tracking** opens Oakland at Salt Lake on 27 June 2025. Press Play, or use the space bar. Pause and use the arrow keys to move one 100 ms sample at a time. Drag the timeline or choose another sequence. The 20 clips cover 5,728 frames from Q2, about 9½ minutes of tracked play. Pulls and transitions are missing. IDs belong to a clip and do not identify athletes across clips.
+2. Click a player to see a **sight estimate**. Choose Spectator to recover the complete view. The filter uses a 120 degree cone, rough torso occlusion and up to 200 ms of delay. Heading follows the previous half-second of movement and initially faces right. These are illustrative assumptions. The overhead view filters entities and retains field landmarks. The Python agent receives only relative positions and flags for visible players, including itself. There is no audio, measured gaze, independent disc flight observation or trained memory.
+3. In `Ultimate.html`, switch to **Throw map** and select point start 02. Watch the disc change sides twice. The score updates on the goal. Select start 50 to see the final sequence and the 21–25 result. Four of 50 starts run out of quarter time without a score. One has no throw. Each team attacks in a fixed direction to keep the map readable. Each throw has equal screen time. The feed has no per-throw timestamps.
+
+## What the replay can establish
+
+The full-game map reconstructs order from two team feeds. The first offence comes from Salt Lake's point start. A recorded turnover hands the sequence to the other team. A score ends that sequence. The map includes 468 completions, 46 scoring throws and 31 turnover throws. It omits pull paths, administrative events and off-disc positions. Neither clip identities nor sample times are joined to the league feed without evidence.
+
+The tracking view sets 15 kinematic MuJoCo motion-capture bodies to the recorded XY coordinates at each timestamp and runs forward kinematics. In PettingZoo Parallel the 14 players can independently choose viewing directions. Movement is fixed by the recording. The browser plays an export of this process with precomputed visibility masks. Spectator data remains in the file. Future learned policies must use the isolated Python observations.
+
+The source describes disc positions between holders as interpolated. In this snapshot all annotated holder positions coincide with the disc. Holder changes can jump. The replay keeps out-of-bounds samples and source discontinuities. It cannot measure true disc height, release timing, aerodynamic forces or an athlete's actual perceptions. No outcome is predicted here.
+
+## Rebuild and test on Windows
+
+### Eye-level video
+
+[Watch defender 05](Defender-05.mp4) in Q2 sequence 10. This 34.9 second silent reconstruction uses the 14 UFATrack positions sampled at 10 Hz, interpolated to 30 fps. The player numbers are clip IDs. The viewpoint follows track 5 at about 1.67 metres. An editorial camera follows the disc using the whole clip, including future samples. It is independent of the agent sight model and cannot establish what that player knew. Poses, stadium, colours, throws and camera direction are illustrative. The renderer estimates pass intervals around holder changes at a nominal 13.5 m/s and draws arcs between the estimated hand positions. The yellow timeline segments mark those intervals.
+
+To regenerate the video on Windows, install the base dependencies below, then run `uv pip install -r video-requirements.txt` and `.venv\Scripts\python.exe render_eye.py` with FFmpeg on PATH, a desktop OpenGL 3.3 context with 4× multisampling and Segoe UI and Consolas installed. The renderer creates its own stadium and articulated players.
+
+### Browser replay
+
+Use Python 3.12, uv and Chrome on Windows. The first full build downloads the league feed directly from UFA and checks its SHA-256 digest. A different response stops the build. Keep your existing `data/events.json` if the provider changes the feed. The raw file and the generated full-game HTML stay local.
+
+```powershell
+uv venv --python 3.12
+uv pip install -r requirements.txt
+.venv\Scripts\python.exe replay.py --fetch
+.venv\Scripts\python.exe -m pytest -q
+```
+
+After editing the browser template or tracking code, regenerate both exports with `python replay.py --tracking-only` and `python replay.py` in the activated environment. The tests compare the two exports to a fresh MuJoCo run and independently read all 85,920 source rows. They also check both league feeds, quarter scores, PettingZoo's Parallel API, a controlled hidden-player test and offline Chrome interaction. They verify replay fidelity only.
+
+## Sources
+
+- [OpenSTARLab UFATrack](https://github.com/open-starlab/UFATrack/tree/ca55b4d5b1dbffe091d375d6fc009419089de3bf), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 20 CSVs in data are unmodified. The HTML extracts positions, converts metres to yards for display, and adds trails and estimated visibility. The video adapts sequence 10 into an animated reconstruction with generated poses, scenery and flight paths.
+- [UFA game events](https://www.backend.ufastats.com/api/v1/gameEvents?gameID=2025-06-27-OAK-SLC), [event definitions](https://www.docs.ufastats.com/events) and [official result](https://www.backend.ufastats.com/api/v1/games?date=2025-06-27). The league data is separate from the UFATrack licence. Check redistribution rights before publishing.
+
+The [framework decision](reports/Ultimate%20simulator%20framework%20selection.md) and [validation research](reports/Physics%20for%20Ultimate%20strategy%20discovery.md) cover later work. A useful next experiment is predicting a held-out player's reachable position from an earlier frame, before observing the rest of the cut.
+

@@ -1,0 +1,35 @@
+# Ultimate flight, release and deception
+
+## Which models and measurements transfer to Ultimate?
+
+### Takeaway
+Use [FrisPy](https://github.com/tmcclintock/FrisPy) as an inexpensive offline reference and fit the model to the actual competition disc. A general rigid-body engine is only part of the solution. I found no ready-to-use, independently validated model of marked Ultimate throws.
+
+### Cited Findings
+- The [MIT-licensed FrisPy](https://github.com/tmcclintock/FrisPy) cites Hummel. Its [disc definition](https://github.com/tmcclintock/FrisPy/blob/master/frispy/disc.py) explicitly uses 175 g Ultra-Star defaults and Euler angles. Its [aerodynamic model](https://github.com/tmcclintock/FrisPy/blob/master/frispy/model.py) exposes fitted coefficient parameters. The [MIT-licensed JohannesWein simulator](https://github.com/JohannesWein/UltimateFrisbeeSimulator) supports quaternions and wind-relative six-component loads, but calls its coefficient surfaces provisional and its inertias thin-disc approximations. Neither document establishes predictive field accuracy.
+- [UC Davis Biosport](https://research.engineering.ucdavis.edu/biosport/sample-page/test-page-1/frisbee-flight-simulation-and-throw-biomechanics/) describes fitting ten coefficients to multiple 2–20 m flights with three tracked markers at 180 Hz. A spread of attack angles was necessary for identification. The investigators report rotation-rate terms difficult to measure in a wind tunnel. [JSME 2015, Table 2](https://www.jstage.jst.go.jp/article/jsmemecj/2015/0/2015__J2340102-/_pdf#page=2) compares a 180 mm wind-tunnel model with 270 mm CFD at matched dimensionless conditions over 0–15 degrees. [JSME 2018, Fig. 3](https://www.jstage.jst.go.jp/article/jsmeshd/2018/0/2018_C-2/_pdf/-char/ja#page=4) provides CFD comparisons across Ultra-Star, FB6 and Boss shapes. Keep separate the experimental, scaled and computed evidence. Disc golf trajectories cannot validate an Ultimate disc by matching mass alone.
+- In [a sidearm distance study](https://pubmed.ncbi.nlm.nih.gov/18972880/), 10 skilled and 7 unskilled throwers had similar mean initial speeds (21.7 vs 20.7 m/s), but mean spin differed (12.9 vs 9.4 revolutions/s) as did distance (51.4 vs 29.5 m). This is a maximal distance task, not a universal cap or evidence of spin alone causing distance. A [small motion capture report](https://ultimaterob.com/2013/11/05/throwing-techniques-for-ultimate-a-study/) explicitly used the 175 g Discraft Ultra-Star with 16 participants. Spin-to-speed ratios varied with grip and task. Its 2.5 m target and difficulty tracking throws over 18 m/s limit extrapolation.
+
+### Inferences
+- Start with measured disc mass, dimensions and inertias. Fit offline against independent release measurements. Use relative air velocity at disc position. Check step halving, spin-sign mirror symmetry under mirrored conditions, material phase invariance and invariance when adding identical velocity to wind and disc. Exclude untested input support such as overhead releases or extreme stall angles from the first transfer claims. Record the frequency of unsupported attempts. A clamped extrapolation can create a winning exploit.
+- Measure position, time, orientation, wobble and velocity at every potential interception plane. A model matching the landing spot may still let a defender reach an uncatchable pass. Hold out throwers, sessions, wind and throw families. Validate first with measured release states, then with sampled human execution. Reject strategy rankings that reverse under plausible measurement error or a second independent model.
+
+### Gaps
+- I could verify published methods and aggregate results, not a reusable full joint dataset linking intended aim, motion, spin, weather, marker, trajectory and outcomes. The MIT code licences do not grant redistribution rights over external papers or third-party recordings.
+
+## Can a defence lure the thrower into a low-percentage throw?
+
+### Takeaway
+Separate apparent opportunity, throw selection, execution error, interception and the possession outcome. A strategy must induce a human to choose the option. Making the simulator miss more often by applying a pressure penalty would hard-code the intended finding.
+
+### Cited Findings
+- [UFATrack](https://github.com/open-starlab/UFATrack/) covers 14 players at 10 Hz with 30 fps footage. Airborne disc positions are linearly interpolated between holders. The 109.73 × 48.77 m pitch is a different context from a WFDF field. Use for spacing hypotheses, not measured disc curvature, flight timing or hand clearances.
+- [CMU's UFA analysis](https://www.stat.cmu.edu/capstoneresearch/spring2024/460files/team16.html) uses 84,595 observations, distance, field location and period timing. End-of-period pressure is distinct from close marking and stall count. The study does not identify the causal effects of a marker changing a release window.
+
+### Inferences
+- Pilot one marked thrower, two live receiving options and a recovering defender in one fixed field segment. Randomize the defender's starting separation and recovery cue, mark angle, stall count and available reset. Within each thrower and route run both forced-target trials (execution) and free-choice trials (bait), interleaved unpredictably, with matched no-bait controls. Keep the trial label and future defender movement hidden from the policy. Record fakes, resets and no-throws as choices too. Use independent throwers and defenders to test transfer.
+- Use calibrated synchronized multi-view high-speed footage with an asymmetric disc pattern, known field references, measured wind and synchronized release/first touch. Pilot indoors first. Estimate a joint, player-conditioned distribution of release delay, release location relative to pivot, initial vector, orientation, spin and wobble. Preserve correlations by resampling whole residual vectors within matching conditions. Vary release visibility, reach, cue timing and uncertainty. Capabilities should have human costs such as losing speed or accuracy with an awkward stretch. Do not let the policy directly command a perfect six-dimensional state.
+- Score target selection per opportunity, in-window arrival conditional on intended target, blocks, catches and retained possession separately. Compare all randomized possessions including resets to avoid selection bias. Require the sign of the improvement to survive held-out players, stronger opponents who adapt, delayed observation, wind, model variants and measured error in closing time. Report uncertainty clustered by thrower and session. If crossing-time and reach errors encompass the tactical margin, mark the result unresolved and collect more data before expanding to 7v7.
+
+### Gaps
+- I found no open data that isolate the impact of marker pressure on the joint release distribution while holding target and alternatives constant. Standard match logs omit declined options. The experimental proposal is a research design, not an empirical result.

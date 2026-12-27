@@ -1,0 +1,5 @@
+data/*.csv -text
+data/events.json -text
+*.html text eol=lf
+*.py text eol=lf
+
