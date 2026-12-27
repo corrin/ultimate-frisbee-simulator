@@ -1,0 +1,10 @@
+{
+  "start_s": 13.5,
+  "end_s": 19.0,
+  "players": {"D5": {"xy_m": [47.61, 32.94], "velocity_m_s": [-1.0, 0.28]}},
+  "decisions": [
+    {"at_s": 13.5, "player": "D5", "intent": "cut", "target_m": [46, 30]},
+    {"at_s": 15.0, "player": "D5", "intent": "cut", "target_m": [45, 32]},
+    {"at_s": 16.8, "player": "D5", "intent": "cut", "target_m": [48, 27]}
+  ]
+}

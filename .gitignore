@@ -4,5 +4,7 @@ __pycache__/
 *.png
 /Ultimate.html
 /data/events.json
+/data/reference/
 .ruff_cache/
-
+/MUJOCO_LOG.TXT
+/upstream/

@@ -1,97 +1,80 @@
-# Pick a session
+# Reconstruct a recorded play from sparse decisions
 
-**18 independent experiments. Six optional combinations.** Pick any green item by ID. No need to finish a row, follow the letters or install a training stack first. The [recorded replay](README.md) is the starting point. The [interactive map](Milestones.html) works locally after cloning. Select a card to copy a session brief.
+**First campaign · 30 single-session milestones.** Start at the first unchecked row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
 
-If you want to **watch something**, try S1. To **teach an agent**, try A1. To **test a surprising tactic**, try B1. To **work on physics**, try D1 or M1.
+**Starting evidence** — [Recorded replay](README.md) ✓. Twenty clips supply sampled player positions. MuJoCo places bodies on recorded tracks. The D5 fixture is ready for a biomechanical controller.
 
-An arrow means the experiment produces an input for the named combination. Only the combination needs all three inputs. The combinations each cover one comparison using existing outputs. None requires a full match simulation.
+**Finish line** — [Reconstruct one recorded passage](RECONSTRUCTION.md) with 14 players and a contested pass from compact, inferred instructions. Score the motion and interactions before changing one defensive decision. The recording supplies evidence for inferring and grading decisions. The running engine gets only initial state and due instructions.
 
-```mermaid
-flowchart LR
-    M1["M1 · Braking and cuts"] --> M4["M4 · A tired defender"]
-    M2["M2 · Repeated sprints"] --> M4
-    M3["M3 · Jump and reach"] --> M4
-    D1["D1 · Disc flight"] --> D4["D4 · A gust at release"]
-    D2["D2 · Moving gust"] --> D4
-    D3["D3 · Release errors"] --> D4
-    P1["P1 · Looking away"] --> P4["P4 · The blind cut"]
-    P2["P2 · Hearing a call"] --> P4
-    P3["P3 · Fading memory"] --> P4
-    A1["A1 · Learn to look"] --> A4["A4 · Scout the cutter"]
-    A2["A2 · Predict a cut"] --> A4
-    A3["A3 · Hidden information"] --> A4
-    B1["B1 · Invite a pass"] --> B4["B4 · Is the trap worth it?"]
-    B2["B2 · Catch window"] --> B4
-    B3["B3 · The reset option"] --> B4
-    S1["S1 · Choose a camera"] --> S4["S4 · Review a decision"]
-    S2["S2 · Fork a replay"] --> S4
-    S3["S3 · A stall decision"] --> S4
-    classDef single fill:#d9f6e9,color:#103c33,stroke:#389376
-    classDef combo fill:#e3eaff,color:#182e63,stroke:#6e87bd
-    class M1,M2,M3,D1,D2,D3,P1,P2,P3,A1,A2,A3,B1,B2,B3,S1,S2,S3 single
-    class M4,D4,P4,A4,B4,S4 combo
-```
+[D5 benchmark](M01.md) · [Project-wide tool audit and acceptance criteria](reports/Ultimate%20simulator%20framework%20selection.md)
 
-## How to finish a session
+**Simulator defects block conclusions.** Impossible motion, impossible throws and leaked knowledge invalidate affected results. Save the failing play, fix or replace the component and rerun dependent tests. Each decision policy receives only its own eyes, ears and memory. Use external packages for every general capability under [AGENTS.md](AGENTS.md).
 
-Ask for one ID, for example “Do P2 from MILESTONES.md, then park it.” Reuse an existing library or recording where possible. Keep the first version to one drill, clip or comparison. Leave a runnable example, a repeatable check, a short result and the largest remaining uncertainty. If a model loses to its baseline, record the result and stop. A negative result counts.
+## How progress counts
 
-Use synthetic inputs wherever a dependency would otherwise hold up a session. Label assumptions, keep units in metres and seconds, and save the seed or clip and frame so the example can be replayed. The outputs below are proposed deliverables. None has been completed yet.
+- One session takes one row. Extend the same drill, runner and report. Start with the smallest runnable case. No separate framework, research-only session or second demo. A row can take less than a session.
+- Only tick `[x]` when the named output runs, the check has been exercised and the last column links to a durable result. Record the command, inputs, units, finding, largest uncertainty and what the next row can use. A reproducible failure that rules out a model counts as a finding. A broken implementation stays open.
+- Update this file and rebuild with `python milestones.py` in the same change. The board derives the count and next task from these rows. No partial credit. Keep the 30 IDs stable. Replace scope explicitly if necessary and explain the trade in the result. Park unrelated ideas outside the campaign.
+- A tick tracks delivery. Label findings **synthetic**, **observed**, **held out** or **unresolved**. If evidence is missing, say exactly which conclusion is blocked. Never relabel an assumed coefficient as measured. If a required engine capability fails, repair it before building on it.
+- Every row inherits the earlier regression checks. Keep actor inputs separate from evaluation. Freeze tolerances and splits before testing. Report errors and exclusions, including failures. Do not tune on held-out examples. A second match or independent drill is required for transfer claims.
 
-## Movement
+**Choosing model detail.** The milestones specify [interactions to test](DIRECTION.md#model-the-human-interaction-that-decides-the-play). Choose the representation for each interaction when the experiment needs it. Record which assumptions affect the result.
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| M1 | Braking and cuts | Freeze a defender before a turn. Overlay constant velocity and a traction-limited reach region at 0.5 and 1 second. | On held-out clips report position error, region area and how often the actual location falls inside. Use no future samples for prediction. |
-| M2 | Repeated sprints | Give two synthetic athletes different acceleration and recovery profiles. Run the same shuttle drill with short and long rests. | Plot sprint times and recovery. Turning fatigue off removes the rest effect. Label the coefficients as assumptions. |
-| M3 | Jump and reach | Animate one standing reach, running jump and landing from a side view with a scripted target. | Report earliest touch height and recovery time. A target beyond reach and a second jump before landing both fail. |
-| M4 | A tired defender | Combine M1, M2 and M3 for a single high pass with a prescribed crossing time. | Show the earliest touch for a fresh and a fatigued defender and which movement constraint determined the margin. |
+## 01–06 · Reproduce defender 05’s cuts
 
-## Disc and weather
+| Done | ID | Deliverable | One-session task | Check before ticking | Result |
+|---|---|---|---|---|---|
+| [x] | 01 | Benchmark defender 05 | Use M01.md and a published athlete biomechanics controller to attempt D5’s three cut decisions. | Verify initial pose and contact, isolate the recording and score the turn and path. | [Turn missed by 2.31 m at 16.2 s](M01.md) |
+| [ ] | 02 | Sprint and brake | Compare the first D5 speed mismatch with a published locomotion package using the same three decisions. Preserve the baseline. | Report the first divergence, approach speed and braking error. Do not impose a speed cap or write steering dynamics. | — |
+| [ ] | 03 | Replay scorecard | Automate matched-time position and turn timing scores for D5 against constant velocity. Save the worst frame and the command budget. | An identical trace scores zero position error. A time-shifted turn is detected even with the same endpoint. | — |
+| [ ] | 04 | Shared traction | Test one recorded turn against the package’s coupled ground contact model. | Check the force against the configured friction model. Rotating the drill preserves distances. | — |
+| [ ] | 05 | Plant commitment | Inspect the package’s planted-foot contact in one cut. Sweep the reversal cue across one interval. | Log the first attainable change of direction. A late cue cannot rewrite an earlier impulse. | — |
+| [ ] | 06 | Reversal stress test | Replay D5 across a small range of plant phases and find the earliest feasible reversal. Keep the trace with the largest error. | Halve the step with the same events. Reject excess impulse or a velocity jump. Compare the simulated reversal with the recorded one. | — |
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| D1 | Disc flight | Run a flat and a banked 175 g throw with an existing flight solver. Export time, position and orientation. | Plot both flights and quantify arrival and landing changes when the integration step is halved. This checks numerical stability only. |
-| D2 | Moving gust | Animate a synthetic crosswind front over a pitch and sample it at three stationary flags and one moving probe. | Arrival order and lag agree with the prescribed front speed. A zero-gust case reproduces steady air. |
-| D3 | Release errors | Sample complete release states for a balanced throw and a rushed pivot, preserving correlations between speed, angle and spin. | Show the two distributions and reproduce them by seed. Zero variation returns the chosen release exactly. |
-| D4 | A gust at release | Feed D3 releases into D1 through D2. Compare one target in steady wind and a moving gust with identical release samples. | Plot the distribution of height and lateral error at the target plane. Count throws that never reach it. |
+## 07–12 · Reconstruct both teams
 
-## Perception
+| Done | ID | Deliverable | One-session task | Check before ticking | Result |
+|---|---|---|---|---|---|
+| [ ] | 07 | Extract candidate cuts | Turn one development track into sparse cut events using sustained heading changes. Keep clips 16–20 sealed. | Compare against the three manual D5 events under the same budget. Flag discontinuities and never join IDs across clips. | — |
+| [ ] | 08 | Speed uncertainty | Compare two past-only velocity windows on the same turns and export their disagreement in m/s. | Changing future samples leaves both estimates unchanged. Mark turns whose classification depends on the window. | — |
+| [ ] | 09 | Braking bounds | Fit a range of effective braking settings to one development speed band using the braking controller. | Report sample count, residuals and sensitivity to the velocity window. Keep multiple settings if the data cannot separate them. | — |
+| [ ] | 10 | Reconstruct both teams | Apply the extractor to all 14 players over the same 5.5 s. Run independent copies of the movement controller and overlay both teams. | Publish per-player command counts, path errors and separation errors. Flag overlaps. No track reads during simulation. | — |
+| [ ] | 11 | Held-out reconstruction | Freeze extraction, command density, engine settings and tolerances. Score one fixed short window per clip in 16–20. | Publish per-player errors, turn timing and separation failures with exclusions. Label this reconstruction. Keep prefix-only forecasts separate. | — |
+| [ ] | 12 | Cutter sightlines | Test which cues a cutter can see while looking back on the run. | Move a teammate across the sightline. Show a hidden disc with the thrower still partly visible, then restore the view. Document assumptions about gaze and occlusion. | — |
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| P1 | Looking away | In one tracked clip, replay two scripted head turns from the same position using the existing sight filter. | Show when a cutter vanishes and reappears, including occlusion and delay. A hidden cut cannot change the visible input. |
-| P2 | Hearing a call | Place a caller, teammate and opponent on a synthetic pitch. Model distance, masking, delay and uncertain direction. | Both listeners can hear a clear call after the appropriate delay. Masked or silent calls reveal no location or identity. |
-| P3 | Fading memory | Feed a short synthetic track with missing observations into a per-player position estimator. | Plot the estimate and uncertainty through the gap. Changing the unseen path leaves the estimate unchanged until the next observation. |
-| P4 | The blind cut | Combine P1, P2 and P3 on one cut behind a defender. Replay it with a warning, silence and a misleading call. | Show belief and true position separately. The three estimates diverge only after a perceptible cue. |
+## 13–18 · Put the disc on the same clock
 
-## Learning
+| Done | ID | Deliverable | One-session task | Check before ticking | Result |
+|---|---|---|---|---|---|
+| [ ] | 13 | Disc crossing clock | Add one gravity-only 3D release to the runner. Interpolate the time and height at a vertical plane. | Match an analytic arc and detect a landing before the plane. Keep this as a numerical fixture. | — |
+| [ ] | 14 | Aerodynamic trajectory | Run one flat throw with a documented lift and drag model. Use FrisPy as an independent reference. | Zero aerodynamic forces recover 13. Drag opposes air-relative velocity. Save coefficient sources and assumptions. | — |
+| [ ] | 15 | Aim a throw | Infer one intended target from a development holder change. Search a small speed and pitch grid for a release toward it, then integrate freely. | Save crossing errors and sensitivity at half step. An unreachable aim must miss. State which spin and attitude effects are omitted. | — |
+| [ ] | 16 | Flight evidence check | Add an importer for one timed independent throw with measured release and crossing. Compare prediction with measurement uncertainty. | Test the importer with a known arc. If no measured throw is available, ship the working comparison with a synthetic fixture and block flight validation. Never use interpolated holder changes. | — |
+| [ ] | 17 | Throw around a pivot | Attempt the release from 15 at two offsets from the same pivot. | Keep the pivot fixed. Reject an unreachable release and record how the feasible offset changes the crossing. State how reach was estimated. | — |
+| [ ] | 18 | Block a release | Test one timed attempt by the mark to block the disc and check the cutter’s view of the same release. | Compare a touch with a near miss at half step. Include a hidden release without contact. | — |
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| A1 | Learn to look | Train a small agent to turn its head left or right to reacquire a moving target in a synthetic drill. Use delayed local observations. | Compare time to reacquire and misses against a fixed scan on unseen seeds under the same turn limit. Save a policy and one replay. |
-| A2 | Predict a cut | Fit a lightweight predictor of a visible cutter’s next displacement from past observations in the existing clips. | Compare one-second error against constant velocity on entirely held-out possessions. Report sample size and misses. |
-| A3 | Hidden information | Extend the replay isolation test with a stateful probe. Vary a hidden cut, player update order and private intent. | Identical sensory histories and seeds give identical actions and memory. An exposed cue changes the probe after its delay. |
-| A4 | Scout the cutter | Add A2 predictions to A1’s scan policy and run the A3 checks on both variants. | Report reacquisition time and misses on paired trials. Reject results if either policy uses hidden state. |
+## 19–24 · Resolve a contested pass
 
-## Deceptive defence
+| Done | ID | Deliverable | One-session task | Check before ticking | Result |
+|---|---|---|---|---|---|
+| [ ] | 19 | Moving reach | Sweep a bounded hand reach volume along the defender path over one disc step. Return first possible contact time. | Detect a crossing between samples and reject one just above reach. Compare at half step. | — |
+| [ ] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump before landing. Save the resulting contact window. | — |
+| [ ] | 21 | Receiver control | Reuse the moving athlete for one receiver. Require a configurable control interval after first contact. | Distinguish a brief touch, sustained catch and miss. Report the assumption that changes the catch result. | — |
+| [ ] | 22 | Contested outcome | Resolve the two contact timelines together for a single pass. Preserve ambiguous overlaps. | Exercise clean catch, block before contact, untouched miss and unresolved tie. Swapping actor order preserves the result. | — |
+| [ ] | 23 | Legal space | Select one target ruleset and cite one applicable contact provision. Add a swept body overlap check for this drill. | Flag a recovery through the receiver for review and keep it out of clean wins. A separated control remains playable. | — |
+| [ ] | 24 | Replay a possession | Extend the 14-player overlay with one inferred throw, simulated contacts and recorded holder changes on the same clock. | Compare movement, separation, arrival order and possession against the clip. Keep misses visible. Label flight between holders unverified. | — |
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| B1 | Invite a pass | Stage a thrower, two targets and a defender. Vary how late the defender closes an offered lane. Use a simple chooser with delayed cues. | Plot take-up against closing time. Two openings that look identical until commitment produce the same choice. The chooser is a hypothesis about humans. |
-| B2 | Catch window | Send a scripted disc path past a receiver and defender with prescribed reach windows. Vary only arrival time. | Distinguish a block, clean catch, uncontested miss and ambiguous tie. Record the timing margin for each. |
-| B3 | The reset option | Score a small table of hypothetical outcomes for the invited throw, reset and wait options. Vary the cost of conceding the reset. | Find where a defence that forces more misses still loses overall. Include every opportunity in the denominator. |
-| B4 | Is the trap worth it? | Join B1 choices, B2 outcomes and B3 values. Compare tight coverage, a genuine opening and a late recovery. | Show choice rate, failure given choice and net value against two different thrower assumptions. Identify where the ranking reverses. |
+## 25–30 · Test a change to the recorded play
 
-## Replay and rules
+| Done | ID | Deliverable | One-session task | Check before ticking | Result |
+|---|---|---|---|---|---|
+| [ ] | 25 | Cutter reaction | Deliver the cutter’s sight samples with a fixed delay. Let a visible release cue trigger one adjustment to a scheduled cut. Log capture, delivery and response. | Vary a fully hidden release with other cues fixed. The cutter must keep identical actions until a difference is delivered. Removing the screen enables the response. | — |
+| [ ] | 26 | Reactive recovery | Give the defender a separate delayed view of the cutter using 12 and 25. Trigger recovery at the next available plant after seeing the turn. | Reverse actor order and vary an unseen cut. Neither may change actions before a visible difference arrives. Compare defender arrival with disc crossing. | — |
+| [ ] | 27 | Mock a commitment | Deliver one inferred throw or reset intent at a recorded decision estimate. Have the controller attempt it from the actual simulated stance. | Verify no anticipation, no forced release from impossible states and no assigned catch. Report timing and holder mismatch. | — |
+| [ ] | 28 | Matched defences | Fork the reconstructed passage into tight coverage, a genuine opening and late recovery at three cue times. Hold the throw intent fixed. | Count every attempted release, failed release, miss, contact flag and unresolved outcome. Assigned throws cannot measure take-up. | — |
+| [ ] | 29 | Challenge the shortcuts | Vary one modelling assumption about a player screening the cutter during a close pass. Keep the same initial state and intents. | Compare first visible release, cutter response and outcome. Repeat at half step. If the result reverses, identify what measurement would resolve it. | — |
+| [ ] | 30 | Test a recovered play | Publish the recorded versus simulated possession scorecard and the matched late-recovery forks. Link the decisive replay. | Identify the first mismatch and whether it could reverse the result. Withhold tactical claims if the reference play fails reconstruction or relevant inputs remain unvalidated. | — |
 
-| ID | Pick | Build in one session | Stop when |
-|---|---|---|---|
-| S1 | Choose a camera | Parameterise the 3D renderer for a second player in Q2 sequence 10. Export matching five-second clips from both perspectives. | Both clips start on the same frame and follow the chosen tracks. Label reconstructed gaze and keep editorial cameras out of agent inputs. |
-| S2 | Fork a replay | Freeze one recorded sequence. Compare continuing straight with one scripted cut for the next second while other tracks remain recorded. | The two paths match through the branch frame. Replaying the same inputs is deterministic and the original clip stays intact. |
-| S3 | A stall decision | Pick a ruleset and implement a small event test for a legal stall count, release and possession change. Cite the rule and use synthetic event times. | Show just-before and just-after examples plus a contested case. Keep uncertain calls explicit. The UFA feed lacks release timestamps. |
-| S4 | Review a decision | Use S1 to show S2’s two branches with S3’s synthetic stall events overlaid. | Export the same moment in both branches and label recorded motion, scripted motion and rule outcome separately. |
+## After 30
 
-## What counts as evidence
-
-The map is for choosing work. A passing software test alone cannot establish tactical value. The [research direction](DIRECTION.md) describes the later checks against independent throws, unfamiliar opponents and real players. The [framework memo](reports/Ultimate%20simulator%20framework%20selection.md) lists candidate libraries. Use only the ones needed for the selected experiment.
+Stop and review the verdict before funding more scope. A robust failure can rule out this version of the tactic within the tested assumptions. A surviving candidate still needs independent movement and flight measurements, free-choice and assigned-target trials with unfamiliar players, and point value against adapting opposition. Evidence for fatigue under repeated effort is required before evaluating sustained play. Variable wind, learned tactics and full points require separate tests. Reopen the relevant assumption if it could reverse a finding.
