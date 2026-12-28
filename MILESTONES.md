@@ -60,7 +60,8 @@
 - [x] [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
 - [x] [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
 - [x] [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
-- [ ] Replace or repair order-dependent contact before using these runs to compare defensive choices. Require the two-body and three-body fixtures and the D1 sweep to pass.
+- [x] [Repair contact order in disc](reports/contact.md#contact-repair). The two-body corrections match, all six trio registrations agree and all 18 D1 switches survive reversal. [Upstream PR 67](https://github.com/gsiener/disc/pull/67) is pending.
+- [ ] Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

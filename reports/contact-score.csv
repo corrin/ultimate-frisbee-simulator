@@ -1,7 +1,7 @@
 clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,discUnstable,candidateUnstable,discMiss,candidateMiss,discTiming,candidateTiming,discContact,candidateContact,discPlant,candidatePlant,review
 1,74,2,1,5,true,lab,0.7322819029035674,0.7514105722130745,0.019128669309507074,loss,false,false,true,true,,,false,false,clear,unknown,true
-1,113,6,12,5,false,lab,0.8990176244558905,1.476917373262882,0.5778997488069915,loss,true,true,true,true,,,true,true,clear,unknown,true
-1,209,2,1,10,false,lab,0.7377179760198629,0.7385587133837681,0.0008407373639052196,loss,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,unknown,true
+1,113,6,12,5,false,lab,0.4762920769919023,1.476917373262882,1.0006252962709796,loss,false,true,true,true,,,true,true,clear,unknown,true
+1,209,2,1,10,false,lab,0.7377179760198629,0.7385587133837681,0.0008407373639052196,loss,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,unknown,true
 1,249,9,5,1,false,lab,2.098224022949967,2.1014333602599184,0.003209337309951543,loss,false,false,false,true,0,,false,false,shift,unknown,true
 1,314,9,5,7,true,lab,1.3410303510638757,1.1415960147651487,-0.19943433629872698,win,false,false,false,false,1.5,1.5,false,true,clear,unknown,true
 1,350,3,5,7,false,lab,0.9532209918410494,0.5057988415308673,-0.44742215031018207,win,false,false,false,false,0.19999999999999996,0.10000000000000009,false,false,clear,unknown,true
@@ -22,8 +22,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,lab,3.0335494401666026,3.6351221645943865,0.601572724427784,loss,false,false,true,true,,,false,false,clear,unknown,true
 5,90,10,9,12,false,lab,1.6756987939080836,1.665650722777093,-0.01004807113099071,win,false,false,false,false,0.10000000000000009,0,false,false,clear,unknown,true
 1,74,2,1,5,true,hard,0.7322819029035674,0.7322819029035674,0,tie,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,hard,0.8990176244558905,0.8780508806744239,-0.020966743781466568,win,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,hard,0.7377179760198629,0.8536335760149752,0.11591559999511236,loss,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,true
+1,113,6,12,5,false,hard,0.4762920769919023,0.8780508806744239,0.40175880368252165,loss,false,false,true,false,,0.19999999999999996,true,true,clear,clear,true
+1,209,2,1,10,false,hard,0.7377179760198629,0.8536335760149752,0.11591559999511236,loss,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,249,9,5,1,false,hard,2.098224022949967,2.098224022949967,0,tie,false,false,false,false,0,0,false,false,shift,shift,true
 1,314,9,5,7,true,hard,1.3410303510638757,1.3278440020400815,-0.01318634902379423,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,hard,0.9532209918410494,0.9532209918410494,0,tie,false,false,false,false,0.19999999999999996,0.19999999999999996,false,false,clear,clear,false
@@ -44,8 +44,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,hard,3.0335494401666026,3.0335494401666026,0,tie,false,false,true,true,,,false,false,clear,clear,false
 5,90,10,9,12,false,hard,1.6756987939080836,1.6756987939080836,0,tie,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,74,2,1,5,true,stopAll,0.7322819029035674,0.7322819029035674,0,tie,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,stopAll,0.8990176244558905,1.1889082846672312,0.2898906602113407,loss,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,stopAll,0.7377179760198629,0.605027180432302,-0.13269079558756092,win,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,true
+1,113,6,12,5,false,stopAll,0.4762920769919023,0.47641281530323054,0.00012073831132825008,loss,false,false,true,true,,,true,true,clear,clear,true
+1,209,2,1,10,false,stopAll,0.7377179760198629,0.605027180432302,-0.13269079558756092,win,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,249,9,5,1,false,stopAll,2.098224022949967,2.098224022949967,0,tie,false,false,false,false,0,0,false,false,shift,clear,true
 1,314,9,5,7,true,stopAll,1.3410303510638757,0.9869103254708697,-0.35412002559300604,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,stopAll,0.9532209918410494,0.9246265753332706,-0.02859441650777872,win,false,false,false,false,0.19999999999999996,0.19999999999999996,false,false,clear,clear,false
@@ -66,8 +66,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,stopAll,3.0335494401666026,3.053420865261007,0.019871425094404316,loss,false,false,true,true,,,false,false,clear,clear,false
 5,90,10,9,12,false,stopAll,1.6756987939080836,1.9970697028587627,0.3213709089506791,loss,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,74,2,1,5,true,labDefense,0.7322819029035674,0.962183866316885,0.2299019634133176,loss,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,labDefense,0.8990176244558905,1.2007983584596047,0.3017807340037142,loss,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,labDefense,0.7377179760198629,0.5799130444842675,-0.15780493153559538,win,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,true
+1,113,6,12,5,false,labDefense,0.4762920769919023,0.4774353452301169,0.0011432682382145898,loss,false,false,true,true,,,true,true,clear,clear,true
+1,209,2,1,10,false,labDefense,0.7377179760198629,0.5799130444842675,-0.15780493153559538,win,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,249,9,5,1,false,labDefense,2.098224022949967,2.098224022949967,0,tie,false,false,false,false,0,0,false,false,shift,clear,true
 1,314,9,5,7,true,labDefense,1.3410303510638757,1.2210581256070012,-0.11997222545687447,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,labDefense,0.9532209918410494,0.9071935680585352,-0.04602742378251412,win,false,false,false,false,0.19999999999999996,0.19999999999999996,false,false,clear,clear,false
@@ -88,8 +88,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,labDefense,3.0335494401666026,3.304325976050292,0.27077653588368955,loss,false,false,true,true,,,false,false,clear,clear,false
 5,90,10,9,12,false,labDefense,1.6756987939080836,1.675698793908088,4.440892098500626e-15,tie,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,74,2,1,5,true,labSpeed,0.7322819029035674,0.9621526406507018,0.2298707377471344,loss,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,labSpeed,0.8990176244558905,1.1022489393281671,0.20323131487227664,loss,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,labSpeed,0.7377179760198629,0.5945598856951084,-0.14315809032475446,win,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,true
+1,113,6,12,5,false,labSpeed,0.4762920769919023,0.4766486423350805,0.00035656534317818345,loss,false,false,true,true,,,true,true,clear,clear,true
+1,209,2,1,10,false,labSpeed,0.7377179760198629,0.5945598856951084,-0.14315809032475446,win,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,249,9,5,1,false,labSpeed,2.098224022949967,1.9100583314287267,-0.18816569152124019,win,false,false,false,false,0,0.10000000000000009,false,false,shift,clear,true
 1,314,9,5,7,true,labSpeed,1.3410303510638757,1.1455616929864227,-0.19546865807745295,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,labSpeed,0.9532209918410494,0.8325322670986083,-0.12068872474244108,win,false,false,false,false,0.19999999999999996,0.10000000000000009,false,false,clear,clear,false
@@ -110,8 +110,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,labSpeed,3.0335494401666026,3.506095678050866,0.4725462378842633,loss,false,false,true,true,,,false,false,clear,clear,false
 5,90,10,9,12,false,labSpeed,1.6756987939080836,1.675698793908081,-2.6645352591003757e-15,tie,false,false,false,false,0.10000000000000009,0,false,false,clear,clear,false
 1,74,2,1,5,true,heading,0.7322819029035674,0.7233886603789144,-0.008893242524653067,win,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,heading,0.8990176244558905,1.068176829820309,0.16915920536441842,loss,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,heading,0.7377179760198629,0.5944950374446293,-0.1432229385752336,win,true,false,false,false,0.10000000000000009,0,false,false,clear,clear,true
+1,113,6,12,5,false,heading,0.4762920769919023,0.4765186098729918,0.00022653288108953618,loss,false,false,true,true,,,true,true,clear,clear,true
+1,209,2,1,10,false,heading,0.7377179760198629,0.5944950374446293,-0.1432229385752336,win,false,false,false,false,0.10000000000000009,0,false,false,clear,clear,false
 1,249,9,5,1,false,heading,2.098224022949967,1.9100583314287267,-0.18816569152124019,win,false,false,false,false,0,0.10000000000000009,false,false,shift,clear,true
 1,314,9,5,7,true,heading,1.3410303510638757,1.1455651472058974,-0.19546520385797828,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,heading,0.9532209918410494,0.832532267098606,-0.12068872474244341,win,false,false,false,false,0.19999999999999996,0.10000000000000009,false,false,clear,clear,false
@@ -132,8 +132,8 @@ clip,frame,id,defense,third,tracking,challenger,disc,candidate,delta,result,disc
 5,71,6,9,12,false,heading,3.0335494401666026,3.2633415483592003,0.22979210819259777,loss,false,false,true,true,,,false,false,clear,clear,false
 5,90,10,9,12,false,heading,1.6756987939080836,1.6756987939080836,0,tie,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,74,2,1,5,true,headingDefense,0.7322819029035674,0.7223805465273913,-0.009901356376176174,win,false,false,true,true,,,false,false,clear,clear,true
-1,113,6,12,5,false,headingDefense,0.8990176244558905,0.47682968116649865,-0.42218794328939185,win,true,true,true,true,,,true,true,clear,clear,true
-1,209,2,1,10,false,headingDefense,0.7377179760198629,0.5799245248799917,-0.1577934511398712,win,true,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,true
+1,113,6,12,5,false,headingDefense,0.4762920769919023,0.47682968116649865,0.0005376041745963622,loss,false,false,true,true,,,true,true,clear,clear,true
+1,209,2,1,10,false,headingDefense,0.7377179760198629,0.5799245248799917,-0.1577934511398712,win,false,false,false,false,0.10000000000000009,0.10000000000000009,false,false,clear,clear,false
 1,249,9,5,1,false,headingDefense,2.098224022949967,2.098224022949967,0,tie,false,false,false,false,0,0,false,false,shift,clear,true
 1,314,9,5,7,true,headingDefense,1.3410303510638757,1.2210499028116326,-0.11998044825224308,win,false,false,false,false,1.5,1.5,false,false,clear,clear,true
 1,350,3,5,7,false,headingDefense,0.9532209918410494,0.9071935680585352,-0.04602742378251412,win,false,false,false,false,0.19999999999999996,0.19999999999999996,false,false,clear,clear,false
