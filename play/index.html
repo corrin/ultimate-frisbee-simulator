@@ -34,6 +34,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #contest th:first-child,#contest td:first-child{text-align:left;white-space:nowrap}
 #contest td{padding:9px}#contest tr:first-child td{color:#8cead0}
 #footcheck{color:#ffd68d;padding:12px 0}#footcheck button{margin-top:7px;font-size:14px}
+#trioResults{border-top:1px solid #405764;margin-top:16px;padding-top:12px}#trioResults th:first-child,#trioResults td:first-child{text-align:left}#trioResults td{white-space:nowrap;border-top:1px solid #344a59;padding:8px 5px}#trioRows tr:first-child{color:#8cead0;background:#10242b}#trioRows td:nth-child(5){color:#ffd68d}#compareTrio{margin-top:10px}
 #receiverPlot{height:clamp(235px,30vw,390px)}#receiverStats{display:flex;flex-wrap:wrap;gap:18px;font-variant-numeric:tabular-nums}
 #camera:active{cursor:grabbing}#lens:fullscreen #camera{height:100%;width:100%}
 #hud,#expand{position:absolute;bottom:12px;background:#091e2cdb;color:white;font-size:13px;border-radius:6px;padding:7px 10px}
@@ -97,10 +98,16 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option><option value="long">1.5 s lead-in</option></select>
 <select id="receiverBrake" aria-label="Cutter braking" hidden><option value="stop">Stop at target</option><option value="arrival">Arrival braking</option><option value="native">Motor defaults</option></select>
 <select id="receiverBend" aria-label="Receiver directions"><option value="bend">Infer a turn</option><option value="direct">Direct run</option><option value="cutter">Turn cutter only</option><option value="defender">Turn defender only</option></select></div>
+<button id="compareTrio" type="button">Compare engines</button>
 <p id="receiverPair"></p><p id="receiverOrder"></p>
 <p id="receiverFlag" style="color:#ffd68d" hidden></p>
 <p>White dashes show the recording. The cross marks the target. The dots follow the selected time.</p>
 <div id="receiverStats"></div>
+<div id="trioResults" hidden>
+<h2>Champion and challengers</h2>
+<p>Each engine runs the same three players in six registration orders. The chart follows the champion in ID order. Entries count how often the cutter reaches the transfer area. Gap error is the worst p95 across orders. Lower is better.</p>
+<div style="overflow:auto"><table><thead><tr><th>Engine</th><th>Final gap (m)</th><th>Entries</th><th>Gap error (m)</th><th>Review</th><th>22-play mean (m)</th><th>Misses</th><th>Wins / losses / ties</th></tr></thead><tbody id="trioRows"></tbody></table></div>
+<p>A play counts as missed if any order fails to reach the area. Wins compare spacing only. All engines remain unverified for tactical decisions. Order means the same commands produced different paths or entry times.</p></div>
 <svg id="receiverPlot" role="img" aria-label="Recorded and simulated approaches to the reception"></svg>
 <div class="row"><input type="range" aria-label="Receiver replay time" id="receiverTime" min="0" max="18" step="1" value="12"><output id="receiverClock"></output></div>
 </details>

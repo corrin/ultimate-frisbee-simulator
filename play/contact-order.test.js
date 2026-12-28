@@ -154,3 +154,37 @@ test("combined defense preserves champion orders and reports every team approach
   assert.equal(rows.filter((r) => r.labDefenseTeam < r.discTeam).length, 42);
   assert.equal(labDefense({}, {}, 0), null);
 });
+import { matchesCard, receptionCard } from "./reception-card.js";
+test("only matching champion commands can display a three-player scorecard", () => {
+  const read = (file) =>
+    csvParse(readFileSync("reports/" + file + ".csv", "utf8"), autoType);
+  const orders = read("contact-order"),
+    scores = read("contact-score");
+  for (const { clip, frame, id, fast, edge } of read("receiver-audit")) {
+    const card = receptionCard(orders, scores, clip, frame);
+    if (fast || edge) {
+      assert.equal(card, null);
+      continue;
+    }
+    assert.equal(card.id, id);
+    const source = passage({
+      source: "2_" + clip,
+      start: frame - 23,
+      end: frame,
+    });
+    const actors = matchup(source, true).filter((r) =>
+      [id, card.defense, card.third].includes(r.order.id),
+    );
+    const replay = playMatchup(actors, "turn");
+    assert.ok(matchesCard(card, actors, "turn", "stop", replay));
+    assert.ok(!matchesCard(card, actors, "direct", "stop", replay));
+    assert.ok(!matchesCard(card, actors, "turn", "native", replay));
+    assert.ok(!matchesCard(card, actors.slice(0, 2), "turn", "stop", replay));
+    assert.equal(card.rows.length, 6);
+    if (clip === 1 && frame === 113)
+      assert.equal(
+        card.rows.find((r) => r.name === "Hard contact only").entries,
+        3,
+      );
+  }
+});

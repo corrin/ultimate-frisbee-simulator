@@ -22,6 +22,9 @@ if (
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
+import { receptionCard } from "./reception-card.js";
+const orders = results("contact-order"),
+  scores = results("contact-score");
 const audits = results("receiver-audit");
 const flags = results("ufa-flags");
 const receivers = results("receptions")
@@ -45,6 +48,7 @@ const receivers = results("receptions")
         : null;
     const available = (frames) => frames && canLead(frames, id);
     return {
+      card: receptionCard(orders, scores, clip, frame),
       extended: available(extended) ? matchup(extended) : null,
       pair: audit.fast || audit.edge ? null : matchup(source, true),
       flaggedIds: [
