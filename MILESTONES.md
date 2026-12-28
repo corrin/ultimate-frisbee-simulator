@@ -64,7 +64,8 @@
 - [x] [Measure help defense and screen 18 O6 approaches](reports/contact.md#help-defense). Nearest coverage changes 13 of 154 comparisons. The on-time approach leaves both defenders over a metre too far away.
 - [x] [Use one athlete renderer for player view and video](reports/arms.md). Measure six run and sprint recordings on the same rig. The live animator overextends elbows in the 4 to 5 m/s band.
 - [x] [Test motion matching on all 13 off-disc players](reports/arms.md#matching-the-passing-lane). Reject both native queries and the combination with lane toe and hip positions. Every challenger worsens path error.
-- [ ] Find an upstream source of arm motion synchronized to the loaded foot. Verify running, cutting, stopping and throwing with the shared renderer before promotion.
+- [x] [Synchronize captured elbow bend to running stride](reports/arms.md#running-comparison). Mean elbow percentile error falls from 21.7 to 12.5 degrees at 4 to 5 m/s. [Watch O9](reports/stride-comparison.mp4).
+- [ ] Verify hand motion through cuts, stops and throws. Reproduce O11's idle transition at 0.68 s. Withhold reach and block conclusions.
 - [ ] Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "stride": "node play/stride-clip.js",
     "arms": "node play/check-arms.js",
     "build": "node play/build.js",
     "contact-order": "node play/check-order.js && node play/check-combined.js && node play/check-cover-order.js",
