@@ -57,7 +57,8 @@
 - [x] [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. No passes and 24 support shifts in both engines.
 - [x] [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [x] [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
-- [ ] Challenge the same trio and team commands with the combined heading request. Compare contact, timing and spacing before any promotion.
+- [x] [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
+- [ ] Minimize the registration failure to the first divergent tick and identify the upstream operation responsible. Check the current upstream release for a repair.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

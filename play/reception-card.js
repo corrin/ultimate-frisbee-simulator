@@ -6,6 +6,8 @@ export const engineLabels = {
   hard: "Hard contact only",
   stopAll: "Stop all players",
   labDefense: "Combined · defense",
+  headingDefense: "Heading · defense",
+  heading: "Combined · heading",
   labSpeed: "Combined · all",
 };
 

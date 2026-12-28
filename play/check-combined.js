@@ -2,7 +2,7 @@ import { csvParse, csvFormat, autoType, mean, quantile, max } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { passage } from "./recording.js";
 import { playMatchup, matchup } from "./spacing.js";
-import { labDefense } from "./lab-contest.js";
+import { labDefense, labHeading } from "./lab-contest.js";
 
 const scores = [];
 for (const { clip, frame, variant, tracking } of csvParse(
@@ -20,6 +20,8 @@ for (const { clip, frame, variant, tracking } of csvParse(
   for (const [name, arrival] of [
     ["disc", true],
     ["labDefense", labDefense],
+    ["heading", { heading: labHeading }],
+    ["headingDefense", { heading: labHeading, defenseOnly: true }],
   ]) {
     const run = playMatchup(roster, variant, false, false, "stop", arrival);
     const errors = run.tracks.map((track) =>
@@ -38,34 +40,35 @@ for (const { clip, frame, variant, tracking } of csvParse(
     row[name + "Contact"] = run.contact?.t;
     row[name + "Shifts"] = run.shifts;
   }
-  const delta = row.labDefense - row.disc;
-  row.result = Math.abs(delta) < 1e-9 ? "tie" : delta < 0 ? "win" : "loss";
-  row.review = !!(
-    tracking ||
-    row.discContact != null ||
-    row.labDefenseContact != null ||
-    row.discShifts ||
-    row.labDefenseShifts
-  );
+  for (const name of ["labDefense", "heading", "headingDefense"]) {
+    const delta = row[name] - row.disc;
+    row[name + "Result"] =
+      Math.abs(delta) < 1e-9 ? "tie" : delta < 0 ? "win" : "loss";
+    row[name + "Review"] = !!(
+      tracking ||
+      row.discContact != null ||
+      row[name + "Contact"] != null ||
+      row.discShifts ||
+      row[name + "Shifts"]
+    );
+  }
   scores.push(row);
 }
 writeFileSync("reports/combined-roster.csv", csvFormat(scores) + "\n");
 for (const variant of ["direct", "turn"]) {
   const cases = scores.filter((r) => r.variant === variant);
-  console.log(
-    variant,
-    ...["win", "loss", "tie"].map(
-      (k) => cases.filter((r) => r.result === k).length,
-    ),
-  );
-  for (const name of ["disc", "labDefense"])
+  for (const name of ["disc", "labDefense", "heading", "headingDefense"]) {
     console.log(
+      variant,
       name,
       mean(cases, (r) => r[name]),
       mean(cases, (r) => r[name + "Team"]),
       cases.filter((r) => r[name + "Entry"] == null).length,
       cases.filter((r) => r[name + "Contact"] != null).length,
       cases.filter((r) => r[name + "Shifts"]).length,
-      cases.filter((r) => r.review).length,
+      ...["win", "loss", "tie"].map(
+        (k) => cases.filter((r) => r[name + "Result"] === k).length,
+      ),
     );
+  }
 }
