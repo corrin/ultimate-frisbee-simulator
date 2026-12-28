@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[D1 cover check](Play.html)** ? Select 13.3 s in the switch row. The same commands give D1 or O2 first reach depending on registration order. An exclamation mark identifies an unstable run. [Comparison](reports/contact.md#passing-lane).
+
 **[Compare engines](Play.html)** ? Open Receiver comparison and choose Clip 1 O6 at 11.3 s, then Compare engines. The table shows this play under six body orders and each challenger?s performance on 22 plays. [Method and limitations](reports/contact.md).
 
 **[Replay 22 cutter and defender pairs](Play.html)** ? [Spacing and arrival results](reports/pairs.md). Open Receiver comparison, choose With defender and scrub the gap against the recording. For Clip 1 O6 at 11.3 s, choose Team, then compare All 14, Pair + D5 and All except D5. Contact and registration order sensitivity block tactical conclusions.

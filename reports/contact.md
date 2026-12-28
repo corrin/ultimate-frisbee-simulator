@@ -176,3 +176,36 @@ The two default branch heads checked during the investigation match
 the pinned revisions. Neither pin has a newer default branch repair.
 Disabling personal space still leaves the three-player hard-contact
 failure. Sorting IDs makes replay repeatable but cannot validate a block.
+
+## Passing lane
+
+[Order check](cover-order.csv) on the original Q2 clip 10 lane. Run
+`npm run contact-order` for the pinned champion and both defender-only
+combinations. Each uses the same O2 stop instruction, pass and D1
+cover orders. Reverse body registration only. Compare the largest player
+path difference at 10 Hz through 1.8 s, first reach identity and time,
+and whether contact needs review. A reversal tests two of the possible
+orders. Agreement cannot establish full invariance.
+
+| Inferred play | Team mean p95 m | D1 p95 m | O2 p95 m | Transfer gap error m |
+|---|---:|---:|---:|---:|
+| Champion | 2.181 | 1.671 | 0.951 | 0.023 |
+| Combined defense speed | 2.197 | 1.750 | 0.951 | 0.080 |
+| Combined defense heading | 2.197 | 1.750 | 0.951 | 0.080 |
+
+All three reproduce first reach by O2 at 14.742 s under both orders.
+The improvements on the other clips do not carry over to this lane.
+The team error and O2 error still exceed the reconstruction screen.
+
+All three have seven order-sensitive cover switches out of 18 and
+11 requiring contact review. Shift warnings occur on six switches for
+the champion, four for speed and none for heading. For the champion
+at 13.3 s, D1 reaches at 14.600 s in the original order. O2 reaches at
+14.667 s in reverse. The maximum player displacement between runs is
+1.670 m. Neither result establishes possession.
+
+The offline replay recomputes the check for the selected model and
+commands. An exclamation mark replaces the reach classification for
+order-sensitive switches. The export preserves both diagnostic results
+and omits catch trials for the unstable selection. Earlier contest CSVs
+remain single-order diagnostics and cannot support rankings.

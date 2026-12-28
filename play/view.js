@@ -1,3 +1,4 @@
+import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
 import { playMatchup } from "./spacing.js";
 import { receiverRun } from "./receiver.js";
@@ -56,6 +57,7 @@ function compare() {
     ));
   }
   base = run(initial, scenario, engine, { inspect: true });
+  base.orderCheck = orderCheck(base, reversedRun(initial, scenario, engine));
   grade = score(reference, base);
   $("runner").textContent =
     "Path error (95th percentile) · " +
@@ -82,30 +84,41 @@ function compare() {
       " O2 is asked to slow to a stop at the target. The recording does not tell us whether O2 intended to stop.";
   sweep = range(18).map((i) => {
     const at = i / 10;
-    return { at, event: run(initial, cover(scenario, at), engine).event };
+    const plan = cover(scenario, at);
+    const result = run(initial, plan, engine);
+    const check = orderCheck(result, reversedRun(initial, plan, engine));
+    return { at, event: result.event, orderCheck: check };
   });
   select("#sweep")
     .selectAll("button")
     .data(sweep)
     .join("button")
-    .attr("title", summary)
+    .attr("title", (d) =>
+      d.orderCheck.unstable
+        ? "Unresolved · player order changes this simulation"
+        : summary(d),
+    )
     .attr("class", (d) =>
-      d.event.kind === "Defensive reach"
-        ? "def"
-        : d.event.kind === "Offensive reach"
-          ? "off"
-          : "",
+      d.orderCheck.unstable
+        ? "orderRisk"
+        : d.event.kind === "Defensive reach"
+          ? "def"
+          : d.event.kind === "Offensive reach"
+            ? "off"
+            : "",
     )
     .html(
       (d) =>
         (13 + d.at).toFixed(1) +
         "<br>" +
-        ({
-          Ground: "G",
-          "Offensive reach": "O",
-          "Defensive reach": "D",
-          "Review contact": "R",
-        }[d.event.kind] ?? "?"),
+        (d.orderCheck.unstable
+          ? "!"
+          : ({
+              Ground: "G",
+              "Offensive reach": "O",
+              "Defensive reach": "D",
+              "Review contact": "R",
+            }[d.event.kind] ?? "?")),
     )
     .on("click", (_, d) => {
       $("delay").value = d.at;
@@ -123,11 +136,13 @@ function compare() {
     "At 14.8 s O2 has possession. The inferred play gives a gap of " +
     grade.predicted.toFixed(2) +
     " m. " +
-    (base.event.kind === "Review contact"
-      ? "Contact leaves the transfer unresolved."
-      : grade.consistent
-        ? "First reach agrees in time and identity."
-        : "First reach misses the recorded transfer.");
+    (base.orderCheck.unstable
+      ? "Player order changes the simulation."
+      : base.event.kind === "Review contact"
+        ? "Contact leaves the transfer unresolved."
+        : grade.consistent
+          ? "First reach agrees in time and identity."
+          : "First reach misses the recorded transfer.");
   for (const r of grade.rows) {
     const tr = select("#errors").append("tr");
     tr.selectAll("td")
@@ -479,6 +494,7 @@ function inspectContact({ review, event, impacts, releaseTime }) {
   $("resetTick").onclick();
 }
 function matchingTrials() {
+  if ((active ? variant : base).orderCheck.unstable) return [];
   if (
     $("route").value !== "direct" ||
     !["standing", "settled"].includes($("model").value) ||
@@ -500,8 +516,9 @@ function showContest(result) {
     ? "D1 switches at " + clock(+$("delay").value)
     : "Inferred play";
   if (!trials.length) {
-    $("diagnostic").textContent =
-      "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
+    $("diagnostic").textContent = result.orderCheck.unstable
+      ? "Catch counts withheld because player order affects this run."
+      : "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
     return;
   }
   const first = trials[0];
@@ -596,6 +613,21 @@ function showPlants(result) {
 function show(alternative) {
   pause();
   active = alternative;
+  const audit = (active ? variant : base).orderCheck;
+  $("orderRisk").hidden = !audit.unstable;
+  if (audit.unstable) {
+    const when = (t) => (t == null ? "" : " at " + (13 + t).toFixed(3) + " s");
+    $("orderRisk").textContent =
+      "Unresolved · Reversing player registration changes this simulation. Recorded order gives " +
+      audit.reach +
+      when(audit.time) +
+      ". Reversed order gives " +
+      audit.reverse +
+      when(audit.reverseTime) +
+      ". Largest sampled path change " +
+      audit.change.toFixed(3) +
+      " m.";
+  }
   showPlants(active ? variant : base);
   inspectContact(active ? variant : base);
   showContest(active ? variant : base);
@@ -619,6 +651,7 @@ function change(display = true) {
   const delay = +$("delay").value;
   script = cover(scenario, delay);
   variant = run(initial, script, engine, { inspect: true });
+  variant.orderCheck = sweep.find((d) => d.at === delay).orderCheck;
   $("when").textContent = clock(delay);
   $("variation").textContent = "Cover · " + summary(variant);
   if (display) show(true);

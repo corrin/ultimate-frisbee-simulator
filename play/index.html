@@ -13,7 +13,7 @@ button{color:inherit;background:#304552;border:none;padding:10px 14px;border-rad
 button[aria-pressed=true],#toggle{color:#10242b;background:#8cead0;font-weight:650}
 input{accent-color:#88ead0;min-width:90px;flex:1}output,b,td{font-variant-numeric:tabular-nums}
 p{color:#c0d1db;margin:9px 0;font-size:14px}h2{font-size:21px;margin:5px 0}
-#warning{color:#ffd68d;background:#392f23;padding:11px 14px;border-radius:8px}
+#orderRisk,.orderRisk{color:#ffd68d}#warning{color:#ffd68d;background:#392f23;padding:11px 14px;border-radius:8px}
 aside div{border-bottom:1px solid #3d515c;padding:10px 0;margin-bottom:10px}
 details{margin:10px 0;overflow:auto}summary{cursor:pointer}table{width:100%;text-align:right;font-size:14px}
 td,th{padding:5px}pre{white-space:pre-wrap;font-size:12px}.off{color:#78edd5}.def{color:#ffac86}
@@ -68,6 +68,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p id="live"></p><p id="hint"></p><p>Playback runs at half speed. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
 </section>
 <aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
+<div id="orderRisk" role="status" hidden></div>
 <div id="footcheck" hidden></div>
 <div id="contact" hidden>
 <small>Contact review · 120 Hz</small><h2 id="incident"></h2>
@@ -115,7 +116,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p>Baseline only. At a 6.31 m/s approach, the model braked in 1.64 m versus a published mean of 3.70 m. It exited all four square cuts too quickly on two additional football games. These tests cannot establish how much time a player needs to notice a cue.</p>
 <p>On 23 Ultimate cuts with similar incoming speed and turn angle, 13 simulated exits were too fast and five were too slow. The simulator also ran six shuttles in identical times with 20 seconds of rest. A published football group slowed across those efforts. These controls use the default athlete. Avoid ranking tactics that depend on recovery or close turn timing.</p></details>
 <section><small>D1 cover timing · first reach by switch time</small>
-<p>Choose a start time to replay that test. <span class="def">D = defense</span> · <span class="off">O = offense</span> · G = ground · ? = contested or unresolved · R = review contact. Body contact before or at first reach leaves the outcome unresolved. Playback continues for inspection. Arms and legs have no separate collision shapes.</p>
+<p>Choose a start time to replay that test. <span class="def">D = defense</span> · <span class="off">O = offense</span> · G = ground · ? = contested or unresolved · R = review contact · ! = player order changes the result. Body contact before or at first reach leaves the outcome unresolved. Playback continues for inspection. Arms and legs have no separate collision shapes.</p>
 <div id="sweep"></div></section>
 <details><summary>Reconstruction errors by player · inferred play</summary>
 <p>Same clock, 19 samples per player. First miss is the first location error above 0.5 m. Times are seconds from the start of this play.</p>
