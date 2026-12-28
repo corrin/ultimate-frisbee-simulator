@@ -1,12 +1,13 @@
 # Ultimate simulator framework selection
 
-**Each AI must play from its own perspective.** A player can act on what they see, hear, feel in their own body and remember. Choose Python, CPU MuJoCo and PettingZoo Parallel for headless simulation. PettingZoo carries separate observations and actions for each player. **Our application must enforce the information boundary.** Make that the first acceptance test for every training framework.
+**Every tactical decision depends only on the player's sight, hearing and private memory.** Body feedback belongs inside the motor controller. PettingZoo separates observations by player. Our application must enforce and test what each observation contains under [the repository rules](../AGENTS.md).
 
 ## What to adopt
 
 | Component | Decision | What the project gets |
 |---|---|---|
 | [MuJoCo](https://github.com/google-deepmind/mujoco) | Import now · Apache 2.0 | Rigid-body dynamics, articulated bodies, contact and Windows x64 binaries. Begin with measured limits on motion. Add joints where reach or foot placement changes the outcome. |
+| [MoCapAct](https://github.com/microsoft/MoCapAct) and [dm_control](https://github.com/google-deepmind/dm_control) | Single defender benchmark | [D5 misses the turn](../M01.md). Test approach and braking before using this controller for tactics. Check the 2020 body, actuator order and observation inputs before attempting team integration. |
 | [PettingZoo](https://github.com/Farama-Foundation/PettingZoo) | Import now · MIT | Its Parallel API accepts one set of simultaneous actions and returns observations and outcomes for each player. Keep this interface thin enough to replace for high-throughput training. |
 | [FrisPy](https://github.com/tmcclintock/FrisPy) | Import for offline comparisons · MIT | A [175 g Ultra-Star definition](https://github.com/tmcclintock/FrisPy/blob/master/frispy/disc.py) and [parameterised aerodynamic model](https://github.com/tmcclintock/FrisPy/blob/master/frispy/model.py). Test whether the force and moment calculations can be reused independently of its trajectory solver. |
 | [BenchMARL](https://github.com/facebookresearch/BenchMARL) | Add after environment tests · MIT | PettingZoo support, experiment tooling and [MAPPO](https://arxiv.org/abs/2103.01955) as a cooperative baseline within each team. Budget for team grouping, custom environment registration and opponent selection. |
@@ -14,23 +15,23 @@
 
 ## Fourteen private perspectives
 
-Give each player a private sensor stream, a local clock and **one of 14 independent recurrent memory states**. Players may share trained weights. Prohibit cross-player attention, shared live memory and silent team messages. Keep ground truth in the simulator, spectator replay and an isolated training critic. No critic features or state may feed back into the actors during play.
+Give each player a private sensor stream, **one of 14 independent recurrent memory states**. Players may share trained weights. Prohibit cross-player attention, shared live memory and silent team messages. Keep ground truth in the simulator, spectator replay and an isolated training critic. No critic features or state may feed back into the actors during play.
 
 **Sight.** Head direction, gaze, distance and occlusion determine what appears. Deliver delayed, imperfect relative bearings, ranges, motion and visible body cues. A defender turning away loses sight of a cut. Their last estimate ages and its uncertainty grows until they look back or hear a cue.
 
-**Hearing and body sense.** Deliver audible calls and movement sounds from teammates and opponents alike, with uncertain direction, delay, masking and limited intelligibility. Only the player's own stance, balance, effort and movement are directly sensed. Estimate wind through local sensations and visible cues. Hidden intentions, exact opponent fatigue and a perfect wind map remain private to the world.
+**Hearing.** Deliver audible calls and movement sounds from either team, subject to direction, delay, masking and intelligibility. Hidden intentions, effort and world telemetry must stay outside tactical observations.
 
 **Leakage tests.** Replay paired worlds with identical sensory histories and random seeds. Change an unseen cut, a silent opponent's target or a distant gust. Until perceptible evidence differs, require identical actor inputs, memory and actions. Check action masks, reward feedback, entity IDs and ordering, and normalisation statistics for hidden information. As a positive control, expose the cut or make a call audible. Verify that the correct player receives the changed cue after the expected delay and that a scripted probe responds.
 
 ## One world clock, many player clocks
 
-**MuJoCo owns the live disc state.** At each physics step, read the disc pose, velocity and spin. Translate them into the aerodynamic model's coordinate system and units. Return forces and moments to MuJoCo, which advances the disc with the other bodies and resolves contact. Verify body axes, spin signs and torque conventions against standalone trajectories. Never write a second solver's predicted position back into the live scene. If FrisPy's equations cannot be separated cleanly, retain it as an offline comparison and implement only the load calculation. Its defaults still need testing against measured throws.
+**Proposed disc integration.** MuJoCo should own the live disc state. At each physics step, read the disc pose, velocity and spin. Translate them into the aerodynamic model's coordinate system and units. Return forces and moments to MuJoCo, which advances the disc with the other bodies and resolves contact. Verify body axes, spin signs and torque conventions against standalone trajectories. Never write a second solver's predicted position back into the live scene. If FrisPy's equations cannot be separated cleanly, retain it as an offline comparison and evaluate another published force model. Its defaults still need testing against measured throws.
 
 Advance the world at a fixed step selected by convergence tests. Sample each private stream before applying any player's new commands. Give players individual decision cadences and commitment times. Between decisions the previous motor intent continues. Queue commands until their execution time, then apply all due commands together.
 
 ## What remains ours
 
-The core custom work is the connection between intent and human capability. It includes braking and turning under traction limits, fatigue, throw execution error, catching and landing, perception and communication. The project also owns [WFDF rule enforcement](https://rules.wfdf.sport/wp-content/uploads/2025/03/WFDF-Rules-of-Ultimate-2025-2028-Pocket-Format.pdf), particularly dangerous play and picks, plus calibration, opponent populations and replay logging. Keep these behind small interfaces with explicit units and timestamps. Let policies choose movement and release intent without naming formations.
+Keep custom code focused on Ultimate commands, marking and throwing decisions, [WFDF rule enforcement](https://rules.wfdf.sport/wp-content/uploads/2025/03/WFDF-Rules-of-Ultimate-2025-2028-Pocket-Format.pdf), dangerous play, picks and comparisons with recorded passages. Use published implementations for athlete dynamics, fatigue, perception, training and rendering. Block any conclusion that depends on an unverified capability.
 
 [Google Research Football](https://github.com/google-research/football) is useful for match experiments, but its [global observations](https://github.com/google-research/football/blob/master/gfootball/doc/observation.md) would undermine deception research. Borrow [RoboCup's sensory separation](https://rcsoccersim.readthedocs.io/en/latest/soccerserver.html) conceptually. Its server is LGPL 3.0. Keep [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents/blob/develop/LICENSE.md) as the alternative if existing Unity work measurably reduces integration effort. The toolkit is Apache 2.0 and the [editor has separate terms](https://unity.com/legal/editor-terms-of-service/software).
 

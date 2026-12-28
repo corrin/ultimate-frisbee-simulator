@@ -10,18 +10,26 @@ The parked replay reproduces player tracks and throw endpoints. It gives us a wa
 
 ## Constraints on every experiment
 
-- **Private knowledge.** Fourteen players can share trained weights. Each needs a separate perception history and memory. An athlete can see, hear and feel their own movement, miss a cue, forget or anticipate. No team-wide position feed, hidden opponent targets, exact future wind, silent team channel or spectator camera. Keep a central critic isolated from actors at execution.
+- **Private knowledge.** Each decision depends only on what that player sees, hears and remembers. Fourteen players may share trained weights. They keep fourteen independent memories. Speech reaches teammates and opponents through the same hearing model. Internal joint feedback stays in the motor controller. No world state, team-wide position feed, hidden opponent targets, exact fatigue values, future wind, silent team channel or spectator camera. Keep a central critic isolated from actors at execution.
 - **Physical commitment.** Account for momentum, traction, plant and recovery time, fatigue, jumps, reach, catch control and safe landing. Validate coupled actions such as braking while reaching. Exceptional movement needs evidence. Record the effects of contact and enforce legal space independently of reward.
 - **Throwing under pressure.** Use measured joint variation in release timing, angle, velocity and spin. Account for pivot, mark and stance. Model gusts as a shared field varying over space and time. Players get local cues. Test whether a crosswind farther downfield changes risk in a way the thrower can reasonably anticipate.
 - **Open tactics.** Let athletes choose movement, attention, communication, fakes and throw intent. Standard stacks and forces are useful opponents. Avoid a strategy menu or bonuses for making a particular play. Test new strategies against human-like decisions, varied skill levels and opponents trained to counter them.
 - **Reuse first.** Keep MuJoCo for world state and PettingZoo Parallel for simultaneous decisions. Evaluate third-party aerodynamic models against measured throws. Benchmark 6 and 14 athletes headless before choosing training infrastructure. The [framework memo](reports/Ultimate%20simulator%20framework%20selection.md) distinguishes candidate libraries from integrated dependencies.
 
-## Choose a question when resuming
+## Model the human interaction that decides the play
 
-The [session map](MILESTONES.md) has independent entry points for movement, flight, perception, learning, tactics and replay. The examples below illustrate checks for movement and perception. Pick whichever question interests you.
+Every athlete needs a private eye-level view, including cutters away from the disc. A cutter can see the thrower’s torso while a teammate hides the release hand. A defender can see the cutter but miss a change in disc position. Test each cue separately from the viewer’s eye position and facing, with a field of view, intervening bodies and a delivery delay. Looking back while running must be possible. Movement direction alone cannot establish gaze.
 
-1. Pick a defender and freeze a possession before a cut. Give the predictor only the observed prefix. Predict reachable positions at 0.5 and 1 second using constant velocity, then compare a braking and turning model against that baseline.
-2. Hold out whole possessions. Record prediction error in metres and coverage of the predicted region by starting speed and turn angle. Use a second match before claiming transfer. Sampled coordinates alone cannot establish traction, gaze or intent.
+Decide how much detail to simulate when working on a particular play. Movement, sightlines and contact can each need different levels of detail for the same person. Leave those choices open across roles. For example, a raised hand can obscure a release without touching the disc. Test visibility and contact separately against the same physical situation. If plausible ways of modelling the hand lead to different decisions, record what evidence would distinguish them and leave the conclusion open.
+
+Keep scripted intent and reactive behaviour distinct. A scheduled cut can proceed while the disc is hidden. A correction attributed to seeing the release must wait for that observation. Holding intent and other cues fixed, changing an unseen release must leave the cutter’s observations and actions identical until a visible difference reaches them. Test a clear sightline as the positive control. Inferred poses, gaze and timing remain assumptions unless measured independently.
+
+## Resume the campaign
+
+Follow the first unchecked row in the [master plan](MILESTONES.md). Each session delivers one capability or a test that can reject a specific assumption. The [reconstruction benchmark](RECONSTRUCTION.md) measures how closely sparse decisions reproduce recorded play. A scenario file stands in for future agents. The first campaign ends with a recorded possession and one defensive variation. The checks below guide movement and perception work within that sequence.
+
+1. Infer a few instructions from the recording offline. Let the engine run with no access to future decisions or recorded paths. Score positions and interactions on the original clock.
+2. Freeze the extraction method and model before scoring held-out clips. A target inferred using later frames cannot be used to claim prediction. Use a second match before claiming transfer.
 3. Pair two worlds with identical sensory evidence. Change an unseen cut in one. Test for identical inputs, memory and actions until a delayed cue arrives. Expose the cut or add an audible call as a positive control. Check masks, ordering, normalisation and rewards for leaks.
 
 ## First tactical test

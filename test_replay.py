@@ -120,6 +120,30 @@ def test_occlusion_and_hidden_motion():
             assert x[1, 2] == 0 and y[1, 2] == 1
 
 
+def test_cutter_cannot_identify_a_hidden_disc_holder():
+    a, b = Replay(4), Replay(4)
+    for env, holder in ((a, 2), (b, 3)):
+        env.xy[:, 0] = [20, 20]
+        env.xy[:, 1] = [21, 20]
+        env.xy[:, 2] = [24, 20]
+        env.xy[:, 3] = [25, 20]
+        env.xy[:, 4:14] = [15, 10]
+        env.holders[:] = holder
+        env.xy[:, 14] = env.xy[:, holder]
+        env.xy[3:, 1] = [21, 22]
+    np.testing.assert_equal(a.reset()[0]["p1"], b.reset()[0]["p1"])
+    for frame in range(1, 6):
+        actions = {p: [0.0] for p in a.agents}
+        x, y = a.step(actions)[0]["p1"], b.step(actions)[0]["p1"]
+        if frame < 5:
+            np.testing.assert_equal(x, y)
+            assert not x[2:4].any()
+        else:
+            assert x[2, 2] == y[2, 2] == 1
+            assert x[2, 3] == 1 and y[2, 3] == 0
+            assert not x[3].any() and not y[3].any()
+
+
 def test_offline_chrome():
     errors = []
     with sync_playwright() as pw:
