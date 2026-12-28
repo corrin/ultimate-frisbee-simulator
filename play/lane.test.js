@@ -11,10 +11,69 @@ import { run, cover, withLeadIn } from "./run.js";
 import { score } from "./score.js";
 import { pauseFrame, sprintStart } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
+import bends from "../examples/bend-orders.json" with { type: "json" };
+import { route, bend } from "./bends.js";
 
 const reference = passage(play);
 const start = reference[0];
 const original = run(start, play);
+
+test("a sprint through a stationary thrower cannot cross the pivot", () => {
+  const pivot = { id: 7, team: 0, x: 40, y: 20 };
+  const team = components.lineup({
+    holder: 7,
+    players: [pivot, { id: 1, team: 1, x: 36, y: 20 }],
+  });
+  let closest = Infinity;
+  for (let step = 0; step < 240; step++) {
+    team.advance(
+      [
+        { id: 7, mode: "idle" },
+        { id: 1, targetX: 44, targetZ: 20, mode: "sprint" },
+      ],
+      components.dt,
+    );
+    const [holder, mark] = team.read();
+    assert.deepEqual([holder.x, holder.y], [40, 20]);
+    closest = Math.min(
+      closest,
+      Math.hypot(mark.x - holder.x, mark.y - holder.y),
+    );
+    assert.ok(closest > holder.radius + mark.radius - 0.02);
+  }
+  assert.ok(closest < 1);
+});
+
+test("contact before reach blocks a lane outcome even between replay samples", () => {
+  const outcomes = Array.from({ length: 18 }, (_, i) =>
+    run(start, cover(play, i / 10), standing),
+  );
+  assert.equal(
+    outcomes.map((r) => r.event.kind[0]).join(""),
+    "RRRRRRDDRROOOOOOOO",
+  );
+  for (const result of outcomes.filter(
+    (r) => r.event.kind === "Review contact",
+  )) {
+    assert.deepEqual(result.event.ids, [1, 2]);
+    assert.ok(result.event.t <= result.diagnosticReach.t);
+    assert.equal(score(reference, result).consistent, false);
+  }
+  assert.ok(outcomes[0].event.t % 0.1 > 0.001);
+});
+
+test("the bend experiment leaves simulation in charge of O4 and respects a D1 override", () => {
+  const scenario = { ...play, moves: bends };
+  const peak = (r) =>
+    Math.abs(bend(route(r.frames.slice(0, reference.length), 4)).offset);
+  assert.ok(peak(run(start, play, standing)) < 1e-6);
+  const simulated = peak(run(start, scenario, standing));
+  assert.ok(simulated > 0.5 && simulated < peak({ frames: reference }));
+  assert.equal(
+    cover(scenario, 0.2).moves.some(([at, id]) => id === 1 && at > 0.2),
+    false,
+  );
+});
 
 test("a missing or nonfinite sample cannot silently improve a replay score", () => {
   const broken = structuredClone(original);
@@ -189,7 +248,7 @@ test("O9's sprint carries through the start without adding a waypoint", () => {
     const grade = score(reference, result);
     assert.ok(grade.rows.find((p) => p.id === 9).p95 < 3);
     assert.ok(grade.flagged);
-    assert.ok(grade.consistent);
+    assert.equal(grade.consistent, isolated);
     if (isolated) {
       assert.deepEqual(result.event, baseline.event);
       assert.equal(grade.predicted, score(reference, baseline).predicted);
@@ -202,6 +261,8 @@ test("O9's sprint carries through the start without adding a waypoint", () => {
       }
     } else {
       assert.deepEqual(initial.players, pause.players);
+      assert.equal(result.event.kind, "Review contact");
+      assert.deepEqual(result.event.ids, [5, 11]);
       assert.ok(Math.max(...grade.rows.map((r) => r.p95)) > 7);
     }
   }
@@ -223,8 +284,12 @@ test("a lane order cannot grant an active bid", () => {
     "Ground",
   );
   const late = cover(play, 0.9);
-  assert.equal(run(start, late, arrival).event.kind, "Contested");
-  assert.deepEqual(run(start, late, standing).event.ids, [2]);
+  const full = run(start, late, arrival),
+    passive = run(start, late, standing);
+  assert.equal(full.event.kind, "Review contact");
+  assert.deepEqual(full.event, passive.event);
+  assert.equal(full.diagnosticReach.kind, "Contested");
+  assert.deepEqual(passive.diagnosticReach.ids, [2]);
 });
 
 test("recorded transfer and the failed baseline remain visible", () => {

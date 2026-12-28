@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[Bodycam and route comparison](Play.html)** · [Contact and bend measurements](reports/curves.md). Select a route card to watch that player. Choose Footwork to look down, or Overhead to compare all 14 paths. R marks contact requiring review.
+
 **[Tracking and video audit](reports/ufa.md)** · [Development cut flags](reports/ufa-cuts.csv). The two camera angles use different frame rates. The recorded O9 burst remains unsuitable for setting player speed.
 
 **[Replay O9’s early sprint](Play.html)** · [Comparison and tracking checks](reports/lane.md#o9-sprint-start). Select an O9 early sprint under Movement and reach. The runner starts half a second earlier. Both shared-start comparisons worsen the defender and receiver paths.

@@ -5,6 +5,9 @@ import prefix from "../examples/lead-in.json" with { type: "json" };
 import { components, arrival, standing } from "./disc.js";
 import { score } from "./score.js";
 import { sprintStart } from "./o9.js";
+import { bodycam } from "./bodycam.js";
+import bendOrders from "../examples/bend-orders.json" with { type: "json" };
+import { route, bend } from "./bends.js";
 
 const reference = REFERENCE;
 const $ = (id) => document.getElementById(id);
@@ -28,7 +31,8 @@ let sweep,
   timer;
 function compare() {
   scenario = structuredClone(play);
-  scenario.moves.find((m) => m[1] === 2)[4] = $("pace").value;
+  if ($("route").value === "bend") scenario.moves = structuredClone(bendOrders);
+  for (const m of scenario.moves) if (m[1] === 2) m[4] = $("pace").value;
   const model = $("model").value;
   engine = {
     original: components,
@@ -82,9 +86,12 @@ function compare() {
       (d) =>
         (13 + d.at).toFixed(1) +
         "<br>" +
-        ({ Ground: "G", "Offensive reach": "O", "Defensive reach": "D" }[
-          d.event.kind
-        ] ?? "?"),
+        ({
+          Ground: "G",
+          "Offensive reach": "O",
+          "Defensive reach": "D",
+          "Review contact": "R",
+        }[d.event.kind] ?? "?"),
     )
     .on("click", (_, d) => {
       $("delay").value = d.at;
@@ -102,9 +109,11 @@ function compare() {
     "At 14.8 s O2 has possession. The inferred play gives a gap of " +
     grade.predicted.toFixed(2) +
     " m. " +
-    (grade.consistent
-      ? "First reach agrees in time and identity."
-      : "First reach misses the recorded transfer.");
+    (base.event.kind === "Review contact"
+      ? "Contact leaves the transfer unresolved."
+      : grade.consistent
+        ? "First reach agrees in time and identity."
+        : "First reach misses the recorded transfer.");
   for (const r of grade.rows) {
     const tr = select("tbody").append("tr");
     tr.selectAll("td")
@@ -112,100 +121,181 @@ function compare() {
       .join("td")
       .text((v) => (typeof v === "number" ? v.toFixed(2) : (v ?? "—")));
   }
-  change();
+  change(false);
 }
 
-function draw() {
+let lens = true,
+  renderEye,
+  yaw = 0,
+  pitch = 0,
+  drag;
+for (const p of reference[0].players)
+  $("viewer").add(new Option(label(p), p.id));
+function mode(eye) {
+  lens = eye;
+  $("eye").setAttribute("aria-pressed", eye);
+  $("map").setAttribute("aria-pressed", !eye);
+  $("plan").hidden = eye;
+  $("tools").hidden = $("lens").hidden = !eye;
+  $("hint").textContent = eye
+    ? "Drag to look around. Follow disc is a spectator aid. The thrower uses body heading."
+    : "Solid trails show the simulation. Dashed trails show the recording through 14.8 s. Each grid square is 2 m.";
+}
+function recenter() {
+  yaw = pitch = 0;
+  draw();
+}
+$("eye").onclick = () => {
+  mode(true);
+  draw();
+};
+$("map").onclick = () => {
+  mode(false);
+  draw();
+};
+$("look").onchange = $("viewer").onchange = $("center").onclick = recenter;
+$("camera").onpointerdown = (e) => {
+  drag = [e.clientX, e.clientY, yaw, pitch];
+  e.target.setPointerCapture(e.pointerId);
+};
+$("camera").onpointermove = (e) => {
+  if (!drag) return;
+  yaw = drag[2] + (e.clientX - drag[0]) * 0.005;
+  pitch = drag[3] + (e.clientY - drag[1]) * 0.005;
+  draw();
+};
+$("camera").onlostpointercapture = () => {
+  drag = null;
+};
+$("expand").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : $("lens").requestFullscreen();
+$("expand").hidden = !document.fullscreenEnabled;
+window.onresize = () => draw();
+function draw(at = +$("time").value / 10) {
   const i = +$("time").value;
   const { frames, event } = active ? variant : base;
   const frame = frames[i];
-  const observed = reference[i];
-  const r = wide ? 0.79 : 0.39;
-  svg.selectAll("*").remove();
-  svg.attr("viewBox", wide ? "18 2 46 30" : "37 17 21 14");
-  for (const x of range(18, 65, 2))
-    svg
-      .append("path")
-      .attr("d", "M" + x + " 0V36 M18 " + (x - 18) + "H64")
-      .attr("stroke", "#22534c")
-      .attr("stroke-width", 0.03);
-  function trail(points, stroke, dash) {
-    svg
-      .append("path")
-      .attr("d", path(points))
-      .attr("fill", "none")
-      .attr("stroke", stroke)
-      .attr("stroke-width", r * 0.18)
-      .attr("stroke-dasharray", dash)
-      .attr("opacity", 0.8);
-  }
-  for (const [track, recorded] of [
-    [reference, true],
-    [frames, false],
-  ]) {
-    const past = track.slice(0, i + 1);
-    if (recorded && !observed) continue;
-    for (const p of track[i].players) {
-      trail(
-        past.map((f) => f.players.find((q) => q.id === p.id)),
-        color(p),
-        recorded ? ".18 .14" : null,
+  if (lens) {
+    try {
+      renderEye ??= bodycam($("camera"));
+      const id = +$("viewer").value;
+      const p = renderEye(
+        active ? variant : base,
+        initial,
+        active ? script : scenario,
+        engine,
+        at,
+        id,
+        $("look").value,
+        yaw,
+        pitch,
       );
-      const g = svg
-        .append("g")
-        .attr("transform", "translate(" + p.x + "," + p.y + ")");
-      g.append("circle")
-        .attr("r", r)
-        .attr("fill", recorded ? "none" : color(p))
-        .attr("stroke", recorded ? color(p) : "#103d39")
-        .attr("stroke-width", 0.06);
-      g.append("title").text(
-        label(p) +
-          (recorded
-            ? " recorded"
-            : " · " +
-              p.speed.toFixed(2) +
-              " m/s · " +
-              p.stamina.toFixed(2) +
-              " stamina"),
-      );
-      if (!recorded)
-        g.append("text")
-          .attr("font-size", r * 1.22)
-          .attr("text-anchor", "middle")
-          .attr("dy", ".35em")
-          .attr("font-weight", 750)
-          .attr("fill", "#122a2f")
-          .text(p.id);
+      $("hud").textContent = [
+        $("viewer").selectedOptions[0].text,
+        p.speed.toFixed(1) + " m/s",
+        p.speed < 0.35 ? "Standing" : p.foot ? p.foot + " plant" : "No plant",
+        clock(at),
+      ].join("  ·  ");
+    } catch (error) {
+      console.error(error);
+      mode(false);
+      $("hint").textContent =
+        "Player view unavailable. This view needs WebGL 2. " +
+        $("hint").textContent;
     }
   }
-  const points = frames
-    .slice(0, i + 1)
-    .map((f) => f.disc)
-    .filter(Boolean);
-  if (event.t <= frame.t) points.push(event);
-  trail(points, "#fff");
-  const d = points.at(-1);
-  svg
-    .append("rect")
-    .attr("width", r)
-    .attr("height", r)
-    .attr("fill", "white")
-    .attr(
-      "transform",
-      "translate(" +
-        d.x +
-        "," +
-        d.y +
-        ") rotate(45) translate(" +
-        -r / 2 +
-        "," +
-        -r / 2 +
-        ")",
-    );
-  $("clock").textContent = clock(frame.t);
+  if (!lens) {
+    const observed = reference[i];
+    const r = frame.players[0].radius;
+    svg.selectAll("*").remove();
+    svg.attr("viewBox", wide ? "18 2 46 30" : "37 17 21 14");
+    for (const x of range(18, 65, 2))
+      svg
+        .append("path")
+        .attr("d", "M" + x + " 0V36 M18 " + (x - 18) + "H64")
+        .attr("stroke", "#22534c")
+        .attr("stroke-width", 0.03);
+    function trail(points, stroke, dash) {
+      svg
+        .append("path")
+        .attr("d", path(points))
+        .attr("fill", "none")
+        .attr("stroke", stroke)
+        .attr("stroke-width", r * 0.18)
+        .attr("stroke-dasharray", dash)
+        .attr("opacity", 0.8);
+    }
+    for (const [track, recorded] of [
+      [reference, true],
+      [frames, false],
+    ]) {
+      const past = track.slice(0, i + 1);
+      if (recorded && !observed) continue;
+      for (const p of track[i].players) {
+        trail(
+          past.map((f) => f.players.find((q) => q.id === p.id)),
+          color(p),
+          recorded ? ".18 .14" : null,
+        );
+        const g = svg
+          .append("g")
+          .attr("transform", "translate(" + p.x + "," + p.y + ")");
+        g.append("circle")
+          .attr("r", r)
+          .attr("fill", recorded ? "none" : color(p))
+          .attr("stroke", recorded ? color(p) : "#103d39")
+          .attr("stroke-width", recorded ? 0.04 : 0);
+        g.append("title").text(
+          label(p) +
+            (recorded
+              ? " recorded"
+              : " · " +
+                p.speed.toFixed(2) +
+                " m/s · " +
+                p.stamina.toFixed(2) +
+                " stamina"),
+        );
+        if (!recorded)
+          g.append("text")
+            .attr("font-size", wide ? 0.62 : r * 1.22)
+            .attr("y", wide ? -0.68 : 0)
+            .attr("text-anchor", "middle")
+            .attr("dy", ".35em")
+            .attr("font-weight", 750)
+            .attr("fill", wide ? color(p) : "#122a2f")
+            .text(p.id);
+      }
+    }
+    const points = frames
+      .slice(0, i + 1)
+      .map((f) => f.disc)
+      .filter(Boolean);
+    if (event.t <= frame.t && event.x !== undefined) points.push(event);
+    trail(points, "#fff");
+    const d = points.at(-1);
+    svg
+      .append("rect")
+      .attr("width", r)
+      .attr("height", r)
+      .attr("fill", "white")
+      .attr(
+        "transform",
+        "translate(" +
+          d.x +
+          "," +
+          d.y +
+          ") rotate(45) translate(" +
+          -r / 2 +
+          "," +
+          -r / 2 +
+          ")",
+      );
+  }
+  $("clock").textContent = clock(at);
   $("live").textContent =
-    (frame.t >= event.t
+    (at >= event.t
       ? summary({ event })
       : frame.t < play.pass.at
         ? "Held by O7"
@@ -215,13 +305,66 @@ function draw() {
     " m/s";
 }
 function pause() {
-  clearInterval(timer);
+  cancelAnimationFrame(timer);
   timer = null;
   $("toggle").textContent = "Play";
+}
+function plotRoutes(result) {
+  const grid = select("#routes");
+  grid.selectAll("*").remove();
+  for (const player of reference[0].players) {
+    const tracks = [
+      route(reference, player.id),
+      route(result.frames.slice(0, reference.length), player.id),
+    ];
+    const metric = tracks
+      .map((points) => bend(points).offset)
+      .map((v) => (v === null ? "—" : Math.abs(v).toFixed(2)));
+    const card = grid
+      .append("button")
+      .text(label(player) + " · " + metric.join(" / "))
+      .on("click", () => {
+        $("viewer").value = player.id;
+        mode(true);
+        recenter();
+        $("eye").scrollIntoView({ block: "start" });
+      });
+    const points = tracks.flat(),
+      xs = points.map((p) => p.x),
+      ys = points.map((p) => p.y);
+    const left = Math.min(...xs),
+      top = Math.min(...ys),
+      w = Math.max(...xs) - left,
+      h = Math.max(...ys) - top;
+    const pad = Math.max(w, h, 1) * 0.1;
+    const chart = card
+      .append("svg")
+      .attr(
+        "viewBox",
+        [left - pad, top - pad, w + 2 * pad, h + 2 * pad].join(" "),
+      );
+    for (const i of [1, 0])
+      chart
+        .append("path")
+        .attr("d", path(tracks[i]))
+        .attr("fill", "none")
+        .attr("stroke", i ? color(player) : "white")
+        .attr("stroke-width", i ? 3 : 2)
+        .attr("vector-effect", "non-scaling-stroke")
+        .attr("stroke-dasharray", i ? null : "4 3");
+  }
 }
 function show(alternative) {
   pause();
   active = alternative;
+  plotRoutes(active ? variant : base);
+  $("orders").textContent =
+    JSON.stringify(active ? script.moves : scenario.moves).replaceAll(
+      "],[",
+      "],\n[",
+    ) +
+    "\n" +
+    JSON.stringify(scenario.pass);
   select("#sweep")
     .selectAll("button")
     .attr("aria-pressed", (d) => active && d.at === +$("delay").value);
@@ -230,26 +373,18 @@ function show(alternative) {
   $("time").max = (active ? variant : base).frames.length - 1;
   draw();
 }
-function change() {
+function change(display = true) {
   const delay = +$("delay").value;
   script = cover(scenario, delay);
   variant = run(initial, script, engine);
   $("when").textContent = clock(delay);
   $("variation").textContent = "Cover · " + summary(variant);
-  $("orders").textContent = JSON.stringify(
-    { ...scenario, alternative: script.moves.at(-1) },
-    null,
-    1,
-  ).replace(
-    /\[\s+([^\[\]]+)\s+\]/g,
-    (_, v) => "[" + v.replace(/\s/g, "") + "]",
-  );
-  show(true);
+  if (display) show(true);
 }
 $("base").onclick = () => show(false);
 $("alt").onclick = () => show(true);
 $("delay").oninput = change;
-$("pace").onchange = () => {
+$("route").onchange = $("pace").onchange = () => {
   const was = active;
   compare();
   show(was);
@@ -276,11 +411,16 @@ $("toggle").onclick = () => {
   if (slider.value === slider.max) slider.value = 0;
   draw();
   $("toggle").textContent = "Pause";
-  timer = setInterval(() => {
-    slider.stepUp();
-    draw();
-    if (slider.value === slider.max) pause();
-  }, 200);
+  const start = performance.now(),
+    from = +slider.value;
+  function playback(now) {
+    const cursor = Math.min(+slider.max, from + Math.max(0, now - start) / 200);
+    slider.value = Math.floor(cursor);
+    draw(cursor / 10);
+    if (cursor >= +slider.max) pause();
+    else timer = requestAnimationFrame(playback);
+  }
+  timer = requestAnimationFrame(playback);
 };
 $("save").onclick = () => {
   const data = {
@@ -304,6 +444,7 @@ $("save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+mode(true);
 compare();
-$("time").value = 16;
+$("time").value = 0;
 show(false);

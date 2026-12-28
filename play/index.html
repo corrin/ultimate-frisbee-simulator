@@ -23,6 +23,19 @@ td,th{padding:5px}pre{white-space:pre-wrap;font-size:12px}.off{color:#78edd5}.de
 #sweep button[aria-pressed=true]{outline:2px solid white;background:#101b24}
 @media(max-width:800px){#sweep{grid-template-columns:repeat(6,1fr)}}
 </style>
+<style>
+[hidden]{display:none!important}article{grid-template-columns:minmax(0,2.6fr) minmax(240px,1fr)}
+main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef;background:#233947;padding:7px;border-radius:7px;max-width:100%}
+#lens{position:relative;margin:14px 0;border-radius:10px;overflow:hidden;background:#102e30}
+#camera{display:block;width:100%;aspect-ratio:16/9;cursor:grab;touch-action:none}
+#routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+#routes button{font-size:13px;padding:8px}#routes svg{height:86px;margin:7px 0 0}
+#camera:active{cursor:grabbing}#lens:fullscreen #camera{height:100%;width:100%}
+#hud,#expand{position:absolute;bottom:12px;background:#091e2cdb;color:white;font-size:13px;border-radius:6px;padding:7px 10px}
+#hud{left:12px;pointer-events:none;font-variant-numeric:tabular-nums}#expand{right:12px}
+.camera-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){article{grid-template-columns:minmax(0,1fr)}#camera{aspect-ratio:4/3}#hud{font-size:11px;bottom:5px;left:4px}#expand{bottom:5px;right:4px}}
+</style>
 <main>
 <header><div><small>Ultimate &nbsp; / &nbsp; Q2 · Sequence 10</small><h1>Can D1 close the lane?</h1></div><b id="warning"></b></header>
 <nav><button id="base">Inferred play</button><button id="alt">D1 covers lane</button>
@@ -35,23 +48,31 @@ td,th{padding:5px}pre{white-space:pre-wrap;font-size:12px}.off{color:#78edd5}.de
 <option value="arrival">Arrival braking · full reach</option>
 <option value="early">One-second lead-in · full reach</option>
 <option value="original">Original · full reach</option>
-</select></label></p>
+</select></label> <label>Routes <select id="route"><option value="direct">Original orders</option><option value="bend">Extra bends · experiment</option></select></label></p>
 <article><section>
-<div class="row"><b class="off">● Offense</b><b class="def">● Defense</b><span>○ Recorded</span><span>◆ Disc</span><button id="zoom">All 14</button></div>
+<div class="row"><button id="eye" aria-pressed="true">Bodycam</button><button id="map" aria-pressed="false">Overhead</button><b class="off">● Offense</b><b class="def">● Defense</b></div>
+<div id="lens"><canvas id="camera" aria-label="Player perspective. Drag to look around."></canvas><output id="hud"></output><button id="expand" aria-label="Fullscreen player view">⛶</button></div>
+<div class="camera-tools" id="tools"><label>View from <select id="viewer"></select></label><select id="look" aria-label="View direction"><option value="disc">Follow disc</option><option value="body">Body heading</option><option value="feet">Footwork</option></select><button id="center">Recenter</button></div>
+<div id="plan" hidden>
+<div class="row"><span>○ Recorded</span><span>◆ Disc</span><button id="zoom">All 14</button></div>
 <svg role="img" aria-label="Overhead view of the passing lane in metres"></svg>
+</div>
 <div class="row"><button id="toggle">Play</button><input id="time" type="range" aria-label="Playback time" min="0" step="1"><output id="clock"></output></div>
-<p id="live"></p><p>Solid trails show the simulation. Dashed trails follow the recording through 14.8 s. Grid spacing is 2 m. Playback runs at half speed.</p>
+<p id="live"></p><p id="hint"></p><p>Playback runs at half speed. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
 </section>
 <aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
 <small>Recording · O7 to O2</small><h2 id="gap"></h2><p id="match"></p>
 <div id="runner"></div><p id="setup"></p>
 <p>Reach alone cannot establish a catch or block. Release time and flight are inferred. Players start with full stamina. No player reacts to the disc. Full reach overstates passive defense.</p>
 <button id="save">Export both runs ↓</button></aside></article>
+<section><small>Where the routes bend · 13.0–14.8 s</small>
+<p>Each pair shares a scale. The numbers show maximum sideways distance from each route’s start-to-end line in metres. Dashed white is recorded, solid colour is simulated. A dash means no net travel. Select a player for their view.</p>
+<div id="routes"></div></section>
 <details><summary>Why turn timing and fatigue remain unverified</summary>
 <p>Baseline only. At a 6.31 m/s approach, the model braked in 1.64 m versus a published mean of 3.70 m. It exited all four square cuts too quickly on two additional football games. These tests cannot establish how much time a player needs to notice a cue.</p>
 <p>On 23 Ultimate cuts with similar incoming speed and turn angle, 13 simulated exits were too fast and five were too slow. The simulator also ran six shuttles in identical times with 20 seconds of rest. A published football group slowed across those efforts. These controls use the default athlete. Avoid ranking tactics that depend on recovery or close turn timing.</p></details>
 <section><small>D1 cover timing · first reach by switch time</small>
-<p>Choose a start time to replay that test. <span class="def">D = defense</span> · <span class="off">O = offense</span> · G = ground · ? = contested or unresolved</p>
+<p>Choose a start time to replay that test. <span class="def">D = defense</span> · <span class="off">O = offense</span> · G = ground · ? = contested or unresolved · R = review contact. Body contact before or at first reach leaves the outcome unresolved. Playback continues for inspection. Arms and legs have no separate collision shapes.</p>
 <div id="sweep"></div></section>
 <details><summary>Reconstruction errors by player · inferred play</summary>
 <p>Same clock, 19 samples per player. First miss is the first location error above 0.5 m. Times are seconds from the start of this play.</p>
