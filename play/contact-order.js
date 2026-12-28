@@ -1,12 +1,12 @@
 import { lineup } from "./disc.js";
-import { challengers } from "./contact-score.js";
+import { challengers, paceTrials } from "./contact-score.js";
 import {
   labContest,
   labArrival,
   labDefense,
   labHeading,
 } from "./lab-contest.js";
-import { runApproach } from "./receiver.js";
+import { runApproach, incomingOrder } from "./receiver.js";
 import { matchup, spacing } from "./spacing.js";
 import { quantile, max } from "d3";
 
@@ -19,7 +19,11 @@ export function nearestGaps([cutter, mark, help]) {
   );
 }
 
-export function compareContact(source, third) {
+export function compareContact(
+  source,
+  third,
+  engines = ["disc", ...challengers],
+) {
   const roster = matchup(source, true);
   const routes = [
     ...roster.slice(0, 2),
@@ -34,7 +38,7 @@ export function compareContact(source, third) {
   )
     throw Error("Expected a third moving player");
   const starts = routes.map((r) => r.samples[0]);
-  const commands = routes
+  const standard = routes
     .map(({ order, cue }) => ({ order, cue }))
     .sort((a, b) => a.order.id - b.order.id);
   const point = routes[0].samples.at(-1);
@@ -50,7 +54,20 @@ export function compareContact(source, third) {
       .map((f) => f.players.find((p) => p.id === third)),
   ]);
   const rows = [];
-  for (const engine of ["disc", ...challengers]) {
+  for (const name of engines) {
+    const [role, engine] = paceTrials.get(name) ?? [null, name];
+    if (engine !== "disc" && !challengers.includes(engine))
+      throw Error("Unknown contact engine");
+    const commands = standard.map(({ order, cue }) => {
+      const playerRole = order.id === id ? "cutter" : "defense";
+      if (!cue || (role !== "all" && role !== playerRole))
+        return { order, cue };
+      // Only the first leg's requested pace enters the mock order.
+      const at = (i) =>
+        source[source.length - 19 + i].players.find((p) => p.id === order.id);
+      const pace = incomingOrder(at(cue.index), at(0), cue.index).desiredSpeed;
+      return { order, cue: { ...cue, pace } };
+    });
     let first;
     for (const indices of [
       [0, 1, 2],
@@ -104,7 +121,7 @@ export function compareContact(source, third) {
         0.95,
       );
       rows.push({
-        engine,
+        engine: name,
         id,
         defense,
         third,

@@ -289,3 +289,39 @@ commands. An exclamation mark replaces the reach classification for
 order-sensitive switches. The export preserves both diagnostic results
 and omits catch trials for the unstable selection. Earlier contest CSVs
 remain single-order diagnostics and cannot support rankings.
+
+## Pace into the cut
+
+Keep the champion. Run `npm run pace` with the pinned engines used by
+`npm run contact-order`. The [scores](pace.csv) compare 22 receptions
+in all six registration orders. The eight challengers and champion
+produce 1,188 three-player replays. Each gives the same paths and entry
+across its six orders.
+
+For a route with a bend, infer one speed request from the recorded
+displacement to that bend divided by elapsed time. Reuse the incoming
+order's zero arrival radius so the bend stays a through point.
+This changes both pace and braking. At the turn the ordinary final
+order takes over. Straight routes keep their ordinary orders. The
+motor sees only active requests. This tests a retrospective mock
+decision, with no evidence a player could choose it from perception.
+
+| First leg and arrival | Pair p95 m | Nearest p95 m | Misses | Contact reviews | Support warnings |
+|---|---:|---:|---:|---:|---:|
+| Champion | 1.316 | 1.373 | 6 | 2 | 3 |
+| Cutter pace | 1.347 | 1.416 | 8 | 4 | 3 |
+| Defender pace | 1.388 | 1.424 | 6 | 2 | 4 |
+| All paced | 1.258 | 1.299 | 8 | 2 | 4 |
+| All paced, stop all | 1.267 | 1.266 | 8 | 2 | 0 |
+| All paced, defense speed | 1.260 | 1.293 | 8 | 2 | 0 |
+| All paced, defense heading | 1.230 | 1.261 | 8 | 2 | 0 |
+| Defenders paced, defense heading | 1.393 | 1.418 | 6 | 2 | 0 |
+| Defenders paced, stop all | 1.422 | 1.413 | 6 | 2 | 0 |
+
+The first two columns average each play's 95th percentile absolute
+gap error. The best mean improves the pair measure in 12 plays but
+loses O12's entries at clip 3 frames 43 and 192. Neither carries a
+tracking flag. On clip 1 frame 113, O6 still misses the 1.6 s entry
+with D5 present. The same challenger leaves D12 at 1.729 m against
+0.640 m recorded and 0.761 m for the champion. All nine cases need
+contact review on that play. No catch or block can be inferred.

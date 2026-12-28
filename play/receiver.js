@@ -42,7 +42,14 @@ export function runApproach(runner, routes, incoming, leadFrames = 5) {
       runner.advance(
         routes.map(({ order, cue }) =>
           cue && i < cue.index * ticks
-            ? { ...order, targetX: cue.targetX, targetZ: cue.targetZ }
+            ? {
+                ...order,
+                targetX: cue.targetX,
+                targetZ: cue.targetZ,
+                ...(cue.pace == null
+                  ? {}
+                  : { desiredSpeed: cue.pace, arriveRadius: 0 }),
+              }
             : order,
         ),
         dt,
