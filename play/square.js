@@ -1,7 +1,12 @@
 import { Locomotion } from "../upstream/disc/src/sim/Locomotion.ts";
 import { labArrival, labHeading } from "./lab-contest.js";
 import { Vector2 } from "three";
-import { arrivalOrder, components } from "./disc.js";
+import {
+  arrivalOrder,
+  components,
+  cutFormatter,
+  settledHeading,
+} from "./disc.js";
 import play from "../examples/square.json" with { type: "json" };
 
 const { dt } = components;
@@ -34,8 +39,9 @@ export function entryTicks() {
 }
 
 export function square(entry, name = "lane") {
-  if (!["lane", "combined", "heading"].includes(name))
+  if (!["lane", "combined", "heading", "settle"].includes(name))
     throw Error("Unknown U9 motor");
+  const formatter = name === "settle" ? cutFormatter() : null;
   const { motor, p, advance } = approach();
   for (let i = 0; i < entry; i++) advance();
   const dx = initial.xy_m[0] - p.pos.x,
@@ -73,8 +79,15 @@ export function square(entry, name = "lane") {
     const lastPlant = p.foot.t;
     const lastPos = p.foot.pos.clone();
     const feedback = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
-    if (name === "heading") {
-      motor.step(p, labHeading(feedback, order), dt);
+    if (name === "heading" || formatter) {
+      const heading = labHeading(feedback, order);
+      motor.step(
+        p,
+        formatter
+          ? settledHeading(motor, formatter, p, order, dt, heading, dx, dz)
+          : heading,
+        dt,
+      );
       motor.resolveCollisions(dt);
     } else
       motor.apply(

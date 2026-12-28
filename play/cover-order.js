@@ -6,6 +6,17 @@ import { score } from "./score.js";
 import { max, mean, range } from "d3";
 import play from "../examples/lane.json" with { type: "json" };
 
+export const turnArrival = {
+  ...settled,
+  lineup: (start, present) =>
+    lineup(
+      start,
+      { heading: labHeading, defenseOnly: true, settle: true },
+      present,
+      2,
+    ),
+};
+
 export const defenses = {
   champion: settled,
   speed: {

@@ -2,7 +2,7 @@ import { capturePass, catchSeeds, contest } from "./contest.js";
 import { run, cover } from "./run.js";
 import { score } from "./score.js";
 import { orderCheck } from "./order-check.js";
-import { defenses } from "./cover-order.js";
+import { defenses, turnArrival } from "./cover-order.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { csvFormat, mean, min } from "d3";
@@ -13,10 +13,11 @@ const ref = passage(play),
   end = ref.at(-1);
 const seeds = catchSeeds(256);
 const rows = [];
+const compare = process.argv[2] === "settle";
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
   const plan = cue === "base" ? play : cover(play, cue);
-  for (const model of ["champion", "heading"]) {
-    const engine = defenses[model];
+  for (const model of ["champion", compare ? "settle" : "heading"]) {
+    const engine = model === "settle" ? turnArrival : defenses[model];
     const starts = [start, { ...start, players: start.players.toReversed() }];
     const runs = starts.map((s) => run(s, plan, engine));
     const audit = orderCheck(...runs);
@@ -104,4 +105,7 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     });
   }
 }
-writeFileSync("reports/possession.csv", csvFormat(rows) + "\n");
+writeFileSync(
+  compare ? "reports/m03/settle-possession.csv" : "reports/possession.csv",
+  csvFormat(rows) + "\n",
+);
