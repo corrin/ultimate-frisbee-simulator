@@ -1,5 +1,15 @@
 import { groups, max, mean } from "d3";
 
+export const paceTrials = new Map([
+  ["paceCutter", ["cutter", "disc"]],
+  ["paceDefense", ["defense", "disc"]],
+  ["paceAll", ["all", "disc"]],
+  ["paceStop", ["all", "stopAll"]],
+  ["paceLab", ["all", "labDefense"]],
+  ["paceHeading", ["all", "headingDefense"]],
+  ["defensePaceHeading", ["defense", "headingDefense"]],
+  ["defensePaceStop", ["defense", "stopAll"]],
+]);
 export const challengers = [
   "lab",
   "hard",
@@ -41,7 +51,8 @@ function reception(runs) {
 }
 
 export function scoreReceptions(rows, challenger = "lab") {
-  if (!challengers.includes(challenger)) throw Error("Unknown challenger");
+  if (!challengers.includes(challenger) && !paceTrials.has(challenger))
+    throw Error("Unknown challenger");
   rows = rows.filter((r) => r.engine === "disc" || r.engine === challenger);
   return groups(rows, (r) => r.clip + "/" + r.frame).map(([, runs]) => {
     const { clip, frame, id, defense, third, tracking } = runs[0];
