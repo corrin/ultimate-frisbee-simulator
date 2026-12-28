@@ -178,12 +178,19 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
   };
 }
 
-export function release(p, { type, aim, power, spin }) {
+export function release(
+  p,
+  { type, aim, power, spin },
+  { angle = 0, bank = 0, nose = 0 } = {},
+) {
   const from = new Vector3(p.x, p.height, p.y);
   const direction = new Vector3(aim[0] - p.x, 0, aim[1] - p.y);
   if (!direction.lengthSq() || ![power, spin].every((v) => v >= 0 && v <= 1))
     throw Error("Invalid release");
-  const state = throwDisc(type, from, direction, power, 0, spin);
+  const state = throwDisc(type, from, direction, power, angle, spin, {
+    bank,
+    nose,
+  });
   return {
     catchVelocity: () => state.vel.clone(),
     advance: (dt) => simulate(state, dt),
