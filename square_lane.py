@@ -10,8 +10,8 @@ import pandas as pd
 from grade_d5 import cut_metrics, recorded_cut, save_plot
 
 
-def grade():
-    result = json.loads(subprocess.check_output(["node", "play/check-square.js"]))
+def grade(name="lane", champion=None):
+    result = json.loads(subprocess.check_output(["node", "play/check-square.js", name]))
     play = json.loads(Path("examples/square.json").read_text())
     if result["play"] != play or result["dt"] != 1 / 120:
         raise ValueError("Unexpected U9 trial")
@@ -50,21 +50,29 @@ def grade():
         paths.append(xy)
     out = Path("reports/m03")
     scores = pd.DataFrame(scores)
-    scores.to_csv(out / "lane-entries.csv", index=False, float_format="%.9g")
+    scores.to_csv(out / f"{name}-entries.csv", index=False, float_format="%.9g")
     primary = pd.DataFrame(result["trials"][0]["samples"])
     primary["frame"] = frames
     primary[["recorded_x", "recorded_y"]] = observed
-    primary.to_csv(out / "lane-path.csv", index=False, float_format="%.9g")
+    primary.to_csv(out / f"{name}-path.csv", index=False, float_format="%.9g")
     print(target, scores.iloc[0].to_dict(), scores.trajectory_pass.sum())
     print(scores[["turn_deg", "p95_m", "approach_m_s", "exit_m_s"]].agg(["min", "max"]))
-    draw(frames, observed, paths, out)
+    draw(frames, observed, paths, out, name, champion)
+    return paths[0]
 
 
-def draw(frames, observed, paths, out):
+def draw(frames, observed, paths, out, name, champion):
     fig, (route, timing) = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
     fig.suptitle("Q2 · Player 9     /     Two orders from a moving start", fontweight="bold")
-    for xy, name, color in [(observed, "Recorded", "#153656"), (paths[0], "Lane motor", "#b14419")]:
-        route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=name)
+    lines = [(observed, "Recorded", "#153656")]
+    if champion is not None:
+        lines.append((champion, "Lane motor", "#087b72"))
+        timing.plot(frames / 10, np.linalg.norm(champion - observed, axis=1),
+                    color="#087b72", lw=2, label="Lane motor")
+    candidate = "Lane motor" if name == "lane" else "Combined braking"
+    lines.append((paths[0], candidate, "#b14419"))
+    for xy, label, color in lines:
+        route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=label)
         route.scatter(*xy[12], marker="D", s=70, color=color, zorder=3)
     route.set(xlabel="Field x (m)", ylabel="Field y (m)", aspect="equal",
               title="Diamonds mark the second order at 13.0 s")
@@ -72,16 +80,17 @@ def draw(frames, observed, paths, out):
     errors = np.linalg.norm(np.asarray(paths) - observed, axis=2)
     timing.fill_between(frames / 10, errors.min(axis=0), errors.max(axis=0),
                         color="#e9a478", label="Range across entry ticks")
-    timing.plot(frames / 10, errors[0], color="#b14419", lw=2, label="First supported entry")
+    timing.plot(frames / 10, errors[0], color="#b14419", lw=2, label="First supported entry" if champion is None else candidate)
     timing.axvline(13, color="#153656", ls="--")
     timing.set(xlabel="Match time (s)", ylabel="Position error (m)", ylim=(0, None),
                title="Distance from the recorded player")
     timing.legend()
     for ax in (route, timing):
         ax.grid(alpha=.2)
-    save_plot(fig, out / "lane-square.svg")
+    save_plot(fig, out / f"{name}-square.svg")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    grade()
+    baseline = grade()
+    grade("combined", baseline)

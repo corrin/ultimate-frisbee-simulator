@@ -44,3 +44,26 @@ test("O2's supported foot shift is retained even when the reach time matches", (
   assert.ok(plant.shift > 0.19 && plant.shift < 0.2);
   assert.ok(plant.t < result.event.t);
 });
+
+test("combined U9 uses the same 92 starts and both orders without repairing support", () => {
+  const lane = squareTrials();
+  const combined = squareTrials("combined");
+  assert.deepEqual(combined.play, lane.play);
+  assert.equal(combined.dt, lane.dt);
+  assert.equal(combined.trials.length, 92);
+  for (const [i, run] of combined.trials.entries()) {
+    const control = lane.trials[i];
+    assert.equal(run.entry, control.entry);
+    assert.deepEqual(run.samples[0], control.samples[0]);
+    assert.deepEqual(
+      run.samples.map((p) => [p.tick, p.decision]),
+      control.samples.map((p) => [p.tick, p.decision]),
+    );
+    assert.notEqual(run.samples[12].x, control.samples[12].x);
+  }
+  assert.equal(
+    combined.trials.filter((t) => t.entryPlant.displacement > 0).length,
+    24,
+  );
+  assert.throws(() => squareTrials("invalid"), /Unknown U9/);
+});
