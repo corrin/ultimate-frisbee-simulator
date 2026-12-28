@@ -5,7 +5,7 @@ import { clampToField } from "../upstream/disc/src/sim/Playbook.ts";
 import { BOUNDARY_ROOM_MARGIN } from "../upstream/disc/src/sim/AI.ts";
 import { receiverRun } from "./receiver.js";
 import { bend, bendOrder, receiverPoints } from "./bends.js";
-import { lineups } from "./recording.js";
+import { lineups, canLead } from "./recording.js";
 
 const rows = [];
 const bends = [];
@@ -41,9 +41,11 @@ for (const clip of [1, 2, 3, 4, 5]) {
     const cue = bendOrder(points, targetX, targetZ);
     const observed = bend(points).offset;
     const early = { clip, frame: i, id };
-    rolling.push(early);
+    const validLead = i >= 23 && canLead(frames.slice(i - 23, i + 1), id);
+    if (validLead) rolling.push(early);
     for (const name of ["baseline", "settled"]) {
       for (const leading of [false, true]) {
+        if (leading && !validLead) continue;
         const result = receiverRun(
           reference[0],
           { id, targetX, targetZ, mode: "run" },

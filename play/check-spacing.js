@@ -1,6 +1,6 @@
 import { csvParse, autoType, csvFormat, mean } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
-import { passage } from "./recording.js";
+import { passage, canLead } from "./recording.js";
 import { matchup, playMatchup, variants } from "./spacing.js";
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
@@ -11,9 +11,13 @@ for (const sprint of [false, true])
     for (const { clip, frame, id, fast, edge } of read("receiver-audit")) {
       if (fast || edge) continue;
       if (clip < 1 || clip > 5) throw Error("Outside development clips");
-      const pair = matchup(
-        passage({ source: "2_" + clip, start: frame - 23, end: frame }),
-      );
+      const source = passage({
+        source: "2_" + clip,
+        start: frame - 23,
+        end: frame,
+      });
+      if (leading && !canLead(source, id)) continue;
+      const pair = matchup(source);
       if (pair[0].order.id !== id) throw Error("Receiver mismatch");
       const defense = pair[1].order.id;
       const flagged = flags.some(

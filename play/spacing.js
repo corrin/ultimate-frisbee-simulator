@@ -7,8 +7,10 @@ import { CATCH_REACH } from "./contact.js";
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function matchup(source) {
-  if (source.length !== 24) throw Error("Expected 24 tracking samples");
-  const frames = source.slice(5);
+  const leadFrames = source.length - 19;
+  if (![5, 15].includes(leadFrames))
+    throw Error("Expected a half-second or 1.5 second approach");
+  const frames = source.slice(leadFrames);
   const end = frames.at(-1);
   const cutter = end.players.find((p) => p.id === end.holder);
   const defender = least(
@@ -20,6 +22,7 @@ export function matchup(source) {
     const targetX = Math.round(x * 2) / 2,
       targetZ = Math.round(y * 2) / 2;
     return {
+      leadFrames,
       lead: source[0].players.find((p) => p.id === id),
       samples,
       order: { id, mode: "run", targetX, targetZ },
@@ -38,10 +41,24 @@ export function spacing([off, def], point) {
 }
 
 export const variants = ["direct", "turn", "cutter", "defender"];
-export function playMatchup(pair, variant, leading = false, sprint = false) {
+export function playMatchup(
+  pair,
+  variant,
+  leading = false,
+  sprint = false,
+  braking = "stop",
+) {
   if (!variants.includes(variant)) throw Error("Unknown route selection");
   const players = pair.map((r) => (leading ? r.lead : r.samples[0]));
-  const runner = lineup({ players }, true, undefined, players[0].id);
+  if (!["stop", "arrival", "native"].includes(braking))
+    throw Error("Invalid braking choice");
+  const runner = lineup(
+    { players },
+    true,
+    undefined,
+    braking === "stop" ? players[0].id : undefined,
+    braking === "native" ? players[0].id : undefined,
+  );
   const { frames, contact, shifts } = runApproach(
     runner,
     pair.map(({ order, cue }, i) => ({
@@ -51,7 +68,10 @@ export function playMatchup(pair, variant, leading = false, sprint = false) {
           ? cue
           : null,
     })),
-    leading ? pair.map((r) => incomingOrder(r.samples[0], r.lead)) : null,
+    leading
+      ? pair.map((r) => incomingOrder(r.samples[0], r.lead, r.leadFrames))
+      : null,
+    pair[0].leadFrames,
   );
   const tracks = players.map((p) =>
     frames.map((f) => f.find((q) => q.id === p.id)),

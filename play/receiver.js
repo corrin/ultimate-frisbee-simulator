@@ -16,10 +16,10 @@ export function receiverRun(start, order, settleId, lead, cue) {
   return { ...result, samples: result.frames.map((f) => f[0]) };
 }
 
-export function runApproach(runner, routes, incoming) {
+export function runApproach(runner, routes, incoming, leadFrames = 5) {
   const frames = [];
   let contact;
-  for (let i = incoming ? -60 : 0; i <= 216; i++) {
+  for (let i = incoming ? -12 * leadFrames : 0; i <= 216; i++) {
     const players = runner.read();
     const hits = runner.takeHits();
     const t = i * standing.dt;
@@ -48,9 +48,9 @@ export function runApproach(runner, routes, incoming) {
   };
 }
 
-export function incomingOrder(start, lead) {
+export function incomingOrder(start, lead, leadFrames = 5) {
   const incoming = new Vector2(start.x - lead.x, start.y - lead.y);
-  const speed = incoming.length() / 0.5;
+  const speed = incoming.length() / (leadFrames / 10);
   // Continue on the entry heading through the boundary without arrival braking.
   const aim = incoming.multiplyScalar(2).add(new Vector2(lead.x, lead.y));
   return {
