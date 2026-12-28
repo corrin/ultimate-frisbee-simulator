@@ -12,10 +12,11 @@
     "test": "node --test play/*.test.js"
   },
   "dependencies": {
+    "@hackbuild/organic": "0.1.5",
     "d3": "7.9.2",
     "esbuild": "0.28.2",
     "mediabunny": "1.66.8",
     "papaparse": "5.7.2",
-    "three": "0.185.1"
+    "three": "0.186.1"
   }
 }

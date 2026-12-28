@@ -66,7 +66,8 @@
 - [x] [Test motion matching on all 13 off-disc players](reports/arms.md#matching-the-passing-lane). Reject both native queries and the combination with lane toe and hip positions. Every challenger worsens path error.
 - [x] [Synchronize captured elbow bend to running stride](reports/arms.md#running-comparison). Mean elbow percentile error falls from 21.7 to 12.5 degrees at 4 to 5 m/s. [Watch O9](reports/stride-comparison.mp4).
 - [x] [Isolate O11's hand jump](reports/arms.md#o11-stop) with just the pivot and one jog command. Both render settings reproduce it.
-- [ ] Resolve the upstream idle transition and verify hand motion through cuts, stops and throws. Withhold reach and block conclusions.
+- [x] [Reduce the displayed hand jump while stopping](reports/arms.md#stop-comparison). O11's peak falls from 468 to 85 mm per tick in the full play. Low-speed elbow error worsens by 1.6 degrees.
+- [ ] Recheck [upstream #68](https://github.com/gsiener/disc/issues/68) and verify hand motion through starts, cuts, stops and throws. Withhold reach and block conclusions.
 - [ ] Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 

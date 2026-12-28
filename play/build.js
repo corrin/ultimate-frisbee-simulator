@@ -77,6 +77,7 @@ initial.t = (prefix.start - play.start) / 10;
 const bundle = await build({
   entryPoints: ["play/view.js"],
   bundle: true,
+  format: "esm",
   write: false,
   minify: true,
   supported: { "template-literal": false },
@@ -102,7 +103,12 @@ for (const [file, info] of Object.entries(
   Object.values(bundle.metafile.outputs)[0].inputs,
 )) {
   if (info.bytesInOutput && file.startsWith("node_modules/"))
-    licenses.add(file.split("/").slice(0, 2).join("/"));
+    licenses.add(
+      file
+        .split("/")
+        .slice(0, file.startsWith("node_modules/@") ? 3 : 2)
+        .join("/"),
+    );
 }
 const read = (path) => readFileSync(path, "utf8");
 const credits = [...licenses]

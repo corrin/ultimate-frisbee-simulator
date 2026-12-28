@@ -5,6 +5,10 @@ import { run } from "./run.js";
 
 import capture from "../examples/stride.json" with { type: "json" };
 import { B, Pose } from "../upstream/disc/src/entities/anim/Kine.ts";
+import { load } from "@hackbuild/organic";
+import { PoseInertializer } from "@hackbuild/organic/three";
+
+await load();
 const stride = T.AnimationClip.parse(capture);
 const elbows = [B.foreArm_L, B.foreArm_R];
 const tracks = stride.tracks.map((track) => track.createInterpolant());
@@ -33,8 +37,9 @@ export function bakeLane(
   scenario,
   engine,
   observe,
-  weight = (speed) => speed,
+  { weight = (speed) => speed, stops = true } = {},
 ) {
+  const idle = new Map();
   const layer = new Pose(),
     display = new Pose();
   const axis = new T.Vector3(0, 0, 1);
@@ -81,14 +86,14 @@ export function bakeLane(
       const { rig } = actors.get(p.id);
       const h = anim.get(p.id);
       const running = ["run", "jog", "sprint"].includes(p.state);
-      const mix =
-        running &&
+      const freeArms =
         p.id !== scenario.pass.id &&
         !h.feet.free &&
-        h.feet.parity === h.body.parity &&
         !h.markW &&
         !h.reachPos &&
-        !p.anchored
+        !p.anchored;
+      const mix =
+        running && freeArms && h.feet.parity === h.body.parity
           ? weight(h.body.sp)
           : 0;
       if (mix) {
@@ -97,6 +102,28 @@ export function bakeLane(
         display.copyFrom(h.pose);
         display.blendMask(layer, elbows, mix);
         h.kine.commit(display);
+      }
+      if (stops) {
+        let transition = idle.get(p.id);
+        if (p.state === "idle" && freeArms) {
+          // gsiener/disc#68: armTuneFor switches presets at 0.35 m/s.
+          const moving = h.body.speed >= 0.35;
+          if (!transition) {
+            const bones = ["L", "R"].flatMap((side) =>
+              ["clavicle", "upperArm", "foreArm", "hand"].map(
+                (name) => rig.bones[name + "_" + side],
+              ),
+            );
+            transition = { moving, arms: new PoseInertializer(bones) };
+            idle.set(p.id, transition);
+          }
+          if (transition.moving && !moving) transition.arms.capture();
+          transition.moving = moving;
+          transition.arms.apply(1 / 60, 0.15);
+        } else if (transition) {
+          transition.arms.dispose();
+          idle.delete(p.id);
+        }
       }
       observe?.(t, p, rig);
       const bones = rig.skeleton.bones;
@@ -119,9 +146,13 @@ export function bakeLane(
       held,
     });
   }
-  run(initial, scenario, {
-    ...engine,
-    lineup: (start) => engine.lineup(start, pose),
-  });
+  try {
+    run(initial, scenario, {
+      ...engine,
+      lineup: (start) => engine.lineup(start, pose),
+    });
+  } finally {
+    for (const { arms } of idle.values()) arms.dispose();
+  }
   return frames;
 }

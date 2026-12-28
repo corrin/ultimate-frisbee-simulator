@@ -3,6 +3,7 @@ import { autoType, csvParse, mean } from "d3";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Scene } from "three";
+import { stopComparison } from "./check-stop.js";
 import { bakeLane } from "./athlete.js";
 import { run } from "./run.js";
 import { settled } from "./disc.js";
@@ -35,52 +36,61 @@ test("the player view preserves every recorded-clock lane position and arm pose"
   }
 });
 
-test("running elbows leave the lane, footwork, other bones and release intact", () => {
-  const actors = new Map();
-  const states = [];
-  const original = bakeLane(
-    new Scene(),
-    new Map(),
-    passage(play)[0],
-    play,
-    settled,
-    undefined,
-    () => 0,
-  );
-  const live = bakeLane(
-    new Scene(),
-    actors,
-    passage(play)[0],
-    play,
-    settled,
-    (t, p) => {
-      states.push(p.state);
-    },
-  );
-  assert.equal(live.length, original.length);
-  const changed = new Set();
-  let tick = 0;
-  for (const [i, { people, ...disc }] of live.entries()) {
-    const { people: before, ...expected } = original[i];
-    assert.deepEqual(disc, expected);
-    for (const [id, { rotations, ...body }] of people) {
-      const state = states[tick++];
-      const { rotations: prior, ...base } = before.get(id);
-      assert.deepEqual(body, base);
-      const { rig } = actors.get(id);
-      rotations.forEach((value, k) => {
-        if (value === prior[k]) return;
-        assert.ok(Number.isFinite(value));
-        assert.notEqual(id, play.pass.id);
-        assert.ok(["jog", "run", "sprint"].includes(state));
-        const bone = rig.skeleton.bones[Math.floor(k / 4)];
-        assert.ok([rig.bones.foreArm_L, rig.bones.foreArm_R].includes(bone));
-        if (id === 9) changed.add(bone.name);
-      });
+for (const layer of ["stride", "stops"])
+  test(layer + " preserves paths, feet, other bones and release", () => {
+    const actors = new Map();
+    const states = [];
+    const original = bakeLane(
+      new Scene(),
+      new Map(),
+      passage(play)[0],
+      play,
+      settled,
+      undefined,
+      layer === "stride" ? { weight: () => 0 } : { stops: false },
+    );
+    const live = bakeLane(
+      new Scene(),
+      actors,
+      passage(play)[0],
+      play,
+      settled,
+      (t, p) => {
+        states.push(p.state);
+      },
+    );
+    assert.equal(live.length, original.length);
+    const changed = new Set();
+    let tick = 0;
+    for (const [i, { people, ...disc }] of live.entries()) {
+      const { people: before, ...expected } = original[i];
+      assert.deepEqual(disc, expected);
+      for (const [id, { rotations, ...body }] of people) {
+        const state = states[tick++];
+        const { rotations: prior, ...base } = before.get(id);
+        assert.deepEqual(body, base);
+        const { rig } = actors.get(id);
+        rotations.forEach((value, k) => {
+          if (value === prior[k]) return;
+          assert.ok(Number.isFinite(value));
+          assert.notEqual(id, play.pass.id);
+
+          const bone = rig.skeleton.bones[Math.floor(k / 4)];
+          if (layer === "stops") {
+            assert.equal(state, "idle");
+            assert.match(bone.name, /^(clavicle|upperArm|foreArm|hand)_[RL]$/);
+            if (id === 11) changed.add(bone.name);
+            return;
+          }
+          assert.ok(["jog", "run", "sprint"].includes(state));
+          assert.ok([rig.bones.foreArm_L, rig.bones.foreArm_R].includes(bone));
+          if (id === 9) changed.add(bone.name);
+        });
+      }
     }
-  }
-  assert.equal(changed.size, 2);
-});
+    if (layer === "stride") assert.equal(changed.size, 2);
+    else assert.ok(changed.has("foreArm_R"));
+  });
 
 test("lane elbow distribution improves against five non-source clips", () => {
   const data = csvParse(readFileSync("reports/arms.csv", "utf8"), autoType);
@@ -98,5 +108,14 @@ test("lane elbow distribution improves against five non-source clips", () => {
     }
     assert.ok(error("lane cutters") < error("original"));
     assert.ok(error("lane cutters") < error("direct"));
+  }
+});
+
+test("O11's right hand settles in both plays without shifting the jump to startup", () => {
+  const comparisons = stopComparison();
+  for (const players of [2, 14]) {
+    const [before, after] = comparisons.filter((r) => r.players === players);
+    assert.equal(after.startMetres, before.startMetres);
+    assert.ok(after.handMetres < before.handMetres);
   }
 });

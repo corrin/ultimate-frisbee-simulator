@@ -11,51 +11,62 @@ const pair = {
   players: start.players.filter((p) => [play.pass.id, 11].includes(p.id)),
 };
 const stop = { ...play, moves: play.moves.filter((m) => m[1] === 11) };
-const results = [];
-for (const [initial, scenario] of [
-  [pair, stop],
-  [start, play],
-]) {
-  for (const [renderer, weight] of [
-    ["upstream", () => 0],
-    ["live", undefined],
+export function stopComparison() {
+  const results = [];
+  for (const [initial, scenario] of [
+    [pair, stop],
+    [start, play],
   ]) {
-    const samples = [];
-    let previous;
-    bakeLane(
-      new Scene(),
-      new Map(),
-      initial,
-      scenario,
-      settled,
-      (t, p, rig) => {
-        if (p.id !== 11 || t >= scenario.pass.at) return;
-        const hand = rig.bones.hand_R.getWorldPosition(new Vector3());
-        const speed = p.vel.length();
-        if (previous?.state === "idle" && p.state === "idle") {
-          samples.push({
-            tick: Math.round(t * 60),
-            fromMps: previous.speed,
-            toMps: speed,
-            handMetres: hand.distanceTo(previous.hand),
-            rootMetres: rig.root.position.distanceTo(previous.root),
-          });
-        }
-        previous = {
-          hand,
-          speed,
-          root: rig.root.position.clone(),
-          state: p.state,
-        };
-      },
-      weight,
-    );
-    if (!samples.length) throw Error("Missing O11 idle transition");
-    results.push({
-      players: initial.players.length,
-      renderer,
-      ...greatest(samples, (s) => s.handMetres),
-    });
+    for (const [renderer, options] of [
+      ["stride", { stops: false }],
+      ["live", undefined],
+    ]) {
+      const samples = [];
+      let previous;
+      bakeLane(
+        new Scene(),
+        new Map(),
+        initial,
+        scenario,
+        settled,
+        (t, p, rig) => {
+          if (p.id !== 11) return;
+          const hand = rig.bones.hand_R.getWorldPosition(new Vector3());
+          const speed = p.vel.length();
+          if (previous) {
+            samples.push({
+              tick: Math.round(t * 60),
+              state: p.state,
+              fromMps: previous.speed,
+              toMps: speed,
+              handMetres: hand.distanceTo(previous.hand),
+              rootMetres: rig.root.position.distanceTo(previous.root),
+            });
+          }
+          previous = {
+            hand,
+            speed,
+            root: rig.root.position.clone(),
+            state: p.state,
+          };
+        },
+        options,
+      );
+      const arrival = samples.findIndex(
+        (s, i) => s.state === "idle" && i > 0 && samples[i - 1].state === "jog",
+      );
+      if (arrival < 0) throw Error("Missing O11 idle transition");
+      const peak = (rows) => greatest(rows, (s) => s.handMetres);
+      const startPeak = peak(samples.slice(0, arrival));
+      const stopPeak = peak(samples.slice(arrival));
+      results.push({
+        players: initial.players.length,
+        renderer,
+        startMetres: startPeak.handMetres,
+        ...stopPeak,
+      });
+    }
   }
+  return results;
 }
-console.table(results);
+if (import.meta.main) console.table(stopComparison());
