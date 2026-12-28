@@ -114,3 +114,17 @@ Run `node play/check-stop.js`. Compare the maximum right hand travel per tick fr
 Use the whole arm for display. Shoulders alone leave the elbow snap visible in the joint measurements. Applying the blend on acceleration too moved a jump to the first jogging frame (player 13's right hand went from 65 to 263 mm). Keep startup unchanged. O11's peak before the stop remains 111 mm in both plays. The full lane test compares all 109 frames including the disc and thrower. Only idle arm rotations change relative to the stride baseline.
 
 The five-clip elbow comparison is unchanged at speeds of 1 m/s and above. Below 1 m/s, mean percentile error worsens from 25.0 to 26.6 degrees. The clips do not identify the same stopping action. The smaller jump is a continuity improvement only. Startup, rapid restarts, physical reach and contact remain unverified.
+
+## First stride
+
+Keep the stop-only renderer. The [startup experiment](https://github.com/corrin/ultimate-frisbee-simulator/tree/96d8577a22d51eddc4f3b5b527fc57f28e6c00fc) continues Organic's shoulder transition through the first jogging frame while leaving the elbow on the stride clock. It makes the hands move more smoothly but reduces upper arm lift at low speeds.
+
+| Measure | Stop only | Shoulder carry |
+|---|---:|---:|
+| Median peak travel per tick | 249.6 mm | 157.4 mm |
+| Largest peak | 329.2 mm | 299.5 mm |
+| Median upper arm lift at 1 to under 2 m/s | 16.0 degrees | 11.1 degrees |
+| Mean absolute lift discrepancy in that band | 12.1 degrees | 17.0 degrees |
+| Mean absolute lift discrepancy at 2 to under 3 m/s | 6.9 degrees | 8.3 degrees |
+
+Run `npm run arms` for the current results. For the trial use `node play/check-stop.js` at the linked commit and compare its [arm measurements](https://github.com/corrin/ultimate-frisbee-simulator/blob/96d8577a22d51eddc4f3b5b527fc57f28e6c00fc/reports/arms.csv). Take each of 26 off-disc hands' largest world-space movement between consecutive 60 Hz frames through 0.5 seconds. The lift comparison uses all six offensive cutters over the full play, averaging absolute differences from each of the five non-source clip medians. The reference clips cover many actions, so this screen cannot validate a specific start. Require a candidate to preserve the observed arm swing as well as reducing discontinuities.
