@@ -1,0 +1,48 @@
+# Passing lane experiment
+
+The default pairs upstream arrival braking with passive defender eligibility. The movement selector includes two O9 sprint starts at 12.5 s, a team lead-in at 12 s and comparisons starting at 13 s. The isolated O9 test mixes start times. Use the shared start to inspect a single recorded lineup. [Iteration results and limitations](../reports/lane.md).
+
+Q2 sequence 10, frames 130–148. The first holder change identifies O2 at 14.8 s.
+Before scoring, use a 0.5 m discrepancy in player location or nearest defender
+gap as a warning because it consumes much of the 0.82 m standing reach.
+One sample (0.1 s) is the timing warning threshold. These are diagnostic
+flags only. Tracking uncertainty is unknown. Even a clean comparison cannot
+validate a strategy. Freeze the 14 movement orders plus one release in
+[the example](../examples/lane.json). A variation adds one D1 order.
+
+## Run or rebuild
+
+Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24 from the repository root, clone the dependency if absent and use a clean checkout at the revision below.
+
+```sh
+git clone https://github.com/gsiener/disc.git upstream/disc
+git -C upstream/disc checkout f514a47a996b1b49c5244d908ab157a2890c1673
+npm ci
+npm test
+node play/judge.js
+npm run build
+```
+
+## What can change independently
+
+| Part | Contract |
+| --- | --- |
+| [Source](recording.js) | Papa Parse reads tracking. Return 10 Hz frames with player positions in metres and holder identity. Only the starting frame goes to the simulator. |
+| [Decisions](../examples/lane.json) | One move per change of intent. Elapsed seconds, ID, target x, target y, gait. Pass fields specify release time, holder, heading target, power, spin and throw family. The scenario names no winner. |
+| [Runner](run.js) | Pass a third argument like `{...components, lineup: replacement}`. One fresh instance per run. Keep the clock at 120 Hz and samples at 10 Hz. The scripted scheduler has no sensory or reactive policy. |
+| [Motion](disc.js) | `lineup(start)` returns advance, release and read. Keep body feedback in the upstream motor. Map the field x,y to Three.js x,z with vertical y. |
+| [Flight](disc.js) | `release(thrower,pass)` returns advance and read. The disc starts at hip height with the upstream throw preset, no wind and no trajectory correction. |
+| [Interaction](disc.js) | `firstReach` returns an event or undefined. Finish disc evaluation at ground or first standing reach. Players continue to the end of the comparison window. |
+| [Scoring](score.js) | Compare reference and output only after both exist. Keep the same IDs and clock. |
+| [View](view.js) | D3 renders simulation and reference. Export includes both scenarios, frames, event times, upstream revision, default motor seed and baseline diagnostics. |
+
+## Evidence and limits
+
+The [upstream engine](https://github.com/gsiener/disc/tree/f514a47a996b1b49c5244d908ab157a2890c1673/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
+
+| O2 order | Inferred D1 | D1 switches at 13.5 s |
+| --- | --- | --- |
+| Run, original | Ground 15.96 s | D1 reach 14.57 s |
+| Jog, explored after the miss | O2 reach 14.76 s | D1 reach 14.58 s |
+
+D1 and O2 each exceed 0.5 m position error at 13.3 s in the original. At 14.8 s the nearest defender gap is 3.74 m simulated versus 2.75 m recorded. The recording locates the holder change, without an independent flight trace. The jog is a sensitivity check on this clip. Neither case establishes what a defender could perceive or whether the disc would be caught. Keep these fixtures when comparing replacement engines. Recheck the failed cases and keep the reserved clips separate.

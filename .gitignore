@@ -8,3 +8,4 @@ __pycache__/
 .ruff_cache/
 /MUJOCO_LOG.TXT
 /upstream/
+/node_modules/
