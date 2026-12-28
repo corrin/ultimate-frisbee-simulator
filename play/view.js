@@ -12,11 +12,20 @@ import { bodycam } from "./bodycam.js";
 import bendOrders from "../examples/bend-orders.json" with { type: "json" };
 import { route, bend } from "./bends.js";
 
-import { capturePass, catchSeeds, contest } from "./contest.js";
+import {
+  possessionReview,
+  capturePass,
+  catchSeeds,
+  contest,
+} from "./contest.js";
 const reference = REFERENCE;
 function trial(plan) {
   const trace = capturePass(initial, plan, engine);
-  return { ...contest(trace, catchSeeds(1)[0]), contact: trace.contact };
+  return {
+    ...contest(trace, catchSeeds(1)[0]),
+    contact: trace.contact,
+    firstShift: trace.firstShift,
+  };
 }
 function possessionAt(result, at, i) {
   const label = (id) =>
@@ -33,12 +42,15 @@ function possessionAt(result, at, i) {
         : at < r.t
           ? "in flight"
           : r.outcome + " at " + clock(r.t) + " / holder " + label(r.holder);
-  const warning = result.orderCheck.unstable
-    ? " / order sensitive"
-    : r.contact?.t <= Math.min(at, r.t ?? at)
-      ? " / review contact"
-      : "";
-  return "Recorded tag " + tag + " | Simulated " + status + warning;
+  const reason = result.orderCheck.unstable
+    ? "order sensitive"
+    : possessionReview(r, r, at);
+  return (
+    "Recorded tag " +
+    tag +
+    " | Simulated " +
+    (reason ? "unresolved / " + reason : status)
+  );
 }
 const $ = (id) => document.getElementById(id);
 let base, grade, scenario, initial, engine;
@@ -567,7 +579,8 @@ function showContest(result) {
         r.reach,
         r.matched + " / " + r.trials,
         r.contactFlags,
-        r.unresolved,
+        r.pendingReview,
+        r.undisputedMatches,
       ])
       .join("td")
       .text((d) => d);

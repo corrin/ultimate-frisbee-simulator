@@ -22,7 +22,7 @@ export function runApproach(runner, routes, incoming, leadFrames = 5) {
   if (!Number.isInteger(ticks) || ticks < 1)
     throw Error("Motor clock must divide a recording interval");
   const frames = [];
-  let contact;
+  let contact, previous;
   const shifted = [];
   for (let i = incoming ? -ticks * leadFrames : 0; i <= 18 * ticks; i++) {
     const players = runner.read();
@@ -31,8 +31,9 @@ export function runApproach(runner, routes, incoming, leadFrames = 5) {
     for (const p of runner.takePlants())
       if (p.shift > 0) shifted.push({ ...p, t });
     contact ??=
-      reviewContact(players, t) ??
+      reviewContact(players, t, previous) ??
       (hits.length ? { ids: [hits[0].a, hits[0].b], t } : undefined);
+    previous = players;
     if (i < 0) {
       runner.advance(incoming, dt);
       continue;

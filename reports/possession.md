@@ -2,6 +2,10 @@
 
 Open [Play](../Play.html), select Inferred and scrub 13.00 to 14.80 s. Recorded tags and the synthetic holder share the playback clock. Switch to Cover to see a contested attempt. Export includes the seeded resolution separately from first reach. The animation tracks the approach through first reach. Subsequent movement is open loop.
 
+**Contact review.** The lane checks every player pair along the straight segments between consecutive motor samples using Three.js Line3. This covers grounded body discs only. The flag time is the end of the interval. It cannot resolve fouls or prevent a collision. Existing contact counts reproduced across all 19 cues for the champion, heading and [pace](cut-pace.md) inputs.
+
+The replay withholds a disputed holder. In the table, pendingReview includes contact or a shifted support foot through the ruling in either roster order, calls, missing rulings and order sensitivity. The undisputedMatches column filters these from raw O2 matches. At the +0.5 s switch the champion has two raw O2 matches and the heading challenger one. Both have zero after review. The opening retains 248 for each. All rows still fail the movement check.
+
 **Observed.** Clip 10 starts with O7 and identifies O2 at 14.80 s, nearest opponent 2.746 m away. The tags cannot establish the order of intervening touches. Flight between holders is unverified.
 
 **Synthetic.** Run `npm run possession` with the [lane commands](../examples/lane.json) and pinned disc checkout from [the builder](../play/build.js). The inferred intent at +1.2 s uses the simulated pivot. Only the initial frame enters execution. GameSystem tries catches through landing, independently of the geometric first-reach marker. The [paired results](possession.csv) use relative seconds, metres, 256 shared catch seeds and reversed registration. Outcome, holder and resolutionTime show the first seed (394065380). Matched counts O2 possession by +1.8 s without a call. Contact gives the first review time through resolution for any draw. Changed counts order-dependent resolutions. Review includes path failures.

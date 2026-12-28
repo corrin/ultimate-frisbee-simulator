@@ -4,7 +4,7 @@
 
 **Strategy verdict withheld.** [Replay the recovery](Play.html#recovery) and [compare possession](reports/possession.md). The [held-out test](reports/teams.md) failed on all 70 Ultimate tracks and all 21 football cuts. The [physical stress test](reports/ground.md) rejected every D5 trial. [M03](M03.md) remains open. Completed rows count delivered tests, including negative findings.
 
-**Whole-play checks** | [Cut pace comparison](reports/cut-pace.md) retained the champion.
+**Whole-play checks** | [Cut pace comparison](reports/cut-pace.md) retained the champion. [Contact review](reports/possession.md) excludes disputed catches.
 
 ## Validation campaign
 
