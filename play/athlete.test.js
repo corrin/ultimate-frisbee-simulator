@@ -128,6 +128,14 @@ test("O7 launches from the visible disc in hand with the same 14 player paths", 
   assert.equal(i, play.pass.at * 60);
   assert.ok(frames[i].pos.distanceTo(frames[i - 1].pos) < 0.001);
   const lane = run(start, play, gripRelease);
+  for (const [j, { disc }] of lane.frames.slice(0, 12).entries()) {
+    assert.deepEqual(frames[j * 6].pos.toArray(), [
+      disc.x,
+      disc.height,
+      disc.y,
+    ]);
+    assert.deepEqual(frames[j * 6].normal.toArray(), disc.normal);
+  }
   const origin = lane.frames.find((f) => f.t === lane.releaseTime).disc;
   assert.deepEqual(frames[i].pos.toArray(), [
     origin.x,

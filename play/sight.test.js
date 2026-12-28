@@ -1,3 +1,4 @@
+import { withGrip } from "./hands.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reactive, cutterSight } from "./sight.js";
@@ -97,4 +98,29 @@ test("a cut behind a teammate cannot change D1's actions", () => {
   assert.ok(
     trials[0].every((row) => row.visual.jerseyX === null && !row.order),
   );
+});
+
+test("O2 can see the held grip without access to O7's future release time", () => {
+  const viewer = withGrip(reactive("round"));
+  const now = run(start, play, viewer);
+  const late = run(start, { ...play, pass: { ...play.pass, at: 1.6 } }, viewer);
+  assert.deepEqual(
+    now.log.filter((r) => r.delivered < play.pass.at),
+    late.log.filter((r) => r.delivered < play.pass.at),
+  );
+  assert.equal(now.log[0].captured, 0);
+  assert.equal(now.log[0].delivered, 0.2);
+  assert.ok(now.log[0].order);
+  assert.deepEqual(Object.keys(now.log[0].visual).sort(), ["disc", "jersey"]);
+  const blocked = structuredClone(start);
+  Object.assign(
+    blocked.players.find((p) => p.id === 3),
+    { x: 48.23, y: 23.4 },
+  );
+  for (const shape of ["round", "box"]) {
+    const trace = run(blocked, plan, withGrip(reactive(shape)));
+    assert.equal(trace.log[0].visual.disc, false);
+    assert.equal(trace.log[0].order, undefined);
+    assert.ok(trace.log.find((r) => r.order).delivered > 0.2);
+  }
 });

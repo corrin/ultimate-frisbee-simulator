@@ -18,6 +18,16 @@ Pending includes the union of changed outcomes or holders across retry rates in 
 
 **Control remains unmeasured.** The [control check](grip-control.csv) agrees across 120 and 240 Hz and both registration orders on the opening. The disc stays within O2's reach for 50 ms but falls short of 150 ms. The longer interval yields a brief touch. A geometric reach cannot tell us when the hands secure the disc.
 
+## Sight and recovery from the grip
+
+**Keep the scripted champion.** The overhead view, bodycam disc and vision checks use the simulator's held disc point from Animator.discAnchor. The camera for policy observations still assumes a fixed look along +x. It does not reproduce measured gaze. O2 receives only two visibility flags after the assumed 0.2 s delay. A visible disc can still be held.
+
+[Run the visibility checks](grip-sight.csv) with `npm run sight`. At 120 and 240 Hz the round body screens let O2 see the disc at the start and respond at +0.2 s. The box screens delay each event by 0.1 s. Moving O3 into the throwing lane does not hide the initial grip. Placing O3 halfway between the starting centres of O2 and O7 hides it under both shapes. The response moves to +0.3 s with round screens and +0.5 s with boxes. These are synthetic controls. The [delayed-throw test](../play/sight.test.js) checks that changing a future release cannot change earlier observations.
+
+[Run the recovery comparison](grip-recovery.csv) with `npm run recovery`. With round screens O2's immediate response increases the opening match count from 239 to 240 of 256, but worsens O2's path p95 from 0.951 to 2.390 m and the gap from 2.769 to 4.971 m against 2.746 m recorded. Both registration orders agree. A count under pending means the ruling needs review for a call, contact, shifted support, missing resolution or retry sensitivity. Matched is raw.
+
+D1 responds to O2's jersey reversal only in the synthetic turn. Both roster orders give capture at +0.8 s, delivery at +1.0 s and the subsequent plant at +1.333 s. The disc crosses x = 47 m at +1.700 s. D1 arrives at +2.275 s. Both scripts already miss the pass and all turn trials require review. D1's policy observes the jersey, so the result cannot establish whether D1 saw the release.
+
 ## Archived body-centre comparisons
 
 **Release warning.** Body-centre possession results are invalid for strategy. See the [hand release comparison](flight.md#hand-release).
@@ -67,7 +77,7 @@ The first sampled path failures at 13.10 s are O4, D6, D13 and O14. Their errors
 
 ## M12, M25 and M29 | Seeing the throw
 
-Run `node --test play/sight.test.js` and `npm run sight`. [Whole-play comparison](sight.csv) uses the same seeds and clip as M24. Times are relative seconds. The script champion has no reactive adjustment. The challenger gives O2 a private plan to cut upfield once on seeing the disc. Three.js 0.186.1 casts rays from assumed eye height (upstream stature less 12 cm) along a fixed look back toward +x with a 120 degree square view. Two jersey edges and the disc centre are sampled at 10 Hz. Only visible cue booleans reach the decision after two samples (0.2 s, assumed). No release event enters it. The held disc at hip centre is inside the thrower's body proxy, so this fixture cannot model a visible held disc or a pump fake.
+Archived [whole-play comparison](sight.csv) uses the same seeds and clip as M24. Times are relative seconds. The script champion has no reactive adjustment. The challenger gives O2 a private plan to cut upfield once on seeing the disc. Three.js 0.186.1 casts rays from assumed eye height (upstream stature less 12 cm) along a fixed look back toward +x with a 120 degree square view. Two jersey edges and the disc centre are sampled at 10 Hz. Only visible cue booleans reach the decision after two samples (0.2 s, assumed). No release event enters it. The held disc at hip centre is inside the thrower's body proxy, so this fixture cannot model a visible held disc or a pump fake.
 
 **Synthetic controls.** In the recorded setup the first visible disc sample at +1.3 s prompts a cut at +1.5 s. Champion and challenger both reproduce O2 possession in 248/256 draws. The first completion moves from +1.742 s to +1.717 s. No promotion on one inferred throw.
 
@@ -77,7 +87,7 @@ In the screen fixture move O3 to (49.5, 25.25) m and leave him stationary. At +1
 
 ## M26 | Reactive recovery and repeated verdict
 
-Run `npm run recovery` and `node --test play/sight.test.js`. [Results in seconds and metres](recovery.csv) compare the scheduled champion with a visual challenger in both registration orders. The opening and turn let D1 respond to a reversal of O2's visible jersey across his own fixed view. This assumes jersey recognition and can mistake relative movement for a cut. D1 receives only the projected horizontal coordinate or absence, two samples late. The motor waits for the next upstream footstep. Opposite cuts behind a screen produce identical observations and no response. O2 retains a separate visual queue and private cut plan.
+Archived [results in seconds and metres](recovery.csv) compare the scheduled champion with a visual challenger in both registration orders. The opening and turn let D1 respond to a reversal of O2's visible jersey across his own fixed view. This assumes jersey recognition and can mistake relative movement for a cut. D1 receives only the projected horizontal coordinate or absence, two samples late. The motor waits for the next upstream footstep. Opposite cuts behind a screen produce identical observations and no response. O2 retains a separate visual queue and private cut plan.
 
 **Synthetic turn.** Add [0.6, 2, 47, 18, "sprint"] to the lane. Capture +0.8, delivery +1.0, first subsequent plant +1.333. At the first sample where the disc passes x = 47 m (+1.758), D1 is at x = 44.70 m versus 43.97 m for the champion. He reaches the plane at +2.275. Both miss all 256 transfers. Reversing registration preserves the result. A miss without the recovery gives no evidence of defensive success.
 

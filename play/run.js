@@ -86,11 +86,12 @@ export function run(
         team.release(pass.id);
       }
     }
-    const disc = flight?.read() ?? {
-      x: pivot.x,
-      y: pivot.y,
-      height: pivot.height,
-    };
+    const disc = flight?.read() ??
+      team.heldDisc?.() ?? {
+        x: pivot.x,
+        y: pivot.y,
+        height: pivot.height,
+      };
     if (feedback && !event && step >= 0 && step % Math.round(0.1 / dt) === 0) {
       const order = feedback.sample(t, players, disc);
       if (order) orders.set(order.id, order);
