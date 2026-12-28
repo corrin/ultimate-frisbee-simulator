@@ -698,6 +698,7 @@ function compareReceivers() {
     targetZ,
     pair,
     extended,
+    flaggedIds,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
 
@@ -708,14 +709,17 @@ function compareReceivers() {
     " m/s. This sample remains in the comparison. Its distance and timing need independent confirmation.";
   const mode = $("receiverMode"),
     direction = $("receiverBend");
-  mode.options[1].disabled = mode.options[2].disabled = !pair;
+  const full = mode.value === "roster" && !!pair;
+  for (const option of Array.from(mode.options).slice(1))
+    option.disabled = !pair;
   if (!pair) mode.value = "solo";
   const paired = mode.value !== "solo";
   const motion = $("receiverStart"),
     brake = $("receiverBrake");
   brake.hidden = !paired;
-  motion.options[1].disabled = !lead;
-  motion.options[2].disabled = !paired || !extended;
+  $("receiverExtra").hidden = !full;
+  motion.options[1].disabled = full || !lead;
+  motion.options[2].disabled = full || !paired || !extended;
   if (motion.selectedOptions[0].disabled) motion.value = "rest";
   const start = motion.value === "rest" ? null : lead;
   if (!lead) {
@@ -754,8 +758,33 @@ function compareReceivers() {
   const tracks = [{ samples: recorded, color: "#fff" }];
   let replay;
   if (paired) {
+    const label = (id) =>
+      (pair.find((r) => r.order.id === id).samples[0].team ? "D" : "O") + id;
+    let actors = motion.value === "long" ? extended : pair.slice(0, 2);
+    if (full) {
+      const extra = $("receiverExtra");
+      if (extra.dataset.key !== $("receiverCase").value) {
+        extra.dataset.key = $("receiverCase").value;
+        extra.replaceChildren(new Option("All 14", "all"));
+        for (const {
+          order: { id },
+        } of pair.slice(2)) {
+          extra.add(new Option("Pair + " + label(id), String(id)));
+          extra.add(new Option("All except " + label(id), String(-id)));
+        }
+      }
+      const pick = Number(extra.value);
+      actors = pair.filter(
+        (r, i) =>
+          i < 2 ||
+          extra.value === "all" ||
+          (pick > 0 ? r.order.id === pick : r.order.id !== -pick),
+      );
+      $("receiverPair").textContent +=
+        " Players start from rest. The thrower stays anchored when present. The order in which bodies enter the engine can affect close encounters. Treat the gap as diagnostic. Dashed paths show the recorded pair. Numbers identify simulated players.";
+    }
     replay = playMatchup(
-      motion.value === "long" ? extended : pair,
+      actors,
       variant,
       Boolean(start),
       mode.value === "sprint",
@@ -825,19 +854,62 @@ function compareReceivers() {
         replay.p95.toFixed(2) +
         " m",
     );
+    if (full) {
+      const solo = playMatchup(
+        pair.slice(0, 2),
+        variant,
+        false,
+        false,
+        brake.value,
+      );
+      row(
+        "#fff",
+        "Pair alone · gap " +
+          solo.simulated.gap.toFixed(2) +
+          " m · cutter entry " +
+          entry(solo.simulated.cutter),
+      );
+      const flagged = flaggedIds.filter((id) =>
+        actors.some((r) => r.order.id === id),
+      );
+      if (flagged.length)
+        row("#ffd68d", "Tracking review · " + flagged.map(label).join(", "));
+    }
+    const first = replay.shifted[0];
     if (contact || shifts)
       row(
         "#ffd68d",
         "Review · " +
-          (contact ? "contact at " + contact.t.toFixed(3) + " s · " : "") +
+          (contact
+            ? "contact " +
+              contact.ids.map(label).join("/") +
+              " at " +
+              contact.t.toFixed(3) +
+              " s · "
+            : "") +
           "foot shifts " +
-          shifts,
+          shifts +
+          (first
+            ? " · first " +
+              label(first.id) +
+              " at " +
+              first.t.toFixed(3) +
+              " s (" +
+              (first.shift * 100).toFixed(1) +
+              " cm)"
+            : ""),
       );
     tracks.push(
       { samples: paths[1], color: "#ffac86" },
       { samples: paths[0], color: "#78edd5" },
       { samples: d.samples, color: "#ddd" },
     );
+    if (full)
+      for (const samples of paths.slice(2))
+        tracks.push({
+          samples,
+          color: samples[0].team ? "#ffac86" : "#78edd5",
+        });
   } else
     for (const [name, stop, color] of [
       ["Arrival braking", undefined, "#ffac86"],
@@ -869,8 +941,20 @@ function compareReceivers() {
   chart.selectAll("*").remove();
   chart.attr(
     "viewBox",
-    [x - 0.6, y - 0.6, right - x + 1.2, bottom - y + 1.2].join(" "),
+    (full
+      ? [x - 2, y - 2, right - x + 4, bottom - y + 4]
+      : [x - 0.6, y - 0.6, right - x + 1.2, bottom - y + 1.2]
+    ).join(" "),
   );
+  if (full)
+    for (const track of tracks.slice(4))
+      chart
+        .append("path")
+        .attr("d", path(track.samples))
+        .attr("fill", "none")
+        .attr("stroke", track.color)
+        .attr("stroke-opacity", 0.45)
+        .attr("stroke-width", 0.09);
   for (const i of paired ? [1, 2, 0, 3] : [1, 2, 0]) {
     chart
       .append("path")
@@ -891,12 +975,21 @@ function compareReceivers() {
     .selectAll("circle")
     .data(tracks)
     .join("circle")
-    .attr("r", 0.11)
+    .attr("r", full ? 0.32 : 0.11)
     .attr("fill", (d) => d.color)
     .attr("stroke", "#10242b")
     .attr("stroke-width", 0.02);
+  const numbers = chart
+    .selectAll("text")
+    .data(full ? replay.tracks : [])
+    .join("text")
+    .attr("font-size", 1)
+    .attr("text-anchor", "middle")
+    .attr("fill", (d) => (d[0].team ? "#ffac86" : "#78edd5"))
+    .text((d) => d[0].id);
   function scrub() {
     const i = +$("receiverTime").value;
+    numbers.attr("x", (d) => d[i].x).attr("y", (d) => d[i].y - 0.55);
     dots.attr("cx", (d) => d.samples[i].x).attr("cy", (d) => d.samples[i].y);
     $("receiverClock").textContent =
       ((frame - 18 + i) / 10).toFixed(1) +
@@ -926,7 +1019,8 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
-$("receiverBrake").onchange =
+$("receiverExtra").onchange =
+  $("receiverBrake").onchange =
   $("receiverMode").onchange =
   $("receiverBend").onchange =
   $("receiverCase").onchange =

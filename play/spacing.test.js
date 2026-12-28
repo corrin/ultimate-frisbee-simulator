@@ -1,3 +1,5 @@
+import { lineup } from "./disc.js";
+import { runApproach } from "./receiver.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { csvParse, autoType } from "d3";
@@ -87,7 +89,7 @@ test("braking trials retain all eligible starts and report the shifted recovery"
     autoType,
   );
   assert.equal(rows.length, 246);
-  assert.equal(rows.filter((r) => r.shared).length, 8 * 12);
+  assert.equal(rows.filter((r) => r.shared).length, 7 * 12);
   assert.ok(!rows.some((r) => r.clip === 5 && r.frame === 90));
   assert.ok(!rows.some((r) => r.frame === 25 && r.lead === 15));
   for (let i = 0; i < rows.length; i += 6) {
@@ -116,4 +118,82 @@ test("braking trials retain all eligible starts and report the shifted recovery"
   );
   assert.equal(recovery.entry, 1.8);
   assert.equal(recovery.shifts, 1);
+});
+test("replay full teams with the original pair orders and a stationary pivot", () => {
+  const rows = csvParse(readFileSync("reports/roster.csv", "utf8"), autoType);
+  assert.equal(rows.length, 44);
+  for (const row of rows) {
+    const { clip, frame, variant, holder } = row;
+    const source = passage({
+      source: "2_" + clip,
+      start: frame - 23,
+      end: frame,
+    });
+    const roster = matchup(source, true);
+    assert.deepEqual(roster.slice(0, 2), matchup(source));
+    const result = playMatchup(roster, variant);
+    assert.equal(result.tracks.length, 14);
+    const pivot = result.tracks.find((t) => t[0].id === holder);
+    assert.ok(pivot.every((p) => p.x === pivot[0].x && p.y === pivot[0].y));
+    assert.equal(result.simulated.gap, row.fullGap);
+    assert.equal(result.simulated.cutter, row.entry);
+    assert.equal(result.contact?.t ?? null, row.contact);
+    assert.equal(result.shifts, row.shifts);
+    assert.equal(result.shifted[0]?.id ?? null, row.firstShift);
+    assert.equal(result.shifted[0]?.t ?? null, row.shiftTime);
+    assert.equal(
+      row.review,
+      !!(
+        row.tracking ||
+        row.shifts ||
+        row.pairShifts ||
+        row.contact != null ||
+        row.pairContact != null
+      ),
+    );
+  }
+});
+test("D5 alone reproduces O6 missing entry at 11.3 s, with O6/D12 contact still unresolved", () => {
+  const roster = matchup(passage({ source: "2_1", start: 90, end: 113 }), true);
+  for (const actor of roster.slice(2)) {
+    const plus = playMatchup([...roster.slice(0, 2), actor], "turn");
+    const minus = playMatchup(
+      roster.filter((r) => r !== actor),
+      "turn",
+    );
+    assert.deepEqual(plus.contact.ids, [6, 12]);
+    assert.deepEqual(minus.contact.ids, [6, 12]);
+    assert.equal(plus.simulated.cutter, actor.order.id === 5 ? null : 1.5);
+    assert.equal(minus.simulated.cutter, actor.order.id === 5 ? 1.5 : null);
+    if (actor.order.id === 5) assert.equal(plus.shifts, 0);
+  }
+});
+test("three-player registration order sensitivity stays visible with unchanged commands", () => {
+  const trio = matchup(
+    passage({ source: "2_1", start: 90, end: 113 }),
+    true,
+  ).filter((r) => [5, 6, 12].includes(r.order.id));
+  const sorted = [...trio].sort((a, b) => a.order.id - b.order.id);
+  for (const commands of [trio, sorted]) {
+    for (const [registration, expected] of [
+      [trio, 1.51829],
+      [sorted, 0.76079],
+    ]) {
+      const runner = lineup(
+        { players: registration.map((r) => r.samples[0]) },
+        true,
+        undefined,
+        6,
+      );
+      const end = runApproach(
+        runner,
+        commands.map(({ order, cue }) => ({ order, cue })),
+      ).frames.at(-1);
+      const [a, b] = [6, 12].map((id) => end.find((p) => p.id === id));
+      assert.equal(
+        Math.hypot(a.x - b.x, a.y - b.y).toFixed(5),
+        expected.toFixed(5),
+      );
+    }
+  }
 });

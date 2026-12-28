@@ -48,7 +48,9 @@
 - [x] [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
 - [x] [Test three braking requests](reports/pairs.md#braking). Sprint with arrival braking recovers clip 3 O5 but loses two other entries.
 - [x] [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius with an invalid plant. Exclude lead-ins that overlap possession.
-- [ ] Test how often the other 12 players change the pair's spacing or introduce contact on the same recorded approaches.
+- [x] [Compare 44 team approaches](reports/pairs.md#team-spacing). Only one direct run and no turn runs clear the review checks.
+- [x] [Isolate D5 in the O6 miss](play/spacing.test.js). Registration order changes the three-player gap by 0.76 m with identical commands.
+- [ ] Compare another upstream contact implementation on O6, D12 and D5. Require stable outcomes under reordering before scoring defensive choices.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign
