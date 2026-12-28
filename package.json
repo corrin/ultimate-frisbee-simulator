@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node play/build.js",
+    "contact-order": "node play/check-order.js",
     "contests": "node play/check-contest.js && node play/check-pair.js",
     "receivers": "node play/check-settle.js && node play/receptions.js && node play/check-spacing.js && node play/check-entry.js && node play/check-roster.js",
     "test": "node --test play/*.test.js"

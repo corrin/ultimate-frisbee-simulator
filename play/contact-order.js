@@ -1,0 +1,78 @@
+import { lineup } from "./disc.js";
+import { labContest } from "./lab-contest.js";
+import { runApproach } from "./receiver.js";
+import { matchup, spacing } from "./spacing.js";
+import { quantile, max } from "d3";
+
+export function compareContact(source, third) {
+  const roster = matchup(source, true);
+  const routes = [
+    ...roster.slice(0, 2),
+    roster.find((r) => r.order.id === third),
+  ];
+  const [id, defense] = roster.slice(0, 2).map((r) => r.order.id);
+  if (
+    !routes[2] ||
+    routes[2].order.mode === "idle" ||
+    [id, defense].includes(third)
+  )
+    throw Error("Expected a third moving player");
+  const starts = routes.map((r) => r.samples[0]);
+  const commands = routes
+    .map(({ order, cue }) => ({ order, cue }))
+    .sort((a, b) => a.order.id - b.order.id);
+  const point = routes[0].samples.at(-1);
+  const ref = spacing(
+    routes.slice(0, 2).map((r) => r.samples),
+    point,
+  );
+  const rows = [];
+  for (const engine of ["disc", "lab"]) {
+    let first;
+    for (const indices of [
+      [0, 1, 2],
+      [0, 2, 1],
+      [1, 0, 2],
+      [1, 2, 0],
+      [2, 0, 1],
+      [2, 1, 0],
+    ]) {
+      const players = indices.map((i) => starts[i]);
+      const runner =
+        engine === "lab"
+          ? labContest(players, id)
+          : lineup({ players }, true, undefined, id);
+      const run = runApproach(runner, commands);
+      const tracks = starts.map((p) =>
+        run.frames.map((frame) => frame.find((q) => q.id === p.id)),
+      );
+      first ??= tracks;
+      const change = max(tracks, (track, k) =>
+        max(track, (p, i) =>
+          Math.hypot(p.x - first[k][i].x, p.y - first[k][i].y),
+        ),
+      );
+      const actual = spacing(tracks, point);
+      const gapP95 = quantile(
+        actual.gaps.map((g, i) => Math.abs(g - ref.gaps[i])),
+        0.95,
+      );
+      rows.push({
+        engine,
+        id,
+        defense,
+        third,
+        registration: players.map((p) => p.id).join("-"),
+        change,
+        recordedGap: ref.gap,
+        gap: actual.gap,
+        gapP95,
+        recordedEntry: ref.cutter,
+        entry: actual.cutter,
+        contact: run.contact?.t,
+        shifts: engine === "lab" ? null : run.shifts,
+      });
+    }
+  }
+  return rows;
+}
