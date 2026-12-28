@@ -46,9 +46,15 @@ function laneView(players, viewer, shape) {
   return { camera, sees };
 }
 
-export function cutterSight(players, disc, shape = "round") {
-  const { sees } = laneView(players, 2, shape);
-  const handler = players.find((p) => p.id === 7);
+export function cutterSight(
+  players,
+  disc,
+  shape = "round",
+  viewer = 2,
+  handlerId = 7,
+) {
+  const { sees } = laneView(players, viewer, shape);
+  const handler = players.find((p) => p.id === handlerId);
   return {
     disc: sees(new Vector3(disc.x, disc.height, disc.y)),
     jersey: [-1, 1].some((side) =>
@@ -66,9 +72,16 @@ export function cutterSight(players, disc, shape = "round") {
 
 // Apparent wrist separation measured in visible disc diameters.
 // Projected depth and world coordinates stay in the observation adapter.
-export function gripSight(players, disc, shape, wrist) {
+export function gripSight(
+  players,
+  disc,
+  shape,
+  wrist,
+  viewer = 2,
+  handlerId = 7,
+) {
   const hidden = { gap: null, size: null };
-  const { camera, sees } = laneView(players, 2, shape);
+  const { camera, sees } = laneView(players, viewer, shape);
   const centre = new Vector3(disc.x, disc.height, disc.y);
   if (!sees(centre)) return hidden;
   const normal = disc.normal
@@ -87,7 +100,7 @@ export function gripSight(players, disc, shape, wrist) {
   };
   const width = image(a).distanceTo(image(b));
   if (!(width > 0)) return hidden;
-  const handler = players.find((p) => p.id === 7);
+  const handler = players.find((p) => p.id === handlerId);
   const chest = new Vector3(handler.x, handler.stature - 0.3, handler.y);
   const across = chest
     .clone()
@@ -111,11 +124,15 @@ export function gripSight(players, disc, shape, wrist) {
 }
 
 export function followFlight(visual, memory, cue) {
-  const current = visual[cue];
+  const wrist = memory.wrist;
+  memory.wrist = visual.gap;
+  const current = cue === "combined" ? visual.size : visual[cue];
   const previous = memory.last;
   memory.last = current;
   const threshold = cue === "gap" ? 1 : 0.5;
   if (
+    (cue === "combined" &&
+      (wrist == null || visual.gap == null || visual.gap <= wrist)) ||
     previous == null ||
     current == null ||
     current <= previous ||
@@ -161,7 +178,7 @@ export function reactive(
   defend = false,
   flightCue = null,
 ) {
-  if (flightCue != null && !["gap", "size"].includes(flightCue))
+  if (flightCue != null && !["gap", "size", "combined"].includes(flightCue))
     throw Error("Unknown cut cue");
   return {
     ...settled,

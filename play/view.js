@@ -132,7 +132,7 @@ function compare() {
       " O7 releases from the animated right hand. Grip and flight are unverified.";
   if (model === "flightCue")
     $("setup").textContent +=
-      " O2 watches the disc grow relative to O7's jersey. Both must be visible in consecutive samples. The 0.2 s observation delay is assumed.";
+      " O2 watches the disc grow relative to O7's jersey. Both must be visible in consecutive samples. The 0.2 s observation delay is assumed. This cue can trigger while the thrower still holds the disc.";
   if (!["flightCue", "grip"].includes(model))
     $("setup").textContent +=
       " Invalid release from inside O7. Diagnostic only.";

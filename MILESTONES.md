@@ -9,7 +9,8 @@
 - [x] [Compare the hand release across all 19 decisions](reports/possession.md#hand-release-comparison). Keep the champion. Flag catch rulings that depend on retry timing.
 - [x] [Recheck sight and recovery with the disc in hand](reports/possession.md#sight-and-recovery-from-the-grip). Seeing the held disc triggers an early cut. Reject the visual challenger on path and spacing.
 - [x] [Test a cut on visible flight](reports/possession.md#cutting-on-visible-flight). The size cue waits through a fake and follows a delayed throw. Keep the scripted cut on separation.
-- [ ] Check for false reactions to a held disc across recorded cutter approaches. Test the same decision without changing its threshold. Separate loss of visibility from false reactions.
+- [x] [Test held-disc false reactions across 22 approaches](reports/possession.md#held-disc-controls). The combined cue still mistakes a held disc for a release on Q2 clip 5. Keep the scripted champion.
+- [ ] Compare a recorded approach into the cut against the stationary start for the whole lane. Use sparse orders before the cut, keep O7 anchored and rerun both roster orders. Check player path error, separation, foot shifts, contact and the hand-release transfer together.
 
 ## Validation campaign
 
