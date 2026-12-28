@@ -1,18 +1,10 @@
-import { autoType, csvParse, csvFormat, mean } from "d3";
-import { readFileSync, writeFileSync } from "node:fs";
+import { csvFormat, mean } from "d3";
+import { writeFileSync } from "node:fs";
 import { passage } from "./recording.js";
 import { compareContact } from "./contact-order.js";
 import { scoreReceptions, paceTrials } from "./contact-score.js";
 const engines = ["disc", ...paceTrials.keys()];
-const plays = csvParse(
-  readFileSync("reports/contact-order.csv", "utf8"),
-  autoType,
-).filter(
-  (r) =>
-    r.engine === "disc" &&
-    r.registration === [r.id, r.defense, r.third].join("-"),
-);
-if (plays.length !== 22) throw Error("Incomplete reception corpus");
+import { plays } from "./trios.js";
 export const rows = plays.flatMap(({ clip, frame, third, tracking }) => {
   const source = passage({
     source: "2_" + clip,

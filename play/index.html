@@ -102,6 +102,8 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option><option value="long">1.5 s lead-in</option></select>
 <select id="receiverBrake" aria-label="Cutter braking" hidden><option value="stop">Stop at target</option><option value="arrival">Arrival braking</option><option value="native">Motor defaults</option></select>
 <select id="receiverBend" aria-label="Receiver directions"><option value="bend">Infer a turn</option><option value="direct">Direct run</option><option value="cutter">Turn cutter only</option><option value="defender">Turn defender only</option></select></div>
+<button id="crossingCase" type="button">Replay D5 crossing</button>
+<label id="crossingChoice" hidden><input type="checkbox" id="holdWidth"> D5 stays wide until the turn</label>
 <button id="compareTrio" type="button">Compare engines</button>
 <p id="receiverPair"></p><p id="receiverOrder"></p>
 <p id="receiverFlag" style="color:#ffd68d" hidden></p>

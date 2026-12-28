@@ -1,6 +1,6 @@
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
-import { playMatchup } from "./spacing.js";
+import { playMatchup, crossing, holdWidth } from "./spacing.js";
 import { receiverRun } from "./receiver.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { run, cover, withLeadIn } from "./run.js";
@@ -810,6 +810,7 @@ function compareReceivers(load = false) {
     card,
     flaggedIds,
     conflicts,
+    crossingHelp,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
 
@@ -821,6 +822,9 @@ function compareReceivers(load = false) {
   const mode = $("receiverMode"),
     direction = $("receiverBend");
   $("trioResults").hidden = true;
+  $("crossingChoice").hidden = true;
+  if (load !== true && load?.target !== $("holdWidth"))
+    $("holdWidth").checked = false;
   const compare = $("compareTrio");
   compare.hidden = !card;
   if (card) {
@@ -884,7 +888,7 @@ function compareReceivers(load = false) {
   const stats = select("#receiverStats");
   stats.selectAll("*").remove();
   const tracks = [{ samples: recorded, color: "#fff" }];
-  let replay;
+  let replay, showCrossing;
   if (paired) {
     const label = (id) =>
       (pair.find((r) => r.order.id === id).samples[0].team ? "D" : "O") + id;
@@ -912,6 +916,14 @@ function compareReceivers(load = false) {
       $("receiverPair").textContent +=
         " Players start from rest. The thrower stays anchored when present. The order in which bodies enter the engine can affect close encounters. Treat the gap as diagnostic. Dashed paths show the recorded pair. Numbers identify simulated players.";
     }
+    showCrossing =
+      crossingHelp &&
+      actors.length === 3 &&
+      actors[2].order.id === card.third &&
+      variant === "turn";
+    const wide = showCrossing && $("holdWidth").checked;
+    $("crossingChoice").hidden = !showCrossing;
+    if (wide) actors[2] = holdWidth(actors[2]);
     replay = playMatchup(
       actors,
       variant,
@@ -995,7 +1007,18 @@ function compareReceivers(load = false) {
       );
     }
     if (full) {
-      if (matchesCard(card, actors, variant, brake.value, replay)) {
+      if (showCrossing) {
+        const observed = crossing([recorded, d.samples, crossingHelp]);
+        const actual = crossing(paths);
+        const help = actors[2].cue;
+        $("receiverOrder").textContent +=
+          ` D5 aims at (${help.targetX}, ${help.targetZ}) m until ${((frame - 18 + help.index) / 10).toFixed(1)} s. The dashed path shows D5's recording in white.`;
+        row(
+          "#99d7ff",
+          `D5 crosses both players along the field · ${actual.clearAt === null ? "never" : entry(actual.clearAt)} / recorded ${entry(observed.clearAt)}. At transfer ${Math.abs(actual.clearance).toFixed(2)} m ${actual.clearance > 0 ? "past" : "short of"} the pair / recorded ${observed.clearance.toFixed(2)} m past.`,
+        );
+      }
+      if (!wide && matchesCard(card, actors, variant, brake.value, replay)) {
         $("trioResults").hidden = false;
         select("#trioRows")
           .selectAll("tr")
@@ -1072,11 +1095,18 @@ function compareReceivers(load = false) {
       { samples: paths[0], color: "#78edd5" },
       { samples: d.samples, color: "#ddd" },
     );
+    if (showCrossing)
+      tracks.push({ samples: crossingHelp, color: "#fff", recorded: true });
     if (full)
       for (const samples of paths.slice(2))
         tracks.push({
           samples,
-          color: samples[0].team ? "#ffac86" : "#78edd5",
+          highlight: showCrossing,
+          color: showCrossing
+            ? "#99d7ff"
+            : samples[0].team
+              ? "#ffac86"
+              : "#78edd5",
         });
   } else
     for (const [name, stop, color] of [
@@ -1121,7 +1151,8 @@ function compareReceivers(load = false) {
         .attr("d", path(track.samples))
         .attr("fill", "none")
         .attr("stroke", track.color)
-        .attr("stroke-opacity", 0.45)
+        .attr("stroke-dasharray", track.recorded ? "0.25 0.2" : null)
+        .attr("stroke-opacity", track.recorded || track.highlight ? 1 : 0.45)
         .attr("stroke-width", 0.09);
   for (const i of paired ? [1, 2, 0, 3] : [1, 2, 0]) {
     chart
@@ -1151,13 +1182,18 @@ function compareReceivers(load = false) {
     .selectAll("text")
     .data(full ? replay.tracks : [])
     .join("text")
-    .attr("font-size", 1)
+    .attr("font-size", showCrossing ? 0.39 : 1)
+    .attr("font-weight", showCrossing ? 700 : null)
     .attr("text-anchor", "middle")
-    .attr("fill", (d) => (d[0].team ? "#ffac86" : "#78edd5"))
+    .attr("fill", (d) =>
+      showCrossing ? "#10242b" : d[0].team ? "#ffac86" : "#78edd5",
+    )
     .text((d) => d[0].id);
   function scrub() {
     const i = +$("receiverTime").value;
-    numbers.attr("x", (d) => d[i].x).attr("y", (d) => d[i].y - 0.55);
+    numbers
+      .attr("x", (d) => d[i].x)
+      .attr("y", (d) => d[i].y + (showCrossing ? 0.14 : -0.55));
     dots.attr("cx", (d) => d.samples[i].x).attr("cy", (d) => d.samples[i].y);
     $("receiverClock").textContent =
       ((frame - 18 + i) / 10).toFixed(1) +
@@ -1187,7 +1223,17 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
-$("compareTrio").onclick = () => compareReceivers(true);
+$("crossingCase").onclick = () => {
+  $("receiverCase").value = String(RECEIVERS.findIndex((r) => r.crossingHelp));
+  $("receiverTime").value = 8;
+  $("holdWidth").checked = true;
+  compareReceivers(true);
+};
+$("holdWidth").onchange = compareReceivers;
+$("compareTrio").onclick = () => {
+  $("holdWidth").checked = false;
+  compareReceivers(true);
+};
 $("receiverExtra").onchange =
   $("receiverBrake").onchange =
   $("receiverMode").onchange =
@@ -1200,3 +1246,9 @@ mode(true);
 compare();
 $("time").value = 0;
 show(false);
+
+if (location.hash === "#crossingCase") {
+  $("receiverLab").open = true;
+  $("crossingCase").click();
+  $("receiverLab").scrollIntoView();
+}
