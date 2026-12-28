@@ -8,7 +8,7 @@ In [the offline replay](../Play.html), choose either O9 early sprint option and 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Original 13 s with passive defense | 2.22 | 5.52 | 5.52 | 1.67 | 1.48 | 0.66 | 14.708 s |
 | O9 isolated | 2.03 | 4.42 | 2.92 | 1.67 | 1.48 | 0.66 | 14.708 s |
-| Shared 12.5 s, only O9 starts early | 3.31 | 7.97 | 2.90 | 1.89 | 1.57 | 0.62 | 14.717 s |
+| Shared 12.5 s, only O9 starts early | 3.31 | 7.97 | 2.90 | 1.89 | 1.57 | 0.62 | Review contact |
 | Shared 12.5 s, team orders | 2.04 | 4.48 | 2.92 | 1.73 | 1.70 | 0.59 | 14.700 s |
 
 Errors are in metres. The isolated experiment holds everyone else at their 13 s starting positions during O9's approach. This mixes recording times and is only a diagnostic. The shared start uses one recorded lineup. Leaving the other players idle during the approach worsens both focal paths. The supplementary team test gives the existing [lead-in commands](../examples/lead-in.json) at 12.5 s and retains the 13 s orders. It improves the mean but still worsens D1 and O2. Keep the original default. All four fail reconstruction.
@@ -17,7 +17,7 @@ The [track check](o9-track.csv) covers frames 120–148. Every frame contains 14
 
 From 13.3 to 13.8 s, displacement divided by 0.5 s gives 10.85 m/s recorded, 4.01 m/s from the standing start and 6.34 m/s isolated. The recorded speed warrants independent verification before using this passage to infer athlete limits. No motor parameters were fitted.
 
-Run `node play/o9-check.js` to regenerate [all 14 player errors](o9-players.csv), [track measurements](o9-track.csv) and [the four comparisons](o9-comparison.csv). The last column gives first reach for 18 D1 switch times in order, D for defense and O for offense. Both shared starts change some outcomes. The isolated experiment preserves all 18 classifications.
+Run `node play/o9-check.js` to regenerate [all 14 player errors](o9-players.csv), [track measurements](o9-track.csv) and [the four comparisons](o9-comparison.csv). The last column gives first reach for 18 D1 switch times in order, D for defense, O for offense and R for [contact requiring review](curves.md). Both shared starts change some outcomes. The isolated experiment preserves all 18 classifications.
 
 ## Baseline protocol
 
@@ -39,10 +39,10 @@ All distances are metres. The mean and maximum are over the 14 individual 95th p
 |---|---:|---:|---:|---:|---:|---|
 | Original | 2.373 | 5.522 | 2.098 | 1.921 | 0.995 | Ground |
 | Arrival | 2.219 | 5.522 | 1.671 | 1.482 | 0.664 | O2 |
-| Arrival with lead-in | 2.037 | 4.631 | 1.759 | 1.637 | 0.598 | O2 |
+| Arrival with lead-in | 2.037 | 4.631 | 1.759 | 1.637 | 0.598 | Review contact |
 | Arrival with passive defense | 2.219 | 5.522 | 1.671 | 1.482 | 0.664 | O2 |
 
-Arrival braking passes the original run comparison. O2 reaches the disc at 14.708 s. The sprint sensitivity case regresses from 0.913 to 1.067 m gap error. The lead-in starts the grading interval with 1.163 m mean location error and worsens both focal paths. Keep it experimental. The standing defense correction changes the 13.9 s switch from contested to O2 and changes the sprint case at 14.3 s from defense to ground. The original and unrestricted comparisons are diagnostic only. Reaching the disc does not establish possession.
+Arrival braking passes the original run comparison. O2 reaches the disc at 14.708 s. The sprint sensitivity case regresses from 0.913 to 1.067 m gap error. The lead-in starts the grading interval with 1.163 m mean location error and worsens both focal paths. Keep it experimental. Contact leaves the 13.9 s switch and the sprint case at 14.3 s unresolved. The original and unrestricted comparisons are diagnostic only. Reaching the disc does not establish possession.
 
 ## Development check on new matches
 

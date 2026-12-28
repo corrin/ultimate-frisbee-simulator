@@ -7,13 +7,15 @@ import {
   simulate,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
-export function lineup(start, arrival = false) {
+export function lineup(start, arrival = false, present) {
   const motor = new Locomotion();
   for (const { id, x, y, team } of start.players) {
     const p = motor.create({ id, team, pos: new Vector3(x, 0, y) });
     p.anchored = id === start.holder;
   }
   return {
+    present:
+      present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
       if (!arrival) return motor.apply(orders, dt);
       motor.apply(
@@ -38,6 +40,7 @@ export function lineup(start, arrival = false) {
       motor.players.map((p) => ({
         id: p.id,
         team: p.team,
+        radius: p.radius,
         x: p.pos.x,
         y: p.pos.z,
         height: p.pos.y,
@@ -61,6 +64,7 @@ export function release(p, { type, aim, power, spin }) {
       x: state.pos.x,
       y: state.pos.z,
       height: state.pos.y,
+      orientation: state.orient.toArray(),
       ground: state.touchedGround,
     }),
   };

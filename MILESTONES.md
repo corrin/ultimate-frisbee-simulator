@@ -28,7 +28,10 @@
 - [x] [Run Google Research Football under direct control](reports/grf.md). Plausible 40 m time, excessively fast start, no matched braking speed and no repeated sprint slowdown. Keep the baseline.
 - [x] [Test O9’s earlier sprint](reports/lane.md#o9-sprint-start). The isolated p95 error falls from 5.52 to 2.92 m. Neither shared start preserves the D1 and O2 paths. Keep the original replay.
 - [x] [Check O9 against source footage](reports/ufa.md). Two receptions support the clock. The distance remains unverified. Two of 27 development cuts have review flags and all scores are preserved.
-- [ ] Measure how the two flagged Ultimate cuts affect the movement comparison. Report all 27 and the 25 unflagged cases side by side, with matched counts, exit errors and unresolved turns. Preserve the original scores.
+- [x] [Compare 27 cuts with the 25 unflagged cases](reports/curves.md). The exit speed error ranking holds on shared matches.
+- [x] [Inspect all 14 routes and player views](Play.html). Extra directions reduce bend error but worsen the defender gap. Keep the original orders.
+- [x] [Screen body contact on all 18 D1 switches](reports/lane-spacing.csv). Eight outcomes need review. Test a sprint directly at the thrower.
+- [ ] Check the eight contact cases against the upstream game's pick and foul events. Keep unresolved contact out of tactical rankings.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
 
 ## Validation campaign
