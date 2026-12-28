@@ -201,7 +201,24 @@ $("expand").onclick = () =>
     ? document.exitFullscreen()
     : $("lens").requestFullscreen();
 $("expand").hidden = !document.fullscreenEnabled;
-window.onresize = () => draw();
+window.onresize = () => {
+  if (!$("film").disabled) draw();
+};
+function playerView(at, id, filming = false) {
+  return renderEye(
+    active ? variant : base,
+    initial,
+    active ? script : scenario,
+    engine,
+    at,
+    id,
+    $("look").value,
+    yaw,
+    pitch,
+    filming,
+  );
+}
+
 function draw(at = +$("time").value / 10) {
   const i = +$("time").value;
   const { frames, event } = active ? variant : base;
@@ -210,17 +227,7 @@ function draw(at = +$("time").value / 10) {
     try {
       renderEye ??= bodycam($("camera"));
       const id = +$("viewer").value;
-      const p = renderEye(
-        active ? variant : base,
-        initial,
-        active ? script : scenario,
-        engine,
-        at,
-        id,
-        $("look").value,
-        yaw,
-        pitch,
-      );
+      const p = playerView(at, id);
       $("hud").textContent = [
         $("viewer").selectedOptions[0].text,
         p.speed.toFixed(1) + " m/s",
@@ -696,6 +703,74 @@ $("toggle").onclick = () => {
     else timer = requestAnimationFrame(playback);
   }
   timer = requestAnimationFrame(playback);
+};
+import {
+  Output,
+  BufferTarget,
+  CanvasSource,
+  Mp4OutputFormat,
+  WebMOutputFormat,
+  canEncodeVideo,
+  QUALITY_HIGH,
+} from "mediabunny";
+
+$("film").onclick = async () => {
+  pause();
+  const dialog = $("encoding");
+  const id = +$("viewer").value;
+  const count = +$("time").max * 6 + 1;
+  $("progress").textContent = "Preparing player view...";
+  $("closeFilm").textContent = "Cancel";
+  dialog.showModal();
+  $("film").disabled = true;
+  let output;
+  try {
+    const mp4 = await canEncodeVideo("avc", { width: 960, height: 540 });
+    output = new Output({
+      format: mp4 ? new Mp4OutputFormat() : new WebMOutputFormat(),
+      target: new BufferTarget(),
+    });
+    const video = new CanvasSource($("camera"), {
+      codec: mp4 ? "avc" : "vp9",
+      bitrate: QUALITY_HIGH,
+    });
+    output.addVideoTrack(video, { frameRate: 30 });
+    await output.start();
+    // Each simulated second occupies two seconds of playback.
+    for (let i = 0; i < count; i++) {
+      if (!dialog.open) return;
+      $("progress").textContent = "Rendering frame " + (i + 1) + " of " + count;
+      playerView(i / 60, id, true);
+      await video.add(i / 30, 1 / 30);
+    }
+    await output.finalize();
+    if (!dialog.open) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([output.target.buffer], {
+        type: mp4 ? "video/mp4" : "video/webm",
+      }),
+    );
+    link.download =
+      "lane-" +
+      $("viewer").selectedOptions[0].text +
+      "-" +
+      $("look").value +
+      (mp4 ? ".mp4" : ".webm");
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    dialog.close();
+  } catch (error) {
+    $("progress").textContent = "Cannot save this view. " + error.message;
+    $("closeFilm").textContent = "Close";
+  } finally {
+    try {
+      if (output?.state === "started") await output.cancel();
+    } finally {
+      $("film").disabled = false;
+      draw();
+    }
+  }
 };
 $("save").onclick = () => {
   const data = {

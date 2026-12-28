@@ -22,6 +22,7 @@ td,th{padding:5px}pre{white-space:pre-wrap;font-size:12px}.off{color:#78edd5}.de
 #sweep button{padding:6px 0;font-size:14px;font-weight:700}
 #sweep button[aria-pressed=true]{outline:2px solid white;background:#101b24}
 @media(max-width:800px){#sweep{grid-template-columns:repeat(6,1fr)}}
+#encoding{background:#152b38;color:white;border:1px solid #55798d;border-radius:12px;min-width:260px}#encoding::backdrop{background:#08151d99}
 </style>
 <style>
 [hidden]{display:none!important}article{grid-template-columns:minmax(0,2.6fr) minmax(240px,1fr)}
@@ -41,6 +42,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #hud{left:12px;pointer-events:none;font-variant-numeric:tabular-nums}#expand{right:12px}
 .camera-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 @media(max-width:900px){article{grid-template-columns:minmax(0,1fr)}#camera{aspect-ratio:4/3}#hud{font-size:11px;bottom:5px;left:4px}#expand{bottom:5px;right:4px}}
+#encoding{background:#152b38;color:white;border:1px solid #55798d;border-radius:12px;min-width:260px}#encoding::backdrop{background:#08151d99}
 </style>
 <main>
 <header><div><small>Ultimate &nbsp; / &nbsp; Q2 · Sequence 10</small><h1>Can D1 close the lane?</h1></div><b id="warning"></b></header>
@@ -59,13 +61,14 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <article><section>
 <div class="row"><button id="eye" aria-pressed="true">Bodycam</button><button id="map" aria-pressed="false">Overhead</button><b class="off">● Offense</b><b class="def">● Defense</b></div>
 <div id="lens"><canvas id="camera" aria-label="Player perspective. Drag to look around."></canvas><output id="hud"></output><button id="expand" aria-label="Fullscreen player view">⛶</button></div>
-<div class="camera-tools" id="tools"><label>View from <select id="viewer"></select></label><select id="look" aria-label="View direction"><option value="disc">Follow disc</option><option value="body">Body heading</option><option value="feet">Footwork</option></select><button id="center">Recenter</button></div>
+<div class="camera-tools" id="tools"><label>View from <select id="viewer"></select></label><select id="look" aria-label="View direction"><option value="disc">Follow disc</option><option value="body">Body heading</option><option value="feet">Footwork</option><option value="side">Stride view</option></select><button id="center">Recenter</button><button id="film">Save video</button></div>
+<dialog id="encoding"><p id="progress" role="status"></p><form method="dialog"><button id="closeFilm">Cancel</button></form></dialog>
 <div id="plan" hidden>
 <div class="row"><span>○ Recorded</span><span>◆ Disc</span><button id="zoom">All 14</button></div>
 <svg role="img" aria-label="Overhead view of the passing lane in metres"></svg>
 </div>
 <div class="row"><button id="toggle">Play</button><input id="time" type="range" aria-label="Playback time" min="0" step="1"><output id="clock"></output></div>
-<p id="live"></p><p id="hint"></p><p>Playback runs at half speed. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
+<p id="live"></p><p id="hint"></p><p>Playback and video run at half speed. Stride view follows the selected athlete from the side. Drag to orbit. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
 </section>
 <aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
 <div id="orderRisk" role="status" hidden></div>

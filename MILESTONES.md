@@ -62,6 +62,8 @@
 - [x] [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
 - [x] [Repair contact order in disc](reports/contact.md#contact-repair). The two-body corrections match, all six trio registrations agree and all 18 D1 switches survive reversal. [Upstream PR 67](https://github.com/gsiener/disc/pull/67) is pending.
 - [x] [Measure help defense and screen 18 O6 approaches](reports/contact.md#help-defense). Nearest coverage changes 13 of 154 comparisons. The on-time approach leaves both defenders over a metre too far away.
+- [x] [Use one athlete renderer for player view and video](reports/arms.md). Measure six run and sprint recordings on the same rig. The live animator overextends elbows in the 4 to 5 m/s band.
+- [ ] Test an upstream motion matcher on the same cuts and sprints. Require better arm motion without changing simulated paths, losing foot contact or overriding throws.
 - [ ] Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
