@@ -1,3 +1,4 @@
+import { withGrip } from "./hands.js";
 import { laneSpace, control } from "./control.js";
 import { capturePass, catchSeeds, contest } from "./contest.js";
 import { cover } from "./run.js";
@@ -37,7 +38,7 @@ for (const [name, plan] of Object.entries({
       const trace = capturePass(
         initial,
         plan,
-        { ...settled, dt },
+        withGrip({ ...settled, dt }),
         space.sample,
       );
       const champion = contest(trace, catchSeeds(1)[0]);
@@ -48,6 +49,7 @@ for (const [name, plan] of Object.entries({
         const r = control(trace, seconds);
         const review =
           trace.contact?.t <= r.t ||
+          trace.firstShift <= r.t ||
           space.flag?.t <= r.t ||
           r.kind === "unresolved";
         rows.push({
@@ -60,6 +62,7 @@ for (const [name, plan] of Object.entries({
           champion: champion.outcome,
           ...r,
           contact: trace.contact?.t <= r.t ? trace.contact.t : undefined,
+          footShift: trace.firstShift <= r.t ? trace.firstShift : undefined,
           swept: space.flag?.t <= r.t ? space.flag.t : undefined,
           takeoff: air[0]?.t,
           lastAir: air.at(-1)?.t,
@@ -68,4 +71,4 @@ for (const [name, plan] of Object.entries({
     }
   }
 }
-writeFileSync("reports/control.csv", csvFormat(rows) + "\n");
+writeFileSync("reports/grip-control.csv", csvFormat(rows) + "\n");

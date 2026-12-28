@@ -32,7 +32,9 @@ git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
 git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
 npm ci
 npm test
-npm run possession -- grip
+npm run possession
+node play/check-contest.js
+npm run control
 node play/judge.js
 npm run build
 ```

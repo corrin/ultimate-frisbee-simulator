@@ -169,3 +169,16 @@ export function contest(trace, seed, { stride = 1 } = {}) {
   }
   return { seed, rolls, outcome: "unresolved" };
 }
+
+export function differentRuling(a, b) {
+  return (
+    (a.call ?? a.outcome) !== (b.call ?? b.outcome) || a.holder !== b.holder
+  );
+}
+
+// The flight, player samples and first eligible roll stay on the motor clock.
+export function retrySensitive(trace, native) {
+  return [2, 4].some((stride) =>
+    differentRuling(native, contest(trace, native.seed, { stride })),
+  );
+}

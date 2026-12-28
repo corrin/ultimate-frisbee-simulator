@@ -1,7 +1,8 @@
-import { gripRelease } from "./hands.js";
+import { gripRelease, withGrip } from "./hands.js";
 import { pacedLane } from "./pace-orders.js";
 import {
   possessionReview,
+  retrySensitive,
   capturePass,
   catchSeeds,
   contest,
@@ -18,21 +19,50 @@ import { writeFileSync } from "node:fs";
 const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
-const paced = process.argv[2] === "pace" ? pacedLane(ref, play) : null;
-const grip = process.argv[2] === "grip";
+const mode = process.argv[2] ?? "lane";
+const comparisons = new Map([
+  [
+    "lane",
+    {
+      file: "lane-possession",
+      engines: {
+        champion: gripRelease,
+        heading: withGrip(defenses.heading),
+        pace: gripRelease,
+      },
+    },
+  ],
+  [
+    "grip",
+    {
+      file: "grip-possession",
+      engines: { champion: defenses.champion, grip: gripRelease },
+    },
+  ],
+  [
+    "pace",
+    {
+      file: "pace-possession",
+      engines: { champion: defenses.champion, pace: defenses.champion },
+    },
+  ],
+  [
+    "legacy",
+    {
+      file: "possession",
+      engines: { champion: defenses.champion, heading: defenses.heading },
+    },
+  ],
+]);
+if (!comparisons.has(mode)) throw Error("Unknown lane comparison");
+const { file, engines } = comparisons.get(mode);
+const paced = engines.pace ? pacedLane(ref, play) : null;
 const seeds = catchSeeds(256);
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
-  for (const model of [
-    "champion",
-    paced ? "pace" : grip ? "grip" : "heading",
-  ]) {
+  for (const [model, engine] of Object.entries(engines)) {
     const input = model === "pace" ? paced : play;
     const plan = cue === "base" ? input : cover(input, cue);
-    const engine =
-      model === "grip"
-        ? gripRelease
-        : defenses[model === "pace" ? "champion" : model];
     const starts = [start, { ...start, players: start.players.toReversed() }];
     const runs = starts.map((s) => run(s, plan, engine));
     const audit = orderCheck(...runs);
@@ -59,7 +89,16 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     );
     const attempted = runs[0].attempt ? primary.length : 0;
     const failed = runs[0].attempt?.blocked ? attempted : 0;
+    const sensitive =
+      mode === "lane"
+        ? primary.map(
+            (r, i) =>
+              retrySensitive(traces[0], r) ||
+              retrySensitive(traces[1], reverse[i]),
+          )
+        : [];
     const pending = (r, i) =>
+      sensitive[i] ||
       audit.unstable ||
       changed > 0 ||
       possessionReview(traces[0], r) ||
@@ -71,8 +110,14 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     const firstMiss = min(g.rows, (r) => r.first);
     const origin = traces[0].samples[0]?.disc;
     rows.push({
-      ...(grip
+      ...(mode === "grip" || mode === "lane"
         ? { fromX: origin?.x, fromY: origin?.y, height: origin?.height }
+        : {}),
+      ...(mode === "lane"
+        ? {
+            retryChanges: sensitive.filter(Boolean).length,
+            firstRetrySeed: primary[sensitive.indexOf(true)]?.seed,
+          }
         : {}),
       fork:
         cue === "base"
@@ -126,11 +171,4 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     });
   }
 }
-writeFileSync(
-  grip
-    ? "reports/grip-possession.csv"
-    : paced
-      ? "reports/pace-possession.csv"
-      : "reports/possession.csv",
-  csvFormat(rows) + "\n",
-);
+writeFileSync("reports/" + file + ".csv", csvFormat(rows) + "\n");
