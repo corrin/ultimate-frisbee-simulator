@@ -41,7 +41,42 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
         ? trace.contact.t
         : undefined,
     );
+    const attempted = runs[0].attempt ? primary.length : 0;
+    const failed = runs[0].attempt?.blocked ? attempted : 0;
+    const pending = (r) =>
+      r.call || r.outcome === "unresolved" || audit.unstable || changed > 0;
+    const contacted = (r) => traces[0].contact?.t <= (r.t ?? end.t);
+    const completed = (r) =>
+      !r.call && r.holder === end.holder && r.outcome === "completion";
+    const firstMiss = min(g.rows, (r) => r.first);
     rows.push({
+      fork:
+        cue === "base"
+          ? "opening"
+          : cue === 0
+            ? "tight"
+            : [0.5, 0.6, 1.1].includes(cue)
+              ? "recovery"
+              : "sweep",
+      attempted,
+      failed,
+      completed: primary.filter(completed).length,
+      misses: primary.filter(
+        (r) =>
+          !completed(r) &&
+          !r.call &&
+          r.outcome !== "unresolved" &&
+          r.outcome !== "Failed release",
+      ).length,
+      contactFlags: primary.filter(contacted).length,
+      pendingReview: primary.filter(
+        (r) => pending(r) || contacted(r) || g.shiftedPlants.length > 0,
+      ).length,
+      firstPlayers: g.rows
+        .filter((r) => r.first != null && r.first === firstMiss)
+        .map((r) => (r.team ? "D" : "O") + r.id)
+        .join(" "),
+
       cue,
       model,
       release: runs[0].releaseTime,
@@ -50,7 +85,7 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
       contact,
       shifts: g.shiftedPlants.length,
       meanP95: mean(g.rows, (r) => r.p95),
-      firstMiss: min(g.rows, (r) => r.first),
+      firstMiss,
       recordedGap: g.observed,
       gap: g.predicted,
       recordedHolder: end.holder,
