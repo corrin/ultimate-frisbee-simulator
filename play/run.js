@@ -26,6 +26,7 @@ export function run(
     throw Error("The thrower must hold the pivot");
   const { dt } = engine;
   const team = engine.lineup(start);
+  const feedback = engine.reactions?.();
   const queue = moves.toSorted((a, b) => a[0] - b[0]);
   const orders = new Map([[pass.id, { id: pass.id, mode: "idle" }]]);
   const frames = [];
@@ -75,6 +76,10 @@ export function run(
       y: pivot.y,
       height: pivot.height,
     };
+    if (feedback && !event && step >= 0 && step % Math.round(0.1 / dt) === 0) {
+      const order = feedback.sample(t, players, disc);
+      if (order) orders.set(order.id, order);
+    }
     if (flight && !event) {
       sampleFlight?.({
         t,
@@ -96,6 +101,7 @@ export function run(
     if (!event) flight?.advance(dt);
   }
   return {
+    log: feedback?.log,
     attempt,
     frames,
     impacts,

@@ -1,6 +1,9 @@
 import { Vector3 } from "three";
 import { watchCover, CATCH_REACH } from "./contact.js";
-import { DEFAULT_RULES, STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
+import {
+  DEFAULT_RULES,
+  STANDING_CATCH_FLOOR,
+} from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
@@ -161,6 +164,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         radius: p.radius,
         x: p.pos.x,
         y: p.pos.z,
+        stature: p.attr.height,
         height: p.pos.y,
         speed: p.vel.length(),
         stamina: p.stamina,
