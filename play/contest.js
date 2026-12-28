@@ -19,7 +19,7 @@ export function catchSeeds(n) {
 const point = (x, y, z) => new Vector3(48.77 / 2 - z, y, x - 109.73 / 2);
 const vector = (v) => new Vector3(-v.z, v.y, v.x);
 
-export function capturePass(start, scenario, engine = standing) {
+export function capturePass(start, scenario, engine = standing, samplePlayers) {
   if (
     start.holder !== 7 ||
     start.players.length !== 14 ||
@@ -37,7 +37,7 @@ export function capturePass(start, scenario, engine = standing) {
       ...engine,
       firstReach: (_, disc) => (disc.ground ? { kind: "Ground" } : undefined),
     },
-    { sampleFlight: (f) => samples.push(f) },
+    { sampleFlight: (f) => samples.push(f), samplePlayers },
   );
   return {
     defense: result.defense,

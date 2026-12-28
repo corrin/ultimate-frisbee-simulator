@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "control": "node play/check-control.js",
     "hands": "node play/check-hands.js",
     "flight": "node play/check-flight.js",
     "recovery": "node play/check-recovery.js",
