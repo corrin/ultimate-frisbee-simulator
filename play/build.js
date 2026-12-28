@@ -1,0 +1,55 @@
+import { build } from "esbuild";
+import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { passage } from "./recording.js";
+import { pauseFrame } from "./o9.js";
+import play from "../examples/lane.json" with { type: "json" };
+import prefix from "../examples/lead-in.json" with { type: "json" };
+
+const revision = "f514a47a996b1b49c5244d908ab157a2890c1673";
+const git = (...args) =>
+  execFileSync("git", ["-C", "upstream/disc", ...args], {
+    encoding: "utf8",
+  }).trim();
+if (
+  git("rev-parse", "HEAD") !== revision ||
+  git("status", "--porcelain", "--", "src")
+)
+  throw Error("Expected clean disc sources at " + revision);
+const reference = passage(play);
+const initial = passage({ ...play, start: prefix.start, end: prefix.start })[0];
+initial.t = (prefix.start - play.start) / 10;
+const bundle = await build({
+  entryPoints: ["play/view.js"],
+  bundle: true,
+  write: false,
+  minify: true,
+  metafile: true,
+  define: {
+    REFERENCE: JSON.stringify(reference),
+    EARLY: JSON.stringify(initial),
+    PAUSE_LINEUP: JSON.stringify(
+      passage({ ...play, start: pauseFrame, end: pauseFrame })[0],
+    ),
+    REVISION: JSON.stringify(revision),
+  },
+});
+const licenses = new Set(["upstream/disc"]);
+for (const [file, info] of Object.entries(
+  Object.values(bundle.metafile.outputs)[0].inputs,
+)) {
+  if (info.bytesInOutput && file.startsWith("node_modules/"))
+    licenses.add(file.split("/").slice(0, 2).join("/"));
+}
+const read = (path) => readFileSync(path, "utf8");
+const credits = [...licenses]
+  .map((dir) => dir + "\n" + read(dir + "/LICENSE"))
+  .join("\n");
+writeFileSync(
+  "Play.html",
+  read("play/index.html")
+    .replace("CREDITS", () =>
+      credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
+    )
+    .replace("BUNDLE", () => bundle.outputFiles[0].text),
+);

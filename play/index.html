@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passing lane · Ultimate</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b24;color:#f1f4ef;font:16px/1.45 system-ui}
+main{max-width:1130px;margin:auto;padding:28px}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:4px 0 12px}
+small,strong{color:#83e7cd;letter-spacing:.09em;font-size:12px;font-weight:700;text-transform:uppercase}
+section,aside,details{padding:18px;border-radius:14px;background:#1b2b38}
+article{display:grid;grid-template-columns:2fr 1fr;gap:15px;margin:16px 0}
+svg{display:block;width:100%;background:#103d39;border-radius:9px;margin:16px 0}
+button{color:inherit;background:#304552;border:none;padding:10px 14px;border-radius:8px;font:inherit;cursor:pointer}
+button[aria-pressed=true],#toggle{color:#10242b;background:#8cead0;font-weight:650}
+input{accent-color:#88ead0;min-width:90px;flex:1}output,b,td{font-variant-numeric:tabular-nums}
+p{color:#c0d1db;margin:9px 0;font-size:14px}h2{font-size:21px;margin:5px 0}
+#warning{color:#ffd68d;background:#392f23;padding:11px 14px;border-radius:8px}
+aside div{border-bottom:1px solid #3d515c;padding:10px 0;margin-bottom:10px}
+details{margin:10px 0;overflow:auto}summary{cursor:pointer}table{width:100%;text-align:right;font-size:14px}
+td,th{padding:5px}pre{white-space:pre-wrap;font-size:12px}.off{color:#78edd5}.def{color:#ffac86}
+@media(max-width:800px){article{grid-template-columns:1fr}main{padding:12px}section,aside{padding:12px}}
+#sweep{display:grid;grid-template-columns:repeat(18,1fr);gap:4px}
+#sweep button{padding:6px 0;font-size:14px;font-weight:700}
+#sweep button[aria-pressed=true]{outline:2px solid white;background:#101b24}
+@media(max-width:800px){#sweep{grid-template-columns:repeat(6,1fr)}}
+</style>
+<main>
+<header><div><small>Ultimate &nbsp; / &nbsp; Q2 · Sequence 10</small><h1>Can D1 close the lane?</h1></div><b id="warning"></b></header>
+<nav><button id="base">Inferred play</button><button id="alt">D1 covers lane</button>
+<label>O2 pace <select id="pace" style="font:inherit;padding:7px;border-radius:6px"><option>run</option><option>jog</option><option>sprint</option></select></label>
+<label class="row">D1 changes course <input type="range" id="delay" min="0" max="1.7" value="0.5" step=".1"><output id="when"></output></label></nav>
+<p><label>Movement and reach <select id="model" style="font:inherit;padding:6px;border-radius:6px">
+<option value="standing">Arrival braking + passive defense</option>
+<option value="isolated">O9 early sprint · isolated</option>
+<option value="shared">O9 early sprint · shared start</option>
+<option value="arrival">Arrival braking · full reach</option>
+<option value="early">One-second lead-in · full reach</option>
+<option value="original">Original · full reach</option>
+</select></label></p>
+<article><section>
+<div class="row"><b class="off">● Offense</b><b class="def">● Defense</b><span>○ Recorded</span><span>◆ Disc</span><button id="zoom">All 14</button></div>
+<svg role="img" aria-label="Overhead view of the passing lane in metres"></svg>
+<div class="row"><button id="toggle">Play</button><input id="time" type="range" aria-label="Playback time" min="0" step="1"><output id="clock"></output></div>
+<p id="live"></p><p>Solid trails show the simulation. Dashed trails follow the recording through 14.8 s. Grid spacing is 2 m. Playback runs at half speed.</p>
+</section>
+<aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
+<small>Recording · O7 to O2</small><h2 id="gap"></h2><p id="match"></p>
+<div id="runner"></div><p id="setup"></p>
+<p>Reach alone cannot establish a catch or block. Release time and flight are inferred. Players start with full stamina. No player reacts to the disc. Full reach overstates passive defense.</p>
+<button id="save">Export both runs ↓</button></aside></article>
+<details><summary>Why turn timing and fatigue remain unverified</summary>
+<p>Baseline only. At a 6.31 m/s approach, the model braked in 1.64 m versus a published mean of 3.70 m. It exited all four square cuts too quickly on two additional football games. These tests cannot establish how much time a player needs to notice a cue.</p>
+<p>On 23 Ultimate cuts with similar incoming speed and turn angle, 13 simulated exits were too fast and five were too slow. The simulator also ran six shuttles in identical times with 20 seconds of rest. A published football group slowed across those efforts. These controls use the default athlete. Avoid ranking tactics that depend on recovery or close turn timing.</p></details>
+<section><small>D1 cover timing · first reach by switch time</small>
+<p>Choose a start time to replay that test. <span class="def">D = defense</span> · <span class="off">O = offense</span> · G = ground · ? = contested or unresolved</p>
+<div id="sweep"></div></section>
+<details><summary>Reconstruction errors by player · inferred play</summary>
+<p>Same clock, 19 samples per player. First miss is the first location error above 0.5 m. Times are seconds from the start of this play.</p>
+<table><thead><tr><th>Player</th><th>Median m</th><th>95% m</th><th>Worst m</th><th>At s</th><th>First miss s</th></tr></thead><tbody></tbody></table></details>
+<details><summary>Inspect the mock decisions</summary><p>Each move gives elapsed seconds, player number, target x and y in metres and gait. The extra order redirects D1. The throw aim sets the heading. No recipient is specified.</p><pre id="orders"></pre></details>
+<details><summary>Third-party software</summary><pre>CREDITS</pre></details>
+</main><script>BUNDLE</script></html>

@@ -19,7 +19,7 @@ DT = .03
 
 
 @torch.no_grad()
-def run(play, movie, bundle, failure):
+def run(play, movie, bundle, failure, *, square_start=None):
     (player,) = play["players"]
     weights = ROOT / f"{bundle}_low_level"
     start = play["players"][player]
@@ -45,7 +45,11 @@ def run(play, movie, bundle, failure):
     high = load_policy(str(weights), list(obs), device="cpu", seed=0)
     low = NpmpPolicy.load_from_checkpoint(str(weights / "low_level_policy.ckpt"),
                                          map_location="cpu").eval()
-    p.data.qvel[:2] = start["velocity_m_s"]
+    if square_start is None:
+        # Frozen M01–02 regression condition. Standing pose with a moving root.
+        p.data.qvel[:2] = start["velocity_m_s"]
+    else:
+        square_start(p, task._walker, start)
     signals = {k: task.observables[k].observation_callable(p) for k in obs}
     rows = []
     feet = set(p.bind(task._walker.ground_contact_geoms).element_id)
@@ -60,8 +64,13 @@ def run(play, movie, bundle, failure):
         contacts = [p.model.id2name(int(f), "geom") or int(f)
                     for c in p.data.contact for f, g in ((c.geom1,c.geom2),(c.geom2,c.geom1))
                     if f in feet and g in task._ground_geomids and c.efc_address >= 0]
-        if i == 0 and not {"walker/lfoot", "walker/rfoot"}.issubset(contacts):
+        if i == 0 and square_start is None and not {"walker/lfoot", "walker/rfoot"}.issubset(contacts):
             raise RuntimeError("The standing start requires both feet on the ground")
+        if i == 0 and square_start is not None:
+            if not contacts or any(task._is_disallowed_contact(c) for c in p.data.contact):
+                raise RuntimeError("Missing support or non-foot contact at square-cut start")
+            if np.linalg.norm(p.data.qvel[:2] - start["velocity_m_s"]) > .10:
+                raise RuntimeError("Incompatible square-cut start speed")
         rows.append(dict(t=round(play["start_s"] + elapsed, 6),
                          xy=(origin + p.data.qpos[:2]).tolist(), feet=contacts,
                          qpos=p.data.qpos.tolist(), qvel=p.data.qvel.tolist(),

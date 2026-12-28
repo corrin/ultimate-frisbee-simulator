@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ultimate · Cut replay</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101e29;
+      color: #f6f7ef;
+      font: 16px/1.5 system-ui;
+      margin: 0;
+    }
+    main {
+      max-width: 980px;
+      margin: auto;
+      padding: clamp(12px, 3vw, 32px);
+    }
+    header,
+    nav,
+    footer,
+    #legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0;
+    }
+    a {
+      color: #7de5ce;
+    }
+    p {
+      color: #b5cbda;
+      font-size: 14px;
+    }
+    select,
+    button {
+      font: inherit;
+      border-radius: 6px;
+      background: #213947;
+      color: inherit;
+      border: 1px solid #4b6577;
+      padding: 7px 10px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: #8eead2;
+      color: #10232d;
+      font-weight: 650;
+      min-width: 86px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      margin: 12px 0;
+      background: #142f37;
+    }
+    input {
+      flex: 1;
+      min-width: 90px;
+      accent-color: #8eead2;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 65px;
+    }
+    #legend {
+      margin-top: 16px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      justify-content: space-between;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Cut replay</h1>
+      <a href="reports/lab-routes.csv">Ultimate CSV ↓</a>
+      <a href="reports/lab-football-routes.csv">Football CSV ↓</a>
+    </header>
+    <p>27 Ultimate cuts · 12 football cuts · Each grid square is one metre</p>
+    <nav>
+      <select id="clip" aria-label="Recorded cut"></select
+      ><select id="pace" aria-label="Pace after bend">
+        <option value="3">Maintain requested pace</option>
+        <option value="0">Release pace at bend</option>
+      </select>
+    </nav>
+    <div id="legend"></div>
+    <canvas
+      id="field"
+      aria-label="Overlaid runner paths with current positions"
+    ></canvas>
+    <footer>
+      <button id="play">Play</button
+      ><input
+        id="clock"
+        aria-label="Frame"
+        type="range"
+        min="0"
+        max="30"
+        value="15"
+      /><output id="time"></output>
+    </footer>
+    <p id="order"></p>
+    <p id="timing"></p>
+    <p>
+      The recorded path and three simulations share a position at −0.8 s and an
+      incoming heading. Faint lines show the rest of each path. Speeds use the
+      surrounding 0.2 s where available. The white runner’s actual intent is
+      unknown. Turn time measures the middle half of the heading change. Slow or
+      indistinguishable crossings at 10 Hz are unresolved.
+    </p>
+  </main>
+  <script>
+    const clips = CLIP_DATA;
+    const $ = (id) => document.getElementById(id),
+      field = $("field"),
+      ctx = field.getContext("2d");
+    const colors = ["#ffffff", "#ffad78", "#8fb4ff", "#5deabd"];
+    const names = ["Recorded", "Baseline", "Lab reactive", "Lab planned"];
+    clips.forEach((c, i) =>
+      $("clip").add(
+        new Option(
+          i + 1 + " · " + c.match + " · Player " + c.player + " · " + c.band,
+          i,
+        ),
+      ),
+    );
+    function draw() {
+      const clip = clips[+$("clip").value],
+        start = +$("pace").value,
+        t = +$("clock").value;
+      const paths = [clip.reference, ...clip.paths.slice(start, start + 3)];
+      const durations = [
+        clip.durations[0],
+        ...clip.durations.slice(start + 1, start + 4),
+      ];
+      $("timing").textContent =
+        "Turn time · " +
+        durations
+          .map(
+            (d, i) =>
+              names[i] +
+              " " +
+              (d === null ? "unresolved" : d.toFixed(1) + " s"),
+          )
+          .join(" · ");
+      const w = field.clientWidth,
+        h = Math.max(300, Math.round(w * 0.48)),
+        ratio = devicePixelRatio;
+      field.width = w * ratio;
+      field.height = h * ratio;
+      field.style.height = h + "px";
+      ctx.scale(ratio, ratio);
+      const points = [clip.reference, ...clip.paths].flat();
+      const bounds = [0, 1].map((axis) => {
+        const vals = points.map((p) => p[axis]);
+        return [Math.min(...vals), Math.max(...vals)];
+      });
+      const [[l, r], [b, u]] = bounds,
+        scale = Math.min((w - 42) / (r - l), (h - 42) / (u - b));
+      const X = (x) => w / 2 + (x - (l + r) / 2) * scale,
+        Y = (y) => h / 2 - (y - (b + u) / 2) * scale;
+      ctx.beginPath();
+      for (let i = Math.floor(l - w / scale); X(i) < w; i++) {
+        ctx.moveTo(X(i), 0);
+        ctx.lineTo(X(i), h);
+      }
+      for (let j = Math.floor(b - h / scale); Y(j) > 0; j++) {
+        ctx.moveTo(0, Y(j));
+        ctx.lineTo(w, Y(j));
+      }
+      ctx.strokeStyle = "#274852";
+      ctx.stroke();
+      $("legend").replaceChildren();
+      paths.forEach((path, i) => {
+        ctx.strokeStyle = colors[i];
+        ctx.lineWidth = i ? 2.5 : 4;
+        for (const [last, alpha] of [
+          [30, 0.24],
+          [t, 1],
+        ]) {
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          path.slice(0, last + 1).forEach(([x, y]) => ctx.lineTo(X(x), Y(y)));
+          ctx.stroke();
+        }
+        const [x, y] = path[t];
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.arc(X(x), Y(y), 8 - i * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+        const a = Math.max(0, t - 1),
+          z = Math.min(30, t + 1);
+        const speed =
+          (Math.hypot(path[z][0] - path[a][0], path[z][1] - path[a][1]) * 10) /
+          (z - a);
+        const item = document.createElement("strong");
+        item.style.color = colors[i];
+        item.textContent = names[i] + "  " + speed.toFixed(2) + " m/s";
+        $("legend").append(item);
+      });
+      $("time").textContent =
+        t === 15 ? "Bend" : ((t - 15) / 10).toFixed(1) + " s";
+      $("order").textContent =
+        "Approach at " +
+        clip.pace +
+        " m/s. Turn " +
+        Math.abs(clip.angle) +
+        "° " +
+        (clip.angle > 0 ? "left" : "right") +
+        " at 0 s. Only the planned runner knows the turn in advance.";
+    }
+    let timer;
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $("play").textContent = "Play";
+    }
+    $("play").onclick = () => {
+      if (timer) return stop();
+      if (+$("clock").value === 30) $("clock").value = 0;
+      draw();
+      $("play").textContent = "Pause";
+      timer = setInterval(() => {
+        $("clock").stepUp();
+        draw();
+        if (+$("clock").value === 30) stop();
+      }, 100);
+    };
+    for (const id of ["clip", "pace", "clock"])
+      $(id).oninput = () => {
+        stop();
+        draw();
+      };
+    window.onresize = draw;
+    draw();
+  </script>
+</html>

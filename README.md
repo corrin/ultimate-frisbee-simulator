@@ -1,5 +1,25 @@
 # Ultimate Frisbee Simulator
 
+**[Tracking and video audit](reports/ufa.md)** · [Development cut flags](reports/ufa-cuts.csv). The two camera angles use different frame rates. The recorded O9 burst remains unsuitable for setting player speed.
+
+**[Replay O9’s early sprint](Play.html)** · [Comparison and tracking checks](reports/lane.md#o9-sprint-start). Select an O9 early sprint under Movement and reach. The runner starts half a second earlier. Both shared-start comparisons worsen the defender and receiver paths.
+
+**[Google Research Football benchmark](reports/grf.md)** · [Sprint and shuttle chart](reports/grf.svg). The directly controlled runner beats the recorded range on all six shuttles despite increasing tiredness.
+
+**[Running fatigue benchmark](reports/energy.md)** · [Six shuttle results](reports/shuttle-energy.csv). The tested metabolic model tracks depletion but fails to reproduce repeated sprint slowdown.
+
+**[Replay 27 Ultimate and 12 football cuts](Cuts.html)** · [Planned turn results](reports/motor.md#planned-turns) · [Football comparison](reports/motor.md#football-transfer). Scrub through the bend, compare turn times and switch between holding and releasing pace.
+
+**[Five alternative movement models](reports/motor.md)** · [Sprint and braking chart](reports/motors.svg). Cutting Lab reproduces the 40 m sprint closely. It misses 14 of 16 matched Ultimate exit speeds. No replacement qualifies for tactical rankings.
+
+**[Movement engine decision](reports/engine.md)** · [Solo versus paired drills](reports/sidesteps.svg). The default motor is a comparison baseline only. It brakes too quickly and misses all four independent square-cut checks. Treat perception, choice of pace and physical ability separately.
+
+**[Compare fresh cuts and repeated sprints](reports/turns.md)** · [Speed and recovery chart](reports/turns.svg). The default athlete turns too quickly in many timed cuts and recovers fully across six shuttle sprints. Fatigue-dependent tactics remain unverified.
+
+**[Open the passing lane experiment](Play.html)** · Download and open the HTML file locally. No server, account or install required. Compare O7’s recorded pass to O2 with a simulated throw. Change when D1 covers the lane, scrub the play and export both runs. Try O2 at a jog to see how sensitive the result is to one inferred command.
+
+The default run gets O2 within reach at 14.71 s versus a recorded transfer at 14.8 s. Player paths and separation still fail. Select Original to reproduce the miss. [Iteration results](reports/lane.md) · [Rebuild and replace components](play/README.md) · [Delivery and validation checklist](MILESTONES.md)
+
 **[Watch D5 follow three cut commands](reports/d5-cut.mp4)** · [Compare paths](reports/d5-path.svg) · [Reproduce the benchmark](M01.md)
 
 DeepMind’s CMU humanoid and Microsoft’s MoCapAct controller complete the drill in MuJoCo. The mean speed is close, but the simulated defender misses the recorded turn. The clip shows the simulated player only. The pink sphere marks the active aim.

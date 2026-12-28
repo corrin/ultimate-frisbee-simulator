@@ -1,5 +1,38 @@
 # Reconstruct a recorded play from sparse decisions
 
+## Runnable experiment
+
+- [x] [Run a 14-player passage offline](Play.html) from a starting lineup and [sparse decisions](examples/lane.json).
+- [x] [Compare player errors, defender separation and first reach](play/score.js) against the recording.
+- [x] [Change D1’s commitment time](play/view.js), test O2’s pace and export paired runs.
+- [x] [Exercise replacement components and preserve the failed reconstruction](play/lane.test.js).
+- [x] [Test upstream arrival braking](reports/lane.md) against the original 14 paths and transfer.
+- [x] [Compare a one-second running start](examples/lead-in.json). Keep it experimental because D1 and O2 regress.
+- [x] [Restrict passive defense](play/lane.test.js) and rerun all 18 switch times.
+- [x] [Screen fresh football cuts](examples/football-cuts.csv) and [compare braking on both matches](reports/football-cuts.csv). Nine improve and three regress.
+- [x] [Measure exit direction and pace on all 12 cuts](reports/football-cuts.csv). Ten simulated exits are too fast. Jog improves ten paths in a follow-up sensitivity test.
+- [x] [Check run-speed changes of direction](reports/football-cuts.csv). No pair matches both entry speed and signed turn within the M03 limits.
+- [x] [Compare cut workload and stamina](reports/cut-load.csv) with Floodlight. Stamina penalties never activate in the fresh drills.
+- [x] [Compare matched entry speeds and turns](reports/turns.md) on 27 Ultimate and 12 football cuts. Thirteen of 23 matched Ultimate exits are too fast.
+- [x] [Test repeated cuts](reports/repeats.csv) and [check shuttle recovery](reports/shuttle.csv). Six identical times fail to reproduce the published slowdown.
+- [x] [Sprint splits](reports/sprints.csv). Early segments are fast against the combined soccer sample. Final segment falls inside its screening range.
+- [x] [Matched stopping](reports/stops.csv). The default athlete stops in 1.64 m versus 3.70 m in the study. Backpedal sensitivity fails too.
+- [x] [Independent cut check](reports/independent.csv) on two additional SkillCorner games. Six misses and one unresolved. The M11 reserve remains untouched.
+- [x] [Engine decision](reports/engine.md). Retain the current motor for comparisons only. Block tactical rankings.
+- [x] [Evaluate trackeR recovery](reports/shuttle-capacity.csv). Capacity carries over between shuttles. No speed prediction, so it cannot replace performance fatigue.
+- [x] [Separate solo and paired drill evidence](reports/sidesteps.svg). Within-athlete comparisons show a pace difference without identifying its cause.
+- [x] [Benchmark five upstream alternatives](reports/motor.md) on fresh sprint and braking gates. Cutting Lab passes the sprint screen but fails cuts and repeated efforts. Keep tactical rankings blocked.
+- [x] [Replay 27 recorded cuts](Cuts.html) and [compare planned and reactive turns](reports/motor.md#planned-turns). Planning helps Cutting Lab, but its best mean path error remains 1.51 m. Retain the baseline.
+- [x] [Test planned routes on 12 DFL cuts](reports/motor.md#football-transfer). Neither pace setting passes a complete cut. Holding pace worsens path errors in both matches. Keep planned turns out of the passing lane.
+- [x] [Test MetaboliSim's supplied athlete on six shuttles and fresh controls](reports/energy.md). Energy-limited mode never slows these runs. Maximum effort ignores rest. Fatigue remains unverified.
+- [x] [Run Google Research Football under direct control](reports/grf.md). Plausible 40 m time, excessively fast start, no matched braking speed and no repeated sprint slowdown. Keep the baseline.
+- [x] [Test O9’s earlier sprint](reports/lane.md#o9-sprint-start). The isolated p95 error falls from 5.52 to 2.92 m. Neither shared start preserves the D1 and O2 paths. Keep the original replay.
+- [x] [Check O9 against source footage](reports/ufa.md). Two receptions support the clock. The distance remains unverified. Two of 27 development cuts have review flags and all scores are preserved.
+- [ ] Measure how the two flagged Ultimate cuts affect the movement comparison. Report all 27 and the 25 unflagged cases side by side, with matched counts, exit errors and unresolved turns. Preserve the original scores.
+- [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
+
+## Validation campaign
+
 **First campaign · 30 single-session milestones.** Start at the first unchecked row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
 
 **Starting evidence** — [Recorded replay](README.md) ✓. The [D5 benchmark](M01.md) misses the recorded turn. [Five of six development runs](reports/m02/README.md) ended before the second aim. Keep that configuration for regression only.
@@ -7,6 +40,8 @@
 **Finish line** — [Reconstruct one recorded passage](RECONSTRUCTION.md) with 14 players and a contested pass from compact, inferred instructions. Score the motion and interactions before changing one defensive decision. The recording supplies evidence for inferring and grading decisions. The running engine gets only initial state and due instructions.
 
 [D5 benchmark](M01.md) · [Recorded cut selection and evaluation split](CUTS.md) · [Project-wide tool audit and acceptance criteria](reports/Ultimate%20simulator%20framework%20selection.md)
+
+[M03 research and failed trials](M03.md) · Both controllers stayed upright until the second command. Neither completed the cut.
 
 **Simulator defects block conclusions.** Impossible motion, impossible throws and leaked knowledge invalidate affected results. Save the failing play, fix or replace the component and rerun dependent tests. Each decision policy receives only its own eyes, ears and memory. Use external packages for every general capability under [AGENTS.md](AGENTS.md).
 

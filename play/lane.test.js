@@ -1,0 +1,270 @@
+import { test } from "node:test";
+import { straight, splits } from "./straight.js";
+import { freshCut } from "./drills.js";
+import { repeats, shuttle } from "./repeats.js";
+import { compareTurn, turn } from "./turn.js";
+import assert from "node:assert/strict";
+import { components, arrival, standing, standingReach } from "./disc.js";
+import prefix from "../examples/lead-in.json" with { type: "json" };
+import { passage } from "./recording.js";
+import { run, cover, withLeadIn } from "./run.js";
+import { score } from "./score.js";
+import { pauseFrame, sprintStart } from "./o9.js";
+import play from "../examples/lane.json" with { type: "json" };
+
+const reference = passage(play);
+const start = reference[0];
+const original = run(start, play);
+
+test("a runner still moving at timeout has no exact stop", () => {
+  const result = straight(6.31, false, () => {
+    let x = 0,
+      speed = 0;
+    return {
+      step(order) {
+        speed = order.brake ? 0.05 : order.speed;
+        x += speed / 120;
+      },
+      read: () => ({ x, speed }),
+    };
+  });
+  assert.ok(result.near > 0);
+  assert.equal(result.stopTime, null);
+});
+
+test("straight gates separate approach speed from braking and backpedal", () => {
+  const gates = straight();
+  assert.ok(
+    gates[10] < gates[19] &&
+      gates[19] < gates[20] &&
+      gates[20] < gates[30] &&
+      gates[30] < gates[40],
+  );
+  const brake = straight(6.31),
+    back = straight(6.31, true);
+  assert.equal(brake.time20, back.time20);
+  assert.equal(brake.approach, back.approach);
+  assert.ok(Math.abs(brake.approach - 6.31) < 0.48);
+  assert.ok(
+    brake.brakingDistance > 0 && brake.overshoot >= brake.brakingDistance,
+  );
+  assert.ok(brake.near <= brake.stopTime && back.stopTime > 0);
+});
+
+test("sprint screen flags athletes on either side of the reference", () => {
+  const data = ["M", "W"].map((Sex) => ({
+    Sex,
+    "10m": 2,
+    "20m": 3,
+    "30m": 4,
+    "40m": 5,
+  }));
+  const all = splits(data).filter(
+    (r) => r.sex === "all" && r.metric === "segment_mps",
+  );
+  assert.equal(all[0].median, 5);
+  assert.equal(all[1].median, 10);
+  assert.ok(all[0].delta > 0 && all[1].delta < 0);
+  assert.ok(all.every((r) => !r.inside));
+});
+
+test("a change of run direction cannot affect the approach", () => {
+  const left = freshCut({ angle: 90, pace: 4 });
+  const right = freshCut({ angle: -90, pace: 4 });
+  assert.deepEqual(left.slice(0, 16), right.slice(0, 16));
+  assert.ok(Math.abs(turn(left).entry - 4) < 0.5);
+  assert.ok(turn(left).angle > 0 && turn(right).angle < 0);
+  const stop = Array.from({ length: 31 }, (_, i) => [
+    Math.abs(i - 15) * 0.3,
+    0,
+  ]);
+  assert.equal(turn(stop).resolved, null);
+});
+
+test("repeat drills preserve upstream stamina between efforts", () => {
+  const a = repeats(1, 90),
+    b = repeats(10, 90);
+  assert.equal(a[0].exitDisplacement, b[0].exitDisplacement);
+  assert.equal(a[1].startStamina, a[0].afterRest);
+  assert.ok(a.at(-1).exitDisplacement < b.at(-1).exitDisplacement);
+  const full = shuttle(),
+    short = shuttle(1);
+  assert.equal(full.length, 6);
+  assert.ok(full.every((s) => s.startSpeed === 0 && s.overshoot > 0));
+  assert.equal(full[0].time, short[0].time);
+  assert.ok(short.at(-1).time > short[0].time);
+});
+
+test("turn grader preserves the side of a cut and flags a stop", () => {
+  const left = Array.from({ length: 56 }, (_, i) => [
+    Math.min(i, 15) * 0.3,
+    Math.max(i - 15, 0) * 0.3,
+  ]);
+  const right = left.map(([x, y]) => [x, -y]);
+  const result = compareTurn(left, right);
+  assert.equal(result.turnRecorded, 90);
+  assert.equal(result.turnRun, -90);
+  assert.equal(result.comparable, false);
+  assert.ok(Math.abs(result.entryRun - 3) < 1e-8);
+  assert.equal(turn(left.map(() => [0, 0])).duration, null);
+});
+
+test("arrival taper improves the run but leaves errors above the screen", () => {
+  const result = run(start, play, arrival);
+  const grade = score(reference, result);
+  const before = score(reference, original);
+  assert.ok(grade.consistent && grade.flagged);
+  for (const id of [1, 2])
+    assert.ok(
+      grade.rows.find((p) => p.id === id).p95 <
+        before.rows.find((p) => p.id === id).p95,
+    );
+  assert.ok(Math.abs(grade.predicted - grade.observed) > 0.5);
+  assert.equal(result.releaseTime, original.releaseTime);
+});
+
+test("lead-in carries actual movement across the scoring boundary", () => {
+  const early = passage({ ...play, start: prefix.start, end: prefix.start })[0];
+  early.t = (prefix.start - play.start) / 10;
+  const result = run(early, withLeadIn(play, prefix), arrival);
+  assert.equal(result.frames[0].t, 0);
+  assert.ok(result.frames[0].players.find((p) => p.id === 4).speed > 0);
+  assert.ok(score(reference, result).rows.some((p) => p.first === 0));
+  assert.equal(result.releaseTime, original.releaseTime);
+});
+
+test("O9's sprint carries through the start without adding a waypoint", () => {
+  const pause = passage({ ...play, start: pauseFrame, end: pauseFrame })[0];
+  const baseline = run(start, play, standing);
+  for (const isolated of [true, false]) {
+    const { initial, scenario } = sprintStart(play, start, pause, isolated);
+    assert.equal(initial.t, -0.5);
+    assert.deepEqual(
+      scenario.moves.filter((m) => m[0] < 0),
+      [[-0.5, 9, 55, 20, "sprint"]],
+    );
+    assert.equal(scenario.moves.length, play.moves.length);
+    const result = run(initial, scenario, standing);
+    const player = result.frames[0].players.find((p) => p.id === 9);
+    assert.ok(player.speed > 0 && player.stamina < 100);
+    const grade = score(reference, result);
+    assert.ok(grade.rows.find((p) => p.id === 9).p95 < 3);
+    assert.ok(grade.flagged);
+    assert.ok(grade.consistent);
+    if (isolated) {
+      assert.deepEqual(result.event, baseline.event);
+      assert.equal(grade.predicted, score(reference, baseline).predicted);
+      for (const id of [1, 2]) {
+        const path = (r) =>
+          r.frames
+            .map((f) => f.players.find((p) => p.id === id))
+            .map(({ x, y }) => [x, y]);
+        assert.deepEqual(path(result), path(baseline));
+      }
+    } else {
+      assert.deepEqual(initial.players, pause.players);
+      assert.ok(Math.max(...grade.rows.map((r) => r.p95)) > 7);
+    }
+  }
+});
+
+test("a lane order cannot grant an active bid", () => {
+  const disc = { x: 0, y: 0, height: 1 };
+  const thrower = { id: 7, team: 0 };
+  const d = { id: 1, team: 1, x: 0.56, y: 0, available: true, reach: 2 };
+  assert.equal(standingReach([d], disc, thrower, 0.2), undefined);
+  d.x = 0.55;
+  assert.equal(standingReach([d], disc, thrower, 0.2).kind, "Defensive reach");
+  assert.equal(
+    standingReach([d], { ...disc, height: 0.19 }, thrower, 0.2),
+    undefined,
+  );
+  assert.equal(
+    standingReach([d], { ...disc, height: 0, ground: true }, thrower, 0.2).kind,
+    "Ground",
+  );
+  const late = cover(play, 0.9);
+  assert.equal(run(start, late, arrival).event.kind, "Contested");
+  assert.deepEqual(run(start, late, standing).event.ids, [2]);
+});
+
+test("recorded transfer and the failed baseline remain visible", () => {
+  assert.equal(reference.length, 19);
+  assert.equal(start.holder, 7);
+  assert.equal(reference.at(-1).holder, 2);
+  assert.equal(play.moves.length, 14);
+  assert.equal(original.event.kind, "Ground");
+  const result = score(reference, original);
+  assert.ok(result.flagged && !result.consistent);
+  assert.ok(Math.abs(result.observed - 2.75) < 0.01);
+  assert.equal(result.rows.length, 14);
+  for (const f of original.frames) {
+    assert.equal(f.players.length, 14);
+    for (const p of f.players)
+      assert.ok([p.x, p.y, p.speed, p.stamina].every(Number.isFinite));
+  }
+  assert.deepEqual(run(start, play), original);
+});
+
+test("a late cover order cannot alter earlier frames", () => {
+  const fork = run(start, cover(play, 1));
+  assert.deepEqual(fork.frames.slice(0, 11), original.frames.slice(0, 11));
+  assert.equal(fork.event.kind, "Defensive reach");
+  assert.deepEqual(fork.event.ids, [1]);
+  assert.equal(
+    fork.frames[11].players[0].x === original.frames[11].players[0].x,
+    false,
+  );
+});
+
+test("post hoc jog matches only the transfer proxy", () => {
+  const jog = structuredClone(play);
+  jog.moves.find((m) => m[1] === 2)[4] = "jog";
+  const result = score(reference, run(start, jog));
+  assert.ok(result.consistent && result.flagged);
+  assert.equal(run(start, cover(jog, 0.5)).event.kind, "Defensive reach");
+});
+
+test("the motor sees active instructions only", () => {
+  let steps = 0;
+  const lineup = (initial) => {
+    const team = components.lineup(initial);
+    return {
+      ...team,
+      advance(orders, dt) {
+        assert.equal(orders.length, 14);
+        assert.equal(
+          orders.find((m) => m.id === 3).targetX,
+          steps < 120 ? 55 : 53,
+        );
+        for (const m of orders)
+          assert.ok(
+            Object.keys(m).every((k) =>
+              ["id", "targetX", "targetZ", "mode"].includes(k),
+            ),
+          );
+        steps++;
+        team.advance(orders, dt);
+      },
+    };
+  };
+  assert.deepEqual(run(start, play, { ...components, lineup }), original);
+  assert.ok(steps > 120);
+});
+
+test("changing first reach leaves flight untouched until the event", () => {
+  const other = run(start, play, {
+    ...components,
+    firstReach: () => undefined,
+  });
+  assert.equal(other.event.kind, "Unresolved");
+  assert.deepEqual(other.frames.slice(0, 29), original.frames.slice(0, 29));
+  assert.throws(() => run(start, { ...play, pass: { ...play.pass, id: 1 } }));
+  const players = components.lineup(start).read();
+  const p = players[0];
+  assert.equal(components.firstReach([p], p, p, 1), undefined);
+  assert.equal(
+    components.firstReach([p, { ...p, id: 2 }], p, players[6], 1).kind,
+    "Contested",
+  );
+});

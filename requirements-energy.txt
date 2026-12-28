@@ -1,0 +1,1 @@
+metabolisim-origin @ https://codeberg.org/3phos/metabolisim/archive/6059f1447628ed40e801378cade44fe615ca9cf14ee0527584f4959d55d45da0.tar.gz#sha256=fd77bb0298589512c33a8811a217121c971121701b0fe71fc693d99895acc946
