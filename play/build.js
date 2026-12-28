@@ -20,6 +20,27 @@ if (
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
+const receivers = results("receptions")
+  .filter((r) => !r.exclude)
+  .map(({ clip, frame, id, targetX, targetZ }) => {
+    if (![1, 2, 3, 4, 5].includes(clip))
+      throw Error("Outside receiver development set");
+    const source = passage({
+      source: "2_" + clip,
+      start: frame - 23,
+      end: frame,
+    });
+    const positions = source.map((f) => f.players.find((p) => p.id === id));
+    return {
+      clip,
+      frame,
+      id,
+      targetX,
+      targetZ,
+      lead: positions[0],
+      reference: positions.slice(5),
+    };
+  });
 const initial = passage({ ...play, start: prefix.start, end: prefix.start })[0];
 initial.t = (prefix.start - play.start) / 10;
 const bundle = await build({
@@ -31,6 +52,7 @@ const bundle = await build({
   metafile: true,
   define: {
     REFERENCE: JSON.stringify(reference),
+    RECEIVERS: JSON.stringify(receivers),
     EARLY: JSON.stringify(initial),
     PAUSE_LINEUP: JSON.stringify(
       passage({ ...play, start: pauseFrame, end: pauseFrame })[0],

@@ -1,4 +1,5 @@
-import { select, line, range } from "d3";
+import { select, line, range, quantile, extent } from "d3";
+import { receiverRun } from "./receiver.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { run, cover, withLeadIn } from "./run.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
@@ -685,6 +686,95 @@ $("save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+function compareReceivers() {
+  const {
+    clip,
+    frame,
+    id,
+    lead,
+    targetX,
+    targetZ,
+    reference: recorded,
+  } = RECEIVERS[+$("receiverCase").value];
+  const start = $("receiverStart").value === "lead" ? lead : null;
+  const order = { id, targetX, targetZ, mode: "run" };
+  const stats = select("#receiverStats");
+  stats.selectAll("*").remove();
+  const tracks = [{ samples: recorded, color: "#fff" }];
+  for (const [name, stop, color] of [
+    ["Arrival braking", undefined, "#ffac86"],
+    ["Stop at target", id, "#78edd5"],
+  ]) {
+    const { samples, shifts } = receiverRun(recorded[0], order, stop, start);
+    const p95 = quantile(
+      samples.map((p, i) =>
+        Math.hypot(p.x - recorded[i].x, p.y - recorded[i].y),
+      ),
+      0.95,
+    );
+    stats
+      .append("b")
+      .style("color", color)
+      .text(name + " · p95 " + p95.toFixed(2) + " m · foot shifts " + shifts);
+    tracks.push({ samples, color });
+  }
+  const all = [...tracks.flatMap((t) => t.samples), { x: targetX, y: targetZ }];
+  const [x, right] = extent(all, (p) => p.x),
+    [y, bottom] = extent(all, (p) => p.y);
+  const chart = select("#receiverPlot");
+  chart.selectAll("*").remove();
+  chart.attr(
+    "viewBox",
+    [x - 0.6, y - 0.6, right - x + 1.2, bottom - y + 1.2].join(" "),
+  );
+  for (const i of [1, 2, 0]) {
+    chart
+      .append("path")
+      .attr("d", path(tracks[i].samples))
+      .attr("stroke", tracks[i].color)
+      .attr("stroke-width", i === 1 ? 7 : 2.5)
+      .attr("vector-effect", "non-scaling-stroke")
+      .attr("stroke-dasharray", i ? null : "6 5")
+      .attr("fill", "none");
+  }
+  chart
+    .append("path")
+    .attr("d", "M-.16 0H.16 M0 -.16V.16")
+    .attr("transform", "translate(" + targetX + "," + targetZ + ")")
+    .attr("stroke", "#ffdc80")
+    .attr("stroke-width", 0.055);
+  const dots = chart
+    .selectAll("circle")
+    .data(tracks)
+    .join("circle")
+    .attr("r", 0.11)
+    .attr("fill", (d) => d.color)
+    .attr("stroke", "#10242b")
+    .attr("stroke-width", 0.02);
+  function scrub() {
+    const i = +$("receiverTime").value;
+    dots.attr("cx", (d) => d.samples[i].x).attr("cy", (d) => d.samples[i].y);
+    $("receiverClock").textContent = ((frame - 18 + i) / 10).toFixed(1) + " s";
+  }
+  $("receiverTime").oninput = scrub;
+  scrub();
+}
+RECEIVERS.forEach(({ clip, frame, id }, i) =>
+  $("receiverCase").add(
+    new Option(
+      "Q2 · Clip " +
+        clip +
+        " · O" +
+        id +
+        " · " +
+        (frame / 10).toFixed(1) +
+        " s",
+      i,
+    ),
+  ),
+);
+$("receiverCase").onchange = $("receiverStart").onchange = compareReceivers;
+compareReceivers();
 mode(true);
 compare();
 $("time").value = 0;

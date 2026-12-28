@@ -109,7 +109,8 @@ export function lineup(start, arrival = false, present, settleId) {
       if (!arrival) return motor.apply(orders, dt);
       motor.apply(
         orders.map((order) => {
-          if (order.mode === "idle") return order;
+          if (order.mode === "idle" || order.desiredSpeed !== undefined)
+            return order;
           if (formatter && order.id === settleId)
             return settleOrder(formatter, motor.get(order.id), order, dt);
           return arrivalOrder(motor.get(order.id), order);

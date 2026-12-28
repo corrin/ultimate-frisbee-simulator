@@ -3,23 +3,11 @@ import Papa from "papaparse";
 import { quantile, mean, groups, csvFormat, sum } from "d3";
 import { clampToField } from "../upstream/disc/src/sim/Playbook.ts";
 import { BOUNDARY_ROOM_MARGIN } from "../upstream/disc/src/sim/AI.ts";
-import { lineup, standing } from "./disc.js";
+import { receiverRun } from "./receiver.js";
 import { lineups } from "./recording.js";
 
-function route(start, order, settleId) {
-  const runner = lineup({ players: [start] }, true, undefined, settleId);
-  const samples = [];
-  for (let i = 0; i <= 216; i++) {
-    if (i % 12 === 0) samples.push(runner.read()[0]);
-    if (i < 216) runner.advance([order], standing.dt);
-  }
-  return {
-    samples,
-    shifts: runner.takePlants().filter((p) => p.shift > 0).length,
-  };
-}
-
 const rows = [];
+const rolling = [];
 for (const clip of [1, 2, 3, 4, 5]) {
   const { data, errors } = Papa.parse(
     readFileSync("data/2_" + clip + ".csv", "utf8"),
@@ -47,17 +35,28 @@ for (const clip of [1, 2, 3, 4, 5]) {
       row.exclude = "perimeter";
     if (row.exclude) continue;
     const reference = frames.slice(i - 18, i + 1).map(player);
+    const early = { clip, frame: i, id };
+    rolling.push(early);
     for (const name of ["baseline", "settled"]) {
-      const result = route(
-        reference[0],
-        { id, targetX, targetZ, mode: "run" },
-        name === "settled" ? id : undefined,
-      );
-      const errors = result.samples.map((s, j) =>
-        Math.hypot(s.x - reference[j].x, s.y - reference[j].y),
-      );
-      row[name] = quantile(errors, 0.95);
-      row[name + "Shifts"] = result.shifts;
+      for (const leading of [false, true]) {
+        const result = receiverRun(
+          reference[0],
+          { id, targetX, targetZ, mode: "run" },
+          name === "settled" ? id : undefined,
+          leading ? player(frames[i - 23]) : undefined,
+        );
+        const errors = result.samples.map((s, j) =>
+          Math.hypot(s.x - reference[j].x, s.y - reference[j].y),
+        );
+        const output = leading ? early : row;
+        output[name] = quantile(errors, 0.95);
+        output[name + "Shifts"] = result.shifts;
+        if (leading) {
+          early.entryError = errors[0];
+          early.entrySpeed = result.samples[0].speed;
+          early[name + "Delta"] = early[name] - row[name];
+        }
+      }
     }
   }
 }
@@ -74,3 +73,4 @@ for (const [clip, cases] of groups(
     sum(cases, (r) => r.settledShifts),
   );
 writeFileSync("reports/receptions.csv", csvFormat(rows) + "\n");
+writeFileSync("reports/reception-starts.csv", csvFormat(rolling) + "\n");

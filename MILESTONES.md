@@ -39,7 +39,9 @@
 - [x] [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
 - [x] [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
 - [x] [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
-- [ ] Compare a rolling entry with the stationary receiver on the same 23 plays. Preserve the targets, instructions and exclusions. Report entry error, supported-foot shifts and path error by clip. Use only the motor's native start and pre-window observations.
+- [x] [Compare a half-second approach on 23 plays](reports/reception-starts.csv). Mean entry error is 1.00 m. Stopping runs improve on eight paths but aggregate error rises.
+- [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and both starts.
+- [ ] Test the Q2 bend inference on the same 23 stationary starts. Preserve endpoints and compare both braking choices. Require lower mean absolute signed bend error and mean p95, with no extra supported-foot shifts, before recommending the extra order.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

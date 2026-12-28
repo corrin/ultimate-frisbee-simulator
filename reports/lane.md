@@ -27,6 +27,19 @@ Use all offensive holder changes in development clips 1–5 after at least 18 fr
 
 Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Supported-foot shifts fall from three to zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
 
+### Rolling entry
+
+The [lead-in experiment](reception-starts.csv) starts each isolated receiver half a second earlier. The first order requests the mean approach velocity inferred over that half-second. The engine accelerates from rest without a state reset or injected velocity. At the scoring boundary the original target takes over. Mean start error is 0.995 m. Negative deltas mean a lower p95 than starting on the recorded spot at rest.
+
+| Clip | Mean entry error (m) | Arrival braking p95 (m) | Stop request p95 (m) | Same-foot shifts, arrival / stop |
+|---|---:|---:|---:|---:|
+| 1 | 0.73 | 2.06 | 1.86 | 2 / 1 |
+| 2 | 0.72 | 2.95 | 2.69 | 0 / 0 |
+| 3 | 1.17 | 2.16 | 2.02 | 5 / 2 |
+| 5 | 1.77 | 3.03 | 2.86 | 0 / 0 |
+
+Mean stop-request p95 rises from 2.05 to 2.22 m. Eight of 23 improve. The lead-in measures a stationary start shifted back half a second, so it cannot tell us whether a correctly initialised moving runner would perform better. Keep the stationary control. In [Play.html](../Play.html), open Receiver comparison to switch starts and inspect all 19 samples per reception.
+
 ## O9 sprint start
 
 In [the offline replay](../Play.html), choose either O9 early sprint option and scrub from 13 s. O9's target remains (55, 20). The sprint begins at 12.5 s, the local pause before the recorded acceleration. The engine starts from rest and carries movement and stamina across 13 s. The other 13 orders and the pass keep their original times in both options.
