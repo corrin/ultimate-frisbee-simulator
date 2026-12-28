@@ -1,3 +1,4 @@
+import { EventBus } from "../upstream/disc/src/core/Ctx.ts";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
@@ -29,8 +30,10 @@ export function markTrial({
   trackMark = true,
 } = {}) {
   const anim = new Animator({ detail: 0.65 });
+  const events = new EventBus();
+  anim.bindEvents(events);
   const hands = [];
-  let grip, span;
+  let grip, span, charge;
   const normal = new Vector3();
   const engine = {
     ...movement,
@@ -55,7 +58,12 @@ export function markTrial({
             anim.add(rig, p, { id: p.id, handed: p.id === 7 ? side : -1 });
           }
         }
-        anim.get(7).carrying = true;
+        const handler = anim.get(7);
+        handler.carrying = players.find((p) => p.id === 7).anchored;
+        if (charge) {
+          charge.hold += dt;
+          events.emit("disc:charge", charge);
+        }
         if (trackMark)
           anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
         anim.update(t === 0 ? 0 : dt);
@@ -76,6 +84,22 @@ export function markTrial({
       if (!trackMark) team.present(0);
       return {
         ...team,
+        throwingHand() {
+          const wrist = new Vector3();
+          if (anim.handWorld(7, side, wrist)) return wrist;
+        },
+        gesture(action) {
+          if (action === "windup") {
+            charge = { playerId: 7, active: true, hold: 0, type: "backhand" };
+          } else if (action === "fake" && charge) {
+            charge = undefined;
+            events.emit("disc:charge", {
+              playerId: 7,
+              active: false,
+              fake: true,
+            });
+          } else throw Error("Invalid O7 gesture");
+        },
         heldDisc: () =>
           grip && {
             x: grip.x,
@@ -100,6 +124,17 @@ export function markTrial({
       };
     },
     release(p, pass) {
+      charge = undefined;
+      anim
+        .get(7)
+        .release({
+          fired: true,
+          type: pass.type,
+          power: pass.power,
+          quality: 1,
+          tilt: 0,
+          aimYaw: Math.atan2(pass.aim[0] - p.x, pass.aim[1] - p.y),
+        });
       const spec = THROW_SPECS[pass.type];
       return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
         hand: side === 1 ? "L" : "R",

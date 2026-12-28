@@ -31,7 +31,7 @@ export function reviewContact(players, t, previous) {
 // The script clock is external. The motor receives only active orders.
 export function run(
   start,
-  { moves, pass },
+  { moves, pass, gestures = [] },
   engine = components,
   { inspect = false, sampleFlight, samplePlayers } = {},
 ) {
@@ -40,6 +40,7 @@ export function run(
   const { dt } = engine;
   const team = engine.lineup(start);
   const feedback = engine.reactions?.();
+  const actions = gestures.toSorted((a, b) => a[0] - b[0]);
   const queue = moves.toSorted((a, b) => a[0] - b[0]);
   const orders = new Map([[pass.id, { id: pass.id, mode: "idle" }]]);
   const frames = [];
@@ -59,6 +60,11 @@ export function run(
     while (queue.length && queue[0][0] <= t) {
       const [, id, targetX, targetZ, mode] = queue.shift();
       orders.set(id, { id, targetX, targetZ, mode });
+    }
+    while (actions.length && actions[0][0] <= t) {
+      if (attempt || !team.gesture)
+        throw Error("O7 cannot fake without a held grip");
+      team.gesture(actions.shift()[1]);
     }
     const players = team.read();
     samplePlayers?.(t, players);
@@ -93,7 +99,7 @@ export function run(
         height: pivot.height,
       };
     if (feedback && !event && step >= 0 && step % Math.round(0.1 / dt) === 0) {
-      const order = feedback.sample(t, players, disc);
+      const order = feedback.sample(t, players, disc, team.throwingHand?.());
       if (order) orders.set(order.id, order);
     }
     if (!event && feedback?.onPlant && team.planted(1)) {

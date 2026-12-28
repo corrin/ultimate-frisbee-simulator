@@ -1,4 +1,5 @@
-import { gripRelease } from "./hands.js";
+import { reactive } from "./sight.js";
+import { gripRelease, withGrip } from "./hands.js";
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
 import { playMatchup, crossing, holdWidth } from "./spacing.js";
@@ -83,6 +84,7 @@ function compare() {
   const model = $("model").value;
   engine = {
     grip: gripRelease,
+    flightCue: withGrip(reactive("round", undefined, false, "size")),
     original: components,
     arrival,
     standing,
@@ -128,7 +130,10 @@ function compare() {
   if (model === "grip")
     $("setup").textContent +=
       " O7 releases from the animated right hand. Grip and flight are unverified.";
-  if (model !== "grip")
+  if (model === "flightCue")
+    $("setup").textContent +=
+      " O2 watches the disc grow relative to O7's jersey. Both must be visible in consecutive samples. The 0.2 s observation delay is assumed.";
+  if (!["flightCue", "grip"].includes(model))
     $("setup").textContent +=
       " Invalid release from inside O7. Diagnostic only.";
   if (model === "settled")
@@ -392,6 +397,17 @@ function draw(at = +$("time").value / 10) {
     "   /   D1 speed " +
     frame.players.find((p) => p.id === 1).speed.toFixed(2) +
     " m/s";
+  if ($("model").value === "flightCue") {
+    const order = (active ? variant : base).log.find(
+      (r) => r.order && r.delivered <= at,
+    );
+    $("live").textContent += order
+      ? " / O2 saw growth at " +
+        clock(order.captured) +
+        " and cut at " +
+        clock(order.delivered)
+      : " / O2 waiting for visible flight";
+  }
 }
 function pause() {
   cancelAnimationFrame(timer);
@@ -623,7 +639,9 @@ function showContest(result) {
   if (!trials.length) {
     $("diagnostic").textContent = result.orderCheck.unstable
       ? "Catch counts withheld because player order affects this run."
-      : "No trials for this setup. Choose original orders, O2 run and the hand release.";
+      : $("model").value === "flightCue"
+        ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
+        : "No trials for this setup. Choose original orders, O2 run and the hand release.";
     return;
   }
   const first = trials[0];
@@ -884,10 +902,9 @@ $("save").onclick = () => {
     variant,
     grade,
     sweep,
-    releaseModel:
-      $("model").value === "grip"
-        ? "animated grip"
-        : "invalid body-centre release",
+    releaseModel: ["grip", "flightCue"].includes($("model").value)
+      ? "animated grip"
+      : "invalid body-centre release",
     catchTrials: matchingTrials(),
   };
   const a = document.createElement("a");
