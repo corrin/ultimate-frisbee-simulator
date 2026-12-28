@@ -31,6 +31,13 @@ def read_plan(text):
                           check=check, done=done, link=link))
     if len(cards) != 30:
         raise ValueError("Expected milestones 01 through 30")
+    priority = re.search(r"^\*\*Build order\*\* (.+)$", text, re.M)
+    if priority:
+        by_key = {c["key"]: c for c in cards}
+        for key in priority[1].split():
+            if not by_key[key]["done"]:
+                by_key[key]["next"] = True
+                break
     return cards
 
 
@@ -64,7 +71,7 @@ aside h2{font-size:24px;margin-top:5px}h3{margin:18px 0 0}textarea{width:100%;he
 <button id="copy">Copy next brief</button><textarea aria-label="Session brief" hidden readonly></textarea>
 </aside></main>
 <script>
-const cards=/*CARDS*/, $=id=>document.getElementById(id),next=cards.find(c=>!c.done);
+const cards=/*CARDS*/, $=id=>document.getElementById(id),next=cards.find(c=>c.next)||cards.find(c=>!c.done);
 const count=cards.filter(c=>c.done).length, box=document.querySelector('textarea');
 $('count').textContent=count+' / '+cards.length+' complete';
 document.querySelector('progress').value=count;
