@@ -34,6 +34,7 @@ export function run(
   const coverWatch = team.watchCover?.();
   let screen;
   const ticks = [];
+  let established, attempt;
   let flight, thrower, event, releaseTime, contact;
   for (
     let step = Math.round((start.t ?? 0) / dt);
@@ -57,11 +58,17 @@ export function run(
       if (contact && t < pass.at) coverWatch?.sample();
     }
     const pivot = players.find((p) => p.id === pass.id);
-    if (!flight && t >= pass.at) {
-      thrower = pivot;
-      releaseTime = t;
-      flight = engine.release(pivot, pass);
-      team.release(pass.id);
+    if (!attempt) established ??= team.pivot(pass.id);
+    if (!attempt && t >= pass.at) {
+      const blocked = team.releaseBlock(pass.id, established);
+      attempt = { t, blocked, pivot: team.pivot(pass.id) };
+      if (blocked) event = { kind: "Failed release", reason: blocked, t };
+      else {
+        thrower = pivot;
+        releaseTime = t;
+        flight = engine.release(pivot, pass);
+        team.release(pass.id);
+      }
     }
     const disc = flight?.read() ?? {
       x: pivot.x,
@@ -89,6 +96,7 @@ export function run(
     if (!event) flight?.advance(dt);
   }
   return {
+    attempt,
     frames,
     impacts,
     plants,

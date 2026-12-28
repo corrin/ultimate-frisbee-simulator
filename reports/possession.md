@@ -12,3 +12,9 @@ Open [Play](../Play.html), select Inferred and scrub 13.00 to 14.80 s. Recorded 
 | Lab heading challenger | 2.197 m | 2.827 m | O2 +1.742 s | 248/256 |
 
 **Unresolved.** Both miss a recorded position by over 0.5 m at +0.1 s. Both switch from D1 first at the +0.5 s cover cue to O2 first at +0.6 s. Both cues involve contact before the catch. Keep the champion. The heading change does not improve the original transfer or separation. These are repeated random draws on one passage, with no independent validation of catch probabilities, human turning or release mechanics. Withhold tactical rankings.
+
+## M27 | Mock throw commitment
+
+Run `node --test play/contest.test.js` and `npm run possession`. In this stationary-pivot drill the inferred throw at 14.20 s is attempted once. The lane requires upstream availability, a grounded locked pivot and displacement within the pinned Rules travel tolerance. At initialisation the same throw fails before the first supported pivot. O7 retains possession with zero flight samples and zero catch draws. Changing aim and delaying the request by 0.2 s leaves the 12 preceding frames identical.
+
+All 38 model and cue combinations reproduced M24. The first seed transfers to O2 about 0.058 s before the recorded tag on the original play. Eight draws per model miss that holder. Actual release time is unknown. The check covers stationary support only. It cannot establish arm range, wind-up time or legality under a mark. A travel here blocks the attempt without modelling a foul resolution.

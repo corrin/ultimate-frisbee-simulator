@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { watchCover, CATCH_REACH } from "./contact.js";
-import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
+import { DEFAULT_RULES, STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
@@ -83,6 +83,20 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     p.anchored = id === start.holder;
   }
   return {
+    pivot: (id) => motor.pivotOf(id),
+    releaseBlock(id, established) {
+      const p = motor.get(id),
+        current = motor.pivotOf(id);
+      if (!p.anchored || !motor.isAvailable(p) || p.air.airborne || p.prone)
+        return "Unavailable thrower";
+      if (!established || !current || !p.foot.contact)
+        return "No established pivot";
+      if (
+        Math.hypot(current.x - established.x, current.z - established.z) >
+        DEFAULT_RULES.travelTolerance
+      )
+        return "Travel";
+    },
     catchBodies: () =>
       motor.players.map(
         ({ id, pos, vel, groundY, hipHeight, attr, state, air, prone }) => ({

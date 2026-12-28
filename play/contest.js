@@ -40,6 +40,7 @@ export function capturePass(start, scenario, engine = standing) {
     { sampleFlight: (f) => samples.push(f) },
   );
   return {
+    attempt: result.attempt,
     samples,
     contact: result.review ? result.event : undefined,
     impacts: result.impacts,
@@ -55,6 +56,16 @@ function requireAction(result) {
 // The pinned GameSystem exposes tryCatch at runtime. Isolate its private
 // match state so that a stoppage cannot reposition the simulated players.
 export function contest(trace, seed, { stride = 1 } = {}) {
+  if (trace.attempt?.blocked)
+    return {
+      seed,
+      t: trace.attempt.t,
+      rolls: [],
+      outcome: "Failed release",
+      holder: 7,
+      reason: trace.attempt.blocked,
+    };
+  if (!trace.samples.length) return { seed, rolls: [], outcome: "unresolved" };
   const game = new GameSystem(),
     events = new EventBus();
   game.init({ sys: {}, rand: new Rng(rosterSeed), events });
