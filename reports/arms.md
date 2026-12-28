@@ -24,7 +24,7 @@ At 4 to under 5 m/s, compare the 5th, 50th and 95th percentiles against each of 
 
 The blend wins in every 1 m/s band from 1 to under 6 m/s. Below 1 m/s direct replacement scores better but imposes sprint bends on slow steps. Copying the whole arm without matching its parent pose sent the hands overhead in the side view. Reject that transfer.
 
-All 109 lane frames preserve the disc, all 14 player paths, hips, support labels and local bone rotations outside running forearms. This tests display isolation. A fast hand movement at O11's transition to idle around 0.68 s remains unresolved. The comparison cannot validate hand trajectories, cuts, stops, throws or physical reach.
+All 109 lane frames preserve the disc, all 14 player paths, hips, support labels and local bone rotations outside running forearms. This tests display isolation. See the [stop comparison](#stop-comparison) for the separate idle transition. The comparison cannot validate hand trajectories, cuts, stops, throws or physical reach.
 
 ## Transfer test
 
@@ -89,13 +89,28 @@ node --test play/matched-lane.test.js
 
 ![O11 in four consecutive frames, read across each row](O11-stop.png)
 
-Run `node play/check-stop.js` after the [lane setup](../play/README.md). The image shows ticks 39 through 42 of the full lane. The far arm swings into view between 40 and 41. The check finds the largest right hand movement between consecutive idle ticks before release. Each tick lasts 1/60 second.
+Run `node play/check-stop.js` after the [lane setup](../play/README.md). The image shows ticks 39 through 42 of the full lane. The far arm swings into view between 40 and 41. The original failure occurs on consecutive idle ticks before release. Each tick lasts 1/60 second.
 
 | Players | Ending tick | Speed change (m/s) | Root travel | Right hand travel |
 |---|---:|---|---:|---:|
 | O7 and O11 | 43 | 0.364 to 0.344 | 5.8 mm | 485.5 mm |
 | All 14 | 41 | 0.367 to 0.347 | 13.7 mm | 468.0 mm |
 
-Both renders give identical results. The minimal case retains the pivot and O11 from passage 2_10 at frame 130, O11's rig seed 351 and just the jog to (47.5, 31). No defender or release is needed. At both transitions the upstream [arm preset](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L1011) and [spine mode](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L509) switch at 0.35 m/s. The experiment does not isolate their individual contributions.
+With stop blending disabled, the upstream and stride renders give identical results. The minimal case retains the pivot and O11 from passage 2_10 at frame 130, O11's rig seed 351 and just the jog to (47.5, 31). No defender or release is needed. At both transitions the upstream [arm preset](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L1011) and [spine mode](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L509) switch at 0.35 m/s. The experiment does not isolate their individual contributions.
 
 Keep stop-dependent reach, catch and block evaluations blocked. Compare replacement candidates on both cases, check the adjacent frames for a displaced jump and rerun the running comparison. These failure measurements are not allowable limits.
+
+## Stop comparison
+
+[Watch O11 before and after](stop-comparison.mp4). Watch the far hand at 1.37 s in the half-speed video. The upstream [preset discontinuity](https://github.com/gsiener/disc/issues/68) remains open. The player uses [Organic 0.1.5](https://www.npmjs.com/package/@hackbuild/organic/v/0.1.5) with Three.js 0.186.1. Its PoseInertializer carries the outgoing arm rotations and velocity across the switch using the package example's 0.15 s half-life. Only the rendered arm bones of an unoccupied off-disc player in idle are eligible. The WebAssembly module loads from the bundled page.
+
+Run `node play/check-stop.js`. Compare the maximum right hand travel per tick from O11's return to idle through the end of each play. Both maxima remain at the original tick. The shoulder experiment omits forearms and hands from the package bone list.
+
+| Players | Stride baseline | Shoulders only | Whole arm |
+|---|---:|---:|---:|
+| 2 | 485.5 mm | 145.6 mm | 59.6 mm |
+| 14 | 468.0 mm | 126.2 mm | 85.0 mm |
+
+Use the whole arm for display. Shoulders alone leave the elbow snap visible in the joint measurements. Applying the blend on acceleration too moved a jump to the first jogging frame (player 13's right hand went from 65 to 263 mm). Keep startup unchanged. O11's peak before the stop remains 111 mm in both plays. The full lane test compares all 109 frames including the disc and thrower. Only idle arm rotations change relative to the stride baseline.
+
+The five-clip elbow comparison is unchanged at speeds of 1 m/s and above. Below 1 m/s, mean percentile error worsens from 25.0 to 26.6 degrees. The clips do not identify the same stopping action. The smaller jump is a continuity improvement only. Startup, rapid restarts, physical reach and contact remain unverified.
