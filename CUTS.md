@@ -1,5 +1,7 @@
 # Recorded changes of direction
 
+[Football inventory](reports/football-recordings.md) covers 100 recordings from 39 parent games, including 70 additions outside M11.
+
 ## Independent football recordings
 
 The [12 additional windows](examples/football-cuts.csv) and [paired drill scores](reports/football-cuts.csv) are separate from the original 62-window screen. These are development tests. See the [iteration log](reports/lane.md) for the decisions they support.
