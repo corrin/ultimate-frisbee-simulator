@@ -8,7 +8,8 @@
 
 - [x] [Compare the hand release across all 19 decisions](reports/possession.md#hand-release-comparison). Keep the champion. Flag catch rulings that depend on retry timing.
 - [x] [Recheck sight and recovery with the disc in hand](reports/possession.md#sight-and-recovery-from-the-grip). Seeing the held disc triggers an early cut. Reject the visual challenger on path and spacing.
-- [ ] Test a cut on visible flight. Compare with the original cut and immediate response, delay the throw and screen the grip. Withhold the release clock and hidden positions from both players.
+- [x] [Test a cut on visible flight](reports/possession.md#cutting-on-visible-flight). The size cue waits through a fake and follows a delayed throw. Keep the scripted cut on separation.
+- [ ] Check for false reactions to a held disc across recorded cutter approaches. Test the same decision without changing its threshold. Separate loss of visibility from false reactions.
 
 ## Validation campaign
 

@@ -1,9 +1,12 @@
+import { DISC } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import {
   BoxGeometry,
   CylinderGeometry,
   Mesh,
   PerspectiveCamera,
   Raycaster,
+  Vector2,
+  Quaternion,
   Vector3,
 } from "three";
 import { settled } from "./disc.js";
@@ -61,6 +64,67 @@ export function cutterSight(players, disc, shape = "round") {
   };
 }
 
+// Apparent wrist separation measured in visible disc diameters.
+// Projected depth and world coordinates stay in the observation adapter.
+export function gripSight(players, disc, shape, wrist) {
+  const hidden = { gap: null, size: null };
+  const { camera, sees } = laneView(players, 2, shape);
+  const centre = new Vector3(disc.x, disc.height, disc.y);
+  if (!sees(centre)) return hidden;
+  const normal = disc.normal
+    ? new Vector3(...disc.normal)
+    : new Vector3(0, 0, 1).applyQuaternion(new Quaternion(...disc.orientation));
+  const rim = normal
+    .cross(centre.clone().sub(camera.position))
+    .normalize()
+    .multiplyScalar(DISC.radius);
+  const a = centre.clone().add(rim),
+    b = centre.clone().sub(rim);
+  if (!sees(a) || !sees(b)) return hidden;
+  const image = (p) => {
+    const { x, y } = p.clone().project(camera);
+    return new Vector2(x, y);
+  };
+  const width = image(a).distanceTo(image(b));
+  if (!(width > 0)) return hidden;
+  const handler = players.find((p) => p.id === 7);
+  const chest = new Vector3(handler.x, handler.stature - 0.3, handler.y);
+  const across = chest
+    .clone()
+    .sub(camera.position)
+    .cross(camera.up)
+    .normalize()
+    .multiplyScalar(handler.radius);
+  const left = chest.clone().add(across),
+    right = chest.clone().sub(across);
+  const jersey =
+    sees(left, handler) && sees(right, handler)
+      ? image(left).distanceTo(image(right))
+      : 0;
+  return {
+    gap:
+      wrist && sees(wrist)
+        ? image(wrist).distanceTo(image(centre)) / width
+        : null,
+    size: jersey > 0 ? width / jersey : null,
+  };
+}
+
+export function followFlight(visual, memory, cue) {
+  const current = visual[cue];
+  const previous = memory.last;
+  memory.last = current;
+  const threshold = cue === "gap" ? 1 : 0.5;
+  if (
+    previous == null ||
+    current == null ||
+    current <= previous ||
+    current <= threshold
+  )
+    return;
+  return respond({ disc: true }, memory);
+}
+
 // O2's private plan is to continue upfield once the disc comes into view.
 export function respond(visual, memory) {
   if (!visual.disc || memory.cut) return;
@@ -91,7 +155,14 @@ function recover({ jerseyX }, memory) {
   }
 }
 
-export function reactive(shape, dt = settled.dt, defend = false) {
+export function reactive(
+  shape,
+  dt = settled.dt,
+  defend = false,
+  flightCue = null,
+) {
+  if (flightCue != null && !["gap", "size"].includes(flightCue))
+    throw Error("Unknown cut cue");
   return {
     ...settled,
     dt,
@@ -113,7 +184,7 @@ export function reactive(shape, dt = settled.dt, defend = false) {
           pending = undefined;
           return order;
         },
-        sample(t, players, disc) {
+        sample(t, players, disc, wrist) {
           if (defend) {
             views.push({ visual: defenderSight(players, shape), captured: t });
             if (views.length > 2) {
@@ -124,11 +195,15 @@ export function reactive(shape, dt = settled.dt, defend = false) {
               if (order) pending = row;
             }
           }
-          const visual = cutterSight(players, disc, shape);
+          const visual = flightCue
+            ? gripSight(players, disc, shape, wrist)
+            : cutterSight(players, disc, shape);
           queue.push({ visual, captured: t });
           if (queue.length <= 2) return;
           const sample = queue.shift();
-          const order = respond(sample.visual, memory);
+          const order = flightCue
+            ? followFlight(sample.visual, memory, flightCue)
+            : respond(sample.visual, memory);
           log.push({ ...sample, delivered: t, order });
           if (order) return { ...order, id: 2 };
         },

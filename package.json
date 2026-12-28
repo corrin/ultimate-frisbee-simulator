@@ -7,6 +7,7 @@
     "hands": "node play/check-hands.js",
     "flight": "node play/check-flight.js",
     "recovery": "node play/check-recovery.js",
+    "visible-flight": "node play/check-visible-flight.js",
     "sight": "node play/check-sight.js",
     "possession": "node play/check-possession.js",
     "stride": "node play/stride-clip.js",
