@@ -25,7 +25,7 @@ Run `npm run receivers` with the pinned disc revision in play/build.js.
 | Direct | 0.639 | 1.352 | 0.726 | 1.393 |
 | Both may turn | 0.720 | 1.316 | 0.807 | 1.373 |
 | Cutter may turn | 0.648 | 1.360 | 0.721 | 1.340 |
-| Defender may turn | 0.748 | 1.518 | 0.858 | 1.555 |
+| Defender may turn | 0.749 | 1.518 | 0.858 | 1.555 |
 
 The direct vs both comparison alone retains 17 pairs after review.
 Terminal error rises from 0.685 to 0.785 m and mean p95 from 1.330 to
@@ -69,7 +69,7 @@ approach speed is the average displacement rate over that interval.
 
 Clip 5 frame 90 overlaps O10 possession, so both lead-ins are unavailable.
 Clip 2 frame 25 lacks enough history for 1.5 s. This leaves 21 short and
-20 long approaches. The eight shared cases have both starts and no
+20 long approaches. The seven shared cases have both starts and no
 tracking, contact or foot warnings in any of the twelve runs. Speed and
 closest distance in this report use the 10 Hz scoring samples.
 
@@ -80,9 +80,54 @@ closest distance in this report use the 10 Hz scoring samples.
   frame 125 with shifted plants. These are failed executions.
 * The longer approach also brings clip 5 O6 inside at 1.8 s with those
   sprint commands, but both shift a supported foot. Exclude that recovery.
-* Across the eight shared cases, the half-second run with a stop has
-  mean receiver p95 2.31 m and terminal gap error 0.55 m. Sprint with
-  arrival braking gives 2.51 m and 0.64 m. Keep the default.
+* Across the seven shared cases, the half-second run with a stop has
+  mean receiver p95 2.46 m and terminal gap error 0.63 m. Sprint with
+  arrival braking gives 2.71 m and 0.73 m. Keep the default.
 
 To inspect a failure in Play.html choose Clip 5 O6 at 7.1 s, With defender
 and sprint cutter, Infer a turn, 1.5 s lead-in and Arrival braking.
+
+## Team spacing
+
+[44 runs](roster.csv) add the other twelve players to each stationary
+pair. The recorded holder remains the same until transfer. Keep that
+player anchored for this diagnostic because release time is unknown.
+The other eleven receive their own rounded destination and, in the
+turn condition, an optional inferred cue. All run through the same
+pinned motor. No recorded positions after initialisation enter the motor.
+The recorded paths supply offline orders and scoring references.
+
+| Warning or difference | Direct | With turns |
+|---|---:|---:|
+| Pair contact | 1 | 2 |
+| Team contact | 15 | 17 |
+| Team shifted plant | 18 | 21 |
+| Tracking flag anywhere in lineup | 2 | 2 |
+| Any change in either simulated pair path | 2 | 3 |
+| Clear of all warning screens | 1 | 0 |
+
+Each column covers 22 receptions. Counts overlap. Contact includes
+initial overlaps. The change column in the CSV is the maximum displacement
+in metres of either member of the pair at matched 10 Hz samples. The
+first contact and first shifted plant are captured at 120 Hz. Additional
+players can alter the random sequence or collision processing. A changed
+path alone cannot identify a physical cause.
+
+In Receiver comparison, choose clip 1 O6 at 11.3 s, Team, Stop at target
+and Infer a turn. The recorded gap is 0.64 m. O6 enters at 1.5 s with D12
+alone. Adding D5 alone removes that entry. Removing D5 alone from the
+full team restores it. The [regression](../play/spacing.test.js) checks
+all 12 additions and all 12 removals. O6 and D12 make contact at 0.592 s.
+No reliable block or catch can be inferred.
+
+### Registration order
+
+On disc f514a47a996b1b49c5244d908ab157a2890c1673 with default seed
+0x10c05eed, registering O6, D12, D5 gives 1.51829 m final separation.
+D5, O6, D12 gives 0.76079 m. Changing the order of the three commands
+within each tick between these same two permutations does not change either result.
+The full team gives 1.52 m with the pair registered first and 0.78 m
+with ascending IDs. The paired and team replays register and process
+players in ascending ID order independent of the scoring matchup.
+This makes the comparison reproducible. It does not repair the upstream
+sensitivity. Withhold rankings pending an independent contact model.

@@ -90,9 +90,10 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p>Each pair shares a scale. The numbers show maximum sideways distance from each route’s start-to-end line in metres. Dashed white is recorded, solid colour is simulated. A dash means no net travel. Select a player for their view.</p>
 <div id="routes"></div></section>
 <details id="receiverLab"><summary>Receiver comparison · 23 recorded runs</summary>
-<p>Each run ends at a recorded change of possession. Solo runs compare two braking choices. Paired runs use the nearest defender at the recorded transfer. Both players use the selected start. Each player aims at their own rounded destination. The lead-in starts half a second earlier and keeps any error at the start of scoring.</p>
+<p>Each run ends at a recorded change of possession. Solo runs compare two braking choices. Paired runs use the nearest defender at the recorded transfer. Both players use the selected start. Each player aims at their own rounded destination. A lead-in starts the players earlier and keeps any error at the start of scoring.</p>
 <div class="row"><select id="receiverCase" aria-label="Reception"></select>
-<select id="receiverMode" aria-label="Players"><option value="solo">Solo</option><option value="pair">With defender · run</option><option value="sprint">With defender · sprint cutter</option></select>
+<select id="receiverMode" aria-label="Players"><option value="solo">Solo</option><option value="pair">With defender · run</option><option value="sprint">With defender · sprint cutter</option><option value="roster">Team · run</option></select>
+<select id="receiverExtra" aria-label="Change lineup" hidden></select>
 <select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option><option value="long">1.5 s lead-in</option></select>
 <select id="receiverBrake" aria-label="Cutter braking" hidden><option value="stop">Stop at target</option><option value="arrival">Arrival braking</option><option value="native">Motor defaults</option></select>
 <select id="receiverBend" aria-label="Receiver directions"><option value="bend">Infer a turn</option><option value="direct">Direct run</option><option value="cutter">Turn cutter only</option><option value="defender">Turn defender only</option></select></div>

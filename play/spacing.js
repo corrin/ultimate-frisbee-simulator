@@ -6,7 +6,7 @@ import { CATCH_REACH } from "./contact.js";
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function matchup(source) {
+export function matchup(source, full = false) {
   const leadFrames = source.length - 19;
   if (![5, 15].includes(leadFrames))
     throw Error("Expected a half-second or 1.5 second approach");
@@ -17,16 +17,33 @@ export function matchup(source) {
     end.players.filter((p) => p.team === 1),
     (p) => distance(p, cutter),
   );
-  return [cutter, defender].map(({ id, x, y }) => {
+  const actors = [cutter, defender];
+  const holder = frames[0].holder;
+  if (full) {
+    if (
+      !holder ||
+      holder === cutter.id ||
+      frames.slice(0, -1).some((f) => f.holder !== holder)
+    )
+      throw Error("No stable pivot");
+    actors.push(...end.players.filter((p) => !actors.includes(p)));
+  }
+  return actors.map(({ id, x, y }, i) => {
     const samples = frames.map((f) => f.players.find((p) => p.id === id));
     const targetX = Math.round(x * 2) / 2,
       targetZ = Math.round(y * 2) / 2;
     return {
       leadFrames,
       lead: source[0].players.find((p) => p.id === id),
-      samples,
-      order: { id, mode: "run", targetX, targetZ },
-      cue: bendOrder(receiverPoints(samples), targetX, targetZ),
+      samples: i < 2 ? samples : [samples[0]],
+      order:
+        full && id === holder
+          ? { id, mode: "idle" }
+          : { id, mode: "run", targetX, targetZ },
+      cue:
+        full && id === holder
+          ? null
+          : bendOrder(receiverPoints(samples), targetX, targetZ),
     };
   });
 }
@@ -52,24 +69,35 @@ export function playMatchup(
   const players = pair.map((r) => (leading ? r.lead : r.samples[0]));
   if (!["stop", "arrival", "native"].includes(braking))
     throw Error("Invalid braking choice");
+  const holder = pair.find((r) => r.order.mode === "idle")?.order.id;
+  if (holder && leading)
+    throw Error("Full roster requires a shared stationary start");
+  // Scoring puts the receiver and nearest defender first. Motor registration
+  // and intent processing must be independent of that retrospective choice.
+  const byId = (a, b) => a.id - b.id;
   const runner = lineup(
-    { players },
+    { players: [...players].sort(byId), holder },
     true,
     undefined,
     braking === "stop" ? players[0].id : undefined,
     braking === "native" ? players[0].id : undefined,
   );
-  const { frames, contact, shifts } = runApproach(
+  const { frames, contact, shifts, shifted } = runApproach(
     runner,
-    pair.map(({ order, cue }, i) => ({
-      order: i === 0 && sprint ? { ...order, mode: "sprint" } : order,
-      cue:
-        variant === "turn" || variant === (i ? "defender" : "cutter")
-          ? cue
-          : null,
-    })),
+    pair
+      .map(({ order, cue }, i) => ({
+        order: i === 0 && sprint ? { ...order, mode: "sprint" } : order,
+        cue:
+          variant === "turn" ||
+          (i < 2 && variant === (i ? "defender" : "cutter"))
+            ? cue
+            : null,
+      }))
+      .sort((a, b) => byId(a.order, b.order)),
     leading
-      ? pair.map((r) => incomingOrder(r.samples[0], r.lead, r.leadFrames))
+      ? pair
+          .map((r) => incomingOrder(r.samples[0], r.lead, r.leadFrames))
+          .sort(byId)
       : null,
     pair[0].leadFrames,
   );
@@ -78,7 +106,7 @@ export function playMatchup(
   );
   const point = pair[0].samples.at(-1);
   const recorded = spacing(
-    pair.map((r) => r.samples),
+    pair.slice(0, 2).map((r) => r.samples),
     point,
   );
   const simulated = spacing(tracks, point);
@@ -89,6 +117,7 @@ export function playMatchup(
     tracks,
     contact,
     shifts,
+    shifted,
     error: errors.at(-1),
     p95: quantile(errors, 0.95),
   };

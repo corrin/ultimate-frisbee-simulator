@@ -19,10 +19,13 @@ export function receiverRun(start, order, settleId, lead, cue) {
 export function runApproach(runner, routes, incoming, leadFrames = 5) {
   const frames = [];
   let contact;
+  const shifted = [];
   for (let i = incoming ? -12 * leadFrames : 0; i <= 216; i++) {
     const players = runner.read();
     const hits = runner.takeHits();
     const t = i * standing.dt;
+    for (const p of runner.takePlants())
+      if (p.shift > 0) shifted.push({ ...p, t });
     contact ??=
       reviewContact(players, t) ??
       (hits.length ? { ids: [hits[0].a, hits[0].b], t } : undefined);
@@ -44,7 +47,8 @@ export function runApproach(runner, routes, incoming, leadFrames = 5) {
   return {
     frames,
     contact,
-    shifts: runner.takePlants().filter((p) => p.shift > 0).length,
+    shifted,
+    shifts: shifted.length,
   };
 }
 

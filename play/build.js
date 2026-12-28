@@ -23,6 +23,7 @@ const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 const audits = results("receiver-audit");
+const flags = results("ufa-flags");
 const receivers = results("receptions")
   .filter((r) => !r.exclude)
   .map(({ clip, frame, id, targetX, targetZ }) => {
@@ -45,7 +46,17 @@ const receivers = results("receptions")
     const available = (frames) => frames && canLead(frames, id);
     return {
       extended: available(extended) ? matchup(extended) : null,
-      pair: audit.fast || audit.edge ? null : matchup(source),
+      pair: audit.fast || audit.edge ? null : matchup(source, true),
+      flaggedIds: [
+        ...new Set(
+          flags
+            .filter(
+              (f) =>
+                f.clip === clip && f.frame >= frame - 18 && f.frame <= frame,
+            )
+            .map((f) => f.id),
+        ),
+      ],
       audit,
       clip,
       frame,

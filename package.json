@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node play/build.js",
     "contests": "node play/check-contest.js && node play/check-pair.js",
-    "receivers": "node play/check-settle.js && node play/receptions.js && node play/check-spacing.js && node play/check-entry.js",
+    "receivers": "node play/check-settle.js && node play/receptions.js && node play/check-spacing.js && node play/check-entry.js && node play/check-roster.js",
     "test": "node --test play/*.test.js"
   },
   "dependencies": {
