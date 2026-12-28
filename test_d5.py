@@ -35,3 +35,28 @@ def test_d5_grading(tmp_path, case):
     else:
         assert result.returncode != 0
         assert not (tmp_path / report).exists()
+
+
+def test_m02_terminations_are_unscored():
+    import csv
+
+    out = ROOT / "reports/m02"
+    with (out / "scores.csv").open() as stream:
+        scores = {(s["case"], s["source"]): s for s in csv.DictReader(stream)}
+    with (out / "paths.csv").open() as stream:
+        paths = list(csv.DictReader(stream))
+    for case in ("cut", "square", "reversal"):
+        for bundle in ("locomotion", "general"):
+            trial = json.loads((out / f"{case}-{bundle}.json").read_text())
+            assert trial["play"] == json.loads((ROOT / f"examples/{case}.json").read_text())
+            score = scores[case, bundle]
+            frames = [int(r["frame"]) for r in paths if r["case"] == case and r["source"] == bundle]
+            assert len(frames) == int(score["frames"])
+            if case == "cut" and bundle == "locomotion":
+                assert trial["samples"] == json.loads((ROOT / "reports/d5-motion.json").read_text())["samples"]
+                assert len(frames) == 56 and float(score["worst_frame"]) == 148
+                continue
+            assert trial["failure"]["nonfoot_contact"]
+            assert float(score["contact_s"]) == trial["failure"]["elapsed_s"]
+            assert frames[-1] / 10 <= trial["samples"][-1]["t"] < (frames[-1] + 1) / 10
+            assert not any(score[k] for k in ("median_m", "turn_deg", "exit_m_s", "change"))

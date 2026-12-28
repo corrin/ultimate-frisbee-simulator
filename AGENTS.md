@@ -4,6 +4,26 @@ Write custom code only for Ultimate Frisbee-specific behaviour. Use existing
 software packages for everything else. This rule applies throughout the
 repository, including experiments, demos, tests and tools.
 
+Start with the Ultimate outcome and seek the strongest available evidence
+for the behaviour that decides the play. Consider leading research code,
+university lab releases, pretrained models and specialist packages, including
+combinations of them. Read the authors' methods, validation and limitations
+to judge whether their implementation applies. Leave original research and
+general-purpose implementation to the upstream projects.
+
+Choose by demonstrated performance on relevant tasks. For example, strong
+straight-line sprint results say little about a defender's ability to reverse
+direction. Compare credible candidates on the same inputs and criteria.
+Use integration effort to break ties between solutions that meet the quality
+bar. Minimise the custom code needed to connect them.
+
+- For athlete locomotion, use upstream biomechanics models, controllers,
+  initialisation and recovery. Use published tools for pose fitting when
+  needed. Do not invent gait mechanics, patch joint or root velocities,
+  train a running controller or tune physical parameters to match a clip.
+- Verify the integrated system against recordings. Distinguish upstream
+  validation from results reproduced here. Record versions, model weights,
+  assumptions and failures. A working demo alone cannot establish accuracy.
 - Use maintained packages or published implementations for biomechanics,
   locomotion, fatigue, recovery, physics, motion tracking, data import,
   rendering and training. Use their existing models, configuration, commands

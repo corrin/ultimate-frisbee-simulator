@@ -12,7 +12,7 @@
 | The path bends left, passes (44.24, 30.76) at 16.2 s and turns near (44.62, 31.92) at 16.8 s. | Redirect toward (45, 32) at 15.0 s. |
 | By 19.0 s the defender reaches (47.98, 27.16). | Cut back toward (48, 27) at 16.8 s. |
 
-These are hand-inferred, rounded aims. The track cannot establish intent, gaze or the instant a decision was made. The player may have committed earlier. Keep the first attempt even if it fails. This file specifies the first engine test and has no runner yet.
+These are hand-inferred, rounded aims. The track cannot establish intent, gaze or the instant a decision was made. The player may have committed earlier. The [D5 runner](d5_cut.py) produced the [first benchmark](M01.md). Keep that baseline intact for the [approach and braking comparison](M02.md).
 
 ## Where the work happens
 

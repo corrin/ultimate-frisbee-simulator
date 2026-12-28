@@ -1,0 +1,9 @@
+{
+  "start_s": 232.7,
+  "end_s": 238.2,
+  "players": {"S797295": {"xy_m": [-37.85, 3.05], "velocity_m_s": [-4.84, 0.68]}},
+  "decisions": [
+    {"at_s": 232.7, "player": "S797295", "intent": "cut", "target_m": [-43, 4]},
+    {"at_s": 233.9, "player": "S797295", "intent": "cut", "target_m": [-36, 6]}
+  ]
+}

@@ -27,5 +27,5 @@ if (!(Test-Path $file)) {
 if ((Get-FileHash $file).Hash -ne '777dcf309489293d3c1313f497b6e87c75554ded145fdf406358c11b25c77cc7') {
     throw 'Unexpected MoCapAct transfer archive'
 }
-tar.exe -xf $file -C .venv/weights transfer/go_to_target/locomotion_low_level
+tar.exe -xf $file -C .venv/weights transfer/go_to_target/locomotion_low_level transfer/go_to_target/general_low_level
 if ($LASTEXITCODE) { throw 'Model extraction failed' }
