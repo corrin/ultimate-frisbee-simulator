@@ -51,7 +51,8 @@
 - [x] [Compare 44 team approaches](reports/pairs.md#team-spacing). Only one direct run and no turn runs clear the review checks.
 - [x] [Isolate D5 in the O6 miss](play/spacing.test.js). Registration order changes the three-player gap by 0.76 m with identical commands.
 - [x] [Compare the Cutting Lab challenger with disc](reports/contact.md). Both fail the three-player order check. The challenger wins 12 of 22 spacing comparisons but misses three more entries.
-- [ ] Compare the upstream hard-contact mode on the same 22 trios. Require stability and no regression in reception timing or foot support.
+- [x] [Challenge with hard contact alone](reports/contact.md#hard-contact-only). Three registrations reach and three miss with the same commands. Reject the challenger.
+- [ ] Show the registration spread and challenger results alongside the three-player replay. Suppress the comparison when its inputs differ.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

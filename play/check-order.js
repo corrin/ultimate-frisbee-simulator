@@ -46,10 +46,10 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     rows.push({ clip, frame, tracking, ...r });
 }
 writeFileSync("reports/contact-order.csv", csvFormat(rows) + "\n");
-const scores = scoreReceptions(rows);
-if (scores.length !== 22) throw Error("Incomplete reception corpus");
-writeFileSync("reports/contact-score.csv", csvFormat(scores) + "\n");
-console.log({
-  all: summary(scores),
-  unflagged: summary(scores.filter((r) => !r.tracking)),
+const scores = ["lab", "hard"].flatMap((challenger) => {
+  const group = scoreReceptions(rows, challenger);
+  if (group.length !== 22) throw Error("Incomplete reception corpus");
+  console.log(challenger, summary(group));
+  return group;
 });
+writeFileSync("reports/contact-score.csv", csvFormat(scores) + "\n");
