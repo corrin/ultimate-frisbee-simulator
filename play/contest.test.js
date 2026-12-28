@@ -106,3 +106,27 @@ test("changing only retry timing changes the resolution of the same 13.8 s switc
   assert.deepEqual(contest(trace, seed), full);
   assert.equal(new Set(catchSeeds(256)).size, 256);
 });
+
+test("a lane throw is attempted once and cannot precede a supported pivot", () => {
+  const early = { ...play, pass: { ...play.pass, at: 0 } };
+  const trace = capturePass(start, early, settled);
+  assert.equal(trace.attempt.blocked, "No established pivot");
+  assert.equal(trace.releaseTime, undefined);
+  assert.equal(trace.samples.length, 0);
+  const result = contest(trace, catchSeeds(1)[0]);
+  assert.equal(result.holder, start.holder);
+  assert.equal(result.outcome, "Failed release");
+  assert.deepEqual(result.rolls, []);
+});
+
+test("the throw order cannot alter the approach or assign a catch", () => {
+  const other = { ...play, pass: { ...play.pass, at: 1.4, aim: [49, 25] } };
+  const first = run(start, play, settled),
+    second = run(start, other, settled);
+  assert.deepEqual(first.frames.slice(0, 12), second.frames.slice(0, 12));
+  assert.ok(first.attempt.pivot);
+  assert.equal(first.releaseTime, play.pass.at);
+  assert.ok(Math.abs(second.releaseTime - other.pass.at) < 1e-9);
+  const trace = capturePass(start, play, settled);
+  assert.ok(catchSeeds(256).some((seed) => contest(trace, seed).holder !== 2));
+});

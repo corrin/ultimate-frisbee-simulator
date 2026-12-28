@@ -26,7 +26,7 @@ function possessionAt(result, at, i) {
   const r = result.trial;
   const tag = reference[i] ? label(reference[i].holder) : "outside clip";
   const status =
-    at < result.releaseTime
+    at < (result.releaseTime ?? result.attempt?.t ?? Infinity)
       ? label(initial.holder)
       : r.t == null
         ? "unresolved"
