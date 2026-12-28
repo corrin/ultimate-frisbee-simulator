@@ -8,7 +8,34 @@ import {
 } from "./lab-contest.js";
 import { runApproach, incomingOrder } from "./receiver.js";
 import { matchup, spacing } from "./spacing.js";
-import { quantile, max } from "d3";
+import { reviewContact } from "./run.js";
+import { cross, quantile, max } from "d3";
+
+// Use the same ground footprints as the champion, even for the recorded tracks.
+export function referenceContacts(source, frame) {
+  const window = source.slice(-19);
+  const bodies = lineup(window[0]).read();
+  const radii = new Map(bodies.map((p) => [p.id, p.radius]));
+  return window.flatMap(({ players }, i) => {
+    const recorded = players.map((p) => ({ ...p, radius: radii.get(p.id) }));
+    return cross(recorded, recorded)
+      .filter(([a, b]) => a.id < b.id)
+      .flatMap(([a, b]) => {
+        const hit = reviewContact([a, b], i / 10);
+        return hit
+          ? [
+              {
+                frame: frame - 18 + i,
+                a: a.id,
+                b: b.id,
+                distance: hit.distance,
+                minimum: a.radius + b.radius,
+              },
+            ]
+          : [];
+      });
+  });
+}
 
 export function nearestGaps([cutter, mark, help]) {
   return cutter.map(({ x, y }, i) =>

@@ -6,7 +6,39 @@ spacing and entry without more misses, and support contact and foot
 review before replacing the champion. These development checks cannot
 establish legal possession, a block, or the quality of a strategy.
 
-Run `npm run contact-order` to generate the [1,056 runs](contact-order.csv)
+## Recorded clearance
+
+**Exact ground replay is blocked for two trios.** The [six conflicting
+samples](reference-contact.csv) compare recorded positions at 10 Hz
+with the champion's two hard-contact radii using the same ground
+overlap check as the replay. Each trio has 19 samples. The check
+does not resolve between-sample motion or infer fouls.
+
+| Q2 clip | Transfer frame | Recorded pair | Conflicting frames | Smallest gap | Model minimum |
+|---|---:|---|---|---:|---:|
+| 1 | 113 | O6 and D5 | 102 | 0.348 m | 0.640 m |
+| 2 | 86 | O11 and D7 | 68 to 72 | 0.398 m | 0.640 m |
+
+At clip 1 frame 102 the discrepancy is 0.292 m. The 0.640 m
+transfer gap is a different pair, O6 and D12, eleven frames later.
+The simulated contact between O6 and D12 starts before the recorded
+O6 and D5 overlap. This incompatibility alone cannot explain the miss.
+Clip 2 starts inside the model's clearance. Neither recording tells us
+whether tracking, the chosen ground footprints or another factor
+accounts for the discrepancy. Keep the original coordinates and radii.
+Withhold exact-path and contact-dependent conclusions on these plays.
+
+In [Play](../Play.html), select Q2 clip 1, O6 at 11.3 s and compare
+engines. The warning shows the largest clearance deficit for the selected
+actors. The tracking flag in the trio CSVs includes both clearance
+conflicts and the existing motion flags on clip 1 frames 74 and 314.
+All 22 plays remain visible for diagnostics. On the other 18, the
+paced heading trial reduces mean pair p95 from 1.394 to 1.273 m but
+increases misses from four to six. Its rejection still holds.
+
+## Reproduce
+
+Run `npm run contact-order` and then `npm run pace` to generate the [1,056 runs](contact-order.csv)
 and [22 paired scores per challenger](contact-score.csv). Choose the same two nearest
 defenders at recorded transfer for each engine. This choice is offline.
 Use the existing rounded destinations and one optional timed bend per
@@ -110,7 +142,7 @@ scores and the linked original results for historical CSVs.
 | Contact review | 2 | 3 |
 | Supported-foot shift | 3 | Unknown |
 
-There were no ties. Removing the two trios with tracking flags leaves
+There were no ties. Removing the two trios with speed or edge flags leaves
 1.365 vs 1.399 m and five vs eight misses. Neither setting wins the
 O6 test. Clip 1 frame 113 has a recorded gap of 0.64 m. The champion
 ends at 0.76 to 1.57 m, the challenger at 1.50 to 1.76 m. Both miss in

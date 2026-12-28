@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { referenceContacts } from "./contact-order.js";
 import { matchup } from "./spacing.js";
 import { passage, canLead } from "./recording.js";
 import { bendOrder, receiverPoints } from "./bends.js";
@@ -48,6 +49,7 @@ const receivers = results("receptions")
         : null;
     const available = (frames) => frames && canLead(frames, id);
     return {
+      conflicts: referenceContacts(source, frame),
       card: receptionCard(orders, scores, clip, frame),
       extended: available(extended) ? matchup(extended) : null,
       pair: audit.fast || audit.edge ? null : matchup(source, true),

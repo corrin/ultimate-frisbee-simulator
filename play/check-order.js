@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { challengers, scoreReceptions, summary } from "./contact-score.js";
 import { passage } from "./recording.js";
-import { compareContact } from "./contact-order.js";
+import { compareContact, referenceContacts } from "./contact-order.js";
 for (const [name, commit] of [
   ["disc", "eddbffef66be01c21e28a91253151da7a19115e6"],
   ["ultimate-sim", "f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e"],
@@ -21,7 +21,8 @@ for (const [name, commit] of [
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 const flags = read("ufa-flags");
-const rows = [];
+const rows = [],
+  conflicts = [];
 for (const { clip, frame, id, defense, variant } of read("spacing")) {
   if (variant !== "turn") continue;
   const source = passage({
@@ -35,16 +36,24 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
   const third = last
     .filter((p) => p.team === 1 && p.id !== defense)
     .sort((a, b) => distance(a) - distance(b))[0].id;
-  const tracking = flags.some(
-    (f) =>
-      f.clip === clip &&
-      [id, defense, third].includes(f.id) &&
-      f.frame >= frame - 18 &&
-      f.frame <= frame,
+  const trio = [id, defense, third];
+  const hits = referenceContacts(source, frame).filter(
+    (r) => trio.includes(r.a) && trio.includes(r.b),
   );
+  conflicts.push(...hits.map((hit) => ({ clip, transfer: frame, ...hit })));
+  const tracking =
+    hits.length > 0 ||
+    flags.some(
+      (f) =>
+        f.clip === clip &&
+        [id, defense, third].includes(f.id) &&
+        f.frame >= frame - 18 &&
+        f.frame <= frame,
+    );
   for (const r of compareContact(source, third))
     rows.push({ clip, frame, tracking, ...r });
 }
+writeFileSync("reports/reference-contact.csv", csvFormat(conflicts) + "\n");
 writeFileSync("reports/contact-order.csv", csvFormat(rows) + "\n");
 const scores = challengers.flatMap((challenger) => {
   const group = scoreReceptions(rows, challenger);

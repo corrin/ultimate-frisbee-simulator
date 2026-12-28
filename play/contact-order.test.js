@@ -2,7 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { csvParse, csvFormat, autoType, groups, extent } from "d3";
-import { compareContact, nearestGaps } from "./contact-order.js";
+import {
+  compareContact,
+  nearestGaps,
+  referenceContacts,
+} from "./contact-order.js";
 import { passage } from "./recording.js";
 
 test("the help defender can close the lane before the transfer defender", () => {
@@ -255,4 +259,44 @@ test("O6 timing alone hides the loss of coverage with a longer approach", () => 
       }
     }
   }
+});
+
+test("the recorded trio conflicts stay visible before judging any engine", () => {
+  const controls = csvParse(
+    readFileSync("reports/contact-order.csv", "utf8"),
+    autoType,
+  ).filter(
+    (r) =>
+      r.engine === "disc" &&
+      r.registration === [r.id, r.defense, r.third].join("-"),
+  );
+  const hits = controls.flatMap(
+    ({ clip, frame, id, defense, third, tracking }) => {
+      const source = passage({
+        source: "2_" + clip,
+        start: frame - 23,
+        end: frame,
+      });
+      const ids = [id, defense, third];
+      const overlap = referenceContacts(source, frame).filter(
+        (r) => ids.includes(r.a) && ids.includes(r.b),
+      );
+      if (overlap.length) assert.equal(tracking, true);
+      return overlap.map((r) => ({ clip, transfer: frame, ...r }));
+    },
+  );
+  assert.equal(
+    csvFormat(hits),
+    readFileSync("reports/reference-contact.csv", "utf8")
+      .trim()
+      .replaceAll("\r\n", "\n"),
+  );
+  assert.deepEqual(
+    hits.map((r) => r.frame),
+    [102, 68, 69, 70, 71, 72],
+  );
+  assert.deepEqual(
+    [hits[0].a, hits[0].b, hits[0].distance.toFixed(3)],
+    [5, 6, "0.348"],
+  );
 });
