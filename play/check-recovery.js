@@ -1,12 +1,21 @@
+import { score } from "./score.js";
+import { run, cover } from "./run.js";
+import { withGrip } from "./hands.js";
 import { reactive } from "./sight.js";
-import { capturePass, contest, catchSeeds } from "./contest.js";
-import { cover } from "./run.js";
+import {
+  capturePass,
+  contest,
+  catchSeeds,
+  possessionReview,
+  retrySensitive,
+} from "./contest.js";
 import { settled } from "./disc.js";
 import { passage } from "./recording.js";
 import { csvFormat } from "d3";
 import { writeFileSync } from "node:fs";
 import play from "../examples/lane.json" with { type: "json" };
-const start = passage(play)[0];
+const ref = passage(play);
+const start = ref[0];
 const rows = [];
 for (const cue of ["opening", 0, 0.5, 0.6, 1.1, "turn"]) {
   const plan =
@@ -24,9 +33,17 @@ for (const cue of ["opening", 0, 0.5, 0.6, 1.1, "turn"]) {
       const initial = reversed
         ? { ...start, players: start.players.toReversed() }
         : start;
-      const trace = capturePass(initial, plan, engine);
+      const candidate = withGrip(engine);
+      const trace = capturePass(initial, plan, candidate);
+      const grade =
+        cue === "opening"
+          ? score(ref, run(initial, plan, candidate))
+          : undefined;
       const outcomes = catchSeeds(256).map((seed) => contest(trace, seed));
       const first = outcomes[0];
+      const pending = outcomes.filter(
+        (r) => possessionReview(trace, r) || retrySensitive(trace, r),
+      ).length;
       const decision = trace.defense?.find(
         (r) => r.order && r.delivered < first.t,
       );
@@ -34,6 +51,9 @@ for (const cue of ["opening", 0, 0.5, 0.6, 1.1, "turn"]) {
       const crossing = live.find((s) => s.disc.x <= 47);
       const defender = (s) => s.bodies.find((p) => p.id === 1).pos;
       rows.push({
+        pending,
+        gap: grade?.predicted,
+        cutterP95: grade?.rows.find((p) => p.id === 2).p95,
         cue,
         model,
         reversed,
@@ -57,4 +77,4 @@ for (const cue of ["opening", 0, 0.5, 0.6, 1.1, "turn"]) {
     }
   }
 }
-writeFileSync("reports/recovery.csv", csvFormat(rows) + "\n");
+writeFileSync("reports/grip-recovery.csv", csvFormat(rows) + "\n");

@@ -7,7 +7,8 @@
 **Whole-play checks** | [Cut pace comparison](reports/cut-pace.md) retained the champion. [Contact review](reports/possession.md) excludes disputed catches. [Hand release](reports/flight.md#hand-release) removes the 0.914 m jump.
 
 - [x] [Compare the hand release across all 19 decisions](reports/possession.md#hand-release-comparison). Keep the champion. Flag catch rulings that depend on retry timing.
-- [ ] Recheck the [visual reaction and recovery](reports/possession.md#m26--reactive-recovery-and-repeated-verdict) from the hand release before relying on the defender's response.
+- [x] [Recheck sight and recovery with the disc in hand](reports/possession.md#sight-and-recovery-from-the-grip). Seeing the held disc triggers an early cut. Reject the visual challenger on path and spacing.
+- [ ] Test a cut on visible flight. Compare with the original cut and immediate response, delay the throw and screen the grip. Withhold the release clock and hidden positions from both players.
 
 ## Validation campaign
 

@@ -31,6 +31,7 @@ export function markTrial({
   const anim = new Animator({ detail: 0.65 });
   const hands = [];
   let grip, span;
+  const normal = new Vector3();
   const engine = {
     ...movement,
     dt,
@@ -57,7 +58,7 @@ export function markTrial({
         anim.get(7).carrying = true;
         if (trackMark)
           anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
-        anim.update(dt);
+        anim.update(t === 0 ? 0 : dt);
         if (trackMark) {
           const wrists = [new Vector3(), new Vector3()];
           if (
@@ -68,12 +69,20 @@ export function markTrial({
           hands.push(wrists);
         }
         grip = new Vector3();
-        if (!anim.discAnchor(7, grip, new Vector3()))
+        if (!anim.discAnchor(7, grip, normal))
           throw Error("Missing throwing grip");
       });
 
+      if (!trackMark) team.present(0);
       return {
         ...team,
+        heldDisc: () =>
+          grip && {
+            x: grip.x,
+            y: grip.z,
+            height: grip.y,
+            normal: normal.toArray(),
+          },
         present: present && team.present,
         advance(orders, step) {
           team.advance(orders, step);

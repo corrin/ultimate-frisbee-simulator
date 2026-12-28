@@ -74,7 +74,10 @@ export function bakeLane(
     if (t < 0) return;
     const pos = new T.Vector3(),
       normal = new T.Vector3();
-    if (held) anim.discAnchor(scenario.pass.id, pos, normal);
+    if (held && flight?.normal) {
+      pos.set(flight.x, flight.height, flight.y);
+      normal.fromArray(flight.normal);
+    } else if (held) anim.discAnchor(scenario.pass.id, pos, normal);
     else if (flight) {
       pos.set(flight.x, flight.height, flight.y);
       normal
