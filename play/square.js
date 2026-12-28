@@ -1,4 +1,5 @@
 import { Locomotion } from "../upstream/disc/src/sim/Locomotion.ts";
+import { labArrival } from "./lab-contest.js";
 import { Vector2 } from "three";
 import { arrivalOrder, components } from "./disc.js";
 import play from "../examples/square.json" with { type: "json" };
@@ -32,7 +33,7 @@ export function entryTicks() {
   throw Error("Missing U9 run-in plants");
 }
 
-export function square(entry) {
+export function square(entry, request = arrivalOrder) {
   const { motor, p, advance } = approach();
   for (let i = 0; i < entry; i++) advance();
   const dx = initial.xy_m[0] - p.pos.x,
@@ -63,7 +64,7 @@ export function square(entry) {
     const [x, z] = play.decisions[decision].target_m;
     motor.apply(
       [
-        arrivalOrder(p, {
+        request(p, {
           id: p.id,
           mode: "run",
           targetX: x - dx,
@@ -88,6 +89,16 @@ export function square(entry) {
   return { entry, samples, entryPlant };
 }
 
-export function squareTrials() {
-  return { play, dt, trials: entryTicks().map(square) };
+export function squareTrials(name = "lane") {
+  if (!["lane", "combined"].includes(name)) throw Error("Unknown U9 motor");
+  const request =
+    name === "lane"
+      ? arrivalOrder
+      : ({ pos, vel }, order) =>
+          labArrival({ x: pos.x, y: pos.z, vx: vel.x, vy: vel.z }, order);
+  return {
+    play,
+    dt,
+    trials: entryTicks().map((tick) => square(tick, request)),
+  };
 }
