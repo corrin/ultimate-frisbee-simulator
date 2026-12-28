@@ -17,7 +17,7 @@ def grade(name="lane", champion=None):
         raise ValueError("Unexpected U9 trial")
     frames, observed = recorded_cut("square", play)
     target = cut_metrics("square", observed)
-    scores, paths = [], []
+    scores, paths, support = [], [], []
     for run in result["trials"]:
         samples = pd.DataFrame(run["samples"])
         np.testing.assert_array_equal(samples.tick, 12 * np.arange(len(frames)))
@@ -39,6 +39,10 @@ def grade(name="lane", champion=None):
             and delta <= 15 and abs(peak - 131) <= 2
             and median <= .75 and p95 <= 1.5
         )
+        support.append(dict(engine=name, entry=run["entry"], plants=len(run["plants"]),
+                            hard=sum(p["hard"] for p in run["plants"]),
+                            max_shift_m=run["maxShift"],
+                            max_no_contact_delta_m_s=run["maxUnsupportedChange"]))
         plant = run["entryPlant"]
         scores.append(dict(entry=run["entry"], foot=samples.foot[0], support=samples.contact[0],
                            next_foot=plant["foot"], hard_plant=plant["hard"],
@@ -58,7 +62,7 @@ def grade(name="lane", champion=None):
     print(target, scores.iloc[0].to_dict(), scores.trajectory_pass.sum())
     print(scores[["turn_deg", "p95_m", "approach_m_s", "exit_m_s"]].agg(["min", "max"]))
     draw(frames, observed, paths, out, name, champion)
-    return paths[0]
+    return paths[0], support
 
 
 def draw(frames, observed, paths, out, name, champion):
@@ -69,7 +73,7 @@ def draw(frames, observed, paths, out, name, champion):
         lines.append((champion, "Lane motor", "#087b72"))
         timing.plot(frames / 10, np.linalg.norm(champion - observed, axis=1),
                     color="#087b72", lw=2, label="Lane motor")
-    candidate = "Lane motor" if name == "lane" else "Combined braking"
+    candidate = {"lane": "Lane motor", "combined": "Combined braking", "heading": "Combined heading"}[name]
     lines.append((paths[0], candidate, "#b14419"))
     for xy, label, color in lines:
         route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=label)
@@ -92,5 +96,8 @@ def draw(frames, observed, paths, out, name, champion):
 
 
 if __name__ == "__main__":
-    baseline = grade()
-    grade("combined", baseline)
+    baseline, support = grade()
+    for motor in ("combined", "heading"):
+        _, rows = grade(motor, baseline)
+        support.extend(rows)
+    pd.DataFrame(support).to_csv("reports/m03/support.csv", index=False, float_format="%.9g")

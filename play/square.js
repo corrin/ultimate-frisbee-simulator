@@ -1,5 +1,5 @@
 import { Locomotion } from "../upstream/disc/src/sim/Locomotion.ts";
-import { labArrival } from "./lab-contest.js";
+import { labArrival, labHeading } from "./lab-contest.js";
 import { Vector2 } from "three";
 import { arrivalOrder, components } from "./disc.js";
 import play from "../examples/square.json" with { type: "json" };
@@ -33,12 +33,17 @@ export function entryTicks() {
   throw Error("Missing U9 run-in plants");
 }
 
-export function square(entry, request = arrivalOrder) {
+export function square(entry, name = "lane") {
+  if (!["lane", "combined", "heading"].includes(name))
+    throw Error("Unknown U9 motor");
   const { motor, p, advance } = approach();
   for (let i = 0; i < entry; i++) advance();
   const dx = initial.xy_m[0] - p.pos.x,
     dz = initial.xy_m[1] - p.pos.z;
-  const samples = [];
+  const samples = [],
+    plants = [];
+  let maxShift = 0;
+  let maxUnsupportedChange = 0;
   const prior = p.foot.pos.clone();
   let entryPlant;
   let decision = 0;
@@ -62,17 +67,40 @@ export function square(entry, request = arrivalOrder) {
       });
     if (i === end) break;
     const [x, z] = play.decisions[decision].target_m;
-    motor.apply(
-      [
-        request(p, {
-          id: p.id,
-          mode: "run",
-          targetX: x - dx,
-          targetZ: z - dz,
-        }),
-      ],
-      dt,
-    );
+    const order = { id: p.id, mode: "run", targetX: x - dx, targetZ: z - dz };
+    const foot = p.foot.contact ? p.foot.planted : null;
+    const velocity = p.vel.clone();
+    const lastPlant = p.foot.t;
+    const lastPos = p.foot.pos.clone();
+    const feedback = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
+    if (name === "heading") {
+      motor.step(p, labHeading(feedback, order), dt);
+      motor.resolveCollisions(dt);
+    } else
+      motor.apply(
+        [
+          name === "combined"
+            ? labArrival(feedback, order)
+            : arrivalOrder(p, order),
+        ],
+        dt,
+      );
+    if (!foot && !p.foot.contact)
+      maxUnsupportedChange = Math.max(
+        maxUnsupportedChange,
+        Math.hypot(p.vel.x - velocity.x, p.vel.z - velocity.z),
+      );
+    if (foot === p.foot.planted && p.foot.contact)
+      maxShift = Math.max(maxShift, lastPos.distanceTo(p.foot.pos));
+    if (p.foot.t !== lastPlant) {
+      plants.push({
+        tick: i + 1,
+        hard: p.foot.hard,
+        previous: foot,
+        foot: p.foot.planted,
+        shift: foot === p.foot.planted ? lastPos.distanceTo(p.foot.pos) : null,
+      });
+    }
     if (i === 0)
       entryPlant = {
         foot: p.foot.planted,
@@ -86,19 +114,9 @@ export function square(entry, request = arrivalOrder) {
     if (p.prone || p.state === "fall" || p.state === "recovery")
       throw Error("U9 fell at " + i);
   }
-  return { entry, samples, entryPlant };
+  return { entry, samples, entryPlant, plants, maxShift, maxUnsupportedChange };
 }
 
 export function squareTrials(name = "lane") {
-  if (!["lane", "combined"].includes(name)) throw Error("Unknown U9 motor");
-  const request =
-    name === "lane"
-      ? arrivalOrder
-      : ({ pos, vel }, order) =>
-          labArrival({ x: pos.x, y: pos.z, vx: vel.x, vy: vel.z }, order);
-  return {
-    play,
-    dt,
-    trials: entryTicks().map((tick) => square(tick, request)),
-  };
+  return { play, dt, trials: entryTicks().map((tick) => square(tick, name)) };
 }
