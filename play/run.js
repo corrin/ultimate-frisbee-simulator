@@ -80,6 +80,10 @@ export function run(
       const order = feedback.sample(t, players, disc);
       if (order) orders.set(order.id, order);
     }
+    if (!event && feedback?.onPlant && team.planted(1)) {
+      const recovery = feedback.onPlant(t);
+      if (recovery) orders.set(1, recovery);
+    }
     if (flight && !event) {
       sampleFlight?.({
         t,
@@ -101,6 +105,7 @@ export function run(
     if (!event) flight?.advance(dt);
   }
   return {
+    defense: feedback?.defense,
     log: feedback?.log,
     attempt,
     frames,

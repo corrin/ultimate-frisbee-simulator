@@ -59,12 +59,14 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     ? new TeamAI(0, 1, new Rng(0x10c05eed))
     : null;
   const hits = [];
+  const steps = new Set();
   const plants = [];
   const support = new Map();
   motor.attach({
     events: {
       emit(type, payload) {
         if (type === "player:contact") hits.push(payload);
+        if (type === "player:footstep") steps.add(payload.id);
         if (type === "player:footstep" && payload.hard) {
           const prev = support.get(payload.id);
           plants.push({
@@ -115,11 +117,13 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         }),
       ),
     watchCover: () => watchCover(motor, start.holder),
+    planted: (id) => steps.has(id),
     takeHits: () => hits.splice(0),
     takePlants: () => plants.splice(0),
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
+      steps.clear();
       for (const { id, foot } of motor.players) {
         support.set(
           id,
