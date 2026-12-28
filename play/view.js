@@ -1277,6 +1277,11 @@ compare();
 $("time").value = 0;
 show(false);
 
+if (location.hash === "#recovery") {
+  $("delay").value = 0.5;
+  $("time").value = 18;
+  change();
+}
 if (location.hash === "#crossingCase") {
   $("receiverLab").open = true;
   $("crossingCase").click();
