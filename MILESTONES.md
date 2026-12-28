@@ -1,6 +1,6 @@
 # Reconstruct a recorded play from sparse decisions
 
-**Build order** 24 27 28 30 12 25 26 29
+**Build order** 24 27 28 30 12 25 26 29 13 14 15 16 17 18 19 20 21 22 23 07 08 09 10 11
 
 Build through the recorded possession, assigned throw, matched defences and strategy verdict first. Then connect player perception and reactions and repeat the verdict. Use whole-play outcomes to prioritise remaining validation and refinements. A diagnostic run can expose a failure. It cannot clear an open physics or information check.
 
@@ -77,7 +77,7 @@ Build through the recorded possession, assigned throw, matched defences and stra
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
 | [x] | 25 | Cutter reaction | Deliver the cutter’s sight samples with a fixed delay. Let a visible release cue trigger one adjustment to a scheduled cut. Log capture, delivery and response. | Vary a fully hidden release with other cues fixed. The cutter must keep identical actions until a difference is delivered. Removing the screen enables the response. | [Delayed cut](reports/possession.md) |
-| [ ] | 26 | Reactive recovery | Give the defender a separate delayed view of the cutter using 12 and 25. Trigger recovery at the next available plant after seeing the turn. | Reverse actor order and vary an unseen cut. Neither may change actions before a visible difference arrives. Compare defender arrival with disc crossing. | — |
+| [x] | 26 | Reactive recovery | Give the defender a separate delayed view of the cutter using 12 and 25. Trigger recovery at the next available plant after seeing the turn. | Reverse actor order and vary an unseen cut. Neither may change actions before a visible difference arrives. Compare defender arrival with disc crossing. | [Reactive recovery](reports/possession.md) |
 | [x] | 27 | Mock a commitment | Deliver one inferred throw or reset intent at a recorded decision estimate. Have the controller attempt it from the actual simulated stance. | Verify no anticipation, no forced release from impossible states and no assigned catch. Report timing and holder mismatch. | [Pivot and release checks](reports/possession.md) |
 | [x] | 28 | Matched defences | Fork the reconstructed passage into tight coverage, a genuine opening and late recovery at three cue times. Hold the throw intent fixed. | Count every attempted release, failed release, miss, contact flag and unresolved outcome. Assigned throws cannot measure take-up. | [Matched defence counts](reports/possession.md) |
 | [x] | 29 | Challenge the shortcuts | Vary one modelling assumption about a player screening the cutter during a close pass. Keep the same initial state and intents. | Compare first visible release, cutter response and outcome. Repeat at half step. If the result reverses, identify what measurement would resolve it. | [Screen and timestep comparison](reports/possession.md) |

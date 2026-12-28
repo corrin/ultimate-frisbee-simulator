@@ -11,9 +11,8 @@ import { settled } from "./disc.js";
 // The lane camera looks upfield along +x. Targets and screens use metres.
 const box = new BoxGeometry(),
   round = new CylinderGeometry(0.5, 0.5, 1, 32);
-export function cutterSight(players, disc, shape = "round") {
-  const cutter = players.find((p) => p.id === 2);
-  const handler = players.find((p) => p.id === 7);
+function laneView(players, viewer, shape) {
+  const cutter = players.find((p) => p.id === viewer);
   const eye = new Vector3(cutter.x, cutter.stature - 0.12, cutter.y);
   const camera = new PerspectiveCamera(120, 1, 0.01, 120);
   camera.position.copy(eye);
@@ -40,6 +39,12 @@ export function cutterSight(players, disc, shape = "round") {
       false,
     ).length;
   }
+  return { camera, sees };
+}
+
+export function cutterSight(players, disc, shape = "round") {
+  const { sees } = laneView(players, 2, shape);
+  const handler = players.find((p) => p.id === 7);
   return {
     disc: sees(new Vector3(disc.x, disc.height, disc.y)),
     jersey: [-1, 1].some((side) =>
@@ -62,7 +67,30 @@ export function respond(visual, memory) {
   return { targetX: 49, targetZ: 25.5, mode: "sprint" };
 }
 
-export function reactive(shape, dt = settled.dt) {
+function defenderSight(players, shape) {
+  const { camera, sees } = laneView(players, 1, shape);
+  const cutter = players.find((p) => p.id === 2);
+  const jersey = new Vector3(cutter.x, cutter.stature - 0.3, cutter.y);
+  return { jerseyX: sees(jersey, cutter) ? jersey.project(camera).x : null };
+}
+
+// D1 watches for the marked jersey to reverse across the view.
+function recover({ jerseyX }, memory) {
+  if (jerseyX == null) {
+    memory.last = null;
+    memory.advancing = false;
+    return;
+  }
+  const reversal = memory.advancing && jerseyX < memory.last;
+  memory.advancing = memory.last != null && jerseyX > memory.last;
+  memory.last = jerseyX;
+  if (reversal && !memory.committed) {
+    memory.committed = true;
+    return { id: 1, targetX: 47, targetZ: 25.5, mode: "sprint" };
+  }
+}
+
+export function reactive(shape, dt = settled.dt, defend = false) {
   return {
     ...settled,
     dt,
@@ -70,9 +98,31 @@ export function reactive(shape, dt = settled.dt) {
       const queue = [],
         log = [],
         memory = {};
+      const views = [],
+        defender = {},
+        defense = [];
+      let pending;
       return {
         log,
+        defense,
+        onPlant(t) {
+          if (!pending || t <= pending.delivered) return;
+          pending.plant = t;
+          const order = pending.order;
+          pending = undefined;
+          return order;
+        },
         sample(t, players, disc) {
+          if (defend) {
+            views.push({ visual: defenderSight(players, shape), captured: t });
+            if (views.length > 2) {
+              const observation = views.shift();
+              const order = recover(observation.visual, defender);
+              const row = { ...observation, delivered: t, order };
+              defense.push(row);
+              if (order) pending = row;
+            }
+          }
           const visual = cutterSight(players, disc, shape);
           queue.push({ visual, captured: t });
           if (queue.length <= 2) return;

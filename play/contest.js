@@ -40,7 +40,8 @@ export function capturePass(start, scenario, engine = standing) {
     { sampleFlight: (f) => samples.push(f) },
   );
   return {
-    log:result.log,
+    defense: result.defense,
+    log: result.log,
     attempt: result.attempt,
     samples,
     contact: result.review ? result.event : undefined,

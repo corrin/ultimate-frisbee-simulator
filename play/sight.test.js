@@ -50,3 +50,51 @@ test("the lane issues a single cut after the first visible flight sample", () =>
   assert.equal(orders[0].delivered, 1.5);
   assert.ok(orders[0].delivered < a.event.t);
 });
+
+test("D1 reacts to a visible reversal on the next upstream plant in either order", () => {
+  const def = reactive("round", undefined, true);
+  const turn = { ...play, moves: [...play.moves, [0.6, 2, 47, 18, "sprint"]] };
+  const result = run(start, turn, def);
+  const reversed = run(
+    { ...start, players: start.players.toReversed() },
+    turn,
+    def,
+  );
+  assert.deepEqual(result.defense, reversed.defense);
+  const decision = result.defense.find((r) => r.order);
+  assert.equal(decision.captured, 0.8);
+  assert.equal(decision.delivered, 1);
+  assert.ok(
+    decision.plant > decision.delivered && decision.plant < result.event.t,
+  );
+  assert.deepEqual(
+    result.frames.slice(0, 14),
+    run(start, turn, engine).frames.slice(0, 14),
+  );
+});
+
+test("a cut behind a teammate cannot change D1's actions", () => {
+  const players = run(start, play, engine).frames[0].players.filter((p) =>
+    [1, 2, 3, 7].includes(p.id),
+  );
+  const d = players.find((p) => p.id === 1);
+  Object.assign(
+    players.find((p) => p.id === 3),
+    { x: d.x + 2, y: d.y },
+  );
+  const trials = [1, -1].map((sign) => {
+    const agent = reactive("round", undefined, true).reactions();
+    for (let i = 0; i < 7; i++) {
+      Object.assign(
+        players.find((p) => p.id === 2),
+        { x: d.x + 4, y: d.y + sign * [0, 0.2, 0.4, 0.2, 0, 0, 0][i] },
+      );
+      agent.sample(i / 10, players, { x: 50, y: 25, height: 1 });
+    }
+    return agent.defense;
+  });
+  assert.deepEqual(...trials);
+  assert.ok(
+    trials[0].every((row) => row.visual.jerseyX === null && !row.order),
+  );
+});
