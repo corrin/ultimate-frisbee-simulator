@@ -84,3 +84,18 @@ node play/lane-motion.js > upstream/lane-motion.json
 PYTHONPATH=upstream/kang/python/examples/animation upstream/kang-env/bin/python play/match_lane.py < upstream/lane-motion.json
 node --test play/matched-lane.test.js
 ~~~
+
+## O11 stop
+
+![O11 in four consecutive frames, read across each row](O11-stop.png)
+
+Run `node play/check-stop.js` after the [lane setup](../play/README.md). The image shows ticks 39 through 42 of the full lane. The far arm swings into view between 40 and 41. The check finds the largest right hand movement between consecutive idle ticks before release. Each tick lasts 1/60 second.
+
+| Players | Ending tick | Speed change (m/s) | Root travel | Right hand travel |
+|---|---:|---|---:|---:|
+| O7 and O11 | 43 | 0.364 to 0.344 | 5.8 mm | 485.5 mm |
+| All 14 | 41 | 0.367 to 0.347 | 13.7 mm | 468.0 mm |
+
+Both renders give identical results. The minimal case retains the pivot and O11 from passage 2_10 at frame 130, O11's rig seed 351 and just the jog to (47.5, 31). No defender or release is needed. At both transitions the upstream [arm preset](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L1011) and [spine mode](https://github.com/corrin/disc/blob/eddbffef66be01c21e28a91253151da7a19115e6/src/entities/anim/Gaits.ts#L509) switch at 0.35 m/s. The experiment does not isolate their individual contributions.
+
+Keep stop-dependent reach, catch and block evaluations blocked. Compare replacement candidates on both cases, check the adjacent frames for a displaced jump and rerun the running comparison. These failure measurements are not allowable limits.
