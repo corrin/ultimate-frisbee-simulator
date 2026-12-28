@@ -308,11 +308,13 @@ for (const [match, byMatch] of groups(transfer, (r) => r.match)) {
 save("transfer", summary);
 writeFileSync(
   "Cuts.html",
-  readFileSync("play/routes.html", "utf8").replace("CLIP_DATA", () =>
-    JSON.stringify(clips, (_, v) =>
-      typeof v === "number" ? +v.toFixed(4) : v,
+  readFileSync("play/routes.html", "utf8")
+    .replaceAll("\r\n", "\n")
+    .replace("CLIP_DATA", () =>
+      JSON.stringify(clips, (_, v) =>
+        typeof v === "number" ? +v.toFixed(4) : v,
+      ),
     ),
-  ),
 );
 for (const hold of [false, true]) {
   const baseline = read("matched").filter(

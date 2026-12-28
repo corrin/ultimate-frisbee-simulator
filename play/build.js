@@ -52,5 +52,6 @@ writeFileSync(
     .replace("CREDITS", () =>
       credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
     )
-    .replace("BUNDLE", () => bundle.outputFiles[0].text),
+    .replace("BUNDLE", () => bundle.outputFiles[0].text)
+    .replaceAll("\r\n", "\n"),
 );
