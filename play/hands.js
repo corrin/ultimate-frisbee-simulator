@@ -24,6 +24,8 @@ export function markTrial({
   at = 0.8,
   dt = settled.dt,
   requested,
+  flat = true,
+  trackMark = true,
 } = {}) {
   const anim = new Animator({ detail: 0.65 });
   const hands = [];
@@ -31,13 +33,16 @@ export function markTrial({
   const engine = {
     ...settled,
     dt,
-    lineup(start) {
+    lineup(start, present) {
       const team = lineup(
         start,
         true,
-        (_, players) => {
+        (t, players, disc, held) => {
+          if (held !== undefined) return present(t, players, disc, held);
           if (!anim.get(7)) {
-            for (const p of players.filter((p) => [7, 8].includes(p.id))) {
+            for (const p of players.filter(
+              (p) => p.id === 7 || (trackMark && p.id === 8),
+            )) {
               const rig = laneRig(p);
               if (p.id === 7) {
                 const m = rig.measure;
@@ -52,24 +57,29 @@ export function markTrial({
             }
           }
           anim.get(7).carrying = true;
-          anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
+          if (trackMark)
+            anim.get(8).marking =
+              hands.length >= Math.ceil(at / dt) ? force : 0;
           anim.update(dt);
-          const wrists = [new Vector3(), new Vector3()];
-          if (
-            !anim.handWorld(8, -1, wrists[0]) ||
-            !anim.handWorld(8, 1, wrists[1])
-          )
-            throw Error("Missing mark hand");
-          hands.push(wrists);
+          if (trackMark) {
+            const wrists = [new Vector3(), new Vector3()];
+            if (
+              !anim.handWorld(8, -1, wrists[0]) ||
+              !anim.handWorld(8, 1, wrists[1])
+            )
+              throw Error("Missing mark hand");
+            hands.push(wrists);
+          }
           grip = new Vector3();
           if (!anim.discAnchor(7, grip, new Vector3()))
             throw Error("Missing throwing grip");
         },
         2,
       );
+
       return {
         ...team,
-        present: undefined,
+        present: present && team.present,
         advance(orders, step) {
           team.advance(orders, step);
           team.present();
@@ -89,9 +99,9 @@ export function markTrial({
       const spec = THROW_SPECS[pass.type];
       return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
         hand: side === 1 ? "L" : "R",
-        angle: -spec.elevation,
-        nose: -spec.nose,
-        bank: -spec.bank,
+        angle: flat ? -spec.elevation : 0,
+        nose: flat ? -spec.nose : 0,
+        bank: flat ? -spec.bank : 0,
       });
     },
   };
@@ -117,3 +127,12 @@ export function sweep(trace, hands, dt) {
   }
   return { touch, closest };
 }
+
+// Each replay owns the thrower's rig, including reverse-registration checks.
+export const gripRelease = {
+  ...settled,
+  lineup(start, present) {
+    const { engine } = markTrial({ trackMark: false, flat: false });
+    return { ...engine.lineup(start, present), releaseFlight: engine.release };
+  },
+};

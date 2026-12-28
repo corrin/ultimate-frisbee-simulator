@@ -1,5 +1,7 @@
 # Can a pace cue explain the replay errors?
 
+**Release warning.** Body-centre possession results are invalid for strategy. See the [hand release comparison](flight.md#hand-release).
+
 **Keep the champion.** A gait label helped recover paths, but made more players overlap on the longer replays. None of the 132 tracks passed under either input. M03 stays open.
 
 [Champion paths](teams.svg) | [Challenger paths](pace-teams.svg) | [Track scores](pace-cuts.csv) | [Possession trials](pace-possession.csv)

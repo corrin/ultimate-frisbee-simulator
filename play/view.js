@@ -1,3 +1,4 @@
+import { gripRelease } from "./hands.js";
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
 import { playMatchup, crossing, holdWidth } from "./spacing.js";
@@ -77,6 +78,7 @@ function compare() {
   for (const m of scenario.moves) if (m[1] === 2) m[4] = $("pace").value;
   const model = $("model").value;
   engine = {
+    grip: gripRelease,
     original: components,
     arrival,
     standing,
@@ -119,6 +121,12 @@ function compare() {
         : "Players start at rest at " +
           (model === "early" ? "12" : "13") +
           " s.";
+  if (model === "grip")
+    $("setup").textContent +=
+      " O7 releases from the animated right hand. Grip and flight are unverified.";
+  if (model !== "grip")
+    $("setup").textContent +=
+      " Invalid release from inside O7. Diagnostic only.";
   if (model === "settled")
     $("setup").textContent +=
       " O2 is asked to slow to a stop at the target. The recording does not tell us whether O2 intended to stop.";
@@ -556,12 +564,21 @@ function matchingTrials() {
 }
 function showContest(result) {
   const trials = matchingTrials();
-  const paired = trials.length && $("model").value === "settled";
+  const grip =
+    $("model").value === "grip" &&
+    $("route").value === "direct" &&
+    $("pace").value === "run" &&
+    !result.orderCheck.unstable;
+  const paired = grip || (trials.length && $("model").value === "settled");
   $("paired").hidden = !paired;
   if (paired) {
     const key = active ? +$("delay").value : "base";
-    const models = POSSESSION_ROWS.filter((r) => r.cue === key);
-    const referenceRun = models.find((r) => r.model === "champion");
+    const models = (grip ? GRIP_ROWS : POSSESSION_ROWS).filter(
+      (r) => r.cue === key,
+    );
+    const referenceRun = models.find(
+      (r) => r.model === (grip ? "grip" : "champion"),
+    );
     if (
       models.length !== 2 ||
       referenceRun.resolutionTime !== result.trial.t ||
@@ -575,7 +592,11 @@ function showContest(result) {
       .join("tr")
       .selectAll("td")
       .data((r) => [
-        r.model === "champion" ? "Champion" : "Heading challenger",
+        r.model === "champion"
+          ? "Body centre (invalid)"
+          : grip
+            ? "Hand release"
+            : "Heading (invalid release)",
         r.reach,
         r.matched + " / " + r.trials,
         r.contactFlags,
@@ -593,9 +614,11 @@ function showContest(result) {
     ? "D1 switches at " + clock(+$("delay").value)
     : "Inferred play";
   if (!trials.length) {
-    $("diagnostic").textContent = result.orderCheck.unstable
-      ? "Catch counts withheld because player order affects this run."
-      : "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
+    $("diagnostic").textContent = grip
+      ? "The hand release uses the same aim, power and spin. See paired results."
+      : result.orderCheck.unstable
+        ? "Catch counts withheld because player order affects this run."
+        : "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
     return;
   }
   const first = trials[0];
@@ -856,6 +879,10 @@ $("save").onclick = () => {
     variant,
     grade,
     sweep,
+    releaseModel:
+      $("model").value === "grip"
+        ? "animated grip"
+        : "invalid body-centre release",
     catchTrials: matchingTrials(),
   };
   const a = document.createElement("a");

@@ -82,7 +82,7 @@ export function run(
       else {
         thrower = pivot;
         releaseTime = t;
-        flight = engine.release(pivot, pass);
+        flight = (team.releaseFlight ?? engine.release)(pivot, pass);
         team.release(pass.id);
       }
     }
