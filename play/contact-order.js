@@ -1,5 +1,6 @@
 import { lineup } from "./disc.js";
-import { labContest } from "./lab-contest.js";
+import { challengers } from "./contact-score.js";
+import { labContest, labArrival, labDefense } from "./lab-contest.js";
 import { runApproach } from "./receiver.js";
 import { matchup, spacing } from "./spacing.js";
 import { quantile, max } from "d3";
@@ -27,7 +28,7 @@ export function compareContact(source, third) {
     point,
   );
   const rows = [];
-  for (const engine of ["disc", "lab", "hard"]) {
+  for (const engine of ["disc", ...challengers]) {
     let first;
     for (const indices of [
       [0, 1, 2],
@@ -43,9 +44,17 @@ export function compareContact(source, third) {
           ? labContest(players, id)
           : lineup(
               { players, hardOnly: engine === "hard" },
-              true,
+              engine === "labSpeed"
+                ? labArrival
+                : engine === "labDefense"
+                  ? labDefense
+                  : true,
               undefined,
-              id,
+              engine === "stopAll"
+                ? starts.map((p) => p.id)
+                : engine === "labSpeed"
+                  ? undefined
+                  : id,
             );
       const run = runApproach(runner, commands);
       const tracks = starts.map((p) =>

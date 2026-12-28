@@ -1,7 +1,7 @@
 import { csvParse, autoType, csvFormat } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { scoreReceptions, summary } from "./contact-score.js";
+import { challengers, scoreReceptions, summary } from "./contact-score.js";
 import { passage } from "./recording.js";
 import { compareContact } from "./contact-order.js";
 for (const [name, commit] of [
@@ -46,7 +46,7 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     rows.push({ clip, frame, tracking, ...r });
 }
 writeFileSync("reports/contact-order.csv", csvFormat(rows) + "\n");
-const scores = ["lab", "hard"].flatMap((challenger) => {
+const scores = challengers.flatMap((challenger) => {
   const group = scoreReceptions(rows, challenger);
   if (group.length !== 22) throw Error("Incomplete reception corpus");
   console.log(challenger, summary(group));

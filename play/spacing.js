@@ -64,6 +64,7 @@ export function playMatchup(
   leading = false,
   sprint = false,
   braking = "stop",
+  arrival = true,
 ) {
   if (!variants.includes(variant)) throw Error("Unknown route selection");
   const players = pair.map((r) => (leading ? r.lead : r.samples[0]));
@@ -77,7 +78,7 @@ export function playMatchup(
   const byId = (a, b) => a.id - b.id;
   const runner = lineup(
     { players: [...players].sort(byId), holder },
-    true,
+    arrival,
     undefined,
     braking === "stop" ? players[0].id : undefined,
     braking === "native" ? players[0].id : undefined,

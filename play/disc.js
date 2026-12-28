@@ -49,8 +49,12 @@ function settleOrder(formatter, p, order, dt) {
 export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
   if (start.hardOnly) motor.separate = false;
-  const formatter =
-    settleId != null ? new TeamAI(0, 1, new Rng(0x10c05eed)) : null;
+  const settleIds = new Set(
+    Array.isArray(settleId) ? settleId : settleId == null ? [] : [settleId],
+  );
+  const formatter = settleIds.size
+    ? new TeamAI(0, 1, new Rng(0x10c05eed))
+    : null;
   const hits = [];
   const plants = [];
   const support = new Map();
@@ -116,8 +120,18 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             order.desiredSpeed !== undefined
           )
             return order;
-          if (formatter && order.id === settleId)
+          if (formatter && settleIds.has(order.id))
             return settleOrder(formatter, motor.get(order.id), order, dt);
+          if (typeof arrival === "function") {
+            const { pos, vel, team } = motor.get(order.id);
+            return (
+              arrival(
+                { x: pos.x, y: pos.z, vx: vel.x, vy: vel.z },
+                order,
+                team,
+              ) ?? arrivalOrder(motor.get(order.id), order)
+            );
+          }
           return arrivalOrder(motor.get(order.id), order);
         }),
         dt,

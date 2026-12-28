@@ -9,6 +9,23 @@ import { defaultGameConfig } from "../upstream/ultimate-sim/src/game/sets.js";
 import { push, runToward } from "../upstream/ultimate-sim/src/game/move.js";
 import { reviewContact } from "./run.js";
 
+// Lab predicts one native tick on private body feedback. Only a speed
+// request crosses into disc. Its motor owns the gait and resulting motion.
+export function labArrival(body, order) {
+  const p = { ...body };
+  const attrs = playerAttrs();
+  const request = runToward(
+    p,
+    attrs,
+    { x: order.targetX, y: order.targetZ },
+    attrs.vmax,
+    { stop: true },
+  );
+  push(p, request, attrs, labDt);
+  return { ...order, desiredSpeed: Math.hypot(p.vx, p.vy), arriveRadius: 0 };
+}
+const labDt = defaultGameConfig().dt;
+
 // The UFA pitch is wider than the Cutting Lab pitch. Translate the local
 // contest to midfield without scaling the players, distances or clock.
 export function labContest(starts, cutter) {
@@ -32,7 +49,7 @@ export function labContest(starts, cutter) {
   };
   checkBounds();
   return {
-    dt: defaultGameConfig().dt,
+    dt: labDt,
     read: () =>
       players.map(({ id, x, y, team, radius }) => ({
         id,
@@ -61,4 +78,8 @@ export function labContest(starts, cutter) {
       Game.prototype.separate.call({ players, holder: null });
     },
   };
+}
+
+export function labDefense(body, order, team) {
+  return team === 1 ? labArrival(body, order) : null;
 }
