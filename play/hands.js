@@ -1,0 +1,119 @@
+import { Animator } from "../upstream/disc/src/entities/Animator.ts";
+import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { laneRig } from "./lane-rig.js";
+import { lineup, settled, release } from "./disc.js";
+import { Vector3, Sphere, Ray } from "three";
+
+// A wrist point versus the disc's bounding sphere can only flag possible touches.
+export function handContact(a, b) {
+  const volume = new Sphere(new Vector3(), DISC.radius);
+  if (volume.containsPoint(a)) return 0;
+  const delta = b.clone().sub(a);
+  const length = delta.length();
+  if (!length) return;
+  const hit = new Ray(a, delta.normalize()).intersectSphere(
+    volume,
+    new Vector3(),
+  );
+  if (hit && a.distanceTo(hit) <= length) return a.distanceTo(hit) / length;
+}
+
+export function markTrial({
+  side = -1,
+  force = 1,
+  at = 0.8,
+  dt = settled.dt,
+  requested,
+} = {}) {
+  const anim = new Animator({ detail: 0.65 });
+  const hands = [];
+  let grip, span;
+  const engine = {
+    ...settled,
+    dt,
+    lineup(start) {
+      const team = lineup(
+        start,
+        true,
+        (_, players) => {
+          if (!anim.get(7)) {
+            for (const p of players.filter((p) => [7, 8].includes(p.id))) {
+              const rig = laneRig(p);
+              if (p.id === 7) {
+                const m = rig.measure;
+                span =
+                  m.shoulderHalfWidth +
+                  m.upperArm +
+                  m.foreArm +
+                  m.hand +
+                  DISC.radius;
+              }
+              anim.add(rig, p, { id: p.id, handed: p.id === 7 ? side : -1 });
+            }
+          }
+          anim.get(7).carrying = true;
+          anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
+          anim.update(dt);
+          const wrists = [new Vector3(), new Vector3()];
+          if (
+            !anim.handWorld(8, -1, wrists[0]) ||
+            !anim.handWorld(8, 1, wrists[1])
+          )
+            throw Error("Missing mark hand");
+          hands.push(wrists);
+          grip = new Vector3();
+          if (!anim.discAnchor(7, grip, new Vector3()))
+            throw Error("Missing throwing grip");
+        },
+        2,
+      );
+      return {
+        ...team,
+        present: undefined,
+        advance(orders, step) {
+          team.advance(orders, step);
+          team.present();
+        },
+        releaseBlock(id, pivot) {
+          const blocked = team.releaseBlock(id, pivot);
+          if (blocked) return blocked;
+          const p = team.read().find((p) => p.id === id);
+          const target = requested ?? grip;
+          if (!target || Math.hypot(target.x - p.x, target.z - p.y) > span)
+            return "Beyond arm span";
+          if (requested && !requested.equals(grip)) return "Unsupported grip";
+        },
+      };
+    },
+    release(p, pass) {
+      const spec = THROW_SPECS[pass.type];
+      return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
+        hand: side === 1 ? "L" : "R",
+        angle: -spec.elevation,
+        nose: -spec.nose,
+        bank: -spec.bank,
+      });
+    },
+  };
+  return { engine, hands };
+}
+
+export function sweep(trace, hands, dt) {
+  let closest = Infinity,
+    touch;
+  for (const side of [0, 1]) {
+    let previous;
+    for (const { disc, t } of trace.samples) {
+      const wrist = hands[Math.round(t / dt) - 1][side];
+      const relative = new Vector3(disc.x, disc.height, disc.y).sub(wrist);
+      closest = Math.min(closest, relative.length());
+      if (previous) {
+        const f = handContact(previous, relative);
+        if (f !== undefined)
+          touch = Math.min(touch ?? Infinity, t - dt + f * dt);
+      }
+      previous = relative;
+    }
+  }
+  return { touch, closest };
+}

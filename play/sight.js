@@ -21,6 +21,7 @@ function laneView(players, viewer, shape) {
   const screens = players
     .filter((p) => p !== cutter)
     .map((p) => {
+      if (!(p.radius > 0 && p.stature > 0)) throw Error("Invalid screen size");
       const mesh = new Mesh(shape === "round" ? round : box);
       mesh.position.set(p.x, p.stature / 2, p.y);
       mesh.scale.set(2 * p.radius, p.stature, 2 * p.radius);
