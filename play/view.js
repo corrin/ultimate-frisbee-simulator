@@ -1,4 +1,5 @@
 import { select, line, range, quantile, extent } from "d3";
+import { playMatchup } from "./spacing.js";
 import { receiverRun } from "./receiver.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { run, cover, withLeadIn } from "./run.js";
@@ -695,6 +696,7 @@ function compareReceivers() {
     lead,
     targetX,
     targetZ,
+    pair,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
   const start = $("receiverStart").value === "lead" ? lead : null;
@@ -703,7 +705,20 @@ function compareReceivers() {
     "Tracking review · peak half-second speed " +
     audit.peak.toFixed(2) +
     " m/s. This sample remains in the comparison. Its distance and timing need independent confirmation.";
-  const turn = $("receiverBend").value === "bend" ? cue : null;
+  const mode = $("receiverMode"),
+    direction = $("receiverBend");
+  mode.options[1].disabled = mode.options[2].disabled = !pair;
+  if (!pair) mode.value = "solo";
+  const paired = mode.value !== "solo";
+
+  for (const opt of Array.from(direction.options).slice(2))
+    opt.disabled = !paired;
+  if (!paired && direction.selectedIndex > 1) direction.value = "bend";
+  const variant = direction.value === "bend" ? "turn" : direction.value;
+  const turn = ["turn", "cutter"].includes(variant) ? cue : null;
+  $("receiverPair").textContent = paired
+    ? "Entry is the first sample within 0.82 m of the recorded transfer point. Times run from the start of scoring. Negative times fall in the lead-in. This tests spacing only. No disc is thrown."
+    : "";
   $("receiverOrder").textContent =
     (turn
       ? "Aim at (" +
@@ -724,29 +739,113 @@ function compareReceivers() {
   const stats = select("#receiverStats");
   stats.selectAll("*").remove();
   const tracks = [{ samples: recorded, color: "#fff" }];
-  for (const [name, stop, color] of [
-    ["Arrival braking", undefined, "#ffac86"],
-    ["Stop at target", id, "#78edd5"],
-  ]) {
-    const { samples, shifts } = receiverRun(
-      recorded[0],
-      order,
-      stop,
-      start,
-      turn,
+  let replay;
+  if (paired) {
+    replay = playMatchup(
+      pair,
+      variant,
+      Boolean(start),
+      mode.value === "sprint",
     );
-    const p95 = quantile(
-      samples.map((p, i) =>
-        Math.hypot(p.x - recorded[i].x, p.y - recorded[i].y),
-      ),
-      0.95,
+    const {
+      recorded: a,
+      simulated: b,
+      contact,
+      shifts,
+      tracks: paths,
+    } = replay;
+    const d = pair[1],
+      change = ["turn", "defender"].includes(variant) ? d.cue : null;
+    $("receiverOrder").textContent =
+      "O" +
+      id +
+      " · " +
+      $("receiverOrder").textContent +
+      " D" +
+      d.order.id +
+      " · " +
+      (change
+        ? "Aim at (" +
+          change.targetX +
+          ", " +
+          change.targetZ +
+          "), then at " +
+          ((frame - 18 + change.index) / 10).toFixed(1) +
+          " s turn toward "
+        : "Run directly toward ") +
+      "(" +
+      d.order.targetX +
+      ", " +
+      d.order.targetZ +
+      ") m.";
+    const entry = (t) => (t == null ? "outside" : t.toFixed(1) + " s");
+    const row = (color, label) =>
+      stats.append("b").style("color", color).text(label);
+    row(
+      "#78edd5",
+      "O" +
+        id +
+        " · stop at target · entry " +
+        entry(b.cutter) +
+        " / recorded " +
+        entry(a.cutter),
     );
-    stats
-      .append("b")
-      .style("color", color)
-      .text(name + " · p95 " + p95.toFixed(2) + " m · foot shifts " + shifts);
-    tracks.push({ samples, color });
-  }
+    row(
+      "#ffac86",
+      "D" +
+        d.order.id +
+        " · arrival braking · entry " +
+        entry(b.defender) +
+        " / recorded " +
+        entry(a.defender),
+    );
+    row(
+      "#fff",
+      "Gap at transfer " +
+        b.gap.toFixed(2) +
+        " m / recorded " +
+        a.gap.toFixed(2) +
+        " m · p95 gap error " +
+        replay.p95.toFixed(2) +
+        " m",
+    );
+    if (contact || shifts)
+      row(
+        "#ffd68d",
+        "Review · " +
+          (contact ? "contact at " + contact.t.toFixed(3) + " s · " : "") +
+          "foot shifts " +
+          shifts,
+      );
+    tracks.push(
+      { samples: paths[1], color: "#ffac86" },
+      { samples: paths[0], color: "#78edd5" },
+      { samples: d.samples, color: "#ddd" },
+    );
+  } else
+    for (const [name, stop, color] of [
+      ["Arrival braking", undefined, "#ffac86"],
+      ["Stop at target", id, "#78edd5"],
+    ]) {
+      const { samples, shifts } = receiverRun(
+        recorded[0],
+        order,
+        stop,
+        start,
+        turn,
+      );
+      const p95 = quantile(
+        samples.map((p, i) =>
+          Math.hypot(p.x - recorded[i].x, p.y - recorded[i].y),
+        ),
+        0.95,
+      );
+      stats
+        .append("b")
+        .style("color", color)
+        .text(name + " · p95 " + p95.toFixed(2) + " m · foot shifts " + shifts);
+      tracks.push({ samples, color });
+    }
   const all = [...tracks.flatMap((t) => t.samples), { x: targetX, y: targetZ }];
   const [x, right] = extent(all, (p) => p.x),
     [y, bottom] = extent(all, (p) => p.y);
@@ -756,14 +855,14 @@ function compareReceivers() {
     "viewBox",
     [x - 0.6, y - 0.6, right - x + 1.2, bottom - y + 1.2].join(" "),
   );
-  for (const i of [1, 2, 0]) {
+  for (const i of paired ? [1, 2, 0, 3] : [1, 2, 0]) {
     chart
       .append("path")
       .attr("d", path(tracks[i].samples))
       .attr("stroke", tracks[i].color)
-      .attr("stroke-width", i === 1 ? 7 : 2.5)
+      .attr("stroke-width", i === 1 && !paired ? 7 : 2.5)
       .attr("vector-effect", "non-scaling-stroke")
-      .attr("stroke-dasharray", i ? null : "6 5")
+      .attr("stroke-dasharray", i === 0 || i === 3 ? "6 5" : null)
       .attr("fill", "none");
   }
   chart
@@ -783,7 +882,16 @@ function compareReceivers() {
   function scrub() {
     const i = +$("receiverTime").value;
     dots.attr("cx", (d) => d.samples[i].x).attr("cy", (d) => d.samples[i].y);
-    $("receiverClock").textContent = ((frame - 18 + i) / 10).toFixed(1) + " s";
+    $("receiverClock").textContent =
+      ((frame - 18 + i) / 10).toFixed(1) +
+      " s" +
+      (paired
+        ? " · gap " +
+          replay.simulated.gaps[i].toFixed(2) +
+          " m / recorded " +
+          replay.recorded.gaps[i].toFixed(2) +
+          " m"
+        : "");
   }
   $("receiverTime").oninput = scrub;
   scrub();
@@ -802,7 +910,8 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
-$("receiverBend").onchange =
+$("receiverMode").onchange =
+  $("receiverBend").onchange =
   $("receiverCase").onchange =
   $("receiverStart").onchange =
     compareReceivers;

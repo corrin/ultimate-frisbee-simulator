@@ -43,7 +43,10 @@
 - [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and both starts.
 - [x] [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
 - [x] [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
-- [ ] Test simultaneous cutter and defender orders on the 22 unflagged approaches. Compare separation and reach timing with direct runs, retain contact warnings and reject any improvement that depends on a shifted plant.
+- [x] [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 17 pairs clear of warnings in both variants.
+- [x] [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 16 shared pairs.
+- [x] [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
+- [ ] Check whether asking the cutter to stop explains the five misses. Retain all other receptions and review contact and foot shifts.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

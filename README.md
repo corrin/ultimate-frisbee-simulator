@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[Replay 22 cutter and defender pairs](Play.html)** ? [Spacing and arrival results](reports/pairs.md). Open Receiver comparison, choose With defender and scrub the gap against the recording. Try Clip 1 O6 for a contact warning.
+
 **[Replay O2 braking into the catch](Play.html)** · [23 additional receptions](reports/lane.md#receiver-braking) · [Moving square-cut comparison](M03.md#lane-motor-result). The new default removes a supported-foot shift on this pass. The broader test remains inconclusive.
 
 **[Catch experiment](Play.html)** · [Possession and contact results](reports/contest.md). Choose D1 covers lane and switch at 13.8 or 13.9 s. Compare the first reach with two upstream models on the same simulated pass. All outcomes are diagnostic.

@@ -2,7 +2,7 @@ import { components } from "./disc.js";
 import { catchScreen } from "./contact.js";
 
 // Grounded lane only. Contact needs adjudication before a reach can count.
-function reviewContact(players, t) {
+export function reviewContact(players, t) {
   if (players.some((p) => !Number.isFinite(p.radius) || p.radius <= 0))
     throw Error("Missing player collision radius");
   for (const [i, a] of players.entries()) {

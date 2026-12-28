@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { matchup } from "./spacing.js";
 import { passage } from "./recording.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
@@ -38,6 +39,7 @@ const receivers = results("receptions")
     );
     if (!audit) throw Error("Missing receiver audit");
     return {
+      pair: audit.fast || audit.edge ? null : matchup(source),
       audit,
       clip,
       frame,
