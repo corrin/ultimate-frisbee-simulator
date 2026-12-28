@@ -2,7 +2,7 @@
 
 **Build order** 24 27 28 30 12 25 26 29 13 14 15 16 17 18 19 20 21 22 23 07 08 09 10 11
 
-Build through the recorded possession, assigned throw, matched defences and strategy verdict first. Then connect player perception and reactions and repeat the verdict. Use whole-play outcomes to prioritise remaining validation and refinements. A diagnostic run can expose a failure. It cannot clear an open physics or information check.
+**Strategy verdict withheld.** [Replay the recovery](Play.html#recovery) and [compare possession](reports/possession.md). The [held-out test](reports/teams.md) failed on all 70 Ultimate tracks and all 21 football cuts. The [physical stress test](reports/ground.md) rejected every D5 trial. [M03](M03.md) remains open. Completed rows count delivered tests, including negative findings.
 
 ## Validation campaign
 
@@ -35,9 +35,9 @@ Build through the recorded possession, assigned throw, matched defences and stra
 | [x] | 01 | Benchmark defender 05 | Use M01.md and a published athlete biomechanics controller to attempt D5’s three cut decisions. | Verify initial pose and contact, isolate the recording and score the turn and path. | [Turn missed by 2.31 m at 16.2 s](M01.md) |
 | [x] | 02 | Approach and braking | Follow M02.md to compare two MoCapAct controllers on D5, a square cut and a reversal. Preserve M01. | Check D5’s approach and slowing. Report both additional cases and apply the selection criteria in M02.md. | [Five of six trials stopped before the next aim](reports/m02/README.md) |
 | [ ] | 03 | Reproduce the square cut | Use published tools with evidence for changes of direction and a supported moving start. Keep both commands and timing in examples/square.json. Freeze tolerances before running. | Compare the full 5.5 s against the recording using the M02 grader. Check starting velocity, approach and exit speeds, signed turn angle, timing and path error. A fall, injected velocity, future track input or missed tolerance leaves this open. | — |
-| [ ] | 04 | Shared traction | Test one recorded turn against the package’s coupled ground contact model. | Check the force against the configured friction model. Rotating the drill preserves distances. | — |
-| [ ] | 05 | Plant commitment | Inspect the package’s planted-foot contact in one cut. Sweep the reversal cue across one interval. | Log the first attainable change of direction. A late cue cannot rewrite an earlier impulse. | — |
-| [ ] | 06 | Reversal stress test | Replay D5 across a small range of plant phases and find the earliest feasible reversal. Keep the trace with the largest error. | Halve the step with the same events. Reject excess impulse or a velocity jump. Compare the simulated reversal with the recorded one. | — |
+| [x] | 04 | Shared traction | Test one recorded turn against the package’s coupled ground contact model. | Check the force against the configured friction model. Rotating the drill preserves distances. | [Coupled ground forces](reports/ground.md) |
+| [x] | 05 | Plant commitment | Inspect the package’s planted-foot contact in one cut. Sweep the reversal cue across one interval. | Log the first attainable change of direction. A late cue cannot rewrite an earlier impulse. | [Cue and plant sweep](reports/ground.md) |
+| [x] | 06 | Reversal stress test | Replay D5 across a small range of plant phases and find the earliest feasible reversal. Keep the trace with the largest error. | Halve the step with the same events. Reject excess impulse or a velocity jump. Compare the simulated reversal with the recorded one. | [D5 stress failures](reports/ground.md) |
 
 ## 07–12 · Reconstruct both teams
 

@@ -12,10 +12,10 @@ from dm_control.utils import transformations
 from d5_cut import DT, run
 
 
-def u9_start(physics, walker, start):
+def u9_start(physics, walker, start, *, clip_id="CMU_143_42", frame=68):
     source = loader.HDF5TrajectoryLoader(cmu_mocap_data.get_path_for_cmu(version="2020"))
-    clip = source.get_trajectory("CMU_143_42").as_dict()
-    sample = {k.removeprefix("walker/"): v[68] for k, v in clip.items()}
+    clip = source.get_trajectory(clip_id).as_dict()
+    sample = {k.removeprefix("walker/"): v[frame] for k, v in clip.items()}
     pose, velocity = utils.get_qpos_qvel_from_features(sample)
     vx, vy = start["velocity_m_s"]
     yaw = np.arctan2(vy, vx) - np.arctan2(velocity[1], velocity[0])

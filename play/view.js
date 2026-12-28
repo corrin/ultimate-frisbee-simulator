@@ -544,6 +544,34 @@ function matchingTrials() {
 }
 function showContest(result) {
   const trials = matchingTrials();
+  const paired = trials.length && $("model").value === "settled";
+  $("paired").hidden = !paired;
+  if (paired) {
+    const key = active ? +$("delay").value : "base";
+    const models = POSSESSION_ROWS.filter((r) => r.cue === key);
+    const referenceRun = models.find((r) => r.model === "champion");
+    if (
+      models.length !== 2 ||
+      referenceRun.resolutionTime !== result.trial.t ||
+      referenceRun.outcome !== result.trial.outcome ||
+      referenceRun.holder !== result.trial.holder
+    )
+      throw Error("Rebuild possession results");
+    select("#models")
+      .selectAll("tr")
+      .data(models)
+      .join("tr")
+      .selectAll("td")
+      .data((r) => [
+        r.model === "champion" ? "Champion" : "Heading challenger",
+        r.reach,
+        r.matched + " / " + r.trials,
+        r.contactFlags,
+        r.unresolved,
+      ])
+      .join("td")
+      .text((d) => d);
+  }
   const rows = select("#trials");
   rows.selectAll("*").remove();
   $("counts").hidden = !trials.length;
