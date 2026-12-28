@@ -58,7 +58,8 @@
 - [x] [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [x] [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
 - [x] [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
-- [ ] Minimize the registration failure to the first divergent tick and identify the upstream operation responsible. Check the current upstream release for a repair.
+- [x] [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
+- [ ] Run combined defense on the original O2 pass and all 18 D1 cover times. Reverse registration and withhold unstable outcomes.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign
