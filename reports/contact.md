@@ -152,3 +152,27 @@ misses more entries. Defense-only retains the miss count while improving
 both mean errors. Neither passes order stability. Keep both experimental.
 The unmodified upstream solver resolves contacts once after all bodies
 step. Simultaneous movement is essential to this comparison.
+
+## First divergence
+
+[Two-player fixture](../examples/o6-contact.json) ? [Regression](../play/o6-contact.test.js)
+
+O6 and D12 need just their first commands, from rest at frame 95.
+Run the default disc motor with O6 stop, D12 arrival, seed 0x10c05eed
+and the pinned revision above. Register O6 first or D12 first, keeping
+command order unchanged. Both bodies have identical paths until tick 26
+(0.2167 s). The position of O6 differs by 0.044 mm at that tick. D5
+and the later directions are unnecessary to trigger this discrepancy.
+
+The test invokes the upstream accumulateSeparation function twice on
+the same two live bodies in opposite list orders, before any hard hit.
+It reproduces the observed position corrections to within 1e-12 m.
+In the near-head-on branch of pairAxis, exchanging the pair reverses
+both the relative command vector and the ID comparison. These signs
+cancel. The returned axis stays the same while the solver exchanges
+which body receives the positive correction.
+
+The two default branch heads checked during the investigation match
+the pinned revisions. Neither pin has a newer default branch repair.
+Disabling personal space still leaves the three-player hard-contact
+failure. Sorting IDs makes replay repeatable but cannot validate a block.

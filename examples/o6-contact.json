@@ -1,0 +1,14 @@
+{
+  "source": "2_1",
+  "frame": 95,
+  "ticks": 26,
+  "receiver": 6,
+  "players": [
+    {"id": 6, "team": 0, "x": 59.32, "y": 39.04},
+    {"id": 12, "team": 1, "x": 59.29, "y": 40.38}
+  ],
+  "orders": [
+    {"id": 6, "mode": "run", "targetX": 62.5, "targetZ": 39.5},
+    {"id": 12, "mode": "run", "targetX": 61.5, "targetZ": 39.5}
+  ]
+}
