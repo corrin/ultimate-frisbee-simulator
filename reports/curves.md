@@ -10,6 +10,22 @@ The [spacing audit](lane-spacing.csv) measures all 91 pairs every 1/120 s after 
 
 The conservative screen withholds the outcome if any pair overlaps through the first reach or ground event. Eight switches require review, from 13.0 to 13.5 s inclusive and at 13.8 and 13.9 s. For the 14.0 s switch, the overlap follows first reach. A reach alone cannot establish possession. The screen can miss contact fully resolved within one step and does not adjudicate picks or fouls. The animation continues for diagnosis.
 
+## Contact review
+
+In [Play.html](../Play.html), choose **D1 covers lane**. Move the switch time to 13.8 or 13.9 s. Contact review has its own clock. The arrows move between physics steps, and **First contact** returns to the first flagged step. The circles use the motor's body radii. Millimetres describe the simulated geometry only.
+
+The [nine impact events](lane-contact.csv) come from the pinned motor's `player:contact` signal. Time columns use seconds from 13 s, speed uses m/s. An impact through first reach also triggers review even if the motor separates the bodies within one step. The motor only emits impacts of at least 0.8 m/s. Its sampled `called` and `foulOn` fields cannot award possession. The audit uses the [upstream rule functions](../upstream/disc/src/sim/Rules.ts) and the conditions in [Game.ts](../upstream/disc/src/sim/Game.ts) without running the game's autonomous teams or adjudication.
+
+| D1 switch | Impacts | Result of the screen |
+|---|---:|---|
+| 13.0–13.5 s | 7 across 6 runs | No hypothetical D1 matchup meets the pick criteria. The 13.5 s run has two impacts. |
+| 13.8 s | 2.13 m/s | D1 reaches first, 142 ms after contact with O2. |
+| 13.9 s | 3.49 m/s | O2 reaches first, 25 ms after contact with D1. |
+
+While O7 holds the disc, the pick check tests D1 against every other offensive assignment. O2 cannot obstruct D1 under this rule when D1 guards O2. For a different assignment, the obstruction must cost D1 at least 0.9 m/s and increase the matchup gap by at least 0.25 m during the same episode. D1's actual assignment is unknown. Neither player in these impacts is the thrower.
+
+During flight the upstream pick check is inactive. For both late switches O2 is the nearest offensive player within the game's receiving screen at first reach. The strongest recent opposing impact falls within 0.2 s and exceeds 1 m/s. Under an assumed incompletion at first reach, the upstream function returns a receiving foul in both cases. Whether a catch failed, when it failed and whether anyone established possession remain unknown. All eight results stay under review.
+
 ## Routes and footwork
 
 For each player, measure the largest signed perpendicular offset from their own start-to-end line over the same 19 samples. Exclude the stationary simulated thrower from the bend comparison. All four single-order sprinters stay on their commanded lines to numerical precision despite [alternating plant positions](lane-plants.csv). Ordinary gait follows the motor trajectory. Tracking at 10 Hz cannot establish ground forces or individual foot placement.

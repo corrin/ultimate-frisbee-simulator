@@ -10,6 +10,7 @@ import { run, cover } from "./run.js";
 
 const ref = passage(play);
 const spacing = [];
+const contacts = [];
 for (let i = -1; i < 18; i++) {
   const scenario = i < 0 ? play : cover(play, i / 10);
   let closest = { distance: Infinity },
@@ -41,6 +42,29 @@ for (let i = -1; i < 18; i++) {
       };
     },
   });
+  for (const hit of result.impacts) {
+    const candidate = result.review?.catchScreen;
+    const screen =
+      candidate?.hitTime === hit.t &&
+      [hit.a, hit.b].includes(candidate.receiver) &&
+      [hit.a, hit.b].includes(candidate.defender)
+        ? candidate
+        : undefined;
+    contacts.push({
+      switchTime: i < 0 ? null : i / 10,
+      ...hit,
+      phase: hit.t < result.releaseTime ? "held" : "flight",
+      pickMatchups:
+        hit.t < result.releaseTime
+          ? result.review.pickMatchups.join(" ") || "none"
+          : null,
+      reach: result.diagnosticReach?.kind,
+      reachTime: result.diagnosticReach?.t,
+      receiver: screen?.receiver,
+      age: screen?.age,
+      ifIncomplete: screen?.ifIncomplete,
+    });
+  }
   spacing.push({
     switchTime: i < 0 ? null : i / 10,
     ...closest,
@@ -49,6 +73,7 @@ for (let i = -1; i < 18; i++) {
   });
 }
 writeFileSync("reports/lane-spacing.csv", csvFormat(spacing) + "\n");
+writeFileSync("reports/lane-contact.csv", csvFormat(contacts) + "\n");
 const moves = [];
 for (const m of play.moves) {
   const [at, id, x, y, mode] = m;

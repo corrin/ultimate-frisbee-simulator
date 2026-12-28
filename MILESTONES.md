@@ -31,7 +31,8 @@
 - [x] [Compare 27 cuts with the 25 unflagged cases](reports/curves.md). The exit speed error ranking holds on shared matches.
 - [x] [Inspect all 14 routes and player views](Play.html). Extra directions reduce bend error but worsen the defender gap. Keep the original orders.
 - [x] [Screen body contact on all 18 D1 switches](reports/lane-spacing.csv). Eight outcomes need review. Test a sprint directly at the thrower.
-- [ ] Check the eight contact cases against the upstream game's pick and foul events. Keep unresolved contact out of tactical rankings.
+- [x] [Check eight contact cases](reports/curves.md#contact-review). Six pre-release runs miss the pick criteria. Two later impacts meet the receiving-foul threshold conditional on a failed catch. All eight remain unresolved.
+- [ ] Test the upstream catch contest on the two late D1 switches and neighbouring controls. Separate physical reach, possession and any call. Record missing inputs and keep inferred outcomes unranked.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
 
 ## Validation campaign

@@ -1,4 +1,5 @@
 import { Vector3 } from "three";
+import { watchCover, CATCH_REACH } from "./contact.js";
 import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import {
@@ -9,11 +10,21 @@ import {
 
 export function lineup(start, arrival = false, present) {
   const motor = new Locomotion();
+  const hits = [];
+  motor.attach({
+    events: {
+      emit(type, payload) {
+        if (type === "player:contact") hits.push(payload);
+      },
+    },
+  });
   for (const { id, x, y, team } of start.players) {
     const p = motor.create({ id, team, pos: new Vector3(x, 0, y) });
     p.anchored = id === start.holder;
   }
   return {
+    watchCover: () => watchCover(motor, start.holder),
+    takeHits: () => hits.splice(0),
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
@@ -80,7 +91,7 @@ export function firstReach(players, disc, thrower, elapsed) {
       p.id !== thrower.id &&
       p.available &&
       disc.height <= p.reach &&
-      Math.hypot(p.x - disc.x, p.y - disc.y) <= 0.82,
+      Math.hypot(p.x - disc.x, p.y - disc.y) <= CATCH_REACH,
   );
   if (!hands.length) return;
   const kind =

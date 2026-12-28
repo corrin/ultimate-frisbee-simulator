@@ -13,6 +13,7 @@ import { pauseFrame, sprintStart } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import bends from "../examples/bend-orders.json" with { type: "json" };
 import { route, bend } from "./bends.js";
+import { watchCover, catchScreen } from "./contact.js";
 
 const reference = passage(play);
 const start = reference[0];
@@ -60,6 +61,103 @@ test("contact before reach blocks a lane outcome even between replay samples", (
     assert.equal(score(reference, result).consistent, false);
   }
   assert.ok(outcomes[0].event.t % 0.1 > 0.001);
+});
+
+test("an impact signal survives separation within a single step", () => {
+  const engine = {
+    ...standing,
+    lineup(initial) {
+      const team = standing.lineup(initial);
+      let step = 0;
+      return {
+        ...team,
+        takeHits: () => (step++ === 1 ? [{ a: 1, b: 2, impact: 1 }] : []),
+      };
+    },
+  };
+  const result = run(start, play, engine);
+  assert.equal(result.event.kind, "Review contact");
+  assert.equal(result.event.t, standing.dt);
+  assert.deepEqual(result.diagnosticReach, run(start, play, standing).event);
+});
+
+test("review keeps pre-throw picks distinct from conditional receiving fouls", () => {
+  for (const i of [0, 1, 2, 3, 4, 5, 8, 9]) {
+    const scenario = cover(play, i / 10);
+    const result = run(start, scenario, standing, { inspect: true });
+    const { review, event, impacts } = result;
+    assert.equal(event.kind, "Review contact");
+    assert.equal(impacts.length, i === 5 ? 2 : 1);
+    assert.equal(impacts[0].t, event.t);
+    const j = review.ticks.findIndex((f) => f.t === event.t);
+    assert.ok(j > 0);
+    assert.ok(Math.abs(review.ticks[j - 1].t + standing.dt - event.t) < 1e-9);
+    assert.deepEqual(
+      review.ticks[j].players.map((p) => p.id),
+      [1, 2],
+    );
+    assert.deepEqual(review.pickMatchups, []);
+    if (i < 6) assert.equal(review.catchScreen, undefined);
+    else {
+      assert.equal(review.catchScreen.ifIncomplete, "foul");
+      assert.equal(review.catchScreen.receiver, 2);
+      assert.equal(
+        Math.round(review.catchScreen.age * 1000),
+        i === 8 ? 142 : 25,
+      );
+    }
+    assert.deepEqual(result.frames, run(start, scenario, standing).frames);
+  }
+});
+
+test("a D1 pick needs a separate matchup and a continuous costly obstruction", () => {
+  const body = (id, team, x) => ({
+    id,
+    team,
+    pos: { x, z: 0 },
+    vel: { x: 3, z: 0 },
+    radius: 0.32,
+  });
+  const players = [
+    body(1, 1, 0),
+    body(2, 0, 0.63),
+    body(4, 0, 2),
+    body(7, 0, 4),
+  ];
+  const watch = watchCover(
+    {
+      players,
+      get: (id) => players.find((p) => p.id === id),
+      isAvailable: () => true,
+    },
+    7,
+  );
+  watch.sample();
+  players[1].pos.x = 1;
+  watch.sample();
+  players[1].pos.x = 0.62;
+  players[0].vel.x = 2;
+  players[2].pos.x = 2.4;
+  watch.sample();
+  assert.equal(watch.candidates.size, 0);
+  players[0].vel.x = 1;
+  players[2].pos.x = 2.8;
+  watch.sample();
+  assert.deepEqual([...watch.candidates], [4]);
+});
+
+test("catch review uses the strongest recent opposing impact and requires a nearby receiver", () => {
+  const receiver = start.players.find((p) => p.id === 2);
+  const hits = [
+    { t: 0.81, a: 2, b: 1, impact: 2 },
+    { t: 0.95, a: 1, b: 2, impact: 0.9 },
+    { t: 1, a: 2, b: 4, impact: 4 },
+  ];
+  const check = (t, disc = receiver) =>
+    catchScreen(start.players, disc, hits, t, receiver.team);
+  assert.equal(check(1).impact, 2);
+  assert.equal(check(1.02), undefined);
+  assert.equal(check(1, { x: 0, y: 0 }), undefined);
 });
 
 test("the bend experiment leaves simulation in charge of O4 and respects a D1 override", () => {
