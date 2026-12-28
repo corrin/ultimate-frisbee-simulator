@@ -2,14 +2,18 @@ import { Line3, Vector3 } from "three";
 import { standingReach } from "./disc.js";
 
 // The lane's grounded body discs travel between consecutive motor samples.
-export function overlap(a, b, c, d) {
+export function closestGap(a, b, c, d) {
   const relative = (p, q) => new Vector3(p.x - q.x, 0, p.y - q.y);
   const path = new Line3(relative(a, b), relative(c, d));
   const nearest =
     path.distanceSq() === 0
       ? path.start
       : path.closestPointToPoint(new Vector3(), true, new Vector3());
-  return nearest.length() < a.radius + b.radius;
+  return nearest.length();
+}
+
+export function overlap(a, b, c, d) {
+  return closestGap(a, b, c, d) < a.radius + b.radius;
 }
 
 export function laneSpace() {

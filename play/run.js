@@ -1,14 +1,27 @@
+import { closestGap } from "./control.js";
 import { components } from "./disc.js";
 import { catchScreen } from "./contact.js";
 
 // Grounded lane only. Contact needs adjudication before a reach can count.
-export function reviewContact(players, t) {
-  if (players.some((p) => !Number.isFinite(p.radius) || p.radius <= 0))
-    throw Error("Missing player collision radius");
+export function reviewContact(players, t, previous) {
+  const prior = previous && new Map(previous.map((p) => [p.id, p]));
+  if (
+    prior &&
+    (prior.size !== players.length || players.some((p) => !prior.has(p.id)))
+  )
+    throw Error("Contact roster changed");
+  if (
+    players.some(
+      (p) => ![p.x, p.y, p.radius].every(Number.isFinite) || p.radius <= 0,
+    )
+  )
+    throw Error("Missing player collision radius or position");
   for (const [i, a] of players.entries()) {
     for (let j = i + 1; j < players.length; j++) {
       const b = players[j];
-      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const distance = prior
+        ? closestGap(prior.get(a.id), prior.get(b.id), a, b)
+        : Math.hypot(a.x - b.x, a.y - b.y);
       if (distance < a.radius + b.radius)
         return { kind: "Review contact", ids: [a.id, b.id], t, distance };
     }
@@ -35,7 +48,7 @@ export function run(
   const coverWatch = team.watchCover?.();
   let screen;
   const ticks = [];
-  let established, attempt;
+  let established, attempt, previous;
   let flight, thrower, event, releaseTime, contact;
   for (
     let step = Math.round((start.t ?? 0) / dt);
@@ -54,7 +67,8 @@ export function run(
     if (!event) {
       const hits = team.takeHits?.() ?? [];
       for (const hit of hits) impacts.push({ ...hit, t });
-      contact ??= reviewContact(players, t);
+      contact ??= reviewContact(players, t, previous);
+      previous = players;
       if (!contact && hits.length)
         contact = { kind: "Review contact", ids: [hits[0].a, hits[0].b], t };
       if (contact && t < pass.at) coverWatch?.sample();

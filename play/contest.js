@@ -46,8 +46,18 @@ export function capturePass(start, scenario, engine = standing, samplePlayers) {
     samples,
     contact: result.review ? result.event : undefined,
     impacts: result.impacts,
+    firstShift: result.plants.find((p) => p.shift > 0)?.t,
     releaseTime: result.releaseTime,
   };
+}
+
+// Contact and planted-foot motion after a ruling belong to the next play.
+export function possessionReview(trace, r, at = Infinity) {
+  const until = Math.min(at, r.t ?? Infinity);
+  if (trace.contact?.t <= until) return "contact";
+  if (trace.firstShift <= until) return "foot shift";
+  if (r.t <= at && r.call) return "call";
+  if (r.outcome === "unresolved" && at === Infinity) return "no ruling";
 }
 
 function requireAction(result) {

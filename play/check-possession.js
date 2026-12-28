@@ -1,5 +1,10 @@
 import { pacedLane } from "./pace-orders.js";
-import { capturePass, catchSeeds, contest } from "./contest.js";
+import {
+  possessionReview,
+  capturePass,
+  catchSeeds,
+  contest,
+} from "./contest.js";
 import { run, cover } from "./run.js";
 import { score } from "./score.js";
 import { orderCheck } from "./order-check.js";
@@ -40,15 +45,19 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
       );
     }).length;
     const contact = min(traces, (trace, i) =>
-      results[i].some((r) => trace.contact?.t <= (r.t ?? end.t))
+      results[i].some((r) => trace.contact?.t <= (r.t ?? Infinity))
         ? trace.contact.t
         : undefined,
     );
     const attempted = runs[0].attempt ? primary.length : 0;
     const failed = runs[0].attempt?.blocked ? attempted : 0;
-    const pending = (r) =>
-      r.call || r.outcome === "unresolved" || audit.unstable || changed > 0;
-    const contacted = (r) => traces[0].contact?.t <= (r.t ?? end.t);
+    const pending = (r, i) =>
+      audit.unstable ||
+      changed > 0 ||
+      possessionReview(traces[0], r) ||
+      possessionReview(traces[1], reverse[i]);
+    const matched = (r) => completed(r) && r.t <= end.t;
+    const contacted = (r) => traces[0].contact?.t <= (r.t ?? Infinity);
     const completed = (r) =>
       !r.call && r.holder === end.holder && r.outcome === "completion";
     const firstMiss = min(g.rows, (r) => r.first);
@@ -72,9 +81,9 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
           r.outcome !== "Failed release",
       ).length,
       contactFlags: primary.filter(contacted).length,
-      pendingReview: primary.filter(
-        (r) => pending(r) || contacted(r) || g.shiftedPlants.length > 0,
-      ).length,
+      pendingReview: primary.filter(pending).length,
+      undisputedMatches: primary.filter((r, i) => matched(r) && !pending(r, i))
+        .length,
       firstPlayers: g.rows
         .filter((r) => r.first != null && r.first === firstMiss)
         .map((r) => (r.team ? "D" : "O") + r.id)
@@ -98,12 +107,10 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
       holder: first.holder,
       resolutionTime: first.t,
       trials: seeds.length,
-      matched: primary.filter(
-        (r) => r.t <= end.t && r.holder === end.holder && !r.call,
-      ).length,
+      matched: primary.filter(matched).length,
       unresolved: primary.filter((r) => r.call || r.outcome === "unresolved")
         .length,
-      review: g.flagged || audit.unstable || changed > 0 || contact != null,
+      review: g.flagged || primary.some(pending),
     });
   }
 }
