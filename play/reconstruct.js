@@ -1,5 +1,4 @@
-import { labHeading } from "./lab-contest.js";
-import { arrival, components, lineup } from "./disc.js";
+import { arrival, components } from "./disc.js";
 import { compareTurn, turn, angleError } from "./turn.js";
 import { csvFormat, extent, line, mean, min, quantile, range } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -60,7 +59,6 @@ function overlay(people, frames) {
   );
 }
 
-const settle = process.argv[2] === "settle";
 const dataset = JSON.parse(readFileSync(0, "utf8"));
 const scores = [];
 for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
@@ -73,22 +71,8 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
   const moves = people.flatMap((p) =>
     p.orders.map(([at, x, y]) => [at, p.id, x, y]),
   );
-  if (settle && people.length !== 14) continue;
-  const models = settle
-    ? {
-        champion: arrival,
-        settle: {
-          ...arrival,
-          lineup: (start) =>
-            lineup(start, {
-              heading: labHeading,
-              defenseOnly: true,
-              settle: true,
-            }),
-        },
-      }
-    : { champion: arrival, challenger: components };
-  if (!settle && band === "team") {
+  const models = { champion: arrival, challenger: components };
+  if (band === "team") {
     models.manual = arrival;
     writeFileSync(
       "reports/team-orders.json",
@@ -108,8 +92,7 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
           ]
         : moves;
     const { frames, fallen, contact } = reconstruct(initial, commands, engine);
-    if (!settle && band === "team" && model === "champion")
-      overlay(people, frames);
+    if (band === "team" && model === "champion") overlay(people, frames);
     for (const [j, p] of people.entries()) {
       const { id, team, points, orders, ...audit } = p;
       if (model === "manual" && id !== 5) continue;
@@ -178,11 +161,7 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
 }
 writeFileSync(
   "reports/" +
-    (settle
-      ? "m03/settle-teams"
-      : process.argv[2] === "evaluation"
-        ? "held-cuts"
-        : "team-cuts") +
+    (process.argv[2] === "evaluation" ? "held-cuts" : "team-cuts") +
     ".csv",
   csvFormat(scores) + "\n",
 );

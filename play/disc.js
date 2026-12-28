@@ -49,43 +49,15 @@ function settleOrder(formatter, p, order, dt) {
   return { ...order, desiredSpeed, arriveRadius };
 }
 
-export function cutFormatter() {
-  return new TeamAI(0, 1, new Rng(0x10c05eed));
-}
-
-// U9's run-in uses a local origin. The field boundary check needs field coordinates.
-export function settledHeading(
-  motor,
-  formatter,
-  p,
-  order,
-  dt,
-  heading,
-  dx = 0,
-  dz = 0,
-) {
-  const field = { ...p, pos: { x: p.pos.x + dx, z: p.pos.z + dz } };
-  const target = {
-    ...order,
-    targetX: order.targetX + dx,
-    targetZ: order.targetZ + dz,
-  };
-  const intent = settleOrder(formatter, field, target, dt);
-  const desired = motor.intentToDesired(p, {
-    ...intent,
-    targetX: order.targetX,
-    targetZ: order.targetZ,
-  });
-  return { ...desired, dir: heading.dir };
-}
-
 export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
   if (start.hardOnly) motor.separate = false;
   const settleIds = new Set(
     Array.isArray(settleId) ? settleId : settleId == null ? [] : [settleId],
   );
-  const formatter = settleIds.size || arrival.settle ? cutFormatter() : null;
+  const formatter = settleIds.size
+    ? new TeamAI(0, 1, new Rng(0x10c05eed))
+    : null;
   const hits = [];
   const steps = new Set();
   const plants = [];
@@ -186,14 +158,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         }
         const body = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
         if (arrival.heading && (!arrival.defenseOnly || p.team === 1)) {
-          const heading = arrival.heading(body, order);
-          motor.step(
-            p,
-            arrival.settle
-              ? settledHeading(motor, formatter, p, order, dt, heading)
-              : heading,
-            dt,
-          );
+          motor.step(p, arrival.heading(body, order), dt);
           continue;
         }
         const intent =

@@ -73,7 +73,7 @@ def draw(frames, observed, paths, out, name, champion):
         lines.append((champion, "Lane motor", "#087b72"))
         timing.plot(frames / 10, np.linalg.norm(champion - observed, axis=1),
                     color="#087b72", lw=2, label="Lane motor")
-    candidate = {"lane": "Lane motor", "combined": "Combined braking", "heading": "Combined heading", "settle": "Heading with arrival braking"}[name]
+    candidate = {"lane": "Lane motor", "combined": "Combined braking", "heading": "Combined heading"}[name]
     lines.append((paths[0], candidate, "#b14419"))
     for xy, label, color in lines:
         route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=label)

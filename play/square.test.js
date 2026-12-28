@@ -89,21 +89,3 @@ test("heading requests keep normal U9 steps and expose motion during no-contact 
     );
   }
 });
-
-test("arrival braking keeps the U9 run-in and instruction clock intact", () => {
-  const baseline = squareTrials("heading").trials;
-  const challenger = squareTrials("settle").trials;
-  assert.equal(challenger.length, baseline.length);
-  for (const [i, r] of challenger.entries()) {
-    const a = baseline[i];
-    assert.equal(a.entry, r.entry);
-    assert.deepEqual(r.samples[0], a.samples[0]);
-    assert.deepEqual(
-      r.samples.map((p) => p.decision),
-      a.samples.map((p) => p.decision),
-    );
-    assert.ok(
-      r.samples.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
-    );
-  }
-});
