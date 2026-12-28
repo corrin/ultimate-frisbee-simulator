@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sight": "node play/check-sight.js",
     "possession": "node play/check-possession.js",
     "stride": "node play/stride-clip.js",
     "crossing": "node play/check-crossing.js",
