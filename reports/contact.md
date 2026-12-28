@@ -6,7 +6,7 @@ spacing and entry without more misses, and support contact and foot
 review before replacing the champion. These development checks cannot
 establish legal possession, a block, or the quality of a strategy.
 
-Run `npm run contact-order` to generate the [792 runs](contact-order.csv)
+Run `npm run contact-order` to generate the [1,056 runs](contact-order.csv)
 and [22 paired scores per challenger](contact-score.csv). Choose the same two nearest
 defenders at recorded transfer for each engine. This choice is offline.
 Use the existing rounded destinations and one optional timed bend per
@@ -120,3 +120,35 @@ direct and 21 to 20 turning. Contact warnings fall from 15 to 14 direct
 and stay at 17 turning. All turning comparisons still need review.
 Keep labDefense experimental. These are repeat measurements on the same
 development clips, not independent evidence for transfer to other games.
+
+## Heading transfer
+
+The [U9 heading test](../M03.md#combined-heading-challenger) feeds
+the predicted direction as well as speed to disc. Use the same request
+for each runner or just the defense. The holder stays anchored.
+All 22 trios and 44 full-team runs retain their targets and command times.
+
+| Trio test | Mean gap p95 m | Wins / losses / ties | Misses | O6 entries by order |
+|---|---:|---:|---:|---:|
+| Champion | 1.335 | Reference | 6 | 0/6 |
+| Heading for all | 1.235 | 14 / 5 / 3 | 8 | 1/6 |
+| Heading for defense | 1.251 | 13 / 5 / 4 | 6 | 3/6 |
+
+On 16 shared entries, the defense variant's mean worst absolute
+timing error is 0.288 s against 0.294 s for the champion. The frame
+interval is 0.1 s. No shifted plants appear in either trio challenger.
+
+| 14 players | Mean player p95 m | Mean gap p95 m | Misses | Contacts | Shift warnings |
+|---|---:|---:|---:|---:|---:|
+| Direct champion | 1.731 | 1.353 | 5 | 15 | 18 |
+| Direct heading | 1.570 | 1.284 | 7 | 14 | 0 |
+| Direct defense heading | 1.638 | 1.315 | 5 | 14 | 13 |
+| Turning champion | 1.560 | 1.316 | 6 | 17 | 21 |
+| Turning heading | 1.400 | 1.208 | 8 | 16 | 0 |
+| Turning defense heading | 1.464 | 1.251 | 6 | 17 | 17 |
+
+All-player heading removes the observed same-foot hard-plant shifts but
+misses more entries. Defense-only retains the miss count while improving
+both mean errors. Neither passes order stability. Keep both experimental.
+The unmodified upstream solver resolves contacts once after all bodies
+step. Simultaneous movement is essential to this comparison.

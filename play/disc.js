@@ -112,30 +112,30 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         );
       }
       if (!arrival) return motor.apply(orders, dt);
-      motor.apply(
-        orders.map((order) => {
-          if (
-            order.id === untaperedId ||
-            order.mode === "idle" ||
-            order.desiredSpeed !== undefined
-          )
-            return order;
-          if (formatter && settleIds.has(order.id))
-            return settleOrder(formatter, motor.get(order.id), order, dt);
-          if (typeof arrival === "function") {
-            const { pos, vel, team } = motor.get(order.id);
-            return (
-              arrival(
-                { x: pos.x, y: pos.z, vx: vel.x, vy: vel.z },
-                order,
-                team,
-              ) ?? arrivalOrder(motor.get(order.id), order)
-            );
-          }
-          return arrivalOrder(motor.get(order.id), order);
-        }),
-        dt,
-      );
+      for (const order of orders) {
+        const p = motor.get(order.id);
+        if (
+          order.mode === "idle" ||
+          order.desiredSpeed !== undefined ||
+          order.id === untaperedId
+        ) {
+          motor.stepIntent(p, order, dt);
+          continue;
+        }
+        const body = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
+        if (arrival.heading && (!arrival.defenseOnly || p.team === 1)) {
+          motor.step(p, arrival.heading(body, order), dt);
+          continue;
+        }
+        const intent =
+          formatter && settleIds.has(order.id)
+            ? settleOrder(formatter, p, order, dt)
+            : typeof arrival === "function"
+              ? arrival(body, order, p.team)
+              : null;
+        motor.stepIntent(p, intent ?? arrivalOrder(p, order), dt);
+      }
+      motor.resolveCollisions(dt);
     },
     release(id) {
       motor.get(id).anchored = false;

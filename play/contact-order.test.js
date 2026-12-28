@@ -20,7 +20,7 @@ test("both upstream motors replay all six registrations at the recording clock",
       end: frame,
     });
     const actual = compareContact(source, third);
-    assert.equal(rows.length, 36);
+    assert.equal(rows.length, 6 * (challengers.length + 1));
     assert.equal(csvFormat(actual), csvFormat(rows, Object.keys(actual[0])));
     for (const [engine, runs] of groups(actual, (r) => r.engine)) {
       assert.equal(new Set(runs.map((r) => r.registration)).size, 6);
@@ -29,8 +29,13 @@ test("both upstream motors replay all six registrations at the recording clock",
         assert.equal(third, 5);
         assert.ok(runs.every((r) => r.contact != null));
         const entries = runs.filter((r) => r.entry !== null);
-        assert.equal(entries.length, engine === "hard" ? 3 : 0);
-        assert.ok(entries.every((r) => r.entry === 1.8));
+        assert.equal(
+          entries.length,
+          { hard: 3, heading: 1, headingDefense: 3 }[engine] ?? 0,
+        );
+        assert.ok(
+          entries.every((r) => r.entry === (engine === "heading" ? 1.7 : 1.8)),
+        );
         const [lo, hi] = extent(runs, (r) => r.gap);
         assert.ok(hi - lo > 0.2);
       }
@@ -112,7 +117,7 @@ test("combination results keep missed receptions visible beside spacing improvem
   }
 });
 import { playMatchup, matchup } from "./spacing.js";
-import { labDefense } from "./lab-contest.js";
+import { labDefense, labHeading } from "./lab-contest.js";
 import { mean, quantile } from "d3";
 
 test("combined defense preserves champion orders and reports every team approach", () => {
@@ -132,6 +137,8 @@ test("combined defense preserves champion orders and reports every team approach
     for (const [name, arrival] of [
       ["disc", true],
       ["labDefense", labDefense],
+      ["heading", { heading: labHeading }],
+      ["headingDefense", { heading: labHeading, defenseOnly: true }],
     ]) {
       const run = playMatchup(actors, variant, false, false, "stop", arrival);
       assert.equal(row[name], run.p95);
@@ -152,6 +159,9 @@ test("combined defense preserves champion orders and reports every team approach
     }
   }
   assert.equal(rows.filter((r) => r.labDefenseTeam < r.discTeam).length, 42);
+  assert.ok(rows.every((r) => r.headingShifts === 0));
+  assert.equal(rows.filter((r) => r.headingEntry == null).length, 15);
+  assert.equal(rows.filter((r) => r.headingDefenseEntry == null).length, 11);
   assert.equal(labDefense({}, {}, 0), null);
 });
 import { matchesCard, receptionCard } from "./reception-card.js";
@@ -180,7 +190,7 @@ test("only matching champion commands can display a three-player scorecard", () 
     assert.ok(!matchesCard(card, actors, "direct", "stop", replay));
     assert.ok(!matchesCard(card, actors, "turn", "native", replay));
     assert.ok(!matchesCard(card, actors.slice(0, 2), "turn", "stop", replay));
-    assert.equal(card.rows.length, 6);
+    assert.equal(card.rows.length, challengers.length + 1);
     if (clip === 1 && frame === 113)
       assert.equal(
         card.rows.find((r) => r.name === "Hard contact only").entries,
