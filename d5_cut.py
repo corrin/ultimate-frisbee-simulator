@@ -19,7 +19,7 @@ DT = .03
 
 
 @torch.no_grad()
-def run(play, movie, bundle, failure, *, square_start=None):
+def run(play, movie, bundle, failure, *, square_start=None, observe=None, physics_dt=.005):
     (player,) = play["players"]
     weights = ROOT / f"{bundle}_low_level"
     start = play["players"][player]
@@ -36,7 +36,7 @@ def run(play, movie, bundle, failure, *, square_start=None):
         raise ValueError("Missing opening cut")
     env = DmControlWrapper(
         GoToTarget,
-        task_kwargs=dict(control_timestep=DT, physics_timestep=.005,
+        task_kwargs=dict(control_timestep=DT, physics_timestep=physics_dt,
                          walker_spawn_rotation=np.arctan2(*start["velocity_m_s"][::-1]) + np.pi/2,
                          walker_spawn_position=(0., 0.), target_spawn_position=cuts[0] - origin),
         environment_kwargs=dict(random_state=0))
@@ -53,6 +53,8 @@ def run(play, movie, bundle, failure, *, square_start=None):
     signals = {k: task.observables[k].observation_callable(p) for k in obs}
     rows = []
     feet = set(p.bind(task._walker.ground_contact_geoms).element_id)
+    if observe is not None:
+        env.add_extra_hook("before_substep", observe(feet, task._ground_geomids))
     # The final control sample brackets the final frame for offline interpolation.
     for i in range(int(np.ceil((play["end_s"] - play["start_s"]) / DT)) + 1):
         elapsed = round(i * DT, 6)

@@ -89,6 +89,7 @@ const bundle = await build({
   supported: { "template-literal": false },
   metafile: true,
   define: {
+    POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     RECEIVERS: JSON.stringify(receivers),
     EARLY: JSON.stringify(initial),
