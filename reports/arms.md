@@ -12,7 +12,7 @@ The [measurements](arms.csv) cover both arms of the six non-throwing offensive p
 
 [UPF's retargeter](https://github.com/upf-gti/retargeting-threejs/tree/82f1b8218813547224dd96df1638c950d241824d) aligns both skeletons with its T-pose helper. Three.js plays the source and transferred rotations at identical recording times on the O9 rig. In every recording and speed band the 95th percentile absolute elbow error is below 0.001 degree. Upper arm angle to the downward neck-to-hips axis differs by up to 8.41 degrees at p95. Both angles ignore global translation. These checks establish neither wrist orientation nor foot or root accuracy.
 
-The six recordings stay outside simulation. [Motion Matching Playground](https://github.com/OrpanAp/Motion-Matching-Playground/tree/c462a66ab998540059b8dca267a007d3f3098b55) bundles its matcher with a separate interactive controller and changes playback rate and steering. [KangEngine](https://gudegi.github.io/KangEngine/guide/animation/MOTION_MATCHING.html) documents approximate kinematic trajectories without foot locking in its matching example. Neither has passed a lane trial. A challenger must follow the existing player clock and preserve the pivot, throw, simulated path and support contacts. A prerecorded sprint cannot decide when an Ultimate player cuts or reaches. Arm collisions remain unmodelled.
+The six recordings stay outside simulation. [Motion Matching Playground](https://github.com/OrpanAp/Motion-Matching-Playground/tree/c462a66ab998540059b8dca267a007d3f3098b55) bundles its matcher with a separate interactive controller and changes playback rate and steering. [KangEngine](https://gudegi.github.io/KangEngine/guide/animation/MOTION_MATCHING.html) documents approximate kinematic trajectories without foot locking in its matching example. The [lane trial](#matching-the-passing-lane) rejects all three KangEngine settings tested. A challenger must follow the existing player clock and preserve the pivot, throw, simulated path and support contacts. A prerecorded sprint cannot decide when an Ultimate player cuts or reaches. Arm collisions remain unmodelled.
 
 ## Reproduce
 
@@ -27,3 +27,41 @@ npm run arms
 ~~~
 
 The downloaded archive SHA-256 is `ea918082b500a5d158e9d3aa39039df04cd42e25f5c02fe8f7e88e8e9365a977`.
+
+## Matching the passing lane
+
+**Reject the three challengers.** Even the best positional result increases mean player error by 1.14 m. The captured arms bend more, but their stride often conflicts with the existing player's supporting foot. Keep the single live renderer and withhold any claims about a block or catch.
+
+| Replay query | Mean path p95 (m) | Players with lower error than live | Players drifting over 0.5 m | Elbow p05 | Opposite foot / comparable |
+|---|---:|---:|---:|---:|---:|
+| Live disc | 2.234 | | | 16.6 degrees | |
+| KangEngine spring | 3.659 | 3/13 | 12/13 | 44.3 degrees | 151/390 |
+| KangEngine constant | 3.371 | 4/13 | 12/13 | 57.2 degrees | 151/336 |
+| Constant goal with lane hips and toes | 5.415 | 0/13 | 13/13 | 87.0 degrees | 129/222 |
+
+[Inputs and results](matched-lane.csv) cover 13 off-disc players in the default passage at 60 Hz, 109 samples each. O7 stays out of the running test. The [published example](https://github.com/gudegi/KangEngine/blob/b8d05607a560032ccfaa627f40d4c5b638553b5d/python/examples/animation/motion_matching_lafan.py) builds six mirrored and original clips, 58,902 candidate frames and 27 features from a single actor. The first query uses its trajectory spring. The second uses the controller's constant-velocity goal. The third passes the live rig's pelvis and toe positions and their backward differences to the external pose interface. The last query expresses the same constant velocity goal relative to the lane player's heading. Each trial starts with the package default pose and uses its native search, transition smoothing and root placement.
+
+Only current simulation feedback drives the matcher. The [scoring test](../play/matched-lane.test.js) places each displacement at the recorded start for comparison with the 19 UFA positions, computes each player's p95 error, then averages across players. Drift compares playback to the simulated path at 60 Hz using the same origin. Neither path is corrected. These results measure animation compatibility on a single passage. They cannot rank autonomous policies.
+
+Elbow p05 uses the same 128 offensive arm samples selected by live speed from 4 to under 5 m/s. A matched clip can itself be moving slower. One of the six reference recordings shares the source performance with the matcher, so this is a development screen. Of 816 live plant samples after the first frame, count a side comparison only if KangEngine's FootContactModule detects exactly one toe down. The detectors use different criteria. Disagreements block direct arm substitution without establishing which detector is right. No test here resolves sprinting, defensive shuffles or hand contact across a full game.
+
+### Reproduce the challenger
+
+Use Node 24 for the same lane input as the offline replay. Use Linux x86-64 with glibc 2.39 and Python 3.12 for the published wheel. The trial used KangEngine 0.3.0, NumPy 2.5.5, SciPy 1.18.1 and Torch 2.14.1. Keep dependencies outside the main Python environment. The wheel pulls large GPU packages even for the headless benchmark. Use the matching v0.3.0 example checkout and a fresh upstream cache.
+
+Place the three files from [LAFAN1 re-solved](https://github.com/orangeduck/lafan1-resolved/tree/491c8fc7306c7506135428c82d92c09aab734a8a) directly in `upstream/lafan-resolved`. The original 30 Hz archive has different names, channels and bone offsets.
+
+| File | SHA-256 |
+|---|---|
+| pushAndStumble1_subject5.bvh | fd1912a0257c2fc4e55c2c698c16fa046dedf99a65c00af7a0bec142ac7d2647 |
+| run1_subject5.bvh | 1cff2c854ad8165d6f9ed8443188ad6bd0c62614f7f09a524563e643f44ececd |
+| walk1_subject5.bvh | 8218b0be102fe6e25e3ed0921e033e4ed6329313356e6ebb8514e5dc99c7651b |
+
+~~~sh
+git clone --branch v0.3.0 --depth 1 https://github.com/gudegi/KangEngine.git upstream/kang
+uv venv --python 3.12 upstream/kang-env
+uv pip install --python upstream/kang-env/bin/python 'kangengine[motion-matching]==0.3.0' numpy==2.5.5 scipy==1.18.1 torch==2.14.1
+node play/lane-motion.js > upstream/lane-motion.json
+PYTHONPATH=upstream/kang/python/examples/animation upstream/kang-env/bin/python play/match_lane.py < upstream/lane-motion.json
+node --test play/matched-lane.test.js
+~~~
