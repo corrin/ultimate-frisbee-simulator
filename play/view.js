@@ -538,9 +538,49 @@ function showContest(result) {
       : "") +
     "These experiments cannot rank tactics.";
 }
+function showPlants(result) {
+  const panel = select("#footcheck");
+  panel.selectAll("*").remove();
+  const shifts = result.plants.filter((p) => p.shift > 0);
+  panel.property("hidden", !shifts.length);
+  if (!shifts.length) return;
+  panel
+    .append("b")
+    .text("Unreliable footwork · " + (active ? "D1 cover" : "inferred play"));
+  panel
+    .append("p")
+    .text(
+      "The motor moved a supported foot in one physics step. Timing and possession remain unverified. Select a shift to inspect the surrounding steps.",
+    );
+  for (const p of shifts) {
+    const name = label(reference[0].players.find((q) => q.id === p.id));
+    panel
+      .append("button")
+      .text(
+        name +
+          " · " +
+          p.foot +
+          " foot · " +
+          (100 * p.shift).toFixed(1) +
+          " cm at " +
+          clock(p.t),
+      )
+      .property("disabled", p.t < 0)
+      .on("click", () => {
+        pause();
+        $("viewer").value = p.id;
+        $("look").value = "feet";
+        $("time").value = Math.round(p.t * 10);
+        mode(true);
+        recenter();
+        $("eye").scrollIntoView({ block: "start" });
+      });
+  }
+}
 function show(alternative) {
   pause();
   active = alternative;
+  showPlants(active ? variant : base);
   inspectContact(active ? variant : base);
   showContest(active ? variant : base);
   plotRoutes(active ? variant : base);

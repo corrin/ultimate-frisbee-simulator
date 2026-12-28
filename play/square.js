@@ -1,0 +1,93 @@
+import { Locomotion } from "../upstream/disc/src/sim/Locomotion.ts";
+import { Vector2 } from "three";
+import { arrivalOrder, components } from "./disc.js";
+import play from "../examples/square.json" with { type: "json" };
+
+const { dt } = components;
+const initial = play.players.U9;
+const incoming = new Vector2(...initial.velocity_m_s);
+
+function approach() {
+  const motor = new Locomotion();
+  const p = motor.create({ id: 9, facing: Math.atan2(incoming.x, incoming.y) });
+  const dir = incoming.clone().normalize();
+  const move = {
+    mode: "run",
+    speed: incoming.length(),
+    dir: { x: dir.x, z: dir.y },
+  };
+  return { motor, p, advance: () => motor.step(p, move, dt) };
+}
+
+export function entryTicks() {
+  const { p, advance } = approach();
+  const plants = [];
+  for (let tick = 1; tick <= Math.round(6 / dt); tick++) {
+    const last = p.foot.t;
+    advance();
+    if (tick > Math.round(3 / dt) && p.foot.t > last) plants.push(tick);
+    if (plants.length === 3)
+      return Array.from({ length: tick - plants[0] }, (_, i) => plants[0] + i);
+  }
+  throw Error("Missing U9 run-in plants");
+}
+
+export function square(entry) {
+  const { motor, p, advance } = approach();
+  for (let i = 0; i < entry; i++) advance();
+  const dx = initial.xy_m[0] - p.pos.x,
+    dz = initial.xy_m[1] - p.pos.z;
+  const samples = [];
+  const prior = p.foot.pos.clone();
+  let entryPlant;
+  let decision = 0;
+  const end = Math.round((play.end_s - play.start_s) / dt);
+  for (let i = 0; i <= end; i++) {
+    const next = play.decisions[decision + 1];
+    if (next && i === Math.round((next.at_s - play.start_s) / dt)) decision++;
+    if (i % Math.round(0.1 / dt) === 0)
+      samples.push({
+        tick: i,
+        x: p.pos.x + dx,
+        y: p.pos.z + dz,
+        vx: p.vel.x,
+        vy: p.vel.z,
+        foot: p.foot.planted,
+        contact: p.foot.contact,
+        phase: p.foot.phase,
+        stamina: p.stamina,
+        state: p.state,
+        decision,
+      });
+    if (i === end) break;
+    const [x, z] = play.decisions[decision].target_m;
+    motor.apply(
+      [
+        arrivalOrder(p, {
+          id: p.id,
+          mode: "run",
+          targetX: x - dx,
+          targetZ: z - dz,
+        }),
+      ],
+      dt,
+    );
+    if (i === 0)
+      entryPlant = {
+        foot: p.foot.planted,
+        hard: p.foot.hard,
+        contact: p.foot.contact,
+        displacement:
+          p.foot.planted === samples[0].foot && samples[0].contact
+            ? prior.distanceTo(p.foot.pos)
+            : null,
+      };
+    if (p.prone || p.state === "fall" || p.state === "recovery")
+      throw Error("U9 fell at " + i);
+  }
+  return { entry, samples, entryPlant };
+}
+
+export function squareTrials() {
+  return { play, dt, trials: entryTicks().map(square) };
+}

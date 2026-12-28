@@ -11,6 +11,7 @@ import { run, cover } from "./run.js";
 const ref = passage(play);
 const spacing = [];
 const contacts = [];
+const plants = [];
 for (let i = -1; i < 18; i++) {
   const scenario = i < 0 ? play : cover(play, i / 10);
   let closest = { distance: Infinity },
@@ -42,6 +43,12 @@ for (let i = -1; i < 18; i++) {
       };
     },
   });
+  for (const p of result.plants)
+    plants.push({
+      key: i < 0 ? "base" : i / 10,
+      ...p,
+      beforeResolution: p.t <= (result.diagnosticReach ?? result.event).t,
+    });
   for (const hit of result.impacts) {
     const candidate = result.review?.catchScreen;
     const screen =
@@ -73,6 +80,7 @@ for (let i = -1; i < 18; i++) {
   });
 }
 writeFileSync("reports/lane-spacing.csv", csvFormat(spacing) + "\n");
+writeFileSync("reports/lane-hard-plants.csv", csvFormat(plants) + "\n");
 writeFileSync("reports/lane-contact.csv", csvFormat(contacts) + "\n");
 const moves = [];
 for (const m of play.moves) {

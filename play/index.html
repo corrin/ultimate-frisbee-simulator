@@ -33,6 +33,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #contest{overflow:auto;margin:16px 0}#contest tr+tr{border-top:1px solid #384e5b}
 #contest th:first-child,#contest td:first-child{text-align:left;white-space:nowrap}
 #contest td{padding:9px}#contest tr:first-child td{color:#8cead0}
+#footcheck{color:#ffd68d;padding:12px 0}#footcheck button{margin-top:7px;font-size:14px}
 #camera:active{cursor:grabbing}#lens:fullscreen #camera{height:100%;width:100%}
 #hud,#expand{position:absolute;bottom:12px;background:#091e2cdb;color:white;font-size:13px;border-radius:6px;padding:7px 10px}
 #hud{left:12px;pointer-events:none;font-variant-numeric:tabular-nums}#expand{right:12px}
@@ -64,6 +65,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p id="live"></p><p id="hint"></p><p>Playback runs at half speed. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
 </section>
 <aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
+<div id="footcheck" hidden></div>
 <div id="contact" hidden>
 <small>Contact review · 120 Hz</small><h2 id="incident"></h2>
 <svg id="closeup" role="img" aria-label="Player bodies at the selected physics step"></svg>

@@ -30,6 +30,7 @@ export function run(
   const orders = new Map([[pass.id, { id: pass.id, mode: "idle" }]]);
   const frames = [];
   const impacts = [];
+  const plants = [];
   const coverWatch = team.watchCover?.();
   let screen;
   const ticks = [];
@@ -45,6 +46,7 @@ export function run(
       orders.set(id, { id, targetX, targetZ, mode });
     }
     const players = team.read();
+    for (const plant of team.takePlants?.() ?? []) plants.push({ ...plant, t });
     if (inspect) ticks.push({ t, players });
     if (!event) {
       const hits = team.takeHits?.() ?? [];
@@ -89,6 +91,7 @@ export function run(
   return {
     frames,
     impacts,
+    plants,
     review: contact
       ? {
           ticks: inspect

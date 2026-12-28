@@ -35,6 +35,9 @@
 - [x] [Run the upstream catch contest](reports/contest.md) on the original play and 18 D1 switches. Distinguish catches, blocks, drops and call remedies. Keep all eight contact cases unresolved.
 - [x] [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
 - [x] [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
+- [x] [Test U9 from a moving start](M03.md#lane-motor-result) across one full stride. All 92 paths miss the square cut. M03 remains open.
+- [x] [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
+- [ ] Test the upstream stop-at-target instruction for O2 on the same orders. Require no same-foot shift, preserved reach timing and no worse O2 path or defender gap before changing the default.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
 
 ## Validation campaign

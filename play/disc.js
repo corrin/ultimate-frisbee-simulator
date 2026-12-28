@@ -8,13 +8,37 @@ import {
   simulate,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
+export function arrivalOrder(p, order) {
+  // intentToDesired tapers only explicit speeds. Radii follow TeamAI.intent.
+  return {
+    ...order,
+    desiredSpeed: derive(p.attr, p.stamina, p.vel.length(), order.mode).modeCap,
+    arriveRadius: order.mode === "sprint" ? 0.6 : 1.1,
+  };
+}
+
 export function lineup(start, arrival = false, present) {
   const motor = new Locomotion();
   const hits = [];
+  const plants = [];
+  const support = new Map();
   motor.attach({
     events: {
       emit(type, payload) {
         if (type === "player:contact") hits.push(payload);
+        if (type === "player:footstep" && payload.hard) {
+          const prev = support.get(payload.id);
+          plants.push({
+            id: payload.id,
+            foot: payload.foot,
+            speed: payload.speed,
+            previous: prev?.foot ?? null,
+            shift:
+              prev?.foot === payload.foot
+                ? Math.hypot(payload.pos.x - prev.x, payload.pos.z - prev.z)
+                : null,
+          });
+        }
       },
     },
   });
@@ -39,21 +63,23 @@ export function lineup(start, arrival = false, present) {
       ),
     watchCover: () => watchCover(motor, start.holder),
     takeHits: () => hits.splice(0),
+    takePlants: () => plants.splice(0),
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
+      for (const { id, foot } of motor.players) {
+        support.set(
+          id,
+          foot.contact
+            ? { foot: foot.planted, x: foot.pos.x, z: foot.pos.z }
+            : null,
+        );
+      }
       if (!arrival) return motor.apply(orders, dt);
       motor.apply(
         orders.map((order) => {
           if (order.mode === "idle") return order;
-          const p = motor.get(order.id);
-          // intentToDesired tapers only explicit speeds. Radii follow TeamAI.intent.
-          return {
-            ...order,
-            desiredSpeed: derive(p.attr, p.stamina, p.vel.length(), order.mode)
-              .modeCap,
-            arriveRadius: order.mode === "sprint" ? 0.6 : 1.1,
-          };
+          return arrivalOrder(motor.get(order.id), order);
         }),
         dt,
       );
