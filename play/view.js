@@ -99,7 +99,7 @@ function compare() {
       change();
       $("toggle").click();
     });
-  select("tbody").selectAll("tr").remove();
+  select("#errors").selectAll("tr").remove();
   $("warning").textContent = grade.flagged
     ? "Reconstruction failed · tactics unverified"
     : "Accuracy unresolved";
@@ -115,7 +115,7 @@ function compare() {
         ? "First reach agrees in time and identity."
         : "First reach misses the recorded transfer.");
   for (const r of grade.rows) {
-    const tr = select("tbody").append("tr");
+    const tr = select("#errors").append("tr");
     tr.selectAll("td")
       .data([label(r), r.median, r.p95, r.worst, r.at, r.first])
       .join("td")
@@ -464,10 +464,85 @@ function inspectContact({ review, event, impacts, releaseTime }) {
   };
   $("resetTick").onclick();
 }
+function matchingTrials() {
+  if (
+    $("route").value !== "direct" ||
+    $("model").value !== "standing" ||
+    $("pace").value !== "run"
+  )
+    return [];
+  const key = active ? +$("delay").value : "base";
+  return [...CONTEST, ...PAIR].filter((r) => r.key === key);
+}
+function showContest(result) {
+  const trials = matchingTrials();
+  const rows = select("#trials");
+  rows.selectAll("*").remove();
+  $("counts").hidden = !trials.length;
+  $("caveat").hidden = !trials.length;
+  $("decision").textContent = active
+    ? "D1 switches at " + clock(+$("delay").value)
+    : "Inferred play";
+  if (!trials.length) {
+    $("diagnostic").textContent =
+      "No trials for this setup. Choose original orders, O2 run and arrival braking with passive defense.";
+    return;
+  }
+  const first = trials[0];
+  const reach = result.diagnosticReach ?? result.event;
+  if (
+    first.reach !== reach.kind ||
+    first.reachTime !== reach.t ||
+    first.review !== !!result.review
+  )
+    throw Error("Rebuild catch reports for this play");
+  $("diagnostic").textContent =
+    summary({ event: reach }) +
+    ". " +
+    (first.review ? "Contact leaves possession unresolved. " : "") +
+    first.retries +
+    " trials needed multiple rolls at 120 Hz. The most in one flight was " +
+    first.maxRolls +
+    ".";
+  for (const row of trials.filter((r) => !r.offset)) {
+    const lab = row.offset !== undefined;
+    const changes = lab
+      ? trials
+          .filter((r) => r.offset !== undefined && r.hz === row.hz)
+          .map((r) => r.changed)
+      : [row.changed];
+    const low = Math.min(...changes),
+      high = Math.max(...changes);
+    const changed = low === high ? low : low + "–" + high;
+    const values = [
+      (lab ? "Cutting Lab" : "disc") + " · " + row.hz + " Hz",
+      row.completions,
+      row.interceptions,
+      row.blocks,
+      row.drops,
+      row.fouls,
+      row.strips,
+      changed,
+    ];
+    rows
+      .append("tr")
+      .selectAll("td")
+      .data(values)
+      .join("td")
+      .text((v) => v ?? "—");
+  }
+  $("caveat").textContent =
+    "Synthetic counts with fixed paths and stock skills. Changed counts outcomes that differ from the same model at 120 Hz. " +
+    (trials.some((r) => r.offset !== undefined)
+      ? "Cutting Lab tests only D1 and O2. Its counts use the release clock and the range covers other clock offsets. Dashes indicate unsupported outcomes. "
+      : "") +
+    "These experiments cannot rank tactics.";
+}
 function show(alternative) {
   pause();
   active = alternative;
   inspectContact(active ? variant : base);
+  showContest(active ? variant : base);
   plotRoutes(active ? variant : base);
   $("orders").textContent =
     JSON.stringify(active ? script.moves : scenario.moves).replaceAll(
@@ -546,6 +621,7 @@ $("save").onclick = () => {
     variant,
     grade,
     sweep,
+    catchTrials: matchingTrials(),
   };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(

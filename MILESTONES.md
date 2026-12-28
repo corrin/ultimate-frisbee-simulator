@@ -32,7 +32,9 @@
 - [x] [Inspect all 14 routes and player views](Play.html). Extra directions reduce bend error but worsen the defender gap. Keep the original orders.
 - [x] [Screen body contact on all 18 D1 switches](reports/lane-spacing.csv). Eight outcomes need review. Test a sprint directly at the thrower.
 - [x] [Check eight contact cases](reports/curves.md#contact-review). Six pre-release runs miss the pick criteria. Two later impacts meet the receiving-foul threshold conditional on a failed catch. All eight remain unresolved.
-- [ ] Test the upstream catch contest on the two late D1 switches and neighbouring controls. Separate physical reach, possession and any call. Record missing inputs and keep inferred outcomes unranked.
+- [x] [Run the upstream catch contest](reports/contest.md) on the original play and 18 D1 switches. Distinguish catches, blocks, drops and call remedies. Keep all eight contact cases unresolved.
+- [x] [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
+- [x] [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
 
 ## Validation campaign

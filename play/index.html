@@ -30,6 +30,9 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #camera{display:block;width:100%;aspect-ratio:16/9;cursor:grab;touch-action:none}
 #routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
 #routes button{font-size:13px;padding:8px}#routes svg{height:86px;margin:7px 0 0}
+#contest{overflow:auto;margin:16px 0}#contest tr+tr{border-top:1px solid #384e5b}
+#contest th:first-child,#contest td:first-child{text-align:left;white-space:nowrap}
+#contest td{padding:9px}#contest tr:first-child td{color:#8cead0}
 #camera:active{cursor:grabbing}#lens:fullscreen #camera{height:100%;width:100%}
 #hud,#expand{position:absolute;bottom:12px;background:#091e2cdb;color:white;font-size:13px;border-radius:6px;padding:7px 10px}
 #hud{left:12px;pointer-events:none;font-variant-numeric:tabular-nums}#expand{right:12px}
@@ -73,6 +76,12 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <div id="runner"></div><p id="setup"></p>
 <p>Reach alone cannot establish a catch or block. Release time and flight are inferred. Players start with full stamina. No player reacts to the disc. Full reach overstates passive defense.</p>
 <button id="save">Export both runs ↓</button></aside></article>
+<section id="contest">
+<small>Catch experiment · 256 simulated trials per row</small>
+<h2 id="decision"></h2><p id="diagnostic"></p>
+<table id="counts"><thead><tr><th>Model</th><th>Catch</th><th>Interception</th><th>Block</th><th>Drop</th><th>Foul</th><th>Strip</th><th>Changed</th></tr></thead><tbody id="trials"></tbody></table>
+<p id="caveat"></p>
+</section>
 <section><small>Where the routes bend · 13.0–14.8 s</small>
 <p>Each pair shares a scale. The numbers show maximum sideways distance from each route’s start-to-end line in metres. Dashed white is recorded, solid colour is simulated. A dash means no net travel. Select a player for their view.</p>
 <div id="routes"></div></section>
@@ -84,7 +93,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <div id="sweep"></div></section>
 <details><summary>Reconstruction errors by player · inferred play</summary>
 <p>Same clock, 19 samples per player. First miss is the first location error above 0.5 m. Times are seconds from the start of this play.</p>
-<table><thead><tr><th>Player</th><th>Median m</th><th>95% m</th><th>Worst m</th><th>At s</th><th>First miss s</th></tr></thead><tbody></tbody></table></details>
+<table><thead><tr><th>Player</th><th>Median m</th><th>95% m</th><th>Worst m</th><th>At s</th><th>First miss s</th></tr></thead><tbody id="errors"></tbody></table></details>
 <details><summary>Inspect the mock decisions</summary><p>Each move gives elapsed seconds, player number, target x and y in metres and gait. The extra order redirects D1. The throw aim sets the heading. No recipient is specified.</p><pre id="orders"></pre></details>
 <details><summary>Third-party software</summary><pre>CREDITS</pre></details>
 </main><script>BUNDLE</script></html>
