@@ -1,5 +1,35 @@
 # Ultimate Frisbee Simulator
 
+Can a defender close the throwing lane by starting a cut half a second earlier? This Ultimate Frisbee simulator reconstructs 7-on-7 play from sparse commands inferred from real match tracking. You can change one defender's decision, follow the play through a player's eyes and compare the result with the recording.
+
+**Seeking a university lab or research group to take over development.** If you work on sports simulation, biomechanics, player tracking or multi-agent systems, [open a handover discussion](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Research%20handover). Tell us which part you would like to maintain or whether you want to lead the whole project.
+
+## Try the replay
+
+Download [Play.html](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html) and open the saved file in a desktop browser. The simulation runs offline. Select **D1 covers lane**, move the timing slider, then switch between **Bodycam** and **Overhead**. Open [Tracking.html](Tracking.html) locally to explore the 20 recorded sequences.
+
+## What the simulation can tell you
+
+The players follow scripted decisions. Movement, disc flight and catches are simulated. The [hand release](reports/flight.md#hand-release) keeps the disc in O7's hand through release, but errors in player paths and contested catches still prevent reliable strategy rankings. See the [milestone checklist](MILESTONES.md) and [possession comparison](reports/possession.md).
+
+## Start a research project
+
+[Rebuild the simulator](play/README.md#run-or-rebuild) with Node 24, then try one of these comparisons.
+
+| Question | Starting point | What to measure |
+|---|---|---|
+| Can an existing athlete controller reproduce a defender's cut? | [Open milestone M03](M03.md) and [team replays](reports/teams.md) | Turn timing, path error, separation and contact on the same orders |
+| Can a measured throw distinguish two flight models? | [Flight checks](reports/flight.md) | Time and height at a known distance with an independently measured release |
+| Does a change survive a contested pass? | [Possession checks](reports/possession.md) | O2 possession, contact and sensitivity to player order with the same catch seeds |
+
+The [project rules](AGENTS.md) describe the boundary between recorded evidence, player observations and simulated execution. The [research direction](DIRECTION.md) covers the long-term goal of testing tactics.
+
+## Permissions
+
+The [noncommercial licence](LICENSE) permits noncommercial use, modification and sharing of the original project materials, including university research and teaching. **Commercial use requires prior explicit written approval from Corrin Lakeland.** [Request permission](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Commercial%20permission%20request) with a short description of your intended use. GitHub issues are public, so leave confidential details out. Third-party code, models, media and [data](#sources) retain their own terms.
+
+## Replay experiments
+
 **[Watch D5 cross the lane](reports/D5-crossing.mp4)** or [toggle the route in Play](Play.html#crossingCase). [What the recording supports](reports/contact.md#d5-crossing).
 
 **[Watch O11 stop](reports/stop-comparison.mp4)**. [Measurements and limitations](reports/arms.md#stop-comparison).

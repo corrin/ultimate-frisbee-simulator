@@ -22,14 +22,17 @@ validate a strategy. Freeze the 14 movement orders plus one release in
 
 ## Run or rebuild
 
-Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24 from the repository root, clone the dependency if absent and use a clean checkout at the revision below.
+Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24 from the repository root, clone the dependencies if absent and use a clean checkout at the revision below.
 
 ```sh
 git clone https://github.com/gsiener/disc.git upstream/disc
 git -C upstream/disc fetch https://github.com/corrin/disc.git eddbffef66be01c21e28a91253151da7a19115e6
 git -C upstream/disc checkout --detach eddbffef66be01c21e28a91253151da7a19115e6
+git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
+git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
 npm ci
 npm test
+npm run possession -- grip
 node play/judge.js
 npm run build
 ```

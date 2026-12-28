@@ -119,9 +119,10 @@ for (const [file, info] of Object.entries(
     );
 }
 const read = (path) => readFileSync(path, "utf8");
-const credits = [...licenses]
-  .map((dir) => dir + "\n" + read(dir + "/LICENSE"))
-  .join("\n");
+const credits =
+  read("LICENSE") +
+  "\n\n" +
+  [...licenses].map((dir) => dir + "\n" + read(dir + "/LICENSE")).join("\n");
 writeFileSync(
   "Play.html",
   read("play/index.html")
