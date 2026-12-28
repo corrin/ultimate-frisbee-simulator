@@ -14,12 +14,47 @@ player. Commands arrive in ID order. Each group runs from rest with all
 six body registration orders. Only active targets reach the motors.
 
 For each play compare the worst registration's 95th percentile absolute
-O-to-nearest-D gap error over the 19 shared samples. Each play has one
+gap error against the defender nearest at recorded transfer over the 19 shared samples. Each play has one
 vote. A challenger win means lower error, with ties within 1e-9 m for
 floating-point noise. Instability means any sampled path differs from
 the first registration by more than that tolerance or first entry changes.
 A miss means at least one run never enters the recorded transfer zone.
 Retain all warnings. Unknown support prevents a pass.
+
+## Help defense
+
+The replay shows two gap errors. Pair follows the same defender for all
+19 samples. Nearest takes the smaller distance to the two defenders at
+each sample, independently in recording and simulation. The offline
+selection of those defenders still uses the transfer frame. A third
+defender outside the trio could be closer. Neither measure enters a
+player decision.
+
+Six of the 22 champion scores change. Across 154 paired comparisons,
+13 win, loss or tie labels change. The CSV retains both verdicts. The
+replay tally uses the original pair comparison.
+
+| Engine | Nearest mean p95 (m) | Nearest wins / losses / ties |
+|---|---:|---:|
+| Repaired disc | 1.373 | |
+| Cutting Lab | 1.393 | 12 / 10 / 0 |
+| Hard only | 1.397 | 2 / 4 / 16 |
+| Stop all | 1.270 | 10 / 2 / 10 |
+| Combined defense | 1.297 | 10 / 7 / 5 |
+| Combined all | 1.256 | 13 / 5 / 4 |
+| Combined heading | 1.256 | 12 / 6 / 4 |
+| Heading defense | 1.292 | 11 / 6 / 5 |
+
+For O6, D12 and D5 the champion scores 0.476 m against D12 and
+0.368 m against the closer defender. The entry miss remains. The
+[approach test](../play/contact-order.test.js) crosses three starts
+with run or sprint and three upstream braking choices. All 12 attempts
+from rest at the scoring boundary or with 0.5 s of lead miss. With
+1.5 s of lead, five enter at 1.7 s. Sprint with stop enters at the
+recorded 1.6 s but leaves D12 at 1.802 m and D5 at 1.771 m against
+0.640 m recorded for D12. All 18 require contact review and none
+flag a support shift. Reject selection by timing alone. The recording
+does not identify the players' intended targets or the cause of the miss.
 
 ## Contact repair
 
