@@ -67,3 +67,25 @@ test("combined U9 uses the same 92 starts and both orders without repairing supp
   );
   assert.throws(() => squareTrials("invalid"), /Unknown U9/);
 });
+test("heading requests keep normal U9 steps and expose motion during no-contact ticks", () => {
+  const lane = squareTrials();
+  const heading = squareTrials("heading");
+  assert.equal(heading.trials.length, 92);
+  for (const [i, run] of heading.trials.entries()) {
+    const control = lane.trials[i];
+    assert.equal(run.entry, control.entry);
+    assert.deepEqual(run.samples[0], control.samples[0]);
+    assert.deepEqual(
+      run.samples.map((s) => s.decision),
+      control.samples.map((s) => s.decision),
+    );
+    assert.ok([9, 10].includes(run.plants.length));
+    assert.equal(run.maxShift, 0);
+    assert.ok(run.maxUnsupportedChange > 0);
+    assert.ok(
+      run.plants.every(
+        (p, j) => !p.hard && (!j || p.foot !== run.plants[j - 1].foot),
+      ),
+    );
+  }
+});

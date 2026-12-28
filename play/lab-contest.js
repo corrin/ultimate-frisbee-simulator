@@ -9,9 +9,9 @@ import { defaultGameConfig } from "../upstream/ultimate-sim/src/game/sets.js";
 import { push, runToward } from "../upstream/ultimate-sim/src/game/move.js";
 import { reviewContact } from "./run.js";
 
-// Lab predicts one native tick on private body feedback. Only a speed
-// request crosses into disc. Its motor owns the gait and resulting motion.
-export function labArrival(body, order) {
+// Lab predicts one native tick on private body feedback. The disc motor
+// receives requests and owns the resulting movement.
+function predict(body, order) {
   const p = { ...body };
   const attrs = playerAttrs();
   const request = runToward(
@@ -22,6 +22,20 @@ export function labArrival(body, order) {
     { stop: true },
   );
   push(p, request, attrs, labDt);
+  return p;
+}
+
+export function labHeading(body, order) {
+  const p = predict(body, order);
+  return {
+    mode: order.mode,
+    dir: { x: p.vx, z: p.vy },
+    speed: Math.hypot(p.vx, p.vy),
+  };
+}
+
+export function labArrival(body, order) {
+  const p = predict(body, order);
   return { ...order, desiredSpeed: Math.hypot(p.vx, p.vy), arriveRadius: 0 };
 }
 const labDt = defaultGameConfig().dt;
