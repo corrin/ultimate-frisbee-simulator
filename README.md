@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[Compare engines](Play.html)** ? Open Receiver comparison and choose Clip 1 O6 at 11.3 s, then Compare engines. The table shows this play under six body orders and each challenger?s performance on 22 plays. [Method and limitations](reports/contact.md).
+
 **[Replay 22 cutter and defender pairs](Play.html)** ? [Spacing and arrival results](reports/pairs.md). Open Receiver comparison, choose With defender and scrub the gap against the recording. For Clip 1 O6 at 11.3 s, choose Team, then compare All 14, Pair + D5 and All except D5. Contact and registration order sensitivity block tactical conclusions.
 
 **[Replay O2 braking into the catch](Play.html)** · [23 additional receptions](reports/lane.md#receiver-braking) · [Moving square-cut comparison](M03.md#lane-motor-result). The new default removes a supported-foot shift on this pass. The broader test remains inconclusive.

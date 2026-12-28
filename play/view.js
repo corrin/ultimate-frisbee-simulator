@@ -687,7 +687,8 @@ $("save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-function compareReceivers() {
+import { matchesCard } from "./reception-card.js";
+function compareReceivers(load = false) {
   const {
     audit,
     cue,
@@ -698,6 +699,7 @@ function compareReceivers() {
     targetZ,
     pair,
     extended,
+    card,
     flaggedIds,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
@@ -709,6 +711,23 @@ function compareReceivers() {
     " m/s. This sample remains in the comparison. Its distance and timing need independent confirmation.";
   const mode = $("receiverMode"),
     direction = $("receiverBend");
+  $("trioResults").hidden = true;
+  const compare = $("compareTrio");
+  compare.hidden = !card;
+  if (card) {
+    compare.textContent =
+      "Compare engines · O" +
+      card.id +
+      " + D" +
+      card.defense +
+      " + D" +
+      card.third;
+    if (load === true) {
+      mode.value = "roster";
+      direction.value = "bend";
+      $("receiverBrake").value = "stop";
+    }
+  }
   const full = mode.value === "roster" && !!pair;
   for (const option of Array.from(mode.options).slice(1))
     option.disabled = !pair;
@@ -773,6 +792,7 @@ function compareReceivers() {
           extra.add(new Option("All except " + label(id), String(-id)));
         }
       }
+      if (load === true && card) extra.value = String(card.third);
       const pick = Number(extra.value);
       actors = pair.filter(
         (r, i) =>
@@ -855,6 +875,32 @@ function compareReceivers() {
         " m",
     );
     if (full) {
+      if (matchesCard(card, actors, variant, brake.value, replay)) {
+        $("trioResults").hidden = false;
+        select("#trioRows")
+          .selectAll("tr")
+          .data(card.rows)
+          .join("tr")
+          .selectAll("td")
+          .data((r) => [
+            r.name,
+            r.range.map((m) => m.toFixed(2)).join(" – "),
+            r.entries + " / 6",
+            r.gap.toFixed(2),
+            [
+              r.unstable && "Order",
+              r.contact && "Contact",
+              r.shifted === null ? "Feet unknown" : r.shifted && "Foot shift",
+            ]
+              .filter(Boolean)
+              .join(" · ") || "—",
+            r.mean.toFixed(3),
+            r.misses + " / 22",
+            r.tally,
+          ])
+          .join("td")
+          .text((d) => d);
+      }
       const solo = playMatchup(
         pair.slice(0, 2),
         variant,
@@ -1019,6 +1065,7 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
+$("compareTrio").onclick = () => compareReceivers(true);
 $("receiverExtra").onchange =
   $("receiverBrake").onchange =
   $("receiverMode").onchange =

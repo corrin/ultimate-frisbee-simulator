@@ -55,7 +55,8 @@
 - [x] [Transfer braking between engines](reports/contact.md#combined-arrival). Test native stop requests and Cutting Lab speed requests with the disc motor.
 - [x] [Check combined defense on 44 team runs](reports/combined-roster.csv). Mean player p95 falls in 42 runs. All 22 turning trials still require review.
 - [x] [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. No passes and 24 support shifts in both engines.
-- [ ] Show the registration spread and challenger results alongside the three-player replay. Suppress the comparison when its inputs differ.
+- [x] [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
+- [ ] Isolate the U9 support failure using the upstream gait events. Test whether any upstream execution path can redirect without shifting a supported foot.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

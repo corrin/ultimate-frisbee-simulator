@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+Run `npm run contact-order` with both pinned upstream sources before rebuilding the [engine comparison](../reports/contact.md). The offline replay embeds the measured scores. Compare engines selects the benchmark trio, stationary start, cutter stop and inferred turns. Changing those inputs hides the table.
+
 The [catch experiment](../reports/contest.md) uses a separate replay through ground. It leaves the original first-reach runs intact. The browser embeds the trial summaries and includes the selected rows in the export. To regenerate them, also check out [Cutting Lab](../reports/motor.md) at `f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e` in `upstream/ultimate-sim`, then run `npm run contests` before `npm run build`.
 
 [Player views and route experiments](../reports/curves.md) use the pinned disc animator and Three.js. The player view needs WebGL 2. Body heading and disc tracking are spectator controls. Footwork moves the eye camera forward 27 cm to clear the torso. The held disc follows the animated hand until the independent hip-height flight begins. The throw animation does not determine release.
