@@ -58,14 +58,14 @@ Build through the recorded possession, assigned throw, matched defences and stra
 | [x] | 14 | Aerodynamic trajectory | Run one flat throw with a documented lift and drag model. Use FrisPy as an independent reference. | Zero aerodynamic forces recover 13. Drag opposes air-relative velocity. Save coefficient sources and assumptions. | [Disc model comparison](reports/flight.md) |
 | [x] | 15 | Aim a throw | Infer one intended target from a development holder change. Search a small speed and pitch grid for a release toward it, then integrate freely. | Save crossing errors and sensitivity at half step. An unreachable aim must miss. State which spin and attitude effects are omitted. | [Aim and transfer](reports/flight.md) |
 | [x] | 16 | Flight evidence check | Add an importer for one timed independent throw with measured release and crossing. Compare prediction with measurement uncertainty. | Test the importer with a known arc. If no measured throw is available, ship the working comparison with a synthetic fixture and block flight validation. Never use interpolated holder changes. | [Flight evidence check](reports/flight.md) |
-| [ ] | 17 | Throw around a pivot | Attempt the release from 15 at two offsets from the same pivot. | Keep the pivot fixed. Reject an unreachable release and record how the feasible offset changes the crossing. State how reach was estimated. | — |
-| [ ] | 18 | Block a release | Test one timed attempt by the mark to block the disc and check the cutter’s view of the same release. | Compare a touch with a near miss at half step. Include a hidden release without contact. | — |
+| [x] | 17 | Throw around a pivot | Attempt the release from 15 at two offsets from the same pivot. | Keep the pivot fixed. Reject an unreachable release and record how the feasible offset changes the crossing. State how reach was estimated. | [Release offsets](reports/possession.md) |
+| [x] | 18 | Block a release | Test one timed attempt by the mark to block the disc and check the cutter’s view of the same release. | Compare a touch with a near miss at half step. Include a hidden release without contact. | [Timed mark](reports/possession.md) |
 
 ## 19–24 · Resolve a contested pass
 
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
-| [ ] | 19 | Moving reach | Sweep a bounded hand reach volume along the defender path over one disc step. Return first possible contact time. | Detect a crossing between samples and reject one just above reach. Compare at half step. | — |
+| [x] | 19 | Moving reach | Sweep a bounded hand reach volume along the defender path over one disc step. Return first possible contact time. | Detect a crossing between samples and reject one just above reach. Compare at half step. | [Moving hand](reports/possession.md) |
 | [ ] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump before landing. Save the resulting contact window. | — |
 | [ ] | 21 | Receiver control | Reuse the moving athlete for one receiver. Require a configurable control interval after first contact. | Distinguish a brief touch, sustained catch and miss. Report the assumption that changes the catch result. | — |
 | [ ] | 22 | Contested outcome | Resolve the two contact timelines together for a single pass. Preserve ambiguous overlaps. | Exercise clean catch, block before contact, untouched miss and unresolved tie. Swapping actor order preserves the result. | — |

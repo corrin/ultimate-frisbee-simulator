@@ -83,8 +83,8 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       },
     },
   });
-  for (const { id, x, y, team } of start.players) {
-    const p = motor.create({ id, team, pos: new Vector3(x, 0, y) });
+  for (const { id, x, y, team, facing } of start.players) {
+    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
     p.anchored = id === start.holder;
   }
   return {
@@ -104,8 +104,20 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     },
     catchBodies: () =>
       motor.players.map(
-        ({ id, pos, vel, groundY, hipHeight, attr, state, air, prone }) => ({
+        ({
           id,
+          radius,
+          pos,
+          vel,
+          groundY,
+          hipHeight,
+          attr,
+          state,
+          air,
+          prone,
+        }) => ({
+          id,
+          radius,
           pos: pos.clone(),
           vel: vel.clone(),
           groundY,
@@ -181,7 +193,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
 export function release(
   p,
   { type, aim, power, spin },
-  { angle = 0, bank = 0, nose = 0 } = {},
+  { angle = 0, bank = 0, nose = 0, hand } = {},
 ) {
   const from = new Vector3(p.x, p.height, p.y);
   const direction = new Vector3(aim[0] - p.x, 0, aim[1] - p.y);
@@ -190,6 +202,7 @@ export function release(
   const state = throwDisc(type, from, direction, power, angle, spin, {
     bank,
     nose,
+    hand,
   });
   return {
     catchVelocity: () => state.vel.clone(),
