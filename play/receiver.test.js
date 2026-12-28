@@ -13,7 +13,7 @@ test("the 23 receiver cases keep the same endpoint and replay both starts and sp
   const rolling = read("reception-starts"),
     turns = read("reception-bends");
   assert.equal(rows.length, 23);
-  assert.equal(rolling.length, 23);
+  assert.equal(rolling.length, 22);
   assert.equal(turns.length, 46);
   let cues = 0;
   for (const { clip, frame, id, targetX, targetZ, ...report } of rows) {
@@ -38,8 +38,13 @@ test("the 23 receiver cases keep the same endpoint and replay both starts and sp
         );
       const direct = receiverRun(observed[0], order, stop);
       assert.equal(p95(direct), report[name]);
-      const approach = receiverRun(observed[0], order, stop, lead);
-      assert.equal(p95(approach), rolling.find(same)[name]);
+      if (ref.slice(0, -1).some((f) => f.holder === id))
+        assert.ok(!rolling.find(same));
+      else
+        assert.equal(
+          p95(receiverRun(observed[0], order, stop, lead)),
+          rolling.find(same)[name],
+        );
       const extra = receiverRun(observed[0], order, stop, null, cue);
       const comparison = turns.find((r) => same(r) && r.name === name);
       assert.equal(p95(extra), comparison.redirectedP95);

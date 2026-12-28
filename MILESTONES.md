@@ -39,14 +39,16 @@
 - [x] [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
 - [x] [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
 - [x] [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
-- [x] [Compare a half-second approach on 23 plays](reports/reception-starts.csv). Mean entry error is 1.00 m. Stopping runs improve on eight paths but aggregate error rises.
-- [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and both starts.
+- [x] [Compare a half-second approach on 22 eligible plays](reports/reception-starts.csv). Mean entry error is 1.02 m. Stopping runs improve on seven paths but aggregate error rises.
+- [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and all eligible starts.
 - [x] [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
 - [x] [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
 - [x] [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 17 pairs clear of warnings in both variants.
 - [x] [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 16 shared pairs.
 - [x] [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
-- [ ] Check whether asking the cutter to stop explains the five misses. Retain all other receptions and review contact and foot shifts.
+- [x] [Test three braking requests](reports/pairs.md#braking). Sprint with arrival braking recovers clip 3 O5 but loses two other entries.
+- [x] [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius with an invalid plant. Exclude lead-ins that overlap possession.
+- [ ] Test how often the other 12 players change the pair's spacing or introduce contact on the same recorded approaches.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

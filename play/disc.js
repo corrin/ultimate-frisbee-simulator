@@ -46,7 +46,7 @@ function settleOrder(formatter, p, order, dt) {
   return { ...order, desiredSpeed, arriveRadius };
 }
 
-export function lineup(start, arrival = false, present, settleId) {
+export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
   const formatter =
     settleId != null ? new TeamAI(0, 1, new Rng(0x10c05eed)) : null;
@@ -109,7 +109,11 @@ export function lineup(start, arrival = false, present, settleId) {
       if (!arrival) return motor.apply(orders, dt);
       motor.apply(
         orders.map((order) => {
-          if (order.mode === "idle" || order.desiredSpeed !== undefined)
+          if (
+            order.id === untaperedId ||
+            order.mode === "idle" ||
+            order.desiredSpeed !== undefined
+          )
             return order;
           if (formatter && order.id === settleId)
             return settleOrder(formatter, motor.get(order.id), order, dt);

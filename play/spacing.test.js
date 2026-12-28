@@ -31,7 +31,7 @@ test("replay every paired report with its original matchup, entry times and revi
         ),
         autoType,
       );
-      assert.equal(rows.length, 88);
+      assert.equal(rows.length, leading ? 84 : 88);
       const keys = new Set();
       for (let i = 0; i < rows.length; i += 4) {
         const { clip, frame, id, defense } = rows[i];
@@ -70,7 +70,7 @@ test("replay every paired report with its original matchup, entry times and revi
           assert.equal(r.tracks[0].length, 19);
         }
       }
-      assert.equal(keys.size, 22);
+      assert.equal(keys.size, leading ? 21 : 22);
     }
 });
 test("scoring coordinates cannot steer the paired motor after orders are frozen", () => {
@@ -80,4 +80,40 @@ test("scoring coordinates cannot steer the paired motor after orders are frozen"
   const changed = playMatchup(pair, "turn", true);
   assert.deepEqual(run.tracks, changed.tracks);
   assert.notEqual(run.recorded.gap, changed.recorded.gap);
+});
+test("braking trials retain all eligible starts and report the shifted recovery", () => {
+  const rows = csvParse(
+    readFileSync("reports/cutter-entry.csv", "utf8"),
+    autoType,
+  );
+  assert.equal(rows.length, 246);
+  assert.equal(rows.filter((r) => r.shared).length, 8 * 12);
+  assert.ok(!rows.some((r) => r.clip === 5 && r.frame === 90));
+  assert.ok(!rows.some((r) => r.frame === 25 && r.lead === 15));
+  for (let i = 0; i < rows.length; i += 6) {
+    const { clip, frame, lead } = rows[i];
+    const pair = matchup(
+      passage({ source: "2_" + clip, start: frame - 18 - lead, end: frame }),
+    );
+    for (const row of rows.slice(i, i + 6)) {
+      const run = playMatchup(pair, "turn", true, row.sprint, row.braking);
+      assert.equal(run.simulated.cutter, row.entry);
+      assert.equal(run.shifts, row.shifts);
+      assert.equal(run.contact?.t ?? null, row.contact);
+      assert.equal(run.error, row.gapError);
+      assert.equal(run.tracks[0][0].speed, row.entrySpeed);
+      if (row.contact != null || row.shifts || row.tracking)
+        assert.ok(row.review && !row.shared);
+    }
+  }
+  const recovery = rows.find(
+    (r) =>
+      r.clip === 5 &&
+      r.frame === 71 &&
+      r.lead === 15 &&
+      r.sprint &&
+      r.braking === "arrival",
+  );
+  assert.equal(recovery.entry, 1.8);
+  assert.equal(recovery.shifts, 1);
 });

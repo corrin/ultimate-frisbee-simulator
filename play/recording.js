@@ -45,3 +45,7 @@ export function lineups(data, start, end) {
   }
   return frames;
 }
+
+export function canLead(frames, id) {
+  return !frames.slice(0, -1).some((f) => f.holder === id);
+}

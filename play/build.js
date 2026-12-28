@@ -3,7 +3,7 @@ import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { matchup } from "./spacing.js";
-import { passage } from "./recording.js";
+import { passage, canLead } from "./recording.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
@@ -38,7 +38,13 @@ const receivers = results("receptions")
       (r) => r.clip === clip && r.frame === frame && r.id === id,
     );
     if (!audit) throw Error("Missing receiver audit");
+    const extended =
+      frame >= 33 && !audit.edge && !audit.fast
+        ? passage({ source: "2_" + clip, start: frame - 33, end: frame })
+        : null;
+    const available = (frames) => frames && canLead(frames, id);
     return {
+      extended: available(extended) ? matchup(extended) : null,
       pair: audit.fast || audit.edge ? null : matchup(source),
       audit,
       clip,
@@ -47,7 +53,7 @@ const receivers = results("receptions")
       targetX,
       targetZ,
       cue: bendOrder(receiverPoints(positions.slice(5)), targetX, targetZ),
-      lead: positions[0],
+      lead: available(source) ? positions[0] : null,
       reference: positions.slice(5),
     };
   });

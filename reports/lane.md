@@ -46,16 +46,16 @@ Keep O5's original 5.92 m p95 and 5.94 m with the extra turn. Over the remaining
 
 ### Rolling entry
 
-The [lead-in experiment](reception-starts.csv) starts each isolated receiver half a second earlier. The first order requests the mean approach velocity inferred over that half-second. The engine accelerates from rest without a state reset or injected velocity. At the scoring boundary the original target takes over. Mean start error is 0.995 m. Negative deltas mean a lower p95 than starting on the recorded spot at rest.
+The [lead-in experiment](reception-starts.csv) starts each isolated receiver half a second earlier. The first order requests the mean approach velocity inferred over that half-second. The engine accelerates from rest without a state reset or injected velocity. At the scoring boundary the original target takes over. Clip 5 O10 at frame 90 holds the disc during the lead-in and is excluded. Mean start error on 22 approaches is 1.021 m. Negative deltas mean a lower p95 than starting on the recorded spot at rest.
 
 | Clip | Mean entry error (m) | Arrival braking p95 (m) | Stop request p95 (m) | Same-foot shifts, arrival / stop |
 |---|---:|---:|---:|---:|
 | 1 | 0.73 | 2.06 | 1.86 | 2 / 1 |
 | 2 | 0.72 | 2.95 | 2.69 | 0 / 0 |
 | 3 | 1.17 | 2.16 | 2.02 | 5 / 2 |
-| 5 | 1.77 | 3.03 | 2.86 | 0 / 0 |
+| 5 | 2.44 | 3.76 | 3.76 | 0 / 0 |
 
-Mean stop-request p95 rises from 2.05 to 2.22 m. Eight of 23 improve. The lead-in measures a stationary start shifted back half a second, so it cannot tell us whether a correctly initialised moving runner would perform better. Keep the stationary control. In [Play.html](../Play.html), open Receiver comparison to switch starts and inspect all 19 samples per reception.
+Mean stop-request p95 rises from 2.08 to 2.27 m. Seven of 22 improve. The lead-in measures a stationary start shifted back half a second, so it cannot tell us whether a correctly initialised moving runner would perform better. Keep the stationary control. In [Play.html](../Play.html), open Receiver comparison to switch starts and inspect all 19 samples per reception.
 
 ## O9 sprint start
 

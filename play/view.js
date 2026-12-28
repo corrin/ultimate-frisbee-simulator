@@ -697,9 +697,10 @@ function compareReceivers() {
     targetX,
     targetZ,
     pair,
+    extended,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
-  const start = $("receiverStart").value === "lead" ? lead : null;
+
   $("receiverFlag").hidden = !(audit.fast || audit.edge);
   $("receiverFlag").textContent =
     "Tracking review · peak half-second speed " +
@@ -710,6 +711,18 @@ function compareReceivers() {
   mode.options[1].disabled = mode.options[2].disabled = !pair;
   if (!pair) mode.value = "solo";
   const paired = mode.value !== "solo";
+  const motion = $("receiverStart"),
+    brake = $("receiverBrake");
+  brake.hidden = !paired;
+  motion.options[1].disabled = !lead;
+  motion.options[2].disabled = !paired || !extended;
+  if (motion.selectedOptions[0].disabled) motion.value = "rest";
+  const start = motion.value === "rest" ? null : lead;
+  if (!lead) {
+    $("receiverFlag").hidden = false;
+    $("receiverFlag").textContent =
+      "Lead-in unavailable. This receiver held the disc during the approach.";
+  }
 
   for (const opt of Array.from(direction.options).slice(2))
     opt.disabled = !paired;
@@ -742,10 +755,11 @@ function compareReceivers() {
   let replay;
   if (paired) {
     replay = playMatchup(
-      pair,
+      motion.value === "long" ? extended : pair,
       variant,
       Boolean(start),
       mode.value === "sprint",
+      brake.value,
     );
     const {
       recorded: a,
@@ -785,7 +799,9 @@ function compareReceivers() {
       "#78edd5",
       "O" +
         id +
-        " · stop at target · entry " +
+        " · " +
+        brake.selectedOptions[0].text +
+        " · entry " +
         entry(b.cutter) +
         " / recorded " +
         entry(a.cutter),
@@ -910,7 +926,8 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
-$("receiverMode").onchange =
+$("receiverBrake").onchange =
+  $("receiverMode").onchange =
   $("receiverBend").onchange =
   $("receiverCase").onchange =
   $("receiverStart").onchange =

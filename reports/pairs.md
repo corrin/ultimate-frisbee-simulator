@@ -56,3 +56,33 @@ in that subset. Clip/frame keys are 1/74, 3/137, 3/287, 5/37 and 5/71.
 The recording places each inside the radius at 1.7 s. Preserve these
 failures when comparing the next motor or command. Avoid selecting a
 different command per play based on the score.
+
+## Braking
+
+[246 trials](cutter-entry.csv) use both inferred turns. Each start crosses
+run and sprint with three cutter instructions. Stop uses the upstream
+formatter. Arrival requests the current gait cap with arrival taper.
+Motor defaults pass the target and gait directly to Locomotion. All three
+leave the defender on arrival braking. A 1.5 s start uses the same single
+approach instruction inferred over the longer interval. The requested
+approach speed is the average displacement rate over that interval.
+
+Clip 5 frame 90 overlaps O10 possession, so both lead-ins are unavailable.
+Clip 2 frame 25 lacks enough history for 1.5 s. This leaves 21 short and
+20 long approaches. The eight shared cases have both starts and no
+tracking, contact or foot warnings in any of the twelve runs. Speed and
+closest distance in this report use the 10 Hz scoring samples.
+
+* With the half-second start, all three run instructions miss the same
+  five receivers. Motor defaults also miss clip 1 frame 209.
+* Sprint with arrival braking or motor defaults brings clip 3 O5 inside
+  at 1.8 s versus 1.7 recorded. Both lose clip 1 frame 209 and clip 2
+  frame 125 with shifted plants. These are failed executions.
+* The longer approach also brings clip 5 O6 inside at 1.8 s with those
+  sprint commands, but both shift a supported foot. Exclude that recovery.
+* Across the eight shared cases, the half-second run with a stop has
+  mean receiver p95 2.31 m and terminal gap error 0.55 m. Sprint with
+  arrival braking gives 2.51 m and 0.64 m. Keep the default.
+
+To inspect a failure in Play.html choose Clip 5 O6 at 7.1 s, With defender
+and sprint cutter, Infer a turn, 1.5 s lead-in and Arrival braking.
