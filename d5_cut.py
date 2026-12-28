@@ -139,8 +139,13 @@ if __name__ == "__main__":
     if parser.parse_args().m02:
         out = Path("reports/m02")
         out.mkdir(exist_ok=True)
-        for case in ("cut", "square", "reversal"):
-            for bundle in ("locomotion", "general"):
-                simulate(case, bundle, out, True)
+        # A failed comparison must not mix fresh runs with older trials.
+        with TemporaryDirectory(dir=out) as work:
+            batch = Path(work)
+            for case in ("cut", "square", "reversal"):
+                for bundle in ("locomotion", "general"):
+                    simulate(case, bundle, batch, True)
+            for artifact in batch.iterdir():
+                artifact.replace(out / artifact.name)
     else:
         simulate("cut", "locomotion", Path("reports"), False)

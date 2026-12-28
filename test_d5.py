@@ -10,7 +10,10 @@ PYTHON = ROOT / ".venv/cut/Scripts/python.exe"
 
 
 @pytest.mark.skipif(not PYTHON.exists(), reason="Run setup_d5.ps1 for the D5 grader")
-@pytest.mark.parametrize("case", ["complete", "missing_tick", "changed_aim", "invalid_xy"])
+@pytest.mark.parametrize("case", [
+    "complete", "missing_tick", "changed_aim", "invalid_xy", "altered_xy",
+    "wrong_velocity", "shifted_clock",
+])
 def test_d5_grading(tmp_path, case):
     for name in ["reports", "examples", "data"]:
         (tmp_path / name).mkdir()
@@ -24,6 +27,16 @@ def test_d5_grading(tmp_path, case):
         trial["play"]["decisions"][1]["target_m"] = [47, 32]
     elif case == "invalid_xy":
         trial["samples"][50]["xy"][0] = None
+    elif case == "altered_xy":
+        trial["samples"][50]["xy"][0] += 1
+    elif case == "wrong_velocity":
+        trial["samples"][0]["qvel"][0] += 1
+    elif case == "shifted_clock":
+        trial["play"]["start_s"] += 0.1
+        trial["play"]["end_s"] += 0.1
+        (tmp_path / "examples/cut.json").write_text(json.dumps(trial["play"]))
+        for row in trial["samples"]:
+            row["t"] = round(row["t"] + 0.1, 3)
     (tmp_path / motion).write_text(json.dumps(trial))
     result = subprocess.run(
         [PYTHON, ROOT / "grade_d5.py"], cwd=tmp_path, capture_output=True, text=True
@@ -35,6 +48,25 @@ def test_d5_grading(tmp_path, case):
     else:
         assert result.returncode != 0
         assert not (tmp_path / report).exists()
+
+
+@pytest.mark.skipif(not PYTHON.exists(), reason="Run setup_d5.ps1 for the D5 grader")
+def test_m02_contact_has_to_land_on_the_next_control_tick():
+    subprocess.run([PYTHON, "-c", """
+import json
+from pathlib import Path
+from grade_d5 import matched
+trial = json.loads(Path("reports/m02/cut-general.json").read_text())
+play = json.loads(Path("examples/cut.json").read_text())
+assert len(matched(trial, play)) == 15
+trial["failure"]["elapsed_s"] += 0.0004
+try:
+    matched(trial, play)
+except ValueError as exc:
+    assert "terminal contact" in str(exc)
+else:
+    raise AssertionError("Accepted a termination between control ticks")
+"""], cwd=ROOT, check=True)
 
 
 def test_m02_terminations_are_unscored():

@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+
 def field_track(case):
     if case == "reversal":
         match = Path("data/reference/SkillCorner/data/matches/1874553")
@@ -34,6 +35,15 @@ def field_track(case):
     return data.frame.to_numpy()[5:], xy[5:], (xy[5] - xy[0]) * 2
 
 
+def recorded_cut(case, play):
+    frames, track, velocity = field_track(case)
+    start, = play["players"].values()
+    np.testing.assert_allclose(start["velocity_m_s"], velocity, rtol=0, atol=1e-8)
+    np.testing.assert_allclose(start["xy_m"], track[0], rtol=0, atol=1e-8)
+    np.testing.assert_array_equal(frames[[0, -1]] / 10, [play["start_s"], play["end_s"]])
+    return frames, track
+
+
 def matched(trial, play):
     if trial["play"] != play:
         raise ValueError("Motion belongs to a different cut fixture")
@@ -46,8 +56,9 @@ def matched(trial, play):
     end_ms = round(play["end_s"] * 1000)
     expected = np.arange(start_ms, end_ms + 30, 30)
     if failure is not None:
-        stop = round(failure["elapsed_s"] * 1000)
-        if not failure["nonfoot_contact"] or stop != 30 * len(rows) or stop > expected[-1] - start_ms:
+        stop = 30 * len(rows)
+        if (not failure["nonfoot_contact"] or failure["elapsed_s"] != stop / 1000
+                or stop > expected[-1] - start_ms):
             raise ValueError("Invalid terminal contact")
         expected = expected[:len(rows)]
     np.testing.assert_array_equal(clock, expected / 1000)
@@ -56,6 +67,11 @@ def matched(trial, play):
         raise ValueError("Invalid cut position")
     start, = play["players"].values()
     np.testing.assert_allclose(positions[0], start["xy_m"], rtol=0, atol=1e-8)
+    np.testing.assert_allclose(rows[0]["qvel"][:2], start["velocity_m_s"], rtol=0, atol=1e-8)
+    pelvis = np.array([r["qpos"][:2] for r in rows], dtype=float)
+    if pelvis.shape != positions.shape:
+        raise ValueError("Missing pelvis coordinates")
+    np.testing.assert_allclose(positions, pelvis + start["xy_m"], rtol=0, atol=1e-8)
     # Never extend a terminated trial to the next recording frame.
     times = np.arange(start_ms, min(end_ms, expected[-1]) + 1, 100) / 1000
     return np.column_stack([np.interp(times, clock, v) for v in positions.T])
@@ -92,12 +108,8 @@ def compare_cuts():
     scores, paths = [], []
     for ax, case, title in zip(axes, ("cut", "square", "reversal"),
                                ("D5 · Ultimate", "Square cut · Ultimate", "Reversal · Football")):
-        frames, track, velocity = field_track(case)
         play = json.loads(Path(f"examples/{case}.json").read_text())
-        start, = play["players"].values()
-        np.testing.assert_allclose(start["velocity_m_s"], velocity, atol=1e-8)
-        np.testing.assert_allclose(start["xy_m"], track[0], atol=1e-8)
-        np.testing.assert_array_equal(frames[[0,-1]], np.rint([play["start_s"]*10, play["end_s"]*10]))
+        frames, track = recorded_cut(case, play)
         for name, color in (("recording", "#187266"), ("locomotion", "#3056b0"), ("general", "#bd481d")):
             xy, failure = track, None
             if name != "recording":
@@ -143,12 +155,12 @@ def grade_d5():
     out = Path("reports")
     trial = json.loads((out / "d5-motion.json").read_text())
     play = json.loads(Path("examples/cut.json").read_text())
-    raw = pd.read_csv("data/2_10.csv")
-    d5 = raw.loc[(raw.id == 5) & raw.frame.between(135, 190), ["frame", "x", "y"]].sort_values("frame")
-    np.testing.assert_array_equal(d5.frame, np.arange(135, 191))
-    times = d5.frame.to_numpy() / 10
+    frames, track = recorded_cut("cut", play)
+    if trial.get("failure") is not None:
+        raise ValueError("D5 benchmark requires a complete trial")
+    d5 = pd.DataFrame(dict(frame=frames, x=track[:, 0], y=track[:, 1]))
+    times = frames / 10
     sim = matched(trial, play)
-    track = d5[["x", "y"]].to_numpy()
     d5[["sim_x", "sim_y"]] = sim
     d5["error_m"] = np.linalg.norm(track - sim, axis=1)
     d5["interior"] = ~d5.frame.isin([135, 150, 168, 190])

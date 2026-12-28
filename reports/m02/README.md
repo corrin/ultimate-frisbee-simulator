@@ -33,7 +33,7 @@ The complete run reproduced every [M01](../../M01.md) sample. Interior median, 9
 
 ## Recorded cuts and limits
 
-The [screening windows](../../CUTS.md) give a +105.1° heading change for Ultimate player 9 with approach and exit speeds of 2.48 and 2.67 m/s. Football player 797295 changed heading by −162.5° with speeds of 3.01 and 2.06 m/s. Both simulated pairs terminated before the approach window ended. Neither gives a measured turn direction, exit speed or full-path median. The 21 evaluation cases were excluded.
+The [screening windows](../../CUTS.md) give a +105.1° heading change for Ultimate player 9 with approach and exit speeds of 2.48 and 2.67 m/s. In [SkillCorner Open Data](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656/data/matches/1874553), football player 797295 changed heading by −162.5° with speeds of 3.01 and 2.06 m/s. Both simulated pairs terminated before the approach window ended. Neither gives a measured turn direction, exit speed or full-path median. The 21 evaluation cases were excluded.
 
 **Unresolved moving start.** The M01–02 adapter sets root velocity on a standing pose at 1.04, 3.01 and 4.89 m/s for D5, the square cut and the reversal. These failures rule out the tested combinations for the fixtures. They do not establish the cause. Keep this setup for reproducing the failure only. Use a published controller’s supported start for the next trial.
 
