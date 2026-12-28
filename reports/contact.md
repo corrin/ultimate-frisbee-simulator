@@ -6,7 +6,7 @@ spacing and entry without more misses, and support contact and foot
 review before replacing the champion. These development checks cannot
 establish legal possession, a block, or the quality of a strategy.
 
-Run `npm run contact-order` to generate the [396 runs](contact-order.csv)
+Run `npm run contact-order` to generate the [792 runs](contact-order.csv)
 and [22 paired scores per challenger](contact-score.csv). Choose the same two nearest
 defenders at recorded transfer for each engine. This choice is offline.
 Use the existing rounded destinations and one optional timed bend per
@@ -75,3 +75,48 @@ three never enter. The gap changes from 0.788 to 1.587 m. Contact begins
 at 0.6 s in all six. This failure survives removal of the personal
 space pass. It blocks any claim that a different defensive decision
 caused the changed outcome.
+
+## Combined arrival
+
+Cutting Lab slows on approach for defenders as well as cutters. Three
+experiments keep the champion's locomotion and contact. All use the same
+22 trios and six registration orders. Lower mean worst-order gap p95 wins
+the spacing metric. Every row still fails order stability at O6.
+
+| Request | Gap p95 m | W / L / T vs champion | Misses | Plays with shifted support |
+|---|---:|---:|---:|---:|
+| Champion | 1.335 | Reference | 6 | 3 |
+| stopAll | 1.259 | 10 / 4 / 8 | 6 | 1 |
+| labDefense | 1.296 | 9 / 9 / 4 | 6 | 0 |
+| labSpeed | 1.242 | 13 / 6 / 3 | 8 | 0 |
+
+stopAll uses the disc stop formatter for all three runners. labDefense
+and labSpeed use Cutting Lab for defenders or everyone respectively.
+At each disc tick, runToward and push advance a disposable copy of
+the runner's own position and velocity by one default Lab step, 0.05 s.
+The predicted speed becomes an intent with Lab handling the braking.
+The actual athlete stays in disc, with its own heading, acceleration,
+stamina and collision response. The temporary position is discarded.
+No fit, weight update or state injection is involved. This particular
+coupling is an experiment here, with no upstream validation.
+
+### Full roster comparison
+
+Take the combination with no additional misses and no observed shifts
+in the trios into the [team check](combined-roster.csv). Use the same
+stationary starts, anchored holder and ascending IDs as the champion.
+For each player compute the 95th percentile position error over the 19
+samples, then average over all 14. The gap score is separate.
+
+| 22 plays per condition | Champion team m | Combined team m | Champion gap m | Combined gap m | Gap W / L / T |
+|---|---:|---:|---:|---:|---:|
+| Direct | 1.731 | 1.637 | 1.353 | 1.314 | 8 / 6 / 8 |
+| Turns | 1.560 | 1.460 | 1.316 | 1.263 | 9 / 9 / 4 |
+
+Team error improves in 22 direct runs and 20 turning runs. The worst
+player error rises in two direct and six turning runs. Both engines miss
+five direct and six turning entries. Shift warnings fall from 18 to 13
+direct and 21 to 20 turning. Contact warnings fall from 15 to 14 direct
+and stay at 17 turning. All turning comparisons still need review.
+Keep labDefense experimental. These are repeat measurements on the same
+development clips, not independent evidence for transfer to other games.

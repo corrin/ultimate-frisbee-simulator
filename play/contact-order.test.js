@@ -20,7 +20,7 @@ test("both upstream motors replay all six registrations at the recording clock",
       end: frame,
     });
     const actual = compareContact(source, third);
-    assert.equal(rows.length, 18);
+    assert.equal(rows.length, 36);
     assert.equal(csvFormat(actual), csvFormat(rows, Object.keys(actual[0])));
     for (const [engine, runs] of groups(actual, (r) => r.engine)) {
       assert.equal(new Set(runs.map((r) => r.registration)).size, 6);
@@ -38,7 +38,7 @@ test("both upstream motors replay all six registrations at the recording clock",
   }
 });
 
-import { scoreReceptions, summary } from "./contact-score.js";
+import { challengers, scoreReceptions, summary } from "./contact-score.js";
 test("comparison scores each recording once and rejects incomplete opponents", () => {
   const runs = csvParse(
     readFileSync("reports/contact-order.csv", "utf8"),
@@ -47,7 +47,8 @@ test("comparison scores each recording once and rejects incomplete opponents", (
   const scores = scoreReceptions(runs);
   const hard = scoreReceptions(runs, "hard");
   assert.equal(
-    csvFormat([...scores, ...hard]) + "\n",
+    csvFormat(challengers.flatMap((name) => scoreReceptions(runs, name))) +
+      "\n",
     readFileSync("reports/contact-score.csv", "utf8").replaceAll("\r\n", "\n"),
   );
   assert.equal(scores.length, 22);
@@ -70,4 +71,86 @@ test("comparison scores each recording once and rejects incomplete opponents", (
   const bad = runs.slice(0, 12);
   bad[0] = { ...bad[0], registration: bad[1].registration };
   assert.throws(() => scoreReceptions(bad), /Incomplete/);
+});
+
+import { labArrival } from "./lab-contest.js";
+test("Cutting Lab passes a speed request without changing body feedback or target", () => {
+  const body = Object.freeze({ x: 59.32, y: 39.04, vx: 0, vy: 0 });
+  const order = Object.freeze({
+    id: 6,
+    mode: "run",
+    targetX: 62.5,
+    targetZ: 39.5,
+  });
+  const { desiredSpeed, arriveRadius, ...aim } = labArrival(body, order);
+  assert.deepEqual(aim, order);
+  assert.ok(desiredSpeed > 0 && Number.isFinite(desiredSpeed));
+  assert.equal(arriveRadius, 0);
+  assert.equal(
+    labArrival(body, { ...order, targetX: body.x, targetZ: body.y })
+      .desiredSpeed,
+    0,
+  );
+});
+
+test("combination results keep missed receptions visible beside spacing improvements", () => {
+  const runs = csvParse(
+    readFileSync("reports/contact-order.csv", "utf8"),
+    autoType,
+  );
+  for (const name of ["labDefense", "labSpeed", "stopAll"]) {
+    const scored = scoreReceptions(runs, name);
+    const result = summary(scored);
+    assert.equal(result.plays, 22);
+    assert.equal(result.candidateMiss, name === "labSpeed" ? 8 : 6);
+    assert.ok(result.candidate < result.disc);
+    assert.equal(result.candidateUnstable, 1);
+    assert.equal(
+      scored.filter((r) => r.candidatePlant === "shift").length,
+      name === "stopAll" ? 1 : 0,
+    );
+  }
+});
+import { playMatchup, matchup } from "./spacing.js";
+import { labDefense } from "./lab-contest.js";
+import { mean, quantile } from "d3";
+
+test("combined defense preserves champion orders and reports every team approach", () => {
+  const rows = csvParse(
+    readFileSync("reports/combined-roster.csv", "utf8"),
+    autoType,
+  );
+  assert.equal(rows.length, 44);
+  for (const row of rows) {
+    const { clip, frame, variant } = row;
+    const frames = passage({
+      source: "2_" + clip,
+      start: frame - 23,
+      end: frame,
+    });
+    const actors = matchup(frames, true);
+    for (const [name, arrival] of [
+      ["disc", true],
+      ["labDefense", labDefense],
+    ]) {
+      const run = playMatchup(actors, variant, false, false, "stop", arrival);
+      assert.equal(row[name], run.p95);
+      assert.equal(row[name + "Entry"], run.simulated.cutter);
+      assert.equal(row[name + "Shifts"], run.shifts);
+      assert.equal(row[name + "Contact"], run.contact?.t ?? null);
+      const errors = run.tracks.map((track) =>
+        quantile(
+          track.map((p, i) => {
+            const q = frames[5 + i].players.find((r) => r.id === p.id);
+            return Math.hypot(p.x - q.x, p.y - q.y);
+          }),
+          0.95,
+        ),
+      );
+      assert.equal(row[name + "Team"], mean(errors));
+      assert.equal(row[name + "Worst"], Math.max(...errors));
+    }
+  }
+  assert.equal(rows.filter((r) => r.labDefenseTeam < r.discTeam).length, 42);
+  assert.equal(labDefense({}, {}, 0), null);
 });

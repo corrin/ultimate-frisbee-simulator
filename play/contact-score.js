@@ -1,5 +1,6 @@
 import { groups, max, mean } from "d3";
 
+export const challengers = ["lab", "hard", "stopAll", "labDefense", "labSpeed"];
 function reception(runs) {
   if (runs.length !== 6 || new Set(runs.map((r) => r.registration)).size !== 6)
     throw Error("Incomplete registration sweep");
@@ -24,7 +25,7 @@ function reception(runs) {
 }
 
 export function scoreReceptions(rows, challenger = "lab") {
-  if (!["lab", "hard"].includes(challenger)) throw Error("Unknown challenger");
+  if (!challengers.includes(challenger)) throw Error("Unknown challenger");
   rows = rows.filter((r) => r.engine === "disc" || r.engine === challenger);
   return groups(rows, (r) => r.clip + "/" + r.frame).map(([, runs]) => {
     const { clip, frame, id, defense, third, tracking } = runs[0];
