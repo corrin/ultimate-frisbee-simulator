@@ -1,5 +1,32 @@
 # Passing lane iteration log
 
+## Receiver braking
+
+**Development result, Q2 sequence 10 only.** In [Play.html](../Play.html), compare **O2 stops at target** with **Arrival braking**. Both receive the original target, pace and clock. For O2 the stop option gets the speed request and arrival radius from the pinned [TeamAI.intent](../upstream/disc/src/sim/AI.ts) formatter with its settle flag and full effort. It uses that runner's motor state and current order only. The original target goes to Locomotion. No autonomous team update runs. Stopping is an inferred instruction.
+
+| Inferred play | Arrival braking | O2 stops at target |
+|---|---:|---:|
+| O2 p95 position error | 1.48 m | 0.95 m |
+| O2 supported-foot shifts | 1 | 0 |
+| First O2 reach, transfer at 14.800 s | 14.708 s | 14.742 s |
+| Nearest defender gap error | 0.664 m | 0.023 m |
+| Mean p95 error, all players | 2.22 m | 2.18 m |
+
+This passes the [predeclared comparison](../MILESTONES.md) for selecting the lane default. The other thirteen trajectories remain identical. O2 still misses the 0.5 m path screen. The [18 cover runs](settle.csv) contain zero O2 supported-foot shifts but eleven contact reviews, up from eight. D1's plants still fail in some runs. The [catch replay](settled-contest.csv) reports 248 completions and eight drops in the inferred play. At 13.7–14.0 s switches it reports 248 completions and eight strips each. The [two-player comparison](settled-pair-contest.csv) has no foul calls by design. See [individual rolls per trial](settled-contest-trials.csv). These results cannot rank tactics.
+
+### Other receivers
+
+Use all offensive holder changes in development clips 1–5 after at least 18 frames since the previous holder change. Run a solo receiver from rest toward the reception point rounded to half metres in run mode. Score p95 error over 19 samples including both endpoints. Exclude short possessions, turnovers and targets outside the upstream field margin. Require lower mean p95 in every eligible clip and no increase in same-foot shifts before generalising. These are reconstructions using endpoints inferred from the same tracks, all from one match.
+
+| Clip | Receptions | Arrival braking | Stop request |
+|---|---:|---:|---:|
+| 1 | 8 | 1.75 m | 1.62 m |
+| 2 | 5 | 2.50 m | 2.27 m |
+| 3 | 7 | 2.18 m | 2.05 m |
+| 5 | 3 | 2.81 m | 2.81 m |
+
+Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Supported-foot shifts fall from three to zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
+
 ## O9 sprint start
 
 In [the offline replay](../Play.html), choose either O9 early sprint option and scrub from 13 s. O9's target remains (55, 20). The sprint begins at 12.5 s, the local pause before the recorded acceleration. The engine starts from rest and carries movement and stamina across 13 s. The other 13 orders and the pass keep their original times in both options.

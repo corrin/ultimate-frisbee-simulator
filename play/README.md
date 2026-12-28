@@ -6,7 +6,7 @@ The [catch experiment](../reports/contest.md) uses a separate replay through gro
 
 Each grounded motor must expose a positive collision radius in metres per player. A reported impact or a pair inside their combined radii at any 120 Hz tick through first reach or ground yields `Review contact`. Follow-on movement and `diagnosticReach` remain available for inspection only. [Contact review](../reports/curves.md#contact-review) shows the first pair for up to 0.4 s either side of contact. The export includes impact events and the selected pair's physics steps.
 
-The default pairs upstream arrival braking with passive defender eligibility. The movement selector includes two O9 sprint starts at 12.5 s, a team lead-in at 12 s and comparisons starting at 13 s. The isolated O9 test mixes start times. Use the shared start to inspect a single recorded lineup. [Iteration results and limitations](../reports/lane.md).
+The default requests [upstream stopping at O2's target](../reports/lane.md#receiver-braking) with passive defender eligibility. Choose Arrival braking for the original comparison. The movement selector includes two O9 sprint starts at 12.5 s, a team lead-in at 12 s and comparisons starting at 13 s. The isolated O9 test mixes start times. Use the shared start to inspect a single recorded lineup.
 
 Q2 sequence 10, frames 130–148. The first holder change identifies O2 at 14.8 s.
 Before scoring, use a 0.5 m discrepancy in player location or nearest defender

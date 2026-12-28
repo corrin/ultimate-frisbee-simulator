@@ -2,7 +2,7 @@ import { select, line, range } from "d3";
 import play from "../examples/lane.json" with { type: "json" };
 import { run, cover, withLeadIn } from "./run.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
-import { components, arrival, standing } from "./disc.js";
+import { components, arrival, standing, settled } from "./disc.js";
 import { score } from "./score.js";
 import { sprintStart } from "./o9.js";
 import { bodycam } from "./bodycam.js";
@@ -38,6 +38,7 @@ function compare() {
     original: components,
     arrival,
     standing,
+    settled,
     early: arrival,
     isolated: standing,
     shared: standing,
@@ -55,9 +56,17 @@ function compare() {
   base = run(initial, scenario, engine, { inspect: true });
   grade = score(reference, base);
   $("runner").textContent =
-    "O9 path error (95th percentile) · " +
-    grade.rows.find((p) => p.id === 9).p95.toFixed(2) +
-    " m";
+    "Path error (95th percentile) · " +
+    [2, 9]
+      .map(
+        (id) =>
+          "O" +
+          id +
+          " " +
+          grade.rows.find((p) => p.id === id).p95.toFixed(2) +
+          " m",
+      )
+      .join(" · ");
   $("setup").textContent =
     model === "isolated"
       ? "O9 starts at 12.5 s. The other 13 wait at their 13 s locations. This isolates the start and mixes recording times."
@@ -66,6 +75,9 @@ function compare() {
         : "Players start at rest at " +
           (model === "early" ? "12" : "13") +
           " s.";
+  if (model === "settled")
+    $("setup").textContent +=
+      " O2 is asked to slow to a stop at the target. The recording does not tell us whether O2 intended to stop.";
   sweep = range(18).map((i) => {
     const at = i / 10;
     return { at, event: run(initial, cover(scenario, at), engine).event };
@@ -467,12 +479,14 @@ function inspectContact({ review, event, impacts, releaseTime }) {
 function matchingTrials() {
   if (
     $("route").value !== "direct" ||
-    $("model").value !== "standing" ||
+    !["standing", "settled"].includes($("model").value) ||
     $("pace").value !== "run"
   )
     return [];
   const key = active ? +$("delay").value : "base";
-  return [...CONTEST, ...PAIR].filter((r) => r.key === key);
+  return (
+    $("model").value === "settled" ? SETTLED : [...CONTEST, ...PAIR]
+  ).filter((r) => r.key === key);
 }
 function showContest(result) {
   const trials = matchingTrials();
@@ -485,7 +499,7 @@ function showContest(result) {
     : "Inferred play";
   if (!trials.length) {
     $("diagnostic").textContent =
-      "No trials for this setup. Choose original orders, O2 run and arrival braking with passive defense.";
+      "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
     return;
   }
   const first = trials[0];

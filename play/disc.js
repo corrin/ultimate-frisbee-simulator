@@ -2,6 +2,8 @@ import { Vector3 } from "three";
 import { watchCover, CATCH_REACH } from "./contact.js";
 import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
+import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
+import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import {
   FIXED_DT,
   throwDisc,
@@ -17,8 +19,37 @@ export function arrivalOrder(p, order) {
   };
 }
 
-export function lineup(start, arrival = false, present) {
+// Use only the upstream intent formatter's braking request. The lane
+// owns the target, heading and timing. No team policy or world is run.
+function settleOrder(formatter, p, order, dt) {
+  const actor = {
+    id: p.id,
+    team: p.team,
+    energy: p.stamina / 100,
+    attr: { ...p.attr, acceleration: p.attr.accel },
+    pos: { x: 48.77 / 2 - p.pos.z, z: p.pos.x - 109.73 / 2 },
+    vel: { x: -p.vel.z, z: p.vel.x },
+  };
+  const { desiredSpeed, arriveRadius } = formatter.intent(
+    actor,
+    48.77 / 2 - order.targetZ,
+    order.targetX - 109.73 / 2,
+    0,
+    0,
+    order.mode,
+    1,
+    null,
+    { role: "cutter", state: "receive", lane: null },
+    dt,
+    true,
+  );
+  return { ...order, desiredSpeed, arriveRadius };
+}
+
+export function lineup(start, arrival = false, present, settleId) {
   const motor = new Locomotion();
+  const formatter =
+    settleId != null ? new TeamAI(0, 1, new Rng(0x10c05eed)) : null;
   const hits = [];
   const plants = [];
   const support = new Map();
@@ -79,6 +110,8 @@ export function lineup(start, arrival = false, present) {
       motor.apply(
         orders.map((order) => {
           if (order.mode === "idle") return order;
+          if (formatter && order.id === settleId)
+            return settleOrder(formatter, motor.get(order.id), order, dt);
           return arrivalOrder(motor.get(order.id), order);
         }),
         dt,
@@ -144,10 +177,15 @@ export function firstReach(players, disc, thrower, elapsed) {
   return { kind, ids: hands.map((p) => p.id) };
 }
 
-export const components = { dt: FIXED_DT, lineup, release, firstReach };
+export const components = {
+  dt: FIXED_DT,
+  lineup: (start, present) => lineup(start, false, present),
+  release,
+  firstReach,
+};
 export const arrival = {
   ...components,
-  lineup: (start) => lineup(start, true),
+  lineup: (start, present) => lineup(start, true, present),
 };
 
 // The lane script contains movement only. Game.tryCatch treats defenders
@@ -163,3 +201,7 @@ export function standingReach(players, disc, thrower, elapsed) {
 }
 
 export const standing = { ...arrival, firstReach: standingReach };
+export const settled = {
+  ...standing,
+  lineup: (start, present) => lineup(start, true, present, 2),
+};

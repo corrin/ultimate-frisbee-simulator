@@ -38,6 +38,10 @@ const bundle = await build({
     REVISION: JSON.stringify(revision),
     CONTEST: JSON.stringify(results("contest")),
     PAIR: JSON.stringify(results("pair-contest")),
+    SETTLED: JSON.stringify([
+      ...results("settled-contest"),
+      ...results("settled-pair-contest"),
+    ]),
   },
 });
 const licenses = new Set(["upstream/disc"]);
