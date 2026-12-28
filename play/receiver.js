@@ -16,7 +16,7 @@ export function receiverRun(start, order, settleId, lead, cue) {
   return { ...result, samples: result.frames.map((f) => f[0]) };
 }
 
-export function runApproach(runner, routes, incoming, leadFrames = 5) {
+export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
   const dt = runner.dt ?? standing.dt;
   const ticks = 0.1 / dt;
   if (!Number.isInteger(ticks) || ticks < 1)
@@ -38,7 +38,10 @@ export function runApproach(runner, routes, incoming, leadFrames = 5) {
       runner.advance(incoming, dt);
       continue;
     }
-    if (i % ticks === 0) frames.push(players);
+    if (i % ticks === 0) {
+      frames.push(players);
+      onFrame?.(players, t);
+    }
     if (i < 18 * ticks)
       runner.advance(
         routes.map(({ order, cue }) =>

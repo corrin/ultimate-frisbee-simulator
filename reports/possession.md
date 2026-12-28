@@ -32,20 +32,36 @@ D1 responds to O2's jersey reversal only in the synthetic turn. Both roster orde
 
 In [Play](../Play.html), choose **O2 cuts on visible flight (experiment)** and scrub past 14.50 s. The displayed cue time is when O2 first sees the change. The cut time is when the assumed 0.2 s delivery delay ends. The camera for observations still looks along +x regardless of spectator controls.
 
-**Keep the scripted cut.** Run `npm run visible-flight` to reproduce [98 rows](visible-flight.csv) using the [pinned engines](../play/README.md#run-or-rebuild). The comparison keeps the same O2 sprint target for every visual response. The scripted baseline has no additional sprint. The table shows round screens and the 256 paired catch draws on the original pass. Recorded separation is 2.746 m.
+**Keep the scripted cut.** Run `npm run visible-flight` to reproduce [126 rows](visible-flight.csv) using the [pinned engines](../play/README.md#run-or-rebuild). The comparison includes the combined cue from the held-disc controls below. It keeps the same O2 sprint target for every visual response. The scripted baseline has no additional sprint. The table shows round screens and the 256 paired catch draws on the original pass. Recorded separation is 2.746 m.
 
 | Cut cue | Response after clip start | O2 path p95 | Nearest defender | O2 by 14.80 s |
 |---|---:|---:|---:|---:|
 | Script | None added | 0.951 m | 2.769 m | 239/256 |
 | Disc visible | 0.2 s | 2.390 m | 4.971 m | 240/256 |
 | Wrist separation | No response | 0.951 m | 2.769 m | 239/256 |
-| Disc growing relative to jersey | 1.5 s | 0.951 m | 3.306 m | 239/256 |
+| Disc growing relative to jersey, alone or with increasing wrist gap | 1.5 s | 0.951 m | 3.306 m | 239/256 |
 
 Three.js projects the disc centre, two rim points, wrist and jersey edges after line-of-sight checks. O2 receives only apparent ratios or absence. One mock decision requires the wrist gap to grow beyond one apparent disc diameter. The other requires the disc diameter to grow beyond half the apparent jersey width. Both require adjacent visible samples. These are hypotheses for this passage. Neither threshold nor the jersey and wrist proxies have been validated against human vision.
 
 The mock handler starts an upstream backhand windup at +0.4 s and cancels it at +0.7 s through Animator's charge events. Only due gestures reach the rig. O2 receives no script or release event. Neither holding nor faking triggers the size response. Delaying the throw from +1.2 to +1.6 s moves the response from +1.5 to +1.9 s with or without the fake. A midpoint screen still permits the response. With O3 in the lane the first seeded catch occurs before O2 responds. All paired registration orders agree. Controls use one catch seed per throw and no catches for the four-second holds. Only the opening has a recorded target.
 
 The size cue improves spacing over immediate pursuit but misses the 0.5 m gap tolerance. A cut command and the ability to spot a throw are separate hypotheses. These results cannot establish what the recorded cutter saw or intended.
+
+## Held-disc controls
+
+**Do not promote either growth cue.** [Run the checks](held-approaches.csv) with `npm run held-approaches` and `npm run visible-flight`. The combined decision keeps the same size threshold and also requires increasing wrist separation in the same two observations. It preserves the opening response at +1.5 s and the delayed response at +1.9 s. It still triggers without a release.
+
+We reuse 22 recorded reception windows, two route choices (direct and turn) and two screen shapes. In each counterfactual the thrower holds the disc throughout. The recording supplies starts and sparse orders. The motor generates the positions. Decisions are logged without steering the players so each cue sees the same movement. The test checks every sampled full-team position against the existing approach replay. The last two 10 Hz samples are too late for delivery inside the 1.8 s window.
+
+| Decision | Full team, usable / 88 | False cuts | Pair only, usable / 88 | False cuts |
+|---|---:|---:|---:|---:|
+| Wrist separation | 37 | 0 | 40 | 0 |
+| Apparent size | 32 | 4 | 40 | 6 |
+| Both growing | 32 | 2 | 40 | 2 |
+
+Usable means at least two consecutive observations of all required landmarks. The fixed +x camera sees the disc centre at least once in only 42 of the 88 full-team runs. A missing view supplies no evidence of correct recognition. The wrist-only decision also misses the original throw. Repeated routes and screen shapes share starts, so these counts cannot estimate human error rates.
+
+[Minimal regressions](../play/visible-flight.test.js) use the pinned disc engine with no catch draws. On Q2 clip 1, reception frame 350, O3 approaching O9 causes the size response at +0.7 s in the isolated direct run. The combined check suppresses it. On clip 5, frame 71, O6 turning towards O10 causes both growth responses at +1.7 s. The apparent ratio rises from 0.4976 to 0.5006 with the disc still held. Both failures survive removal of the other twelve players, with no contact or shifted support. The combined check used these cases during development.
 
 ## Archived body-centre comparisons
 

@@ -43,7 +43,7 @@ for (const [name, at, fake, screen] of [
         ]
       : [],
   };
-  for (const cue of ["script", "visible", "gap", "size"]) {
+  for (const cue of ["script", "visible", "gap", "size", "combined"]) {
     for (const shape of cue === "script" ? ["script"] : ["round", "box"]) {
       const engine =
         cue === "script"

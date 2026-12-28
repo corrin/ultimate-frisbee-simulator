@@ -1,3 +1,4 @@
+import { heldApproach } from "./check-held-approaches.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { withGrip } from "./hands.js";
@@ -50,4 +51,34 @@ test("a hidden disc breaks the sequence and a single visible sample cannot trigg
     assert.equal(followFlight({ size }, memory, "size"), undefined);
   assert.equal(followFlight({ size: 0.8 }, memory, "size").mode, "sprint");
   assert.equal(followFlight({ size: 0.9 }, memory, "size"), undefined);
+});
+
+test("false reactions to an unreleased grip survive without traffic or shifted support", () => {
+  for (const example of [
+    { clip: 1, frame: 350, holder: 9, id: 3, variant: "direct" },
+    { clip: 5, frame: 71, holder: 10, id: 6, variant: "turn" },
+  ]) {
+    const rows = heldApproach(example, true);
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      assert.equal(row.players, 2);
+      assert.equal(row.contact, undefined);
+      assert.equal(row.shift, undefined);
+      assert.ok(row.combinedPairs > 0);
+      assert.equal(row.sizeCut, example.id === 3 ? 0.7 : 1.7);
+      assert.equal(row.combinedCut, example.id === 3 ? undefined : 1.7);
+    }
+  }
+});
+test("the combined decision needs consecutive views of wrist, disc and jersey", () => {
+  const memory = {};
+  for (const v of [
+    { gap: 0.1, size: 0.6 },
+    { gap: null, size: 0.7 },
+    { gap: 0.2, size: 0.8 },
+    { gap: 0.1, size: 0.9 },
+  ]) {
+    assert.equal(followFlight(v, memory, "combined"), undefined);
+  }
+  assert.ok(followFlight({ gap: 0.2, size: 1 }, memory, "combined"));
 });

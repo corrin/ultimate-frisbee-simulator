@@ -39,14 +39,16 @@ export function markTrial({
     ...movement,
     dt,
     lineup(start, present) {
+      const handlerId = start.holder;
+      if (trackMark && handlerId !== 7) throw Error("Mark drill requires O7");
       const team = movement.lineup(start, (t, players, disc, held) => {
         if (held !== undefined) return present(t, players, disc, held);
-        if (!anim.get(7)) {
+        if (!anim.get(handlerId)) {
           for (const p of players.filter(
-            (p) => p.id === 7 || (trackMark && p.id === 8),
+            (p) => p.id === handlerId || (trackMark && p.id === 8),
           )) {
             const rig = laneRig(p);
-            if (p.id === 7) {
+            if (p.id === handlerId) {
               const m = rig.measure;
               span =
                 m.shoulderHalfWidth +
@@ -55,11 +57,14 @@ export function markTrial({
                 m.hand +
                 DISC.radius;
             }
-            anim.add(rig, p, { id: p.id, handed: p.id === 7 ? side : -1 });
+            anim.add(rig, p, {
+              id: p.id,
+              handed: p.id === handlerId ? side : -1,
+            });
           }
         }
-        const handler = anim.get(7);
-        handler.carrying = players.find((p) => p.id === 7).anchored;
+        const handler = anim.get(handlerId);
+        handler.carrying = players.find((p) => p.id === handlerId).anchored;
         if (charge) {
           charge.hold += dt;
           events.emit("disc:charge", charge);
@@ -77,7 +82,7 @@ export function markTrial({
           hands.push(wrists);
         }
         grip = new Vector3();
-        if (!anim.discAnchor(7, grip, normal))
+        if (!anim.discAnchor(handlerId, grip, normal))
           throw Error("Missing throwing grip");
       });
 
@@ -86,19 +91,24 @@ export function markTrial({
         ...team,
         throwingHand() {
           const wrist = new Vector3();
-          if (anim.handWorld(7, side, wrist)) return wrist;
+          if (anim.handWorld(handlerId, side, wrist)) return wrist;
         },
         gesture(action) {
           if (action === "windup") {
-            charge = { playerId: 7, active: true, hold: 0, type: "backhand" };
+            charge = {
+              playerId: handlerId,
+              active: true,
+              hold: 0,
+              type: "backhand",
+            };
           } else if (action === "fake" && charge) {
             charge = undefined;
             events.emit("disc:charge", {
-              playerId: 7,
+              playerId: handlerId,
               active: false,
               fake: true,
             });
-          } else throw Error("Invalid O7 gesture");
+          } else throw Error("Invalid thrower gesture");
         },
         heldDisc: () =>
           grip && {
@@ -125,16 +135,14 @@ export function markTrial({
     },
     release(p, pass) {
       charge = undefined;
-      anim
-        .get(7)
-        .release({
-          fired: true,
-          type: pass.type,
-          power: pass.power,
-          quality: 1,
-          tilt: 0,
-          aimYaw: Math.atan2(pass.aim[0] - p.x, pass.aim[1] - p.y),
-        });
+      anim.get(p.id).release({
+        fired: true,
+        type: pass.type,
+        power: pass.power,
+        quality: 1,
+        tilt: 0,
+        aimYaw: Math.atan2(pass.aim[0] - p.x, pass.aim[1] - p.y),
+      });
       const spec = THROW_SPECS[pass.type];
       return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
         hand: side === 1 ? "L" : "R",
