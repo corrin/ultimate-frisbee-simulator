@@ -70,7 +70,8 @@
 - [x] [Compare startup motion across 26 hands](reports/arms.md#first-stride). Reject shoulder carry into the first stride on low-speed arm lift.
 - [ ] Recheck [upstream #68](https://github.com/gsiener/disc/issues/68) and verify hand motion through starts, cuts, stops and throws. Withhold reach and block conclusions.
 - [x] [Test first-leg pace across all 22 receptions](reports/contact.md#pace-into-the-cut). Reject the best average spacing result because it loses two O12 entries and still misses O6.
-- [ ] Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
+- [x] [Check recorded clearance before judging simulated contact](reports/contact.md#recorded-clearance). Flag six samples in two trios and repeat the pace verdict on the remaining 18 unflagged plays.
+- [ ] Resolve the O6/D5 clearance discrepancy with independent tracking or measured body geometry before requiring exact replay. Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

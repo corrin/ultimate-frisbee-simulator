@@ -809,6 +809,7 @@ function compareReceivers(load = false) {
     extended,
     card,
     flaggedIds,
+    conflicts,
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
 
@@ -982,6 +983,17 @@ function compareReceivers(load = false) {
         replay.p95.toFixed(2) +
         " m",
     );
+    const selected = new Set(actors.map((r) => r.order.id));
+    const conflict = conflicts
+      .filter((r) => selected.has(r.a) && selected.has(r.b))
+      .sort((a, b) => a.distance - a.minimum - (b.distance - b.minimum))[0];
+    if (conflict) {
+      const { a, b, frame, distance, minimum } = conflict;
+      row(
+        "#ffd68d",
+        `Recording review · ${label(a)}/${label(b)} at frame ${frame} are ${distance.toFixed(3)} m apart. The ground model needs ${minimum.toFixed(3)} m. Exact replay blocked.`,
+      );
+    }
     if (full) {
       if (matchesCard(card, actors, variant, brake.value, replay)) {
         $("trioResults").hidden = false;
