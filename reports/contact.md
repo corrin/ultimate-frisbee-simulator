@@ -357,3 +357,64 @@ tracking flag. On clip 1 frame 113, O6 still misses the 1.6 s entry
 with D5 present. The same challenger leaves D12 at 1.729 m against
 0.640 m recorded and 0.761 m for the champion. All nine cases need
 contact review on that play. No catch or block can be inferred.
+
+## D5 crossing
+
+[Watch the two routes](D5-crossing.mp4) or open [Play](../Play.html#crossingCase)
+and choose **Replay D5 crossing** under Receiver comparison. Toggle
+**D5 stays wide until the turn**. Both panels start from rest. White
+dashes and unnumbered dots show the recording. The numbered dots are
+the simulation. The film shows all 19 samples at four samples per second.
+
+**The original route misses the crossing.** D5 passes toward lower field
+x. Count the first sample when D5 has a lower x than both O6 and D12.
+Measure the signed distance past the trailing player on that axis at
+transfer. This is an ordering test. It cannot establish body clearance.
+
+| Route | First past both | Distance past at transfer | O6 entry | O6 to D12 gap |
+|---|---:|---:|---:|---:|
+| Tracking | 0.8 s | 5.51 m | 1.6 s | 0.640 m |
+| Original | Never | -0.91 m | Miss | 0.761 m |
+| Wide | 0.9 s | 5.09 m | 1.5 s | 0.672 m |
+| Wide with 0.5 s approach | 0.8 s | 5.72 m | 1.5 s | 0.639 m |
+
+D5's first aim changes from (55, 37) to (55, 40.5) metres, keeping
+the initial width rounded to the nearest half metre. At 1.2 s both
+instructions switch to (55.5, 35.5). The alternative is an inferred
+decision. Nothing forces a crossing or an arrival. O6 and D12 still
+trigger contact review. The replay hides the original engine table
+while the alternative is selected.
+
+Run `npm run crossing` after the [lane setup](../play/README.md).
+The [two-play audit](crossing.csv) compares 16 settings from rest and
+15 with 0.5 or 1.5 s of incoming orders. Cutting Lab alone ignores
+incoming pace and is omitted for moving starts. Each setting runs
+with all six body registration orders. The 828 rows are repeated
+simulations of two plays. None of the O6 runs achieve 1.6 s entry
+with both contact and support clear. In clip 2, O11 and D7 separate
+then close. Their tracked gap peaks at 3.00 m after 1.1 s. The champion
+from rest peaks at 3.53 m after 1.4 s and starts in overlap.
+
+**Keep the alternative local to this play.** The [22-reception check](width.csv)
+applies the same first-leg decision to the second defender when a bend
+exists. The champion's D5 p95 path error drops from 7.42 to 3.13 m.
+Across all 22, mean help-defender p95 error rises from 1.81 to 2.35 m
+from rest and from 1.87 to 2.44 m with a half-second approach. Both
+starts reduce missed entries from six to five. All six orders agree.
+This is a development comparison. The original reference conflicts remain.
+
+### Footage review
+
+The [UFATrack release](https://github.com/open-starlab/UFATrack/tree/ca55b4d5b1dbffe091d375d6fc009419089de3bf)
+links separate camera files. The following are manual observations from
+zero-based decoded frames on the right camera. Clip associations are
+based on the direction of the passes, player movement and order of
+receptions. Treat these as qualitative evidence. The source clocks do
+not establish a common frame offset.
+
+- [Right camera 1](https://drive.google.com/file/d/1RqS5g9d8VdxKZhEMzKGQxlTxv6dcEvD4/view), about 30 fps. Inspect frames 204 to 213 for the first contested reception, 262 to 288 for the white-shirted player crossing left in front of the pair and 310 to 325 for the next reception. The crossing is visible before the catch. Occlusion prevents a reliable ground distance at the overlap.
+- [Right camera 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view), about 60 fps. Inspect frames 60 to 90 for the prior reception, 312 to 400 for the near-side white receiver reversing direction and separating from the defender, then 430 to 450 for the catch. The video cannot resolve the five sub-radius tracking samples to individual foot placements.
+
+The clips do not identify the exact commands, prove legality or justify
+changing collision radii. No camera footage enters the motor or ships in
+the replay.

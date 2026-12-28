@@ -123,3 +123,19 @@ export function playMatchup(
     p95: quantile(errors, 0.95),
   };
 }
+
+// Hold the help defender's starting width until the scheduled turn.
+export function holdWidth(route) {
+  if (!route.cue) return route;
+  return {
+    ...route,
+    cue: { ...route.cue, targetZ: Math.round(route.samples[0].y * 2) / 2 },
+  };
+}
+
+// Clip 1: D5 runs toward lower field x past both O6 and D12.
+export function crossing([cutter, mark, help]) {
+  const margin = help.map((p, i) => Math.min(cutter[i].x, mark[i].x) - p.x);
+  const first = margin.findIndex((d) => d > 0);
+  return { clearAt: first < 0 ? null : first / 10, clearance: margin.at(-1) };
+}

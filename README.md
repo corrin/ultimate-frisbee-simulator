@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[Watch D5 cross the lane](reports/D5-crossing.mp4)** or [toggle the route in Play](Play.html#crossingCase). [What the recording supports](reports/contact.md#d5-crossing).
+
 **[Watch O11 stop](reports/stop-comparison.mp4)**. [Measurements and limitations](reports/arms.md#stop-comparison).
 
 **[Compare O9 before and after](reports/stride-comparison.mp4)**. [Watch O9 run](reports/lane-O9-side.mp4) or open [Play.html](Play.html), select O9 and Stride view, then Save video. The same player poses drive the interactive view and the exported film. [Arm comparison against six recordings](reports/arms.md).

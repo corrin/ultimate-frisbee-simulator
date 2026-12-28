@@ -7,7 +7,7 @@ import {
   labHeading,
 } from "./lab-contest.js";
 import { runApproach, incomingOrder } from "./receiver.js";
-import { matchup, spacing } from "./spacing.js";
+import { matchup, spacing, holdWidth } from "./spacing.js";
 import { reviewContact } from "./run.js";
 import { cross, quantile, max } from "d3";
 
@@ -50,6 +50,7 @@ export function compareContact(
   source,
   third,
   engines = ["disc", ...challengers],
+  { inspect, lead = false, wide = false } = {},
 ) {
   const roster = matchup(source, true);
   const routes = [
@@ -64,7 +65,15 @@ export function compareContact(
     [id, defense].includes(third)
   )
     throw Error("Expected a third moving player");
-  const starts = routes.map((r) => r.samples[0]);
+  if (wide) routes[2] = holdWidth(routes[2]);
+  if (lead && engines.includes("lab"))
+    throw Error("Cutting Lab does not consume incoming pace");
+  const starts = routes.map((r) => (lead ? r.lead : r.samples[0]));
+  const incoming = lead
+    ? routes
+        .map((r) => incomingOrder(r.samples[0], r.lead, r.leadFrames))
+        .sort((a, b) => a.id - b.id)
+    : null;
   const standard = routes
     .map(({ order, cue }) => ({ order, cue }))
     .sort((a, b) => a.order.id - b.order.id);
@@ -127,7 +136,7 @@ export function compareContact(
               undefined,
               stop,
             );
-      const run = runApproach(runner, commands);
+      const run = runApproach(runner, commands, incoming, routes[0].leadFrames);
       const tracks = starts.map((p) =>
         run.frames.map((frame) => frame.find((q) => q.id === p.id)),
       );
@@ -148,6 +157,7 @@ export function compareContact(
         0.95,
       );
       rows.push({
+        ...inspect?.(tracks),
         engine: name,
         id,
         defense,

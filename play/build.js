@@ -49,6 +49,10 @@ const receivers = results("receptions")
         : null;
     const available = (frames) => frames && canLead(frames, id);
     return {
+      crossingHelp:
+        clip === 1 && frame === 113
+          ? source.slice(-19).map((f) => f.players.find((p) => p.id === 5))
+          : null,
       conflicts: referenceContacts(source, frame),
       card: receptionCard(orders, scores, clip, frame),
       extended: available(extended) ? matchup(extended) : null,

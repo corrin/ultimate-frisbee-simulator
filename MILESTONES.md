@@ -68,6 +68,7 @@
 - [x] [Isolate O11's hand jump](reports/arms.md#o11-stop) with just the pivot and one jog command. Both render settings reproduce it.
 - [x] [Reduce the displayed hand jump while stopping](reports/arms.md#stop-comparison). O11's peak falls from 468 to 85 mm per tick in the full play. Low-speed elbow error worsens by 1.6 degrees.
 - [x] [Compare startup motion across 26 hands](reports/arms.md#first-stride). Reject shoulder carry into the first stride on low-speed arm lift.
+- [x] [Check both crossings against camera footage](reports/contact.md#d5-crossing). A wider D5 route restores O6 entry but misses timing and still requires contact review. [Replay the decision](Play.html#crossingCase).
 - [ ] Recheck [upstream #68](https://github.com/gsiener/disc/issues/68) and verify hand motion through starts, cuts, stops and throws. Withhold reach and block conclusions.
 - [x] [Test first-leg pace across all 22 receptions](reports/contact.md#pace-into-the-cut). Reject the best average spacing result because it loses two O12 entries and still misses O6.
 - [x] [Check recorded clearance before judging simulated contact](reports/contact.md#recorded-clearance). Flag six samples in two trios and repeat the pace verdict on the remaining 18 unflagged plays.
