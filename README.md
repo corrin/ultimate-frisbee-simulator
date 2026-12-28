@@ -1,10 +1,12 @@
 # Ultimate Frisbee Simulator
 
-**[D1 cover check](Play.html)** ? Select 13.3 s in the switch row. The same commands give D1 or O2 first reach depending on registration order. An exclamation mark identifies an unstable run. [Comparison](reports/contact.md#passing-lane).
+**[Watch O9 run](reports/lane-O9-side.mp4)** or open [Play.html](Play.html), select O9 and Stride view, then Save video. The same player poses drive the interactive view and the exported film. [Arm comparison against six recordings](reports/arms.md).
 
-**[Compare engines](Play.html)** ? Open Receiver comparison and choose Clip 1 O6 at 11.3 s, then Compare engines. The table shows this play under six body orders and each challenger?s performance on 22 plays. [Method and limitations](reports/contact.md).
+**[D1 cover check](Play.html)**. D1 reaches first at 13.3 s switch time under both roster orders. Contact review still applies. [Comparison](reports/contact.md#contact-repair).
 
-**[Replay 22 cutter and defender pairs](Play.html)** ? [Spacing and arrival results](reports/pairs.md). Open Receiver comparison, choose With defender and scrub the gap against the recording. For Clip 1 O6 at 11.3 s, choose Team, then compare All 14, Pair + D5 and All except D5. Contact and registration order sensitivity block tactical conclusions.
+**[Compare engines](Play.html)**. Open Receiver comparison and choose Clip 1 O6 at 11.3 s, then Compare engines. The table shows this play under six body orders and each challenger's performance on 22 plays. [Method and limitations](reports/contact.md).
+
+**[Replay 22 cutter and defender pairs](Play.html)**. [Spacing and arrival results](reports/pairs.md). Open Receiver comparison, choose With defender and scrub the gap against the recording. For Clip 1 O6 at 11.3 s, choose Team, then compare All 14, Pair + D5 and All except D5. The contact requires review before any tactical conclusion.
 
 **[Replay O2 braking into the catch](Play.html)** · [23 additional receptions](reports/lane.md#receiver-braking) · [Moving square-cut comparison](M03.md#lane-motor-result). The new default removes a supported-foot shift on this pass. The broader test remains inconclusive.
 
@@ -31,6 +33,10 @@
 **[Open the passing lane experiment](Play.html)** · Download and open the HTML file locally. No server, account or install required. Compare O7’s recorded pass to O2 with a simulated throw. Change when D1 covers the lane, scrub the play and export both runs. Try O2 at a jog to see how sensitive the result is to one inferred command.
 
 The default run gets O2 within reach at 14.71 s versus a recorded transfer at 14.8 s. Player paths and separation still fail. Select Original to reproduce the miss. [Iteration results](reports/lane.md) · [Rebuild and replace components](play/README.md) · [Delivery and validation checklist](MILESTONES.md)
+
+## Historical controller benchmarks
+
+These videos preserve the original controller tests. Use [Play.html](Play.html) for all new simulator footage.
 
 **[Watch D5 follow three cut commands](reports/d5-cut.mp4)** · [Compare paths](reports/d5-path.svg) · [Reproduce the benchmark](M01.md)
 
@@ -74,11 +80,11 @@ The source describes disc positions between holders as interpolated. In this sna
 
 ## Rebuild and test on Windows
 
-### Eye-level video
+### Archived spectator reconstruction
 
 [Watch defender 05](Defender-05.mp4) in Q2 sequence 10. This 34.9 second silent reconstruction uses the 14 UFATrack positions sampled at 10 Hz, interpolated to 30 fps. The player numbers are clip IDs. The viewpoint follows track 5 at about 1.67 metres. An editorial camera follows the disc using the whole clip, including future samples. It is independent of the agent sight model and cannot establish what that player knew. Poses, stadium, colours, throws and camera direction are illustrative. The renderer estimates pass intervals around holder changes at a nominal 13.5 m/s and draws arcs between the estimated hand positions. The yellow timeline segments mark those intervals.
 
-To regenerate the video on Windows, install the base dependencies below, then run `uv pip install -r video-requirements.txt` and `.venv\Scripts\python.exe render_eye.py` with FFmpeg on PATH, a desktop OpenGL 3.3 context with 4× multisampling and Segoe UI and Consolas installed. The renderer creates its own stadium and articulated players.
+To reproduce this historical benchmark on Windows, install the base dependencies below, then run `uv pip install -r video-requirements.txt` and `.venv\Scripts\python.exe render_eye.py` with FFmpeg on PATH, a desktop OpenGL 3.3 context with 4× multisampling and Segoe UI and Consolas installed. The renderer creates its own stadium and articulated players.
 
 ### Browser replay
 

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "arms": "node play/check-arms.js",
     "build": "node play/build.js",
     "contact-order": "node play/check-order.js && node play/check-combined.js && node play/check-cover-order.js",
     "contests": "node play/check-contest.js && node play/check-pair.js",
@@ -12,6 +13,7 @@
   "dependencies": {
     "d3": "7.9.2",
     "esbuild": "0.28.2",
+    "mediabunny": "1.66.8",
     "papaparse": "5.7.2",
     "three": "0.185.1"
   }
