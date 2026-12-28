@@ -23,6 +23,20 @@ export function lineup(start, arrival = false, present) {
     p.anchored = id === start.holder;
   }
   return {
+    catchBodies: () =>
+      motor.players.map(
+        ({ id, pos, vel, groundY, hipHeight, attr, state, air, prone }) => ({
+          id,
+          pos: pos.clone(),
+          vel: vel.clone(),
+          groundY,
+          hipHeight,
+          attr,
+          state,
+          air: { airborne: air.airborne },
+          prone,
+        }),
+      ),
     watchCover: () => watchCover(motor, start.holder),
     takeHits: () => hits.splice(0),
     present:
@@ -70,6 +84,7 @@ export function release(p, { type, aim, power, spin }) {
     throw Error("Invalid release");
   const state = throwDisc(type, from, direction, power, 0, spin);
   return {
+    catchVelocity: () => state.vel.clone(),
     advance: (dt) => simulate(state, dt),
     read: () => ({
       x: state.pos.x,

@@ -20,7 +20,7 @@ export function run(
   start,
   { moves, pass },
   engine = components,
-  { inspect = false } = {},
+  { inspect = false, sampleFlight } = {},
 ) {
   if (pass.id !== start.holder || moves.some((m) => m[1] === pass.id))
     throw Error("The thrower must hold the pivot");
@@ -67,6 +67,12 @@ export function run(
       height: pivot.height,
     };
     if (flight && !event) {
+      sampleFlight?.({
+        t,
+        disc,
+        velocity: flight.catchVelocity(),
+        bodies: team.catchBodies(),
+      });
       const touch = engine.firstReach(players, disc, thrower, t - releaseTime);
       if (touch) event = { ...touch, t, x: disc.x, y: disc.y };
       if (touch?.ids && contact)

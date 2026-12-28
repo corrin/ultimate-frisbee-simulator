@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { passage } from "./recording.js";
@@ -17,6 +18,8 @@ if (
 )
   throw Error("Expected clean disc sources at " + revision);
 const reference = passage(play);
+const results = (name) =>
+  csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 const initial = passage({ ...play, start: prefix.start, end: prefix.start })[0];
 initial.t = (prefix.start - play.start) / 10;
 const bundle = await build({
@@ -33,6 +36,8 @@ const bundle = await build({
       passage({ ...play, start: pauseFrame, end: pauseFrame })[0],
     ),
     REVISION: JSON.stringify(revision),
+    CONTEST: JSON.stringify(results("contest")),
+    PAIR: JSON.stringify(results("pair-contest")),
   },
 });
 const licenses = new Set(["upstream/disc"]);
