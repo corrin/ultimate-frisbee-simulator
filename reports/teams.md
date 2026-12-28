@@ -13,3 +13,17 @@ Run `python infer_cuts.py | node play/reconstruct.js` from the repository root. 
 ## M11 freeze before evaluation
 
 Use the same 120 Hz controller, run intent, peak settings, starting state and three-order cap for both engines. Read only the 21 indexed SkillCorner evaluation cuts and Q2 clips 16 to 20 frames 5 to 60 inclusive. Require five preceding finite samples. Exclude incomplete windows or broken identities without replacements. Require indexed football detection, period and absence of recorded possession. Log discontinuities and retain them as failures. Use 0.5 m path p95 and 0.5 m mean absolute separation error, no fall, impact or overlap. For indexed turns also require resolved turn durations within 0.1 s, signed angle within 15 degrees and entry and exit speeds within 0.5 m/s. Compare equal-weight match means within band. This is a single-use reconstruction check, without forecast claims or tuning.
+
+## M11 | Held-out results
+
+Settings frozen in 26129af. [Per-player results](held-cuts.csv) and [per-match and band summaries](held-summary.csv) include both engines. Reproduce with the pinned [SkillCorner Open Data](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656) checkout from CUTS.md. Run `python evaluate_cuts.py | node play/reconstruct.js evaluation` then `node play/summarize-cuts.js`. The script checks complete IDs and frames before scoring. No exclusions or replacements. The test sets are consumed. Subsequent runs are regressions.
+
+| Source | Attempts per engine | Champion path p95 | Challenger path p95 | Champion / challenger angle error |
+|---|---:|---:|---:|---:|
+| Football square | 9 | 3.854 m | 3.984 m | 24.70 / 26.86 degrees |
+| Football reversal | 12 | 4.378 m | 4.267 m | 33.85 / 34.18 degrees |
+| Ultimate full rosters | 70 | 4.544 m | 4.952 m | Unselected turns |
+
+Metrics average the per-player values within each match and then weight matches equally within a band. Counts are totals. No football falls. No attempt in either sport passes the frozen check. The five Ultimate clips give 1.382 versus 1.486 m mean absolute separation error. The champion flags 18 player tracks for contact and zero for falls. The challenger flags 28 and two respectively. Q2 clip 20 player 12 moves 1.508 m from frame 37 to 38. Both retain the discontinuity as a failure. The angle and speed fields for unselected rosters describe a fixed window, without identifying an actual turn.
+
+Keep the champion as a diagnostic baseline. A faster decision or different path alone cannot establish a better tactic. Starting from rest, sparse inference and controller response remain confounded.
