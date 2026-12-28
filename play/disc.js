@@ -148,6 +148,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       for (const order of orders) {
         const p = motor.get(order.id);
         if (
+          order.mode === "jump" ||
           order.mode === "idle" ||
           order.desiredSpeed !== undefined ||
           order.id === untaperedId

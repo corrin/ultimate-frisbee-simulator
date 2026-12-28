@@ -20,7 +20,7 @@ export function run(
   start,
   { moves, pass },
   engine = components,
-  { inspect = false, sampleFlight } = {},
+  { inspect = false, sampleFlight, samplePlayers } = {},
 ) {
   if (pass.id !== start.holder || moves.some((m) => m[1] === pass.id))
     throw Error("The thrower must hold the pivot");
@@ -48,6 +48,7 @@ export function run(
       orders.set(id, { id, targetX, targetZ, mode });
     }
     const players = team.read();
+    samplePlayers?.(t, players);
     for (const plant of team.takePlants?.() ?? []) plants.push({ ...plant, t });
     if (inspect) ticks.push({ t, players });
     if (!event) {
@@ -88,6 +89,7 @@ export function run(
       sampleFlight?.({
         t,
         disc,
+        players,
         velocity: flight.catchVelocity(),
         bodies: team.catchBodies(),
       });
