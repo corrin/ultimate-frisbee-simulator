@@ -4,6 +4,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
+from benchmark_chart import save_chart
 
 root = Path("reports")
 gates = pd.read_csv(root / "grf-gates.csv")
@@ -84,4 +85,4 @@ c.set(
 for ax in axes:
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, fontsize=9)
-fig.savefig(root / "grf.svg", metadata={"Date": None})
+save_chart(fig, root / "grf.svg")

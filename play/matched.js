@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { csvFormat, csvParse, mean, range } from "d3";
 import { passage } from "./recording.js";
-import { turn } from "./turn.js";
+import { angleError, turn } from "./turn.js";
 import { freshCut } from "./drills.js";
 
 const trials = JSON.parse(
@@ -43,7 +43,7 @@ for (const { reference, match, player, band } of [...trials, ...ultimate]) {
     const sim = turn(freshCut({ pace, angle, ...settings }));
     const matched =
       Math.abs(observed.entry - sim.entry) <= 0.5 &&
-      Math.abs(observed.angle - sim.angle) <= 15;
+      angleError(observed.angle, sim.angle) <= 15;
     const row = {
       sport,
       match,

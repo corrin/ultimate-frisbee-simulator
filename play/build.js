@@ -24,6 +24,7 @@ const bundle = await build({
   bundle: true,
   write: false,
   minify: true,
+  supported: { "template-literal": false },
   metafile: true,
   define: {
     REFERENCE: JSON.stringify(reference),

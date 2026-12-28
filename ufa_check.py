@@ -48,7 +48,6 @@ def main():
     limit = splits.query("sex=='all' and metric=='segment_mps' and m==40").p90.item()
     data = pd.concat([audit(i, limit) for i in BLOBS], ignore_index=True)
     alerts = data[data.fast | data.edge]
-    alerts.to_csv("reports/ufa-flags.csv", index=False, float_format="%.5f")
     cuts = pd.read_csv("examples/cut-windows.csv").query(
         "source=='Q2' and split=='development'"
     )
@@ -77,6 +76,7 @@ def main():
     if len(rows) != 27:
         raise ValueError("Unexpected development cut count")
     overview = pd.DataFrame(rows)
+    alerts.to_csv("reports/ufa-flags.csv", index=False, float_format="%.5f")
     overview.to_csv("reports/ufa-cuts.csv", index=False, float_format="%.5f")
     print(
         data.groupby("clip").agg(

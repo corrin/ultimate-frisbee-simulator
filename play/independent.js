@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { csvFormat, groups, mean } from "d3";
 import { freshCut } from "./drills.js";
-import { turn } from "./turn.js";
+import { angleError, turn } from "./turn.js";
 
 const trials = JSON.parse(readFileSync("data/reference/check.json", "utf8"));
 if (
@@ -21,8 +21,7 @@ const rows = trials.map(({ match, player, band, reference }) => {
   const s = turn(freshCut({ pace, angle }));
   // Across the 180 degree seam, +179 and -179 differ by two degrees.
   const matched =
-    Math.abs(s.entry - r.entry) <= 0.5 &&
-    Math.abs(((s.angle - r.angle + 540) % 360) - 180) <= 15;
+    Math.abs(s.entry - r.entry) <= 0.5 && angleError(s.angle, r.angle) <= 15;
   const error = s.exit - r.exit;
   const timing =
     r.resolved && s.resolved ? +(s.resolved - r.resolved).toFixed(1) : null;

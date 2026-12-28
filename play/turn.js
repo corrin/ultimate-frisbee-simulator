@@ -1,6 +1,10 @@
 import { Vector2, MathUtils } from "three";
 import { range, min } from "d3";
 
+export function angleError(a, b) {
+  return Math.abs(MathUtils.euclideanModulo(a - b + 180, 360) - 180);
+}
+
 // Bend = sample 15. CUTS.md uses half-second displacements on either side.
 export function turn(points) {
   const displacement = (i, j) =>
@@ -67,7 +71,7 @@ export function compareTurn(recording, run) {
     durationRun: s.duration,
     comparable:
       Math.abs(r.entry - s.entry) <= 0.5 &&
-      Math.abs(r.angle - s.angle) <= 15 &&
+      angleError(r.angle, s.angle) <= 15 &&
       r.duration !== null &&
       s.duration !== null,
   };

@@ -14,10 +14,34 @@ function gap(frame, id) {
 
 export function score(reference, result) {
   const receiver = reference.at(-1).holder;
+  if (receiver == null) throw Error("No recorded receiver at comparison time");
+  if (result.frames.length < reference.length)
+    throw Error("Incomplete playback");
+  for (const [i, frame] of reference.entries()) {
+    const actual = result.frames[i];
+    if (
+      !Number.isFinite(actual.t) ||
+      !Number.isFinite(frame.t) ||
+      Math.abs(frame.t - actual.t) > 1e-6
+    )
+      throw Error("Playback clock mismatch");
+    if (
+      actual.players.length !== frame.players.length ||
+      new Set(actual.players.map((p) => p.id)).size !== frame.players.length
+    )
+      throw Error("Invalid simulated lineup");
+    for (const expected of frame.players) {
+      const p = player(actual, expected.id);
+      if (
+        !p ||
+        p.team !== expected.team ||
+        ![p.x, p.y, expected.x, expected.y].every(Number.isFinite)
+      )
+        throw Error("Invalid player trace at sample " + i);
+    }
+  }
   const rows = reference[0].players.map(({ id, team }) => {
     const errors = reference.map((frame, i) => {
-      if (Math.abs(frame.t - result.frames[i].t) > 1e-6)
-        throw Error("Playback clock mismatch");
       return distance(player(frame, id), player(result.frames[i], id));
     });
     const worst = maxIndex(errors);

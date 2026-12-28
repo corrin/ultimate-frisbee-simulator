@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from benchmark_chart import save_chart
 
 root = Path("reports")
 turns = pd.read_csv(root / "turn-profiles.csv")
@@ -61,7 +62,7 @@ fig.text(
     "Development data only. Shuttle reference is a group mean.",
     color="#475569",
 )
-fig.savefig(root / "turns.svg", metadata={"Date": None})
+save_chart(fig, root / "turns.svg")
 
 trials = pd.read_csv(root / "sidestep-trials.csv")
 pair = trials.groupby(["participant", "task"]).peak30.median().unstack().dropna()
@@ -103,4 +104,4 @@ fig.text(
     color="#475569",
     fontsize=10,
 )
-fig.savefig(root / "sidesteps.svg", metadata={"Date": None})
+save_chart(fig, root / "sidesteps.svg")

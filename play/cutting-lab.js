@@ -2,7 +2,7 @@ import { defaultAttrs } from "../upstream/ultimate-sim/src/core/config.js";
 import { steerVelocity } from "../upstream/ultimate-sim/src/core/physics.js";
 import { push, runToward } from "../upstream/ultimate-sim/src/game/move.js";
 import { freshCut, hz, direction } from "./drills.js";
-import { turn } from "./turn.js";
+import { angleError, turn } from "./turn.js";
 import { passage } from "./recording.js";
 import { Vector2 } from "three";
 import { straight, splits, soccerTests } from "./straight.js";
@@ -97,11 +97,9 @@ const rows = cases.map(
     matched,
   }) => {
     const sim = turn(freshCut({ pace, angle }, cutter));
-    const delta = sim.angle - degrees;
-    const angleError = Math.abs(
-      sport === "SkillCorner" ? ((delta + 540) % 360) - 180 : delta,
-    );
-    const comparable = Math.abs(sim.entry - entry) <= 0.5 && angleError <= 15;
+    const comparable =
+      Math.abs(sim.entry - entry) <= 0.5 &&
+      angleError(sim.angle, degrees) <= 15;
     const timing =
       seconds && sim.resolved ? +(sim.resolved - seconds).toFixed(1) : null;
     return {
@@ -232,7 +230,7 @@ function compareRoutes(cases, pointsFor) {
             );
           const matched =
             Math.abs(sim.entry - entry) <= 0.5 &&
-            Math.abs(sim.angle - degrees) <= 15;
+            angleError(sim.angle, degrees) <= 15;
           const timing =
             seconds && sim.resolved
               ? +(sim.resolved - seconds).toFixed(1)

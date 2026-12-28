@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from gate_orders import TRIALS
+from benchmark_chart import save_chart
 
 ROOT = Path("reports")
 
@@ -103,7 +104,7 @@ def main():
     )
     for ax in (left, right):
         ax.spines[["right", "top"]].set_visible(False)
-    fig.savefig(ROOT / "motors.svg", metadata={"Date": None})
+    save_chart(fig, ROOT / "motors.svg")
 
 
 if __name__ == "__main__":

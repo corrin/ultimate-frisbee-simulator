@@ -2,11 +2,11 @@ import { test } from "node:test";
 import { straight, splits } from "./straight.js";
 import { freshCut } from "./drills.js";
 import { repeats, shuttle } from "./repeats.js";
-import { compareTurn, turn } from "./turn.js";
+import { angleError, compareTurn, turn } from "./turn.js";
 import assert from "node:assert/strict";
 import { components, arrival, standing, standingReach } from "./disc.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
-import { passage } from "./recording.js";
+import { lineups, passage } from "./recording.js";
 import { run, cover, withLeadIn } from "./run.js";
 import { score } from "./score.js";
 import { pauseFrame, sprintStart } from "./o9.js";
@@ -15,6 +15,45 @@ import play from "../examples/lane.json" with { type: "json" };
 const reference = passage(play);
 const start = reference[0];
 const original = run(start, play);
+
+test("a missing or nonfinite sample cannot silently improve a replay score", () => {
+  const broken = structuredClone(original);
+  broken.frames[5].players[0].x = NaN;
+  assert.throws(() => score(reference, broken), /Invalid player/);
+  broken.frames[5].t = NaN;
+  assert.throws(() => score(reference, broken), /clock/);
+  broken.frames.length = 10;
+  assert.throws(() => score(reference, broken), /Incomplete playback/);
+});
+
+test("lineup rejects duplicated identities, missing positions and conflicting possession", () => {
+  const rows = start.players.map(({ id, x, y, team }) => ({
+    frame: 0,
+    id,
+    x,
+    y,
+    class: team ? "defense" : "offense",
+    holder: id === 7,
+  }));
+  assert.deepEqual(lineups(rows, 0, 0), [start]);
+  for (const invalid of [
+    { id: 2 },
+    { x: null },
+    { y: NaN },
+    { class: "unknown" },
+    { holder: true },
+  ]) {
+    const bad = structuredClone(rows);
+    Object.assign(bad[0], invalid);
+    assert.throws(() => lineups(bad, 0, 0), /lineup|holders/);
+  }
+});
+
+test("reversals just across the heading seam are comparable", () => {
+  assert.equal(angleError(-179, 179), 2);
+  assert.equal(angleError(180, -180), 0);
+  assert.equal(angleError(-90, 90), 180);
+});
 
 test("a runner still moving at timeout has no exact stop", () => {
   const result = straight(6.31, false, () => {
