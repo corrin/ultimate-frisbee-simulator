@@ -1,3 +1,4 @@
+import { pacedLane } from "./pace-orders.js";
 import { capturePass, catchSeeds, contest } from "./contest.js";
 import { run, cover } from "./run.js";
 import { score } from "./score.js";
@@ -11,12 +12,14 @@ import { writeFileSync } from "node:fs";
 const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
+const paced = process.argv[2] === "pace" ? pacedLane(ref, play) : null;
 const seeds = catchSeeds(256);
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
-  const plan = cue === "base" ? play : cover(play, cue);
-  for (const model of ["champion", "heading"]) {
-    const engine = defenses[model];
+  for (const model of ["champion", paced ? "pace" : "heading"]) {
+    const input = model === "pace" ? paced : play;
+    const plan = cue === "base" ? input : cover(input, cue);
+    const engine = defenses[model === "pace" ? "champion" : model];
     const starts = [start, { ...start, players: start.players.toReversed() }];
     const runs = starts.map((s) => run(s, plan, engine));
     const audit = orderCheck(...runs);
@@ -104,4 +107,7 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     });
   }
 }
-writeFileSync("reports/possession.csv", csvFormat(rows) + "\n");
+writeFileSync(
+  paced ? "reports/pace-possession.csv" : "reports/possession.csv",
+  csvFormat(rows) + "\n",
+);

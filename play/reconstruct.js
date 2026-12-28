@@ -1,3 +1,4 @@
+import { paceOrders } from "./pace-orders.js";
 import { arrival, components } from "./disc.js";
 import { compareTurn, turn, angleError } from "./turn.js";
 import { csvFormat, extent, line, mean, min, quantile, range } from "d3";
@@ -31,9 +32,8 @@ function reconstruct(players, orders, engine) {
     last = current;
     if (i % step === 0) {
       frames.push(current);
-      for (const [at, id, targetX, targetZ] of orders)
-        if (at === i / step)
-          active.set(id, { id, targetX, targetZ, mode: "run" });
+      for (const [at, id, targetX, targetZ, mode = "run"] of orders)
+        if (at === i / step) active.set(id, { id, targetX, targetZ, mode });
     }
     if (i < 55 * step) team.advance([...active.values()], engine.dt);
   }
@@ -54,11 +54,12 @@ function overlay(people, frames) {
     return `<g stroke="${color}" fill="none"><path stroke-dasharray=".3 .2" d="${draw(recorded)}"/><path d="${draw(sim)}"/></g><text fill="${color}" x="${sim[0][0]}" y="${sim[0][1]}">${people[j].id}</text>`;
   });
   writeFileSync(
-    "reports/teams.svg",
+    paced ? "reports/pace-teams.svg" : "reports/teams.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 2} ${y - 4} ${X - x + 5} ${Y - y + 6}" style="background:white;font:0.7px sans-serif" stroke-width=".09"><text x="${x}" y="${y - 2}">Q2 10 / 13.5-19.0 s    Solid simulation    Dashed recording    Blue offence    Red defence</text>${tracks.join("")}</svg>\n`,
   );
 }
 
+const paced = process.argv[2] === "pace";
 const dataset = JSON.parse(readFileSync(0, "utf8"));
 const scores = [];
 for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
@@ -71,8 +72,10 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
   const moves = people.flatMap((p) =>
     p.orders.map(([at, x, y]) => [at, p.id, x, y]),
   );
-  const models = { champion: arrival, challenger: components };
-  if (band === "team") {
+  const models = paced
+    ? { champion: arrival, pace: arrival }
+    : { champion: arrival, challenger: components };
+  if (!paced && band === "team") {
     models.manual = arrival;
     writeFileSync(
       "reports/team-orders.json",
@@ -90,9 +93,12 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
               ...d.target_m,
             ]),
           ]
-        : moves;
+        : model === "pace"
+          ? people.flatMap(paceOrders)
+          : moves;
     const { frames, fallen, contact } = reconstruct(initial, commands, engine);
-    if (band === "team" && model === "champion") overlay(people, frames);
+    if (band === "team" && model === (paced ? "pace" : "champion"))
+      overlay(people, frames);
     for (const [j, p] of people.entries()) {
       const { id, team, points, orders, ...audit } = p;
       if (model === "manual" && id !== 5) continue;
@@ -161,7 +167,11 @@ for (const { match, start, band, people, sport = "Ultimate" } of dataset) {
 }
 writeFileSync(
   "reports/" +
-    (process.argv[2] === "evaluation" ? "held-cuts" : "team-cuts") +
+    (paced
+      ? "pace-cuts"
+      : process.argv[2] === "evaluation"
+        ? "held-cuts"
+        : "team-cuts") +
     ".csv",
   csvFormat(scores) + "\n",
 );

@@ -4,6 +4,8 @@
 
 **Strategy verdict withheld.** [Replay the recovery](Play.html#recovery) and [compare possession](reports/possession.md). The [held-out test](reports/teams.md) failed on all 70 Ultimate tracks and all 21 football cuts. The [physical stress test](reports/ground.md) rejected every D5 trial. [M03](M03.md) remains open. Completed rows count delivered tests, including negative findings.
 
+**Whole-play checks** | [Cut pace comparison](reports/cut-pace.md) retained the champion.
+
 ## Validation campaign
 
 **First campaign · 30 single-session milestones.** Take the first open build item, then the first open numbered row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
