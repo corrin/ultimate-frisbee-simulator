@@ -1,5 +1,7 @@
 # M24 | The Q2 transfer
 
+**Release warning.** Body-centre possession results are invalid for strategy. See the [hand release comparison](flight.md#hand-release).
+
 Open [Play](../Play.html), select Inferred and scrub 13.00 to 14.80 s. Recorded tags and the synthetic holder share the playback clock. Switch to Cover to see a contested attempt. Export includes the seeded resolution separately from first reach. The animation tracks the approach through first reach. Subsequent movement is open loop.
 
 **Contact review.** The lane checks every player pair along the straight segments between consecutive motor samples using Three.js Line3. This covers grounded body discs only. The flag time is the end of the interval. It cannot resolve fouls or prevent a collision. Existing contact counts reproduced across all 19 cues for the champion, heading and [pace](cut-pace.md) inputs.

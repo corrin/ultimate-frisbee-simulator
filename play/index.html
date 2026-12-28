@@ -50,13 +50,16 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <label>O2 pace <select id="pace" style="font:inherit;padding:7px;border-radius:6px"><option>run</option><option>jog</option><option>sprint</option></select></label>
 <label class="row">D1 changes course <input type="range" id="delay" min="0" max="1.7" value="0.5" step=".1"><output id="when"></output></label></nav>
 <p><label>Movement and reach <select id="model" style="font:inherit;padding:6px;border-radius:6px">
-<option value="settled">O2 stops at target + passive defense</option>
+<option value="grip">O2 stops + O7 hand release</option>
+<optgroup label="Invalid release / diagnostics only">
+<option value="settled">O2 stops + body-centre release</option>
 <option value="standing">Arrival braking + passive defense</option>
 <option value="isolated">O9 early sprint · isolated</option>
 <option value="shared">O9 early sprint · shared start</option>
 <option value="arrival">Arrival braking · full reach</option>
 <option value="early">One-second lead-in · full reach</option>
 <option value="original">Original · full reach</option>
+</optgroup>
 </select></label> <label>Routes <select id="route"><option value="direct">Original orders</option><option value="bend">Extra bends · experiment</option></select></label></p>
 <article><section>
 <div class="row"><button id="eye" aria-pressed="true">Bodycam</button><button id="map" aria-pressed="false">Overhead</button><b class="off">● Offense</b><b class="def">● Defense</b></div>
@@ -89,9 +92,9 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <small>Catch experiment · 256 simulated trials per row</small>
 <h2 id="decision"></h2><p id="diagnostic"></p>
 <section id="paired" hidden>
-<h3>Does the movement model change possession?</h3>
-<table><thead><tr><th>Defence</th><th>First reach</th><th>Raw O2 by 14.8 s</th><th>Contact</th><th>Pending</th><th>O2 after checks</th></tr></thead><tbody id="models"></tbody></table>
-<p>Both models face the same throw and 256 paired catch draws. Pending includes contact, foot shifts, calls, missing rulings and order sensitivity. The last column excludes pending draws. Both models fail the path check. These counts cannot establish a tactical advantage. <a style="color:inherit" href="reports/teams.svg">Compare the 14 paths</a> or <a style="color:inherit" href="Milestones.html">open the master plan</a>.</p>
+<h3>How does the model change possession?</h3>
+<table><thead><tr><th>Model</th><th>First reach</th><th>Raw O2 by 14.8 s</th><th>Contact</th><th>Pending</th><th>O2 after checks</th></tr></thead><tbody id="models"></tbody></table>
+<p>Both models use the same throw command and 256 paired catch draws. Pending includes contact, foot shifts, calls, missing rulings and order sensitivity. The last column excludes pending draws. Both models fail the path check. These counts cannot establish a tactical advantage. <a style="color:inherit" href="reports/teams.svg">Compare the 14 paths</a> or <a style="color:inherit" href="Milestones.html">open the master plan</a>.</p>
 </section>
 <table id="counts"><thead><tr><th>Model</th><th>Catch</th><th>Interception</th><th>Block</th><th>Drop</th><th>Foul</th><th>Strip</th><th>Changed</th></tr></thead><tbody id="trials"></tbody></table>
 <p id="caveat"></p>

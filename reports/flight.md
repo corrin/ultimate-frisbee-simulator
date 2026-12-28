@@ -17,3 +17,11 @@ Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. 
 **Keep the champion.** In [paired possession trials](aim.csv) the grid and lane both transfer to O2 in 248 of 256 draws at both steps. The first grid catch at +1.550 s is 0.250 s early against the tag, versus 0.058 s early for the champion. Optimising the plane miss does not establish better play.
 
 **M16, unresolved.** No independent timed release and crossing was available in the project. The [synthetic importer fixture](../examples/throw.csv) checks timing, height and uncertainty handling. Use `python flight.py path.csv` with source measured-flat for an independent level, horizontal throw. Supply absolute times in seconds, vertical height and downrange plane in metres, speed in m/s, signed spin in rad/s and positive absolute uncertainty bounds for elapsed time and crossing height. Errors are prediction minus observation. Inputs are treated as exact. No inferred holder flight counts as a measurement. The inter-model discrepancy blocks physical validation and any ranking dependent on disc height.
+
+## Hand release
+
+[Run the comparison](../Play.html) or use `npm run possession -- grip` with the [lane orders](../examples/lane.json) and disc eddbffef. The [paired report](grip-possession.csv) keeps the historical champion label for the rejected body-centre launch. All results relying on that release, including earlier catch, sight and aim comparisons, are diagnostic only.
+
+At 14.20 s the displayed disc jumped 0.914 m from the carried disc to O7's pelvis. The default takes the origin from Animator.discAnchor on the live rig. The last held frame and the initial free-flight position differ by 0.013 mm. The [regression](../play/athlete.test.js) checks that the displayed origin matches the physical launch and the 14 movement paths stay identical.
+
+The release from the right hand is an assumption. The rig supplies the carry point. The upstream backhand model supplies launch speed, attitude and spin. The throw does not model the biomechanics of the arm swing. The same aim, power and spin produce an earlier first catch (+1.692 s versus +1.742 s for seed 394065380). O2 matches the tag in 239/256 draws versus 248/256 for the invalid launch. Both miss the position gate. A holder tag cannot validate a flight path.

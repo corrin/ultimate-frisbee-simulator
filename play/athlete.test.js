@@ -1,3 +1,4 @@
+import { gripRelease } from "./hands.js";
 import { readFileSync } from "node:fs";
 import { autoType, csvParse, mean } from "d3";
 import { test } from "node:test";
@@ -118,4 +119,23 @@ test("O11's right hand settles in both plays without shifting the jump to startu
     assert.equal(after.startMetres, before.startMetres);
     assert.ok(after.handMetres < before.handMetres);
   }
+});
+
+test("O7 launches from the visible disc in hand with the same 14 player paths", () => {
+  const start = passage(play)[0];
+  const frames = bakeLane(new Scene(), new Map(), start, play, gripRelease);
+  const i = frames.findIndex((f) => !f.held);
+  assert.equal(i, play.pass.at * 60);
+  assert.ok(frames[i].pos.distanceTo(frames[i - 1].pos) < 0.001);
+  const lane = run(start, play, gripRelease);
+  const origin = lane.frames.find((f) => f.t === lane.releaseTime).disc;
+  assert.deepEqual(frames[i].pos.toArray(), [
+    origin.x,
+    origin.height,
+    origin.y,
+  ]);
+  const paths = (engine) =>
+    run(start, play, engine).frames.map((f) => f.players);
+  assert.deepEqual(paths(gripRelease), paths(settled));
+  assert.deepEqual(run(start, play, gripRelease), lane);
 });

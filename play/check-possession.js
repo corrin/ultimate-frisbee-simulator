@@ -1,3 +1,4 @@
+import { gripRelease } from "./hands.js";
 import { pacedLane } from "./pace-orders.js";
 import {
   possessionReview,
@@ -18,13 +19,20 @@ const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
 const paced = process.argv[2] === "pace" ? pacedLane(ref, play) : null;
+const grip = process.argv[2] === "grip";
 const seeds = catchSeeds(256);
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
-  for (const model of ["champion", paced ? "pace" : "heading"]) {
+  for (const model of [
+    "champion",
+    paced ? "pace" : grip ? "grip" : "heading",
+  ]) {
     const input = model === "pace" ? paced : play;
     const plan = cue === "base" ? input : cover(input, cue);
-    const engine = defenses[model === "pace" ? "champion" : model];
+    const engine =
+      model === "grip"
+        ? gripRelease
+        : defenses[model === "pace" ? "champion" : model];
     const starts = [start, { ...start, players: start.players.toReversed() }];
     const runs = starts.map((s) => run(s, plan, engine));
     const audit = orderCheck(...runs);
@@ -61,7 +69,11 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     const completed = (r) =>
       !r.call && r.holder === end.holder && r.outcome === "completion";
     const firstMiss = min(g.rows, (r) => r.first);
+    const origin = traces[0].samples[0]?.disc;
     rows.push({
+      ...(grip
+        ? { fromX: origin?.x, fromY: origin?.y, height: origin?.height }
+        : {}),
       fork:
         cue === "base"
           ? "opening"
@@ -115,6 +127,10 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
   }
 }
 writeFileSync(
-  paced ? "reports/pace-possession.csv" : "reports/possession.csv",
+  grip
+    ? "reports/grip-possession.csv"
+    : paced
+      ? "reports/pace-possession.csv"
+      : "reports/possession.csv",
   csvFormat(rows) + "\n",
 );
