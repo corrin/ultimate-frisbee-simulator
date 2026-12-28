@@ -17,7 +17,7 @@ const color = (p) => (p.team ? "#ffac86" : "#78edd5");
 const path = line()
   .x((p) => p.x)
   .y((p) => p.y);
-const svg = select("svg");
+const svg = select("#plan svg");
 const clock = (t) => (play.start / 10 + t).toFixed(2) + " s";
 const summary = ({ event: e }) =>
   e.kind +
@@ -52,7 +52,7 @@ function compare() {
       model === "isolated",
     ));
   }
-  base = run(initial, scenario, engine);
+  base = run(initial, scenario, engine, { inspect: true });
   grade = score(reference, base);
   $("runner").textContent =
     "O9 path error (95th percentile) · " +
@@ -354,9 +354,120 @@ function plotRoutes(result) {
         .attr("stroke-dasharray", i ? null : "4 3");
   }
 }
+function inspectContact({ review, event, impacts, releaseTime }) {
+  $("contact").hidden = !review;
+  if (!review) return;
+  const { ticks, catchScreen, pickMatchups } = review;
+  const first = ticks.findIndex((f) => f.t === event.t);
+  const [a, b] = ticks[first].players;
+  const pair = label(a) + " and " + label(b);
+  const hits = impacts.filter(
+    (h) => event.ids.includes(h.a) && event.ids.includes(h.b),
+  );
+  $("incident").textContent =
+    pair + " · " + (event.t < releaseTime ? "before release" : "in flight");
+  $("impact").textContent = hits.length
+    ? "Closing speed at impact · " +
+      hits.map((h) => h.impact.toFixed(2) + " m/s at " + clock(h.t)).join(", ")
+    : "Overlap detected without a reported impact.";
+  const notes = [];
+  if (
+    pickMatchups &&
+    event.t < releaseTime &&
+    event.ids.includes(1) &&
+    event.ids.includes(2)
+  )
+    notes.push(
+      pickMatchups.length
+        ? "Possible pick if D1 guarded " +
+            pickMatchups.map((n) => "O" + n).join(" or ") +
+            "."
+        : "No D1 matchup meets the pick test.",
+    );
+  if (catchScreen?.ifIncomplete)
+    notes.push(
+      "D" +
+        catchScreen.defender +
+        " and O" +
+        catchScreen.receiver +
+        " made contact " +
+        Math.round(catchScreen.age * 1000) +
+        " ms before first reach. This meets the receiving-foul threshold if the catch failed.",
+    );
+  notes.push("Possession unresolved.");
+  $("ruling").textContent = notes.join(" ");
+  const chart = select("#closeup");
+  const cx = (a.x + b.x) / 2,
+    cy = (a.y + b.y) / 2;
+  const radius = Math.max(
+    1,
+    ...ticks.flatMap((f) =>
+      f.players.map(
+        (p) =>
+          Math.max(Math.abs(p.x - cx) / 1.6, Math.abs(p.y - cy)) + p.radius,
+      ),
+    ),
+  );
+  chart.attr(
+    "viewBox",
+    [cx - radius * 1.6, cy - radius, 3.2 * radius, 2 * radius].join(" "),
+  );
+  const slider = $("tick");
+  slider.max = ticks.length - 1;
+  function paint() {
+    const i = +slider.value,
+      {
+        players: [p, q],
+        t,
+      } = ticks[i];
+    const space = Math.hypot(p.x - q.x, p.y - q.y) - p.radius - q.radius;
+    $("separation").textContent =
+      (play.start / 10 + t).toFixed(3) +
+      " s · " +
+      (space < 0 ? "Overlap " : "Clearance ") +
+      Math.abs(space * 1000).toFixed(1) +
+      " mm";
+    chart.selectAll("*").remove();
+    for (const j of [0, 1]) {
+      const body = ticks[i].players[j];
+      const trail = ticks.map((f) => f.players[j]);
+      for (const future of [true, false])
+        chart
+          .append("path")
+          .attr("d", path(future ? trail.slice(i) : trail.slice(0, i + 1)))
+          .attr("fill", "none")
+          .attr("stroke", color(body))
+          .attr("stroke-width", 0.04)
+          .attr("stroke-dasharray", future ? ".08 .08" : null);
+      chart
+        .append("circle")
+        .attr("cx", body.x)
+        .attr("cy", body.y)
+        .attr("r", body.radius)
+        .attr("fill", color(body));
+      chart
+        .append("text")
+        .attr("x", body.x)
+        .attr("y", body.y)
+        .attr("dy", ".35em")
+        .attr("text-anchor", "middle")
+        .attr("font-size", 0.23)
+        .attr("font-weight", 700)
+        .attr("fill", "#10242b")
+        .text(label(body));
+    }
+  }
+  slider.oninput = paint;
+  $("resetTick").onclick = () => {
+    slider.value = first;
+    paint();
+  };
+  $("resetTick").onclick();
+}
 function show(alternative) {
   pause();
   active = alternative;
+  inspectContact(active ? variant : base);
   plotRoutes(active ? variant : base);
   $("orders").textContent =
     JSON.stringify(active ? script.moves : scenario.moves).replaceAll(
@@ -376,7 +487,7 @@ function show(alternative) {
 function change(display = true) {
   const delay = +$("delay").value;
   script = cover(scenario, delay);
-  variant = run(initial, script, engine);
+  variant = run(initial, script, engine, { inspect: true });
   $("when").textContent = clock(delay);
   $("variation").textContent = "Cover · " + summary(variant);
   if (display) show(true);

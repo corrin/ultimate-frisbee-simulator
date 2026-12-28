@@ -1,4 +1,5 @@
 import { components } from "./disc.js";
+import { catchScreen } from "./contact.js";
 
 // Grounded lane only. Contact needs adjudication before a reach can count.
 function reviewContact(players, t) {
@@ -15,7 +16,12 @@ function reviewContact(players, t) {
 }
 
 // The script clock is external. The motor receives only active orders.
-export function run(start, { moves, pass }, engine = components) {
+export function run(
+  start,
+  { moves, pass },
+  engine = components,
+  { inspect = false } = {},
+) {
   if (pass.id !== start.holder || moves.some((m) => m[1] === pass.id))
     throw Error("The thrower must hold the pivot");
   const { dt } = engine;
@@ -23,6 +29,10 @@ export function run(start, { moves, pass }, engine = components) {
   const queue = moves.toSorted((a, b) => a[0] - b[0]);
   const orders = new Map([[pass.id, { id: pass.id, mode: "idle" }]]);
   const frames = [];
+  const impacts = [];
+  const coverWatch = team.watchCover?.();
+  let screen;
+  const ticks = [];
   let flight, thrower, event, releaseTime, contact;
   for (
     let step = Math.round((start.t ?? 0) / dt);
@@ -35,7 +45,15 @@ export function run(start, { moves, pass }, engine = components) {
       orders.set(id, { id, targetX, targetZ, mode });
     }
     const players = team.read();
-    if (!event) contact ??= reviewContact(players, t);
+    if (inspect) ticks.push({ t, players });
+    if (!event) {
+      const hits = team.takeHits?.() ?? [];
+      for (const hit of hits) impacts.push({ ...hit, t });
+      contact ??= reviewContact(players, t);
+      if (!contact && hits.length)
+        contact = { kind: "Review contact", ids: [hits[0].a, hits[0].b], t };
+      if (contact && t < pass.at) coverWatch?.sample();
+    }
     const pivot = players.find((p) => p.id === pass.id);
     if (!flight && t >= pass.at) {
       thrower = pivot;
@@ -51,6 +69,8 @@ export function run(start, { moves, pass }, engine = components) {
     if (flight && !event) {
       const touch = engine.firstReach(players, disc, thrower, t - releaseTime);
       if (touch) event = { ...touch, t, x: disc.x, y: disc.y };
+      if (touch?.ids && contact)
+        screen = catchScreen(players, disc, impacts, t, thrower.team);
     }
     if (team.present && step % 2 === 0)
       team.present(t, event && t > event.t ? null : disc, !flight);
@@ -62,6 +82,23 @@ export function run(start, { moves, pass }, engine = components) {
   }
   return {
     frames,
+    impacts,
+    review: contact
+      ? {
+          ticks: inspect
+            ? ticks
+                .filter((f) => Math.abs(f.t - contact.t) <= 0.4 + 1e-9)
+                .map(({ t, players }) => ({
+                  t,
+                  players: contact.ids.map((id) =>
+                    players.find((p) => p.id === id),
+                  ),
+                }))
+            : undefined,
+          pickMatchups: coverWatch ? [...coverWatch.candidates] : undefined,
+          catchScreen: screen,
+        }
+      : undefined,
     event: contact ?? event ?? { kind: "Unresolved" },
     diagnosticReach: contact ? event : undefined,
     releaseTime,

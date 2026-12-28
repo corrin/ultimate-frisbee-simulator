@@ -2,7 +2,7 @@
 
 [Player views and route experiments](../reports/curves.md) use the pinned disc animator and Three.js. The player view needs WebGL 2. Body heading and disc tracking are spectator controls. Footwork moves the eye camera forward 27 cm to clear the torso. The held disc follows the animated hand until the independent hip-height flight begins. The throw animation does not determine release.
 
-Each grounded motor must expose a positive collision radius in metres per player. A pair inside their combined radii at any 120 Hz tick through first reach or ground yields `Review contact`. Follow-on movement and `diagnosticReach` remain available for inspection only.
+Each grounded motor must expose a positive collision radius in metres per player. A reported impact or a pair inside their combined radii at any 120 Hz tick through first reach or ground yields `Review contact`. Follow-on movement and `diagnosticReach` remain available for inspection only. [Contact review](../reports/curves.md#contact-review) shows the first pair for up to 0.4 s either side of contact. The export includes impact events and the selected pair's physics steps.
 
 The default pairs upstream arrival braking with passive defender eligibility. The movement selector includes two O9 sprint starts at 12.5 s, a team lead-in at 12 s and comparisons starting at 13 s. The isolated O9 test mixes start times. Use the shared start to inspect a single recorded lineup. [Iteration results and limitations](../reports/lane.md).
 
