@@ -186,6 +186,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         speed: p.vel.length(),
         stamina: p.stamina,
         reach: motor.reachAt(p),
+        fallen: !!p.prone || p.state === "fall",
         available: motor.isAvailable(p),
       })),
   };
