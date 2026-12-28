@@ -2,7 +2,7 @@
 
 Can a defender close the throwing lane by starting a cut half a second earlier? This Ultimate Frisbee simulator reconstructs 7-on-7 play from sparse commands inferred from real match tracking. You can change one defender's decision, follow the play through a player's eyes and compare the result with the recording.
 
-**Seeking a university lab or research group to take over development.** If you work on sports simulation, biomechanics, player tracking or multi-agent systems, [open a handover discussion](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Research%20handover). Tell us which part you would like to maintain or whether you want to lead the whole project.
+**Looking for maintainers.** If you'd like to lead development or take on part of the simulator, [start a conversation](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Project%20handover).
 
 ## Try the replay
 
@@ -12,7 +12,9 @@ Download [Play.html](https://github.com/corrin/ultimate-frisbee-simulator/raw/re
 
 The players follow scripted decisions. Movement, disc flight and catches are simulated. The [hand release](reports/flight.md#hand-release) keeps the disc in O7's hand through release, but errors in player paths and contested catches still prevent reliable strategy rankings. See the [milestone checklist](MILESTONES.md) and [possession comparison](reports/possession.md).
 
-## Start a research project
+## Research opportunities
+
+This simulator could be a starting point for a sports science PhD. One question is how much a defender's ability to brake and change direction affects which passes they can contest. A researcher could compare simulated cuts with tracking data from drills and matches, then test whether a model that reproduces individual cuts also predicts player separation in unseen games.
 
 [Rebuild the simulator](play/README.md#run-or-rebuild) with Node 24, then try one of these comparisons.
 
@@ -24,9 +26,9 @@ The players follow scripted decisions. Movement, disc flight and catches are sim
 
 The [project rules](AGENTS.md) describe the boundary between recorded evidence, player observations and simulated execution. The [research direction](DIRECTION.md) covers the long-term goal of testing tactics.
 
-## Permissions
+## Licence
 
-The [noncommercial licence](LICENSE) permits noncommercial use, modification and sharing of the original project materials, including university research and teaching. **Commercial use requires prior explicit written approval from Corrin Lakeland.** [Request permission](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Commercial%20permission%20request) with a short description of your intended use. GitHub issues are public, so leave confidential details out. Third-party code, models, media and [data](#sources) retain their own terms.
+Original code and other original project materials by Corrin Lakeland are licensed under [CC BY-NC 4.0](LICENSE). Third-party software, models, media and [data](#sources) retain their own terms.
 
 ## Replay experiments
 
