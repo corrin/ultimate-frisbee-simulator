@@ -688,7 +688,8 @@ $("save").onclick = () => {
 };
 function compareReceivers() {
   const {
-    clip,
+    audit,
+    cue,
     frame,
     id,
     lead,
@@ -697,6 +698,28 @@ function compareReceivers() {
     reference: recorded,
   } = RECEIVERS[+$("receiverCase").value];
   const start = $("receiverStart").value === "lead" ? lead : null;
+  $("receiverFlag").hidden = !(audit.fast || audit.edge);
+  $("receiverFlag").textContent =
+    "Tracking review · peak half-second speed " +
+    audit.peak.toFixed(2) +
+    " m/s. This sample remains in the comparison. Its distance and timing need independent confirmation.";
+  const turn = $("receiverBend").value === "bend" ? cue : null;
+  $("receiverOrder").textContent =
+    (turn
+      ? "Aim at (" +
+        turn.targetX +
+        ", " +
+        turn.targetZ +
+        "), then at " +
+        ((frame - 18 + turn.index) / 10).toFixed(1) +
+        " s turn toward "
+      : "Run directly toward ") +
+    "(" +
+    targetX +
+    ", " +
+    targetZ +
+    ") m." +
+    (!cue ? " The recorded bend stays within 0.5 m." : "");
   const order = { id, targetX, targetZ, mode: "run" };
   const stats = select("#receiverStats");
   stats.selectAll("*").remove();
@@ -705,7 +728,13 @@ function compareReceivers() {
     ["Arrival braking", undefined, "#ffac86"],
     ["Stop at target", id, "#78edd5"],
   ]) {
-    const { samples, shifts } = receiverRun(recorded[0], order, stop, start);
+    const { samples, shifts } = receiverRun(
+      recorded[0],
+      order,
+      stop,
+      start,
+      turn,
+    );
     const p95 = quantile(
       samples.map((p, i) =>
         Math.hypot(p.x - recorded[i].x, p.y - recorded[i].y),
@@ -773,7 +802,10 @@ RECEIVERS.forEach(({ clip, frame, id }, i) =>
     ),
   ),
 );
-$("receiverCase").onchange = $("receiverStart").onchange = compareReceivers;
+$("receiverBend").onchange =
+  $("receiverCase").onchange =
+  $("receiverStart").onchange =
+    compareReceivers;
 compareReceivers();
 mode(true);
 compare();

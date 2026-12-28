@@ -92,7 +92,10 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <details id="receiverLab"><summary>Receiver comparison · 23 recorded runs</summary>
 <p>Each run ends at a recorded change of possession. The simulated receiver runs alone toward the same rounded target in both tests. The lead-in starts half a second earlier and keeps any error at the start of scoring.</p>
 <div class="row"><select id="receiverCase" aria-label="Reception"></select>
-<select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option></select></div>
+<select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option></select>
+<select id="receiverBend" aria-label="Receiver directions"><option value="bend">Infer a turn</option><option value="direct">Direct run</option></select></div>
+<p id="receiverOrder"></p>
+<p id="receiverFlag" style="color:#ffd68d" hidden></p>
 <p>White dashes show the recording. The cross marks the target. The dots follow the selected time.</p>
 <div id="receiverStats"></div>
 <svg id="receiverPlot" role="img" aria-label="Recorded and simulated approaches to the reception"></svg>

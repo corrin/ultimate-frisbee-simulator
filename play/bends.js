@@ -17,3 +17,22 @@ export function bend(points) {
   const index = maxIndex(offset, Math.abs);
   return { offset: offset[index], index };
 }
+
+// Aim beyond the bend so the motor does not treat it as a stopping point.
+export function bendOrder(points, x, y) {
+  const { offset, index } = bend(points);
+  if (Math.abs(offset) <= 0.5) return null;
+  const first = points[index]
+    .clone()
+    .sub(points[0])
+    .setLength(points[0].distanceTo(new Vector2(x, y)))
+    .add(points[0]);
+  return {
+    index,
+    targetX: Math.round(first.x * 2) / 2,
+    targetZ: Math.round(first.y * 2) / 2,
+  };
+}
+
+export const receiverPoints = (samples) =>
+  samples.map((p) => new Vector2(p.x, p.y));

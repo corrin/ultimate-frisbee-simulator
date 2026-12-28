@@ -41,7 +41,9 @@
 - [x] [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
 - [x] [Compare a half-second approach on 23 plays](reports/reception-starts.csv). Mean entry error is 1.00 m. Stopping runs improve on eight paths but aggregate error rises.
 - [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and both starts.
-- [ ] Test the Q2 bend inference on the same 23 stationary starts. Preserve endpoints and compare both braking choices. Require lower mean absolute signed bend error and mean p95, with no extra supported-foot shifts, before recommending the extra order.
+- [x] [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
+- [x] [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
+- [ ] Test simultaneous cutter and defender orders on the 22 unflagged approaches. Compare separation and reach timing with direct runs, retain contact warnings and reject any improvement that depends on a shifted plant.
 - [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign

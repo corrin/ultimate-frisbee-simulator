@@ -4,9 +4,11 @@ import { quantile, mean, groups, csvFormat, sum } from "d3";
 import { clampToField } from "../upstream/disc/src/sim/Playbook.ts";
 import { BOUNDARY_ROOM_MARGIN } from "../upstream/disc/src/sim/AI.ts";
 import { receiverRun } from "./receiver.js";
+import { bend, bendOrder, receiverPoints } from "./bends.js";
 import { lineups } from "./recording.js";
 
 const rows = [];
+const bends = [];
 const rolling = [];
 for (const clip of [1, 2, 3, 4, 5]) {
   const { data, errors } = Papa.parse(
@@ -35,6 +37,9 @@ for (const clip of [1, 2, 3, 4, 5]) {
       row.exclude = "perimeter";
     if (row.exclude) continue;
     const reference = frames.slice(i - 18, i + 1).map(player);
+    const points = receiverPoints(reference);
+    const cue = bendOrder(points, targetX, targetZ);
+    const observed = bend(points).offset;
     const early = { clip, frame: i, id };
     rolling.push(early);
     for (const name of ["baseline", "settled"]) {
@@ -51,6 +56,40 @@ for (const clip of [1, 2, 3, 4, 5]) {
         const output = leading ? early : row;
         output[name] = quantile(errors, 0.95);
         output[name + "Shifts"] = result.shifts;
+        if (!leading) {
+          const extra = receiverRun(
+            reference[0],
+            { id, targetX, targetZ, mode: "run" },
+            name === "settled" ? id : undefined,
+            null,
+            cue,
+          );
+          const pathErrors = extra.samples.map((p, k) =>
+            Math.hypot(p.x - reference[k].x, p.y - reference[k].y),
+          );
+          const direct = bend(receiverPoints(result.samples)).offset;
+          const redirected = bend(receiverPoints(extra.samples)).offset;
+          if ([observed, direct, redirected].includes(null))
+            throw Error("No net travel");
+          bends.push({
+            clip,
+            frame: i,
+            id,
+            name,
+            cue: cue?.index,
+            firstX: cue?.targetX,
+            firstY: cue?.targetZ,
+            observed,
+            direct,
+            redirected,
+            directError: Math.abs(direct - observed),
+            redirectedError: Math.abs(redirected - observed),
+            p95: output[name],
+            redirectedP95: quantile(pathErrors, 0.95),
+            shifts: result.shifts,
+            redirectedShifts: extra.shifts,
+          });
+        }
         if (leading) {
           early.entryError = errors[0];
           early.entrySpeed = result.samples[0].speed;
@@ -74,3 +113,15 @@ for (const [clip, cases] of groups(
   );
 writeFileSync("reports/receptions.csv", csvFormat(rows) + "\n");
 writeFileSync("reports/reception-starts.csv", csvFormat(rolling) + "\n");
+writeFileSync("reports/reception-bends.csv", csvFormat(bends) + "\n");
+for (const [name, cases] of groups(bends, (r) => r.name)) {
+  console.log(
+    name,
+    cases.filter((r) => r.cue).length,
+    ...["directError", "redirectedError", "p95", "redirectedP95"].map((k) =>
+      mean(cases, (r) => r[k]),
+    ),
+    sum(cases, (r) => r.shifts),
+    sum(cases, (r) => r.redirectedShifts),
+  );
+}

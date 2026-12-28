@@ -1,6 +1,6 @@
 import { lineup, standing } from "./disc.js";
 import { Vector2 } from "three";
-export function receiverRun(start, order, settleId, lead) {
+export function receiverRun(start, order, settleId, lead, cue) {
   const runner = lineup(
     { players: [lead ?? start] },
     true,
@@ -26,7 +26,15 @@ export function receiverRun(start, order, settleId, lead) {
   const samples = [];
   for (let i = 0; i <= 216; i++) {
     if (i % 12 === 0) samples.push(runner.read()[0]);
-    if (i < 216) runner.advance([order], standing.dt);
+    if (i < 216)
+      runner.advance(
+        [
+          cue && i < cue.index * 12
+            ? { ...order, targetX: cue.targetX, targetZ: cue.targetZ }
+            : order,
+        ],
+        standing.dt,
+      );
   }
   return {
     samples,

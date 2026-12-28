@@ -27,6 +27,23 @@ Use all offensive holder changes in development clips 1–5 after at least 18 fr
 
 Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Supported-foot shifts fall from three to zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
 
+### Receiver curves
+
+Use the same 23 stationary starts and [the lane bend procedure](curves.md#routes-and-footwork). Before testing, require lower mean absolute signed bend error and mean p95 with no increase in supported-foot shifts. Fifteen recorded paths bend by more than 0.5 m. Each gets one extra direction change. The other eight keep their original single order.
+
+| Braking | Bend error, direct → turn | Mean p95, direct → turn | Supported-foot shifts |
+|---|---:|---:|---:|
+| Arrival braking | 0.92 → 0.53 m | 2.18 → 2.05 m | 3 → 3 |
+| Stop at target | 0.92 → 0.52 m | 2.05 → 1.92 m | 0 → 0 |
+
+With stopping, the extra order improves 14 of 15 bend errors and 13 of 15 p95 errors. Clip 2 O5 at frame 254 and clip 3 O12 at frame 43 have worse p95. See [every outcome](reception-bends.csv). This supports sparse turn orders for reconstruction. The same observed tracks informed the commands and scores, so the result cannot establish predictive accuracy. The receiver comparison opens with the inferred turn enabled. The full team replay retains its original orders.
+
+### Tracking review
+
+The [receiver audit](receiver-audit.csv) checks the pinned UFATrack files with the existing half-second speed and boundary screens. Only clip 2 O5 triggers a flag. At the 23.6 s start, O5 already averages 8.46 m/s over the preceding half-second. The lead-in reaches 3.73 m/s and starts scoring 3.24 m behind in position. The recorded bend is 0.77 m at 24.2 s. The last two half-second windows end at frames 253 and 254, with 10.89 and 12.03 m/s respectively. Frame 254 is the first holder change to O5. The 9.14 m/s screening threshold comes from the existing sprint comparison. It is no absolute speed limit. Frame numbering is continuous, but distance and elapsed time lack independent confirmation.
+
+Keep O5's original 5.92 m p95 and 5.94 m with the extra turn. Over the remaining 22, braking with a stop gives mean p95 of 1.87 m direct and 1.74 m with the turn. Bend error falls from 0.93 to 0.52 m. Arrival braking gives 2.01 to 1.87 m p95 and 0.93 to 0.53 m bend error. Supported-foot shift counts are unchanged. Run `npm run receivers`, then `uv run --no-project --python 3.11 --with numpy==1.23.5 --with pandas==2.3.3 receiver_audit.py` before rebuilding the replay.
+
 ### Rolling entry
 
 The [lead-in experiment](reception-starts.csv) starts each isolated receiver half a second earlier. The first order requests the mean approach velocity inferred over that half-second. The engine accelerates from rest without a state reset or injected velocity. At the scoring boundary the original target takes over. Mean start error is 0.995 m. Negative deltas mean a lower p95 than starting on the recorded spot at rest.

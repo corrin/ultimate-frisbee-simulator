@@ -1,7 +1,6 @@
 import { csvFormat, mean, max } from "d3";
 import { writeFileSync } from "node:fs";
-import { Vector2 } from "three";
-import { route, bend } from "./bends.js";
+import { route, bend, bendOrder } from "./bends.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { standing } from "./disc.js";
 import { passage } from "./recording.js";
@@ -86,24 +85,14 @@ const moves = [];
 for (const m of play.moves) {
   const [at, id, x, y, mode] = m;
   const points = route(ref, id);
-  const { offset, index } = bend(points);
-  if (
-    at ||
-    play.moves.filter((r) => r[1] === id).length !== 1 ||
-    Math.abs(offset) <= 0.5
-  ) {
+  const cue = bendOrder(points, x, y);
+  if (at || play.moves.filter((r) => r[1] === id).length !== 1 || !cue) {
     moves.push(m);
     continue;
   }
-  // Retain the original target distance so arrival braking does not target the bend.
-  const first = points[index]
-    .clone()
-    .sub(points[0])
-    .setLength(points[0].distanceTo(new Vector2(x, y)))
-    .add(points[0]);
   moves.push(
-    [0, id, Math.round(first.x * 2) / 2, Math.round(first.y * 2) / 2, mode],
-    [ref[index].t, id, x, y, mode],
+    [0, id, cue.targetX, cue.targetZ, mode],
+    [ref[cue.index].t, id, x, y, mode],
   );
 }
 writeFileSync(
