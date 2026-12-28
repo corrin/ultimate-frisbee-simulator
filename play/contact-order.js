@@ -10,6 +10,15 @@ import { runApproach } from "./receiver.js";
 import { matchup, spacing } from "./spacing.js";
 import { quantile, max } from "d3";
 
+export function nearestGaps([cutter, mark, help]) {
+  return cutter.map(({ x, y }, i) =>
+    Math.min(
+      Math.hypot(x - mark[i].x, y - mark[i].y),
+      Math.hypot(x - help[i].x, y - help[i].y),
+    ),
+  );
+}
+
 export function compareContact(source, third) {
   const roster = matchup(source, true);
   const routes = [
@@ -20,6 +29,7 @@ export function compareContact(source, third) {
   if (
     !routes[2] ||
     routes[2].order.mode === "idle" ||
+    routes[2].samples[0].team !== 1 ||
     [id, defense].includes(third)
   )
     throw Error("Expected a third moving player");
@@ -32,6 +42,13 @@ export function compareContact(source, third) {
     routes.slice(0, 2).map((r) => r.samples),
     point,
   );
+  const recordedNearest = nearestGaps([
+    routes[0].samples,
+    routes[1].samples,
+    source
+      .slice(-routes[0].samples.length)
+      .map((f) => f.players.find((p) => p.id === third)),
+  ]);
   const rows = [];
   for (const engine of ["disc", ...challengers]) {
     let first;
@@ -81,6 +98,11 @@ export function compareContact(source, third) {
         actual.gaps.map((g, i) => Math.abs(g - ref.gaps[i])),
         0.95,
       );
+      const nearest = nearestGaps(tracks);
+      const nearestP95 = quantile(
+        nearest.map((g, i) => Math.abs(g - recordedNearest[i])),
+        0.95,
+      );
       rows.push({
         engine,
         id,
@@ -91,6 +113,8 @@ export function compareContact(source, third) {
         recordedGap: ref.gap,
         gap: actual.gap,
         gapP95,
+        nearestGap: nearest.at(-1),
+        nearestP95,
         recordedEntry: ref.cutter,
         entry: actual.cutter,
         contact: run.contact?.t,

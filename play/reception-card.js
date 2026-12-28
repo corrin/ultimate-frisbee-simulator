@@ -37,6 +37,10 @@ export function receptionCard(orders, scores, clip, frame) {
       name: engineLabels[engine],
       range: extent(runs, (r) => r.gap),
       entries: runs.filter((r) => r.entry != null).length,
+      nearest: max(runs, (r) => r.nearestP95),
+      nearestMean: mean(series, (r) =>
+        engine === "disc" ? r.discNearest : r.candidateNearest,
+      ),
       gap: max(runs, (r) => r.gapP95),
       contact: runs.some((r) => r.contact != null),
       shifted: runs.some((r) => r.shifts == null)

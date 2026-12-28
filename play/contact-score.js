@@ -12,9 +12,17 @@ export const challengers = [
 function reception(runs) {
   if (runs.length !== 6 || new Set(runs.map((r) => r.registration)).size !== 6)
     throw Error("Incomplete registration sweep");
-  if (runs.some((r) => ![r.change, r.gapP95, r.gap].every(Number.isFinite)))
+  if (
+    runs.some(
+      (r) =>
+        ![r.change, r.gapP95, r.gap, r.nearestGap, r.nearestP95].every(
+          Number.isFinite,
+        ),
+    )
+  )
     throw Error("Invalid spacing");
   return {
+    nearest: max(runs, (r) => r.nearestP95),
     error: max(runs, (r) => r.gapP95),
     unstable:
       runs.some((r) => r.change > 1e-9) ||
@@ -52,6 +60,8 @@ export function scoreReceptions(rows, challenger = "lab") {
     const a = reception(runs.filter((r) => r.engine === "disc"));
     const b = reception(runs.filter((r) => r.engine === challenger));
     const delta = b.error - a.error;
+    const outcome = (d) =>
+      Math.abs(d) <= 1e-9 ? "tie" : d < 0 ? "win" : "loss";
     return {
       clip,
       frame,
@@ -63,7 +73,10 @@ export function scoreReceptions(rows, challenger = "lab") {
       disc: a.error,
       candidate: b.error,
       delta,
-      result: Math.abs(delta) <= 1e-9 ? "tie" : delta < 0 ? "win" : "loss",
+      result: outcome(delta),
+      discNearest: a.nearest,
+      candidateNearest: b.nearest,
+      nearestResult: outcome(b.nearest - a.nearest),
       discUnstable: a.unstable,
       candidateUnstable: b.unstable,
       discMiss: a.missed,

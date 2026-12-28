@@ -920,6 +920,7 @@ function compareReceivers(load = false) {
             r.range.map((m) => m.toFixed(2)).join(" – "),
             r.entries + " / 6",
             r.gap.toFixed(2),
+            r.nearest.toFixed(2),
             [
               r.unstable && "Order",
               r.contact && "Contact",
@@ -928,6 +929,7 @@ function compareReceivers(load = false) {
               .filter(Boolean)
               .join(" · ") || "—",
             r.mean.toFixed(3),
+            r.nearestMean.toFixed(3),
             r.misses + " / 22",
             r.tally,
           ])

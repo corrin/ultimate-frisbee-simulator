@@ -2,8 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { csvParse, csvFormat, autoType, groups, extent } from "d3";
-import { compareContact } from "./contact-order.js";
+import { compareContact, nearestGaps } from "./contact-order.js";
 import { passage } from "./recording.js";
+
+test("the help defender can close the lane before the transfer defender", () => {
+  const cutter = [
+    { x: 1, y: 1 },
+    { x: 2, y: 2 },
+  ];
+  const mark = [
+    { x: 4, y: 5 },
+    { x: 2, y: 3 },
+  ];
+  const help = [
+    { x: 1, y: 3 },
+    { x: 5, y: 6 },
+  ];
+  assert.deepEqual(nearestGaps([cutter, mark, help]), [2, 1]);
+  assert.deepEqual(nearestGaps([cutter, help, mark]), [2, 1]);
+});
 
 test("both upstream motors replay all six registrations at the recording clock", () => {
   const data = csvParse(
@@ -24,6 +41,10 @@ test("both upstream motors replay all six registrations at the recording clock",
     assert.equal(csvFormat(actual), csvFormat(rows, Object.keys(actual[0])));
     for (const [engine, runs] of groups(actual, (r) => r.engine)) {
       assert.equal(new Set(runs.map((r) => r.registration)).size, 6);
+      for (const r of runs) {
+        assert.ok(r.nearestGap <= r.gap);
+        assert.ok(Number.isFinite(r.nearestP95));
+      }
       if (engine === "lab") assert.ok(runs.every((r) => r.shifts === null));
       else assert.ok(runs.every((r) => r.change === 0));
       if (clip === 1 && frame === 113) {
@@ -33,6 +54,10 @@ test("both upstream motors replay all six registrations at the recording clock",
         assert.equal(entries.length, engine === "hard" ? 6 : 0);
         assert.ok(entries.every((r) => r.entry === 1.8));
         const [lo, hi] = extent(runs, (r) => r.gap);
+        if (engine === "disc") {
+          assert.equal(runs[0].nearestP95.toFixed(3), "0.368");
+          assert.equal(runs[0].gapP95.toFixed(3), "0.476");
+        }
         if (engine === "lab") assert.ok(hi - lo > 0.2);
         else assert.equal(hi, lo);
       }
@@ -71,6 +96,9 @@ test("comparison scores each recording once and rejects incomplete opponents", (
       .filter((r) => r.candidateMiss)
       .every((r) => r.candidateTiming === null),
   );
+  const missing = runs.map((r) => ({ ...r }));
+  delete missing[0].nearestP95;
+  assert.throws(() => scoreReceptions(missing), /Invalid spacing/);
   const bad = runs.slice(0, 12);
   bad[0] = { ...bad[0], registration: bad[1].registration };
   assert.throws(() => scoreReceptions(bad), /Incomplete/);
@@ -194,5 +222,37 @@ test("only matching champion commands can display a three-player scorecard", () 
         card.rows.find((r) => r.name === "Hard contact only").entries,
         6,
       );
+  }
+});
+
+test("O6 timing alone hides the loss of coverage with a longer approach", () => {
+  const source = passage({ source: "2_1", start: 80, end: 113 });
+  for (const lead of [0, 5, 15]) {
+    const trio = matchup(source.slice(-(19 + (lead || 5))), true).filter((r) =>
+      [5, 6, 12].includes(r.order.id),
+    );
+    assert.deepEqual(
+      trio.map((r) => r.order.id),
+      [6, 12, 5],
+    );
+    for (const sprint of [false, true]) {
+      for (const brake of ["stop", "arrival", "native"]) {
+        const run = playMatchup(trio, "turn", lead > 0, sprint, brake);
+        assert.equal(run.recorded.cutter, 1.6);
+        assert.ok(run.contact);
+        assert.equal(run.shifts, 0);
+        if (lead < 15) {
+          assert.equal(run.simulated.cutter, null);
+          continue;
+        }
+        const onTime = sprint && brake === "stop";
+        assert.equal(run.simulated.cutter, onTime ? 1.6 : 1.7);
+        assert.ok(run.error > 1);
+        if (onTime) {
+          assert.equal(run.simulated.gap.toFixed(3), "1.802");
+          assert.equal(run.recorded.gap.toFixed(3), "0.640");
+        }
+      }
+    }
   }
 });
