@@ -25,19 +25,16 @@ test("both upstream motors replay all six registrations at the recording clock",
     for (const [engine, runs] of groups(actual, (r) => r.engine)) {
       assert.equal(new Set(runs.map((r) => r.registration)).size, 6);
       if (engine === "lab") assert.ok(runs.every((r) => r.shifts === null));
+      else assert.ok(runs.every((r) => r.change === 0));
       if (clip === 1 && frame === 113) {
         assert.equal(third, 5);
         assert.ok(runs.every((r) => r.contact != null));
         const entries = runs.filter((r) => r.entry !== null);
-        assert.equal(
-          entries.length,
-          { hard: 3, heading: 1, headingDefense: 3 }[engine] ?? 0,
-        );
-        assert.ok(
-          entries.every((r) => r.entry === (engine === "heading" ? 1.7 : 1.8)),
-        );
+        assert.equal(entries.length, engine === "hard" ? 6 : 0);
+        assert.ok(entries.every((r) => r.entry === 1.8));
         const [lo, hi] = extent(runs, (r) => r.gap);
-        assert.ok(hi - lo > 0.2);
+        if (engine === "lab") assert.ok(hi - lo > 0.2);
+        else assert.equal(hi, lo);
       }
     }
   }
@@ -63,9 +60,10 @@ test("comparison scores each recording once and rejects incomplete opponents", (
   assert.throws(() => scoreReceptions(runs.slice(1)), /Mismatched/);
   assert.equal(hard.length, 22);
   assert.deepEqual(
-    hard.filter((r) => r.candidateUnstable).map((r) => r.frame),
+    scores.filter((r) => r.candidateUnstable).map((r) => r.frame),
     [113],
   );
+  assert.equal(summary(hard).candidateUnstable, 0);
   assert.equal(summary(hard).sharedEntries, 15);
   assert.equal(hard.filter((r) => !r.review && r.result === "win").length, 0);
   assert.ok(
@@ -109,7 +107,7 @@ test("combination results keep missed receptions visible beside spacing improvem
     assert.equal(result.plays, 22);
     assert.equal(result.candidateMiss, name === "labSpeed" ? 8 : 6);
     assert.ok(result.candidate < result.disc);
-    assert.equal(result.candidateUnstable, 1);
+    assert.equal(result.candidateUnstable, 0);
     assert.equal(
       scored.filter((r) => r.candidatePlant === "shift").length,
       name === "stopAll" ? 1 : 0,
@@ -194,7 +192,7 @@ test("only matching champion commands can display a three-player scorecard", () 
     if (clip === 1 && frame === 113)
       assert.equal(
         card.rows.find((r) => r.name === "Hard contact only").entries,
-        3,
+        6,
       );
   }
 });

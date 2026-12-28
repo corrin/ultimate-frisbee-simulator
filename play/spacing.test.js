@@ -168,17 +168,14 @@ test("D5 alone reproduces O6 missing entry at 11.3 s, with O6/D12 contact still 
     if (actor.order.id === 5) assert.equal(plus.shifts, 0);
   }
 });
-test("three-player registration order sensitivity stays visible with unchanged commands", () => {
+test("three-player spacing survives both registration and command permutations", () => {
   const trio = matchup(
     passage({ source: "2_1", start: 90, end: 113 }),
     true,
   ).filter((r) => [5, 6, 12].includes(r.order.id));
   const sorted = [...trio].sort((a, b) => a.order.id - b.order.id);
   for (const commands of [trio, sorted]) {
-    for (const [registration, expected] of [
-      [trio, 1.51829],
-      [sorted, 0.76079],
-    ]) {
+    for (const registration of [trio, sorted]) {
       const runner = lineup(
         { players: registration.map((r) => r.samples[0]) },
         true,
@@ -192,7 +189,7 @@ test("three-player registration order sensitivity stays visible with unchanged c
       const [a, b] = [6, 12].map((id) => end.find((p) => p.id === id));
       assert.equal(
         Math.hypot(a.x - b.x, a.y - b.y).toFixed(5),
-        expected.toFixed(5),
+        "0.76079",
       );
     }
   }

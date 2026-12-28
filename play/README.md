@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+The temporary disc pin is the reviewed commit submitted in [upstream PR 67](https://github.com/gsiener/disc/pull/67). When upstream includes the repair, change the checkout and pins in `build.js` and `check-order.js` together. Rerun `npm run receivers`, `npm run contests`, `npm run contact-order`, `npm test` and `npm run build` before switching.
+
 Run `npm run contact-order` with both pinned upstream sources before rebuilding the [engine comparison](../reports/contact.md). The offline replay embeds the measured scores. Compare engines selects the benchmark trio, stationary start, cutter stop and inferred turns. Changing those inputs hides the table.
 
 The [catch experiment](../reports/contest.md) uses a separate replay through ground. It leaves the original first-reach runs intact. The browser embeds the trial summaries and includes the selected rows in the export. To regenerate them, also check out [Cutting Lab](../reports/motor.md) at `f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e` in `upstream/ultimate-sim`, then run `npm run contests` before `npm run build`.
@@ -24,7 +26,8 @@ Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch 
 
 ```sh
 git clone https://github.com/gsiener/disc.git upstream/disc
-git -C upstream/disc checkout f514a47a996b1b49c5244d908ab157a2890c1673
+git -C upstream/disc fetch https://github.com/corrin/disc.git eddbffef66be01c21e28a91253151da7a19115e6
+git -C upstream/disc checkout --detach eddbffef66be01c21e28a91253151da7a19115e6
 npm ci
 npm test
 node play/judge.js
@@ -46,7 +49,7 @@ npm run build
 
 ## Evidence and limits
 
-The [upstream engine](https://github.com/gsiener/disc/tree/f514a47a996b1b49c5244d908ab157a2890c1673/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
+The [upstream engine](https://github.com/corrin/disc/tree/eddbffef66be01c21e28a91253151da7a19115e6/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
 
 | O2 order | Inferred D1 | D1 switches at 13.5 s |
 | --- | --- | --- |

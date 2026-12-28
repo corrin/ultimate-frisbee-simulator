@@ -37,7 +37,7 @@ function correction(players) {
   return { count, x: x[i], y: z[i] };
 }
 
-test("O6 receives opposite soft corrections from identical pre-contact states", () => {
+test("O6 receives identical soft corrections from identical pre-contact states", () => {
   const runner = (players, hardOnly) =>
     lineup({ players, hardOnly }, true, (_, bodies) => bodies, play.receiver);
   const a = runner(play.players, false),
@@ -64,7 +64,7 @@ test("O6 receives opposite soft corrections from identical pre-contact states", 
     assert.equal(reverse.count, 1);
     assert.ok(Math.hypot(forward.x, forward.y) > 0);
     for (const key of ["x", "y"]) {
-      assert.equal(forward[key], -reverse[key]);
+      assert.equal(forward[key], reverse[key]);
       assert.ok(
         Math.abs(receiver(a)[key] - receiver(c)[key] - forward[key]) < 1e-12,
       );

@@ -6,7 +6,7 @@ import { compareCover } from "./cover-order.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
 
-test("O2 reach stays stable until the D1 cover variants expose registration sensitivity", () => {
+test("D1 cover timing and first reach survive reversed registration", () => {
   const rows = compareCover(passage(play));
   assert.equal(
     csvFormat(rows) + "\n",
@@ -17,15 +17,18 @@ test("O2 reach stays stable until the D1 cover variants expose registration sens
     assert.equal(runs[0].key, "base");
     assert.equal(runs[0].reach, "Offensive reach 2");
     assert.ok(!runs[0].review);
-    assert.deepEqual(
-      runs.filter((r) => r.unstable).map((r) => r.key),
-      [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
-    );
-    assert.ok(runs.filter((r) => r.unstable).every((r) => r.review));
+    for (const r of runs) {
+      assert.equal(r.unstable, false);
+      assert.equal(r.change, 0);
+      assert.equal(r.reach, r.reverse);
+      assert.equal(r.time, r.reverseTime);
+    }
+    assert.equal(runs.filter((r) => r.contact && r.review).length, 11);
     if (name === "champion") {
       const flip = runs.find((r) => r.key === 0.3);
       assert.equal(flip.reach, "Defensive reach 1");
-      assert.equal(flip.reverse, "Offensive reach 2");
+      assert.equal(flip.time, 1.6);
+      assert.ok(flip.review);
     }
   }
 });

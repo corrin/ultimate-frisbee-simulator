@@ -21,6 +21,51 @@ the first registration by more than that tolerance or first entry changes.
 A miss means at least one run never enters the recorded transfer zone.
 Retain all warnings. Unknown support prevents a pass.
 
+## Contact repair
+
+[Upstream PR 67](https://github.com/gsiener/disc/pull/67) supplies the
+[engine revision](https://github.com/corrin/disc/commit/eddbffef66be01c21e28a91253151da7a19115e6)
+for the current CSVs and replay. The same starting bodies, seed, orders
+and scoring rules ran on both revisions. The [original results](https://github.com/corrin/ultimate-frisbee-simulator/tree/17cf3bd/reports)
+preserve the comparison.
+
+| Engine | Mean gap p95 (m) | Wins / losses / ties against repaired disc | Misses / 22 | Unstable / 22 |
+|---|---:|---:|---:|---:|
+| Original disc | 1.335 | | 6 | 2 |
+| Repaired disc | 1.316 | | 6 | 0 |
+| Cutting Lab | 1.358 | 12 / 10 / 0 | 9 | 1 |
+| Hard only | 1.345 | 2 / 4 / 16 | 6 | 0 |
+| Stop all | 1.227 | 10 / 4 / 8 | 6 | 0 |
+| Combined defense | 1.263 | 9 / 9 / 4 | 6 | 0 |
+| Combined all | 1.213 | 13 / 6 / 3 | 8 | 0 |
+| Combined heading | 1.209 | 14 / 5 / 3 | 8 | 0 |
+| Heading defense | 1.251 | 12 / 6 / 4 | 6 | 0 |
+
+The [two-player case](../play/o6-contact.test.js) gives O6 the same
+nonzero correction at tick 26 in both orders. With D5 present, all six
+registrations give 0.761 m at transfer against 0.640 m recorded. O6
+still misses entry at 1.6 s. Hard-only contact enters at 1.8 s in all
+six runs but ends 1.587 m away. Contact review still applies.
+
+All three [cover sweeps](cover-order.csv) fall from seven unstable
+switches to zero out of 18. At 13.3 s the champion gives D1 first reach
+at 14.600 s either way. Eleven switches per model still require contact
+review. The champion also flags shifted plants on six switches.
+The original O2 path still misses by 0.951 m at p95. Receiver, roster
+and contest CSVs outside the permutation checks reproduced unchanged.
+
+Stable ID order makes the sequential solver repeatable for the same IDs.
+It does not establish independence from renumbering or physical accuracy.
+Keep tactical rankings blocked. Recheck both fixtures, the full sweep
+and the upstream synthetic tests before retiring the temporary pin.
+
+---
+
+## Historical baseline
+
+The remaining sections describe f514a47. Use the table above for current
+scores and the linked original results for historical CSVs.
+
 | Development result | disc champion | Cutting Lab challenger |
 |---|---:|---:|
 | Mean gap error metric | 1.335 m | 1.358 m |
