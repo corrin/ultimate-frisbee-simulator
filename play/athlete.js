@@ -1,16 +1,15 @@
 import * as T from "three";
-import {
-  buildRig,
-  randomBodyParams,
-} from "../upstream/disc/src/entities/PlayerRig.ts";
+import { laneRig } from "./lane-rig.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
-import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { run } from "./run.js";
 
+import capture from "../examples/stride.json" with { type: "json" };
+import { B, Pose } from "../upstream/disc/src/entities/anim/Kine.ts";
+const stride = T.AnimationClip.parse(capture);
+const elbows = [B.foreArm_L, B.foreArm_R];
+const tracks = stride.tracks.map((track) => track.createInterpolant());
 function athlete(scene, p) {
-  const body = randomBodyParams(new Rng(340 + p.id));
-  body.height = p.attr.height;
-  const rig = buildRig(body, { charDetail: 0.6, levels: 1 });
+  const rig = laneRig(p);
   rig.skinnedMesh.frustumCulled = false;
   rig.skinnedMesh.castShadow = true;
   const kit = p.team ? 0xff5228 : 0x00bfa7;
@@ -27,7 +26,17 @@ function athlete(scene, p) {
   return { rig, eyes };
 }
 
-export function bakeLane(scene, actors, initial, scenario, engine, observe) {
+export function bakeLane(
+  scene,
+  actors,
+  initial,
+  scenario,
+  engine,
+  observe,
+  weight = (speed) => speed,
+) {
+  const layer = new Pose(),
+    display = new Pose();
   const axis = new T.Vector3(0, 0, 1);
   const frames = [],
     anim = new Animator({ detail: 0.65 });
@@ -70,6 +79,25 @@ export function bakeLane(scene, actors, initial, scenario, engine, observe) {
     const people = new Map();
     for (const p of players) {
       const { rig } = actors.get(p.id);
+      const h = anim.get(p.id);
+      const running = ["run", "jog", "sprint"].includes(p.state);
+      const mix =
+        running &&
+        p.id !== scenario.pass.id &&
+        !h.feet.free &&
+        h.feet.parity === h.body.parity &&
+        !h.markW &&
+        !h.reachPos &&
+        !p.anchored
+          ? weight(h.body.sp)
+          : 0;
+      if (mix) {
+        for (const [i, id] of elbows.entries())
+          layer.setBend(id, tracks[i].evaluate(h.signals.stridePhase)[0]);
+        display.copyFrom(h.pose);
+        display.blendMask(layer, elbows, mix);
+        h.kine.commit(display);
+      }
       observe?.(t, p, rig);
       const bones = rig.skeleton.bones;
       const rotations = new Float32Array(bones.length * 4);

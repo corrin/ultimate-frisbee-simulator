@@ -1,18 +1,36 @@
 # Running arms on the passing lane
 
-[Watch O9](lane-O9-side.mp4) or open [Play.html](../Play.html), select O9 and Stride view, then drag to orbit. Save video exports the selected play from its start at half speed. The [player renderer](../play/bodycam.js) draws the same cached poses to the same canvas. [Mediabunny 1.66.8](https://mediabunny.dev/guide/media-sources) encodes those frames at 960 x 540 and 30 fps. Chrome produced 109 frames. The WebM fallback for browsers without AVC has not been tested.
+[Watch before and after](stride-comparison.mp4). [Watch O9](lane-O9-side.mp4) or open [Play.html](../Play.html), select O9 and Stride view, then drag to orbit. Save video exports the selected play from its start at half speed. The [player renderer](../play/bodycam.js) draws the same cached poses to the same canvas. [Mediabunny 1.66.8](https://mediabunny.dev/guide/media-sources) encodes those frames at 960 x 540 and 30 fps. Chrome produced 109 frames. The WebM fallback for browsers without AVC has not been tested.
 
 ## Decision
 
-Keep the current animator as the baseline. Its running arms fail a first comparison. At 4 to under 5 m/s the fifth percentile of elbow bend from straight is 16.6 degrees across 128 simulated arm samples. The six recordings individually range from 39.3 to 87.1 degrees at that speed. Even with a similar median, the simulation repeatedly straightens arms much further. Only four recorded arm samples reach 7 m/s. Withhold top-speed conclusions.
+Use one running pose in the player and video. The lane animator supplies the shoulders and stride clock. Its pose mask blends in recorded elbow bends by its own normalized speed. The display layer skips the thrower, anchors, marks, reaches, free bodies and mismatched foot parity. A hard plant can reset the feet's lead side independently of the torso.
+
+The original animation overextends the elbows. At 4 to under 5 m/s the fifth percentile of elbow bend from straight is 16.6 degrees across 128 simulated arm samples. The six recordings individually range from 39.3 to 87.1 degrees at that speed. Even with a similar median, the simulation repeatedly straightens arms much further. Only four recorded arm samples reach 7 m/s. Withhold top-speed conclusions.
 
 The [measurements](arms.csv) cover both arms of the six non-throwing offensive players in the default lane, sampled at 60 Hz. The reference contains 90,684 arm samples from four people across six sequences in [Ubisoft LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset/tree/94084601bacdf9cc3764b5c73daaeccae6035fac). These are repeated observations. Speed is the lower edge of each 1 m/s band. The recorded estimate uses successive horizontal hip positions in centimetres at the BVH clock. The lane uses motor speed. Hip sway, acceleration, turns and differing tasks limit the comparison.
+
+## Running comparison
+
+The elbow angles come from Ubisoft LAFAN1 by Harvey et al., `sprint1_subject2`. The dataset's `quat_fk` and `extract_feet_contacts` on joints [3,4] and [7,8] give left, right and left contact starts at zero-based frames 3698, 3708 and 3718, counting foot or toe contact. The [clip builder](../play/stride-clip.js) samples the retargeted angles relative to O9's bind pose at 30 Hz, repeats the first sample at the loop boundary and stores the two tracks in normalized stride time. No player coordinates come from the clip.
+
+At 4 to under 5 m/s, compare the 5th, 50th and 95th percentiles against each of the five other sequences. Average the 15 absolute differences equally. One sequence shares the source performer. These clips informed development.
+
+| Render | p05 | Median | p95 | Mean absolute difference |
+|---|---:|---:|---:|---:|
+| Original | 16.6 | 78.4 | 114.8 | 21.7 degrees |
+| Full elbow replacement | 70.5 | 96.4 | 133.5 | 16.5 degrees |
+| Speed blend | 58.6 | 84.6 | 119.2 | 12.5 degrees |
+
+The blend wins in every 1 m/s band from 1 to under 6 m/s. Below 1 m/s direct replacement scores better but imposes sprint bends on slow steps. Copying the whole arm without matching its parent pose sent the hands overhead in the side view. Reject that transfer.
+
+All 109 lane frames preserve the disc, all 14 player paths, hips, support labels and local bone rotations outside running forearms. This tests display isolation. A fast hand movement at O11's transition to idle around 0.68 s remains unresolved. The comparison cannot validate hand trajectories, cuts, stops, throws or physical reach.
 
 ## Transfer test
 
 [UPF's retargeter](https://github.com/upf-gti/retargeting-threejs/tree/82f1b8218813547224dd96df1638c950d241824d) aligns both skeletons with its T-pose helper. Three.js plays the source and transferred rotations at identical recording times on the O9 rig. In every recording and speed band the 95th percentile absolute elbow error is below 0.001 degree. Upper arm angle to the downward neck-to-hips axis differs by up to 8.41 degrees at p95. Both angles ignore global translation. These checks establish neither wrist orientation nor foot or root accuracy.
 
-The six recordings stay outside simulation. [Motion Matching Playground](https://github.com/OrpanAp/Motion-Matching-Playground/tree/c462a66ab998540059b8dca267a007d3f3098b55) bundles its matcher with a separate interactive controller and changes playback rate and steering. [KangEngine](https://gudegi.github.io/KangEngine/guide/animation/MOTION_MATCHING.html) documents approximate kinematic trajectories without foot locking in its matching example. The [lane trial](#matching-the-passing-lane) rejects all three KangEngine settings tested. A challenger must follow the existing player clock and preserve the pivot, throw, simulated path and support contacts. A prerecorded sprint cannot decide when an Ultimate player cuts or reaches. Arm collisions remain unmodelled.
+Only two elbow tracks enter rendering. [Motion Matching Playground](https://github.com/OrpanAp/Motion-Matching-Playground/tree/c462a66ab998540059b8dca267a007d3f3098b55) bundles its matcher with a separate interactive controller and changes playback rate and steering. [KangEngine](https://gudegi.github.io/KangEngine/guide/animation/MOTION_MATCHING.html) documents approximate kinematic trajectories without foot locking in its matching example. The [lane trial](#matching-the-passing-lane) rejects all three KangEngine settings tested. A challenger must follow the existing player clock and preserve the pivot, throw, simulated path and support contacts. A prerecorded sprint cannot decide when an Ultimate player cuts or reaches. Arm collisions remain unmodelled.
 
 ## Reproduce
 
@@ -23,6 +41,7 @@ git clone https://github.com/upf-gti/retargeting-threejs.git upstream/retarget
 git -C upstream/retarget checkout --detach 82f1b8218813547224dd96df1638c950d241824d
 curl -fL https://media.githubusercontent.com/media/ubisoft/ubisoft-laforge-animation-dataset/94084601bacdf9cc3764b5c73daaeccae6035fac/lafan1/lafan1.zip -o upstream/lafan1.zip
 python -m zipfile -e upstream/lafan1.zip upstream/lafan1
+npm run stride
 npm run arms
 ~~~
 
