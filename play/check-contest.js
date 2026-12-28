@@ -1,6 +1,12 @@
+import { gripRelease } from "./hands.js";
 import { csvFormat, rollup, range, max } from "d3";
 import { writeFileSync } from "node:fs";
-import { capturePass, contest, catchSeeds } from "./contest.js";
+import {
+  capturePass,
+  contest,
+  catchSeeds,
+  differentRuling,
+} from "./contest.js";
 import { standing, settled } from "./disc.js";
 import { run, cover } from "./run.js";
 import { passage } from "./recording.js";
@@ -9,6 +15,7 @@ import play from "../examples/lane.json" with { type: "json" };
 const start = passage(play)[0];
 const seeds = catchSeeds(256);
 for (const [prefix, engine] of [
+  ["grip-", gripRelease],
   ["", standing],
   ["settled-", settled],
 ]) {
@@ -21,13 +28,15 @@ for (const [prefix, engine] of [
     const reach = lane.diagnosticReach ?? lane.event;
     const key = i < 0 ? "base" : String(i / 10);
     let native;
-    for (const stride of i < 0 || (i >= 7 && i <= 10) ? [1, 2, 4] : [1]) {
+    for (const stride of engine === gripRelease || i < 0 || (i >= 7 && i <= 10)
+      ? [1, 2, 4]
+      : [1]) {
       const trials = seeds.map((seed) => contest(trace, seed, { stride }));
       native ??= trials;
       const kind = (r) => r.call ?? r.outcome;
       const counts = rollup(trials, (group) => group.length, kind);
-      const changed = trials.filter(
-        (r, j) => kind(r) !== kind(native[j]) || r.holder !== native[j].holder,
+      const changed = trials.filter((r, j) =>
+        differentRuling(r, native[j]),
       ).length;
       const count = (k) => counts.get(k) ?? 0;
       const row = {
@@ -58,7 +67,7 @@ for (const [prefix, engine] of [
       )
         throw Error("Unclassified result " + JSON.stringify([...counts]));
       rows.push(row);
-      if (i < 0 || (i >= 7 && i <= 10)) {
+      if (engine !== gripRelease && (i < 0 || (i >= 7 && i <= 10))) {
         for (const r of trials)
           details.push({
             key,
@@ -78,8 +87,9 @@ for (const [prefix, engine] of [
     }
   }
   writeFileSync("reports/" + prefix + "contest.csv", csvFormat(rows) + "\n");
-  writeFileSync(
-    "reports/" + prefix + "contest-trials.csv",
-    csvFormat(details) + "\n",
-  );
+  if (details.length)
+    writeFileSync(
+      "reports/" + prefix + "contest-trials.csv",
+      csvFormat(details) + "\n",
+    );
 }

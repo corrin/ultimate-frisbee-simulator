@@ -1,5 +1,25 @@
 # M24 | The Q2 transfer
 
+## Hand-release comparison
+
+**Keep the hand-release champion.** All three variants miss the path target. On the recorded opening the inferred pace gains one match while its separation error rises from 0.023 m to 0.295 m. Defender heading improves neither measure. See the [57 comparisons](lane-possession.csv) and [replay](../Play.html).
+
+| Opening | Mean player p95 | O2 gap (recorded 2.746 m) | O2 by 14.8 s |
+|---|---:|---:|---:|
+| Champion | 2.181 m | 2.769 m | 239/256 |
+| Defender heading | 2.197 m | 2.827 m | 239/256 |
+| Inferred pace | 2.166 m | 2.452 m | 240/256 |
+
+Run `npm run possession`, `node play/check-contest.js`, `npm run control` and `npm run build` with the [pinned dependencies](../play/README.md#run-or-rebuild). Every model uses O7's animated grip, identical throw instructions and 256 shared seeds for the opening and 18 D1 alternatives. All 19 champion rows reproduce the [grip baseline](grip-possession.csv). Reversing the roster changes no native ruling. Only the opening has a recorded outcome.
+
+**Retry timing.** At the +0.5 s D1 switch the champion has 97 draws with multiple attempts. Keeping the first roll, movement and flight fixed, [60 Hz changes eight rulings and 30 Hz changes 35](grip-contest.csv) relative to 120 Hz. Contact already excludes all 256. With inferred pace, 14 rulings change without earlier player contact. [Seed 274050053](../play/contest.test.js) gives a block at +1.617 s and a completion at +1.750 s. The first flagged contact is at +2.408 s. The slower checks are sensitivity tests. They cannot tell us which outcome is real.
+
+Pending includes the union of changed outcomes or holders across retry rates in either registration, contact or a shifted foot through the ruling, calls, missing rulings and registration sensitivity. The table excludes pending draws from the last column. Passing those checks does not establish possession or validate a strategy.
+
+**Control remains unmeasured.** The [control check](grip-control.csv) agrees across 120 and 240 Hz and both registration orders on the opening. The disc stays within O2's reach for 50 ms but falls short of 150 ms. The longer interval yields a brief touch. A geometric reach cannot tell us when the hands secure the disc.
+
+## Archived body-centre comparisons
+
 **Release warning.** Body-centre possession results are invalid for strategy. See the [hand release comparison](flight.md#hand-release).
 
 Open [Play](../Play.html), select Inferred and scrub 13.00 to 14.80 s. Recorded tags and the synthetic holder share the playback clock. Switch to Cover to see a contested attempt. Export includes the seeded resolution separately from first reach. The animation tracks the approach through first reach. Subsequent movement is open loop.
@@ -10,7 +30,7 @@ The replay withholds a disputed holder. In the table, pendingReview includes con
 
 **Observed.** Clip 10 starts with O7 and identifies O2 at 14.80 s, nearest opponent 2.746 m away. The tags cannot establish the order of intervening touches. Flight between holders is unverified.
 
-**Synthetic.** Run `npm run possession` with the [lane commands](../examples/lane.json) and pinned disc checkout from [the builder](../play/build.js). The inferred intent at +1.2 s uses the simulated pivot. Only the initial frame enters execution. GameSystem tries catches through landing, independently of the geometric first-reach marker. The [paired results](possession.csv) use relative seconds, metres, 256 shared catch seeds and reversed registration. Outcome, holder and resolutionTime show the first seed (394065380). Matched counts O2 possession by +1.8 s without a call. Contact gives the first review time through resolution for any draw. Changed counts order-dependent resolutions. Review includes path failures.
+**Synthetic.** Run `npm run possession -- legacy` with the [lane commands](../examples/lane.json) and pinned disc checkout from [the builder](../play/build.js). The inferred intent at +1.2 s uses the simulated pivot. Only the initial frame enters execution. GameSystem tries catches through landing, independently of the geometric first-reach marker. The [paired results](possession.csv) use relative seconds, metres, 256 shared catch seeds and reversed registration. Outcome, holder and resolutionTime show the first seed (394065380). Matched counts O2 possession by +1.8 s without a call. Contact gives the first review time through resolution for any draw. Changed counts order-dependent resolutions. Review includes path failures.
 
 | Defence on the original play | Mean of 14 path p95s | O2 gap | First reach | O2 by transfer |
 |---|---:|---:|---|---:|
@@ -21,13 +41,13 @@ The replay withholds a disputed holder. In the table, pendingReview includes con
 
 ## M27 | Mock throw commitment
 
-Run `node --test play/contest.test.js` and `npm run possession`. In this stationary-pivot drill the inferred throw at 14.20 s is attempted once. The lane requires upstream availability, a grounded locked pivot and displacement within the pinned Rules travel tolerance. At initialisation the same throw fails before the first supported pivot. O7 retains possession with zero flight samples and zero catch draws. Changing aim and delaying the request by 0.2 s leaves the 12 preceding frames identical.
+Run `node --test play/contest.test.js` and `npm run possession -- legacy`. In this stationary-pivot drill the inferred throw at 14.20 s is attempted once. The lane requires upstream availability, a grounded locked pivot and displacement within the pinned Rules travel tolerance. At initialisation the same throw fails before the first supported pivot. O7 retains possession with zero flight samples and zero catch draws. Changing aim and delaying the request by 0.2 s leaves the 12 preceding frames identical.
 
 All 38 model and cue combinations reproduced M24. The first seed transfers to O2 about 0.058 s before the recorded tag on the original play. Eight draws per model miss that holder. Actual release time is unknown. The check covers stationary support only. It cannot establish arm range, wind-up time or legality under a mark. A travel here blocks the attempt without modelling a foul resolution.
 
 ## M28 | Matched defences
 
-Run `npm run possession`. The same 14 starters and O7 intent face D1's inferred route (O2 has 2.77 m separation in the champion), immediate lane defence and three delayed recoveries. Cue times in seconds are relative to 13.00. Every row below has 256 assigned attempts and zero failed releases per model. This repeats one deterministic release with 256 catch draws. It cannot measure willingness to throw.
+Run `npm run possession -- legacy`. The same 14 starters and O7 intent face D1's inferred route (O2 has 2.77 m separation in the champion), immediate lane defence and three delayed recoveries. Cue times in seconds are relative to 13.00. Every row below has 256 assigned attempts and zero failed releases per model. This repeats one deterministic release with 256 catch draws. It cannot measure willingness to throw.
 
 | D1 decision | First reach | Champion O2 / miss / unresolved | Heading O2 / miss / unresolved | Contact flags per model |
 |---|---|---:|---:|---:|
@@ -75,7 +95,7 @@ Run `npm run hands` and `node --test play/hands.test.js`. [Synthetic trials](han
 
 ## M20 to M23 | Who controls the disc?
 
-Run `npm run control` and `node --test play/control.test.js`. The [control comparison](control.csv) uses relative seconds, 120 and 240 Hz, both registration orders and the first M24 seed for the GameSystem champion. The challenger grades uninterrupted standing-reach eligibility on the free flight, with no catch assigned. It keeps multiple or competing reaches before control unresolved. A first defensive reach is a possible block. The control intervals are sensitivity cases. Staying in reach does not measure grip.
+The archived [control comparison](control.csv) uses relative seconds, 120 and 240 Hz, both registration orders and the first M24 seed for the GameSystem champion. The challenger grades uninterrupted standing-reach eligibility on the free flight, with no catch assigned. It keeps multiple or competing reaches before control unresolved. A first defensive reach is a possible block. The control intervals are sensitivity cases. Staying in reach does not measure grip.
 
 **M20.** During the lane cut O2 requests a jump at +1.2 s. Locomotion supplies the gather, retained horizontal motion, takeoff at +1.333 and landing after the last airborne sample at +2.108. A second jump request toward the opposite corner and then a stop yield one airborne interval with decreasing vertical velocity and no braking state aloft. The counterfactual free flight gives O2 a reach at +1.725 and 50 ms control at +1.775, compared with +1.742 and +1.792 on the ground. The jump has no measured advantage.
 

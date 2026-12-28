@@ -15,6 +15,7 @@ import { route, bend } from "./bends.js";
 
 import {
   possessionReview,
+  retrySensitive,
   capturePass,
   catchSeeds,
   contest,
@@ -22,8 +23,10 @@ import {
 const reference = REFERENCE;
 function trial(plan) {
   const trace = capturePass(initial, plan, engine);
+  const ruling = contest(trace, catchSeeds(1)[0]);
   return {
-    ...contest(trace, catchSeeds(1)[0]),
+    ...ruling,
+    retryChanged: retrySensitive(trace, ruling),
     contact: trace.contact,
     firstShift: trace.firstShift,
   };
@@ -45,7 +48,8 @@ function possessionAt(result, at, i) {
           : r.outcome + " at " + clock(r.t) + " / holder " + label(r.holder);
   const reason = result.orderCheck.unstable
     ? "order sensitive"
-    : possessionReview(r, r, at);
+    : (possessionReview(r, r, at) ??
+      (r.retryChanged && r.t <= at ? "retry timing" : undefined));
   return (
     "Recorded tag " +
     tag +
@@ -553,34 +557,32 @@ function matchingTrials() {
   if ((active ? variant : base).orderCheck.unstable) return [];
   if (
     $("route").value !== "direct" ||
-    !["standing", "settled"].includes($("model").value) ||
+    !["standing", "settled", "grip"].includes($("model").value) ||
     $("pace").value !== "run"
   )
     return [];
   const key = active ? +$("delay").value : "base";
-  return (
-    $("model").value === "settled" ? SETTLED : [...CONTEST, ...PAIR]
-  ).filter((r) => r.key === key);
+  const rows = {
+    grip: GRIP_TRIALS,
+    settled: SETTLED,
+    standing: [...CONTEST, ...PAIR],
+  };
+  return rows[$("model").value].filter((r) => r.key === key);
 }
 function showContest(result) {
   const trials = matchingTrials();
-  const grip =
-    $("model").value === "grip" &&
-    $("route").value === "direct" &&
-    $("pace").value === "run" &&
-    !result.orderCheck.unstable;
-  const paired = grip || (trials.length && $("model").value === "settled");
+  const grip = $("model").value === "grip";
+  const paired = trials.length && (grip || $("model").value === "settled");
   $("paired").hidden = !paired;
   if (paired) {
     const key = active ? +$("delay").value : "base";
-    const models = (grip ? GRIP_ROWS : POSSESSION_ROWS).filter(
+    const models = (grip ? LANE_ROWS : POSSESSION_ROWS).filter(
       (r) => r.cue === key,
     );
-    const referenceRun = models.find(
-      (r) => r.model === (grip ? "grip" : "champion"),
-    );
+    const referenceRun = models.find((r) => r.model === "champion");
     if (
-      models.length !== 2 ||
+      models.length !== (grip ? 3 : 2) ||
+      !referenceRun ||
       referenceRun.resolutionTime !== result.trial.t ||
       referenceRun.outcome !== result.trial.outcome ||
       referenceRun.holder !== result.trial.holder
@@ -592,14 +594,19 @@ function showContest(result) {
       .join("tr")
       .selectAll("td")
       .data((r) => [
-        r.model === "champion"
-          ? "Body centre (invalid)"
-          : grip
-            ? "Hand release"
+        grip
+          ? {
+              champion: "Champion",
+              heading: "Defender heading",
+              pace: "Inferred pace",
+            }[r.model]
+          : r.model === "champion"
+            ? "Body centre (invalid)"
             : "Heading (invalid release)",
         r.reach,
         r.matched + " / " + r.trials,
         r.contactFlags,
+        r.retryChanges ?? "n/a",
         r.pendingReview,
         r.undisputedMatches,
       ])
@@ -614,11 +621,9 @@ function showContest(result) {
     ? "D1 switches at " + clock(+$("delay").value)
     : "Inferred play";
   if (!trials.length) {
-    $("diagnostic").textContent = grip
-      ? "The hand release uses the same aim, power and spin. See paired results."
-      : result.orderCheck.unstable
-        ? "Catch counts withheld because player order affects this run."
-        : "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
+    $("diagnostic").textContent = result.orderCheck.unstable
+      ? "Catch counts withheld because player order affects this run."
+      : "No trials for this setup. Choose original orders, O2 run and the hand release.";
     return;
   }
   const first = trials[0];

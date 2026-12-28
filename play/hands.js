@@ -1,7 +1,7 @@
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
-import { lineup, settled, release } from "./disc.js";
+import { settled, release } from "./disc.js";
 import { Vector3, Sphere, Ray } from "three";
 
 // A wrist point versus the disc's bounding sphere can only flag possible touches.
@@ -22,7 +22,8 @@ export function markTrial({
   side = -1,
   force = 1,
   at = 0.8,
-  dt = settled.dt,
+  movement = settled,
+  dt = movement.dt,
   requested,
   flat = true,
   trackMark = true,
@@ -31,51 +32,45 @@ export function markTrial({
   const hands = [];
   let grip, span;
   const engine = {
-    ...settled,
+    ...movement,
     dt,
     lineup(start, present) {
-      const team = lineup(
-        start,
-        true,
-        (t, players, disc, held) => {
-          if (held !== undefined) return present(t, players, disc, held);
-          if (!anim.get(7)) {
-            for (const p of players.filter(
-              (p) => p.id === 7 || (trackMark && p.id === 8),
-            )) {
-              const rig = laneRig(p);
-              if (p.id === 7) {
-                const m = rig.measure;
-                span =
-                  m.shoulderHalfWidth +
-                  m.upperArm +
-                  m.foreArm +
-                  m.hand +
-                  DISC.radius;
-              }
-              anim.add(rig, p, { id: p.id, handed: p.id === 7 ? side : -1 });
+      const team = movement.lineup(start, (t, players, disc, held) => {
+        if (held !== undefined) return present(t, players, disc, held);
+        if (!anim.get(7)) {
+          for (const p of players.filter(
+            (p) => p.id === 7 || (trackMark && p.id === 8),
+          )) {
+            const rig = laneRig(p);
+            if (p.id === 7) {
+              const m = rig.measure;
+              span =
+                m.shoulderHalfWidth +
+                m.upperArm +
+                m.foreArm +
+                m.hand +
+                DISC.radius;
             }
+            anim.add(rig, p, { id: p.id, handed: p.id === 7 ? side : -1 });
           }
-          anim.get(7).carrying = true;
-          if (trackMark)
-            anim.get(8).marking =
-              hands.length >= Math.ceil(at / dt) ? force : 0;
-          anim.update(dt);
-          if (trackMark) {
-            const wrists = [new Vector3(), new Vector3()];
-            if (
-              !anim.handWorld(8, -1, wrists[0]) ||
-              !anim.handWorld(8, 1, wrists[1])
-            )
-              throw Error("Missing mark hand");
-            hands.push(wrists);
-          }
-          grip = new Vector3();
-          if (!anim.discAnchor(7, grip, new Vector3()))
-            throw Error("Missing throwing grip");
-        },
-        2,
-      );
+        }
+        anim.get(7).carrying = true;
+        if (trackMark)
+          anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
+        anim.update(dt);
+        if (trackMark) {
+          const wrists = [new Vector3(), new Vector3()];
+          if (
+            !anim.handWorld(8, -1, wrists[0]) ||
+            !anim.handWorld(8, 1, wrists[1])
+          )
+            throw Error("Missing mark hand");
+          hands.push(wrists);
+        }
+        grip = new Vector3();
+        if (!anim.discAnchor(7, grip, new Vector3()))
+          throw Error("Missing throwing grip");
+      });
 
       return {
         ...team,
@@ -129,10 +124,16 @@ export function sweep(trace, hands, dt) {
 }
 
 // Each replay owns the thrower's rig, including reverse-registration checks.
-export const gripRelease = {
-  ...settled,
-  lineup(start, present) {
-    const { engine } = markTrial({ trackMark: false, flat: false });
-    return { ...engine.lineup(start, present), releaseFlight: engine.release };
-  },
-};
+export function withGrip(movement) {
+  return {
+    ...movement,
+    lineup(start, present) {
+      const { engine } = markTrial({ movement, trackMark: false, flat: false });
+      return {
+        ...engine.lineup(start, present),
+        releaseFlight: engine.release,
+      };
+    },
+  };
+}
+export const gripRelease = withGrip(settled);

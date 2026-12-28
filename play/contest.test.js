@@ -1,6 +1,15 @@
+import { gripRelease, withGrip } from "./hands.js";
+import { defenses } from "./cover-order.js";
+import { pacedLane } from "./pace-orders.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { capturePass, contest, catchSeeds } from "./contest.js";
+import {
+  capturePass,
+  contest,
+  catchSeeds,
+  retrySensitive,
+  possessionReview,
+} from "./contest.js";
 import { standing, settled } from "./disc.js";
 import { score } from "./score.js";
 import { passage } from "./recording.js";
@@ -129,4 +138,31 @@ test("the throw order cannot alter the approach or assign a catch", () => {
   assert.ok(Math.abs(second.releaseTime - other.pass.at) < 1e-9);
   const trace = capturePass(start, play, settled);
   assert.ok(catchSeeds(256).some((seed) => contest(trace, seed).holder !== 2));
+});
+
+test("the same D1 reach can become a block or O2 completion before any contact", () => {
+  const plan = cover(pacedLane(passage(play), play), 0.5);
+  for (const players of [start.players, start.players.toReversed()]) {
+    const trace = capturePass({ ...start, players }, plan, gripRelease);
+    const native = contest(trace, 274050053);
+    const slower = contest(trace, native.seed, { stride: 4 });
+    assert.equal(native.outcome, "block");
+    assert.equal(slower.outcome, "completion");
+    assert.equal(slower.holder, 2);
+    assert.deepEqual(native.rolls[0], slower.rolls[0]);
+    assert.equal(possessionReview(trace, slower), undefined);
+    assert.equal(retrySensitive(trace, native), true);
+  }
+});
+test("the heading challenger keeps the grip and flight while changing the defence", () => {
+  const champion = capturePass(start, play, gripRelease);
+  const challenger = capturePass(start, play, withGrip(defenses.heading));
+  assert.deepEqual(
+    champion.samples.map((s) => s.disc),
+    challenger.samples.map((s) => s.disc),
+  );
+  const paths = (trace) =>
+    trace.samples.map((s) => s.players.filter((p) => p.team === 1));
+  assert.notDeepEqual(paths(champion), paths(challenger));
+  assert.equal(retrySensitive(champion, contest(champion, 394065380)), false);
 });

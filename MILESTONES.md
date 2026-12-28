@@ -6,6 +6,9 @@
 
 **Whole-play checks** | [Cut pace comparison](reports/cut-pace.md) retained the champion. [Contact review](reports/possession.md) excludes disputed catches. [Hand release](reports/flight.md#hand-release) removes the 0.914 m jump.
 
+- [x] [Compare the hand release across all 19 decisions](reports/possession.md#hand-release-comparison). Keep the champion. Flag catch rulings that depend on retry timing.
+- [ ] Recheck the [visual reaction and recovery](reports/possession.md#m26--reactive-recovery-and-repeated-verdict) from the hand release before relying on the defender's response.
+
 ## Validation campaign
 
 **First campaign · 30 single-session milestones.** Take the first open build item, then the first open numbered row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.

@@ -89,7 +89,8 @@ const bundle = await build({
   supported: { "template-literal": false },
   metafile: true,
   define: {
-    GRIP_ROWS: JSON.stringify(results("grip-possession")),
+    LANE_ROWS: JSON.stringify(results("lane-possession")),
+    GRIP_TRIALS: JSON.stringify(results("grip-contest")),
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     RECEIVERS: JSON.stringify(receivers),
