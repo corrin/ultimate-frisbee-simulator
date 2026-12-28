@@ -39,7 +39,12 @@ export function capturePass(start, scenario, engine = standing) {
     },
     { sampleFlight: (f) => samples.push(f) },
   );
-  return { samples, impacts: result.impacts, releaseTime: result.releaseTime };
+  return {
+    samples,
+    contact: result.review ? result.event : undefined,
+    impacts: result.impacts,
+    releaseTime: result.releaseTime,
+  };
 }
 
 function requireAction(result) {

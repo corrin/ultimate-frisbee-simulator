@@ -1,83 +1,12 @@
 # Reconstruct a recorded play from sparse decisions
 
-## Runnable experiment
+**Build order** 24 27 28 30 12 25 26 29
 
-- [x] [Run a 14-player passage offline](Play.html) from a starting lineup and [sparse decisions](examples/lane.json).
-- [x] [Compare player errors, defender separation and first reach](play/score.js) against the recording.
-- [x] [Change D1’s commitment time](play/view.js), test O2’s pace and export paired runs.
-- [x] [Exercise replacement components and preserve the failed reconstruction](play/lane.test.js).
-- [x] [Test upstream arrival braking](reports/lane.md) against the original 14 paths and transfer.
-- [x] [Compare a one-second running start](examples/lead-in.json). Keep it experimental because D1 and O2 regress.
-- [x] [Restrict passive defense](play/lane.test.js) and rerun all 18 switch times.
-- [x] [Screen fresh football cuts](examples/football-cuts.csv) and [compare braking on both matches](reports/football-cuts.csv). Nine improve and three regress.
-- [x] [Measure exit direction and pace on all 12 cuts](reports/football-cuts.csv). Ten simulated exits are too fast. Jog improves ten paths in a follow-up sensitivity test.
-- [x] [Check run-speed changes of direction](reports/football-cuts.csv). No pair matches both entry speed and signed turn within the M03 limits.
-- [x] [Compare cut workload and stamina](reports/cut-load.csv) with Floodlight. Stamina penalties never activate in the fresh drills.
-- [x] [Compare matched entry speeds and turns](reports/turns.md) on 27 Ultimate and 12 football cuts. Thirteen of 23 matched Ultimate exits are too fast.
-- [x] [Test repeated cuts](reports/repeats.csv) and [check shuttle recovery](reports/shuttle.csv). Six identical times fail to reproduce the published slowdown.
-- [x] [Sprint splits](reports/sprints.csv). Early segments are fast against the combined soccer sample. Final segment falls inside its screening range.
-- [x] [Matched stopping](reports/stops.csv). The default athlete stops in 1.64 m versus 3.70 m in the study. Backpedal sensitivity fails too.
-- [x] [Independent cut check](reports/independent.csv) on two additional SkillCorner games. Six misses and one unresolved. The M11 reserve remains untouched.
-- [x] [Engine decision](reports/engine.md). Retain the current motor for comparisons only. Block tactical rankings.
-- [x] [Evaluate trackeR recovery](reports/shuttle-capacity.csv). Capacity carries over between shuttles. No speed prediction, so it cannot replace performance fatigue.
-- [x] [Separate solo and paired drill evidence](reports/sidesteps.svg). Within-athlete comparisons show a pace difference without identifying its cause.
-- [x] [Benchmark five upstream alternatives](reports/motor.md) on fresh sprint and braking gates. Cutting Lab passes the sprint screen but fails cuts and repeated efforts. Keep tactical rankings blocked.
-- [x] [Replay 27 recorded cuts](Cuts.html) and [compare planned and reactive turns](reports/motor.md#planned-turns). Planning helps Cutting Lab, but its best mean path error remains 1.51 m. Retain the baseline.
-- [x] [Test planned routes on 12 DFL cuts](reports/motor.md#football-transfer). Neither pace setting passes a complete cut. Holding pace worsens path errors in both matches. Keep planned turns out of the passing lane.
-- [x] [Test MetaboliSim's supplied athlete on six shuttles and fresh controls](reports/energy.md). Energy-limited mode never slows these runs. Maximum effort ignores rest. Fatigue remains unverified.
-- [x] [Run Google Research Football under direct control](reports/grf.md). Plausible 40 m time, excessively fast start, no matched braking speed and no repeated sprint slowdown. Keep the baseline.
-- [x] [Test O9’s earlier sprint](reports/lane.md#o9-sprint-start). The isolated p95 error falls from 5.52 to 2.92 m. Neither shared start preserves the D1 and O2 paths. Keep the original replay.
-- [x] [Check O9 against source footage](reports/ufa.md). Two receptions support the clock. The distance remains unverified. Two of 27 development cuts have review flags and all scores are preserved.
-- [x] [Compare 27 cuts with the 25 unflagged cases](reports/curves.md). The exit speed error ranking holds on shared matches.
-- [x] [Inspect all 14 routes and player views](Play.html). Extra directions reduce bend error but worsen the defender gap. Keep the original orders.
-- [x] [Screen body contact on all 18 D1 switches](reports/lane-spacing.csv). Eight outcomes need review. Test a sprint directly at the thrower.
-- [x] [Check eight contact cases](reports/curves.md#contact-review). Six pre-release runs miss the pick criteria. Two later impacts meet the receiving-foul threshold conditional on a failed catch. All eight remain unresolved.
-- [x] [Run the upstream catch contest](reports/contest.md) on the original play and 18 D1 switches. Distinguish catches, blocks, drops and call remedies. Keep all eight contact cases unresolved.
-- [x] [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
-- [x] [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
-- [x] [Test U9 from a moving start](M03.md#lane-motor-result) across one full stride. All 92 paths miss the square cut. M03 remains open.
-- [x] [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
-- [x] [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
-- [x] [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
-- [x] [Compare a half-second approach on 22 eligible plays](reports/reception-starts.csv). Mean entry error is 1.02 m. Stopping runs improve on seven paths but aggregate error rises.
-- [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and all eligible starts.
-- [x] [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
-- [x] [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
-- [x] [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 17 pairs clear of warnings in both variants.
-- [x] [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 16 shared pairs.
-- [x] [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
-- [x] [Test three braking requests](reports/pairs.md#braking). Sprint with arrival braking recovers clip 3 O5 but loses two other entries.
-- [x] [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius with an invalid plant. Exclude lead-ins that overlap possession.
-- [x] [Compare 44 team approaches](reports/pairs.md#team-spacing). Only one direct run and no turn runs clear the review checks.
-- [x] [Isolate D5 in the O6 miss](play/spacing.test.js). Registration order changes the three-player gap by 0.76 m with identical commands.
-- [x] [Compare the Cutting Lab challenger with disc](reports/contact.md). Both fail the three-player order check. The challenger wins 12 of 22 spacing comparisons but misses three more entries.
-- [x] [Challenge with hard contact alone](reports/contact.md#hard-contact-only). Three registrations reach and three miss with the same commands. Reject the challenger.
-- [x] [Transfer braking between engines](reports/contact.md#combined-arrival). Test native stop requests and Cutting Lab speed requests with the disc motor.
-- [x] [Check combined defense on 44 team runs](reports/combined-roster.csv). Mean player p95 falls in 42 runs. All 22 turning trials still require review.
-- [x] [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. No passes and 24 support shifts in both engines.
-- [x] [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
-- [x] [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
-- [x] [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
-- [x] [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
-- [x] [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
-- [x] [Repair contact order in disc](reports/contact.md#contact-repair). The two-body corrections match, all six trio registrations agree and all 18 D1 switches survive reversal. [Upstream PR 67](https://github.com/gsiener/disc/pull/67) is pending.
-- [x] [Measure help defense and screen 18 O6 approaches](reports/contact.md#help-defense). Nearest coverage changes 13 of 154 comparisons. The on-time approach leaves both defenders over a metre too far away.
-- [x] [Use one athlete renderer for player view and video](reports/arms.md). Measure six run and sprint recordings on the same rig. The live animator overextends elbows in the 4 to 5 m/s band.
-- [x] [Test motion matching on all 13 off-disc players](reports/arms.md#matching-the-passing-lane). Reject both native queries and the combination with lane toe and hip positions. Every challenger worsens path error.
-- [x] [Synchronize captured elbow bend to running stride](reports/arms.md#running-comparison). Mean elbow percentile error falls from 21.7 to 12.5 degrees at 4 to 5 m/s. [Watch O9](reports/stride-comparison.mp4).
-- [x] [Isolate O11's hand jump](reports/arms.md#o11-stop) with just the pivot and one jog command. Both render settings reproduce it.
-- [x] [Reduce the displayed hand jump while stopping](reports/arms.md#stop-comparison). O11's peak falls from 468 to 85 mm per tick in the full play. Low-speed elbow error worsens by 1.6 degrees.
-- [x] [Compare startup motion across 26 hands](reports/arms.md#first-stride). Reject shoulder carry into the first stride on low-speed arm lift.
-- [x] [Check both crossings against camera footage](reports/contact.md#d5-crossing). A wider D5 route restores O6 entry but misses timing and still requires contact review. [Replay the decision](Play.html#crossingCase).
-- [ ] Recheck [upstream #68](https://github.com/gsiener/disc/issues/68) and verify hand motion through starts, cuts, stops and throws. Withhold reach and block conclusions.
-- [x] [Test first-leg pace across all 22 receptions](reports/contact.md#pace-into-the-cut). Reject the best average spacing result because it loses two O12 entries and still misses O6.
-- [x] [Check recorded clearance before judging simulated contact](reports/contact.md#recorded-clearance). Flag six samples in two trios and repeat the pace verdict on the remaining 18 unflagged plays.
-- [ ] Resolve the O6/D5 clearance discrepancy with independent tracking or measured body geometry before requiring exact replay. Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
-- [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
+Build through the recorded possession, assigned throw, matched defences and strategy verdict first. Then connect player perception and reactions and repeat the verdict. Use whole-play outcomes to prioritise remaining validation and refinements. A diagnostic run can expose a failure. It cannot clear an open physics or information check.
 
 ## Validation campaign
 
-**First campaign · 30 single-session milestones.** Start at the first unchecked row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
+**First campaign · 30 single-session milestones.** Take the first open build item, then the first open numbered row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
 
 **Starting evidence** — [Recorded replay](README.md) ✓. The [D5 benchmark](M01.md) misses the recorded turn. [Five of six development runs](reports/m02/README.md) ended before the second aim. Keep that configuration for regression only.
 
@@ -141,7 +70,7 @@
 | [ ] | 21 | Receiver control | Reuse the moving athlete for one receiver. Require a configurable control interval after first contact. | Distinguish a brief touch, sustained catch and miss. Report the assumption that changes the catch result. | — |
 | [ ] | 22 | Contested outcome | Resolve the two contact timelines together for a single pass. Preserve ambiguous overlaps. | Exercise clean catch, block before contact, untouched miss and unresolved tie. Swapping actor order preserves the result. | — |
 | [ ] | 23 | Legal space | Select one target ruleset and cite one applicable contact provision. Add a swept body overlap check for this drill. | Flag a recovery through the receiver for review and keep it out of clean wins. A separated control remains playable. | — |
-| [ ] | 24 | Replay a possession | Extend the 14-player overlay with one inferred throw, simulated contacts and recorded holder changes on the same clock. | Compare movement, separation, arrival order and possession against the clip. Keep misses visible. Label flight between holders unverified. | — |
+| [x] | 24 | Replay a possession | Extend the 14-player overlay with one inferred throw, simulated contacts and recorded holder changes on the same clock. | Compare movement, separation, arrival order and possession against the clip. Keep misses visible. Label flight between holders unverified. | [Possession comparison](reports/possession.md) |
 
 ## 25–30 · Test a change to the recorded play
 
@@ -157,3 +86,78 @@
 ## After 30
 
 Stop and review the verdict before funding more scope. A robust failure can rule out this version of the tactic within the tested assumptions. A surviving candidate still needs independent movement and flight measurements, free-choice and assigned-target trials with unfamiliar players, and point value against adapting opposition. Evidence for fatigue under repeated effort is required before evaluating sustained play. Variable wind, learned tactics and full points require separate tests. Reopen the relevant assumption if it could reverse a finding.
+
+## Experiment history
+
+- [Run a 14-player passage offline](Play.html) from a starting lineup and [sparse decisions](examples/lane.json).
+- [Compare player errors, defender separation and first reach](play/score.js) against the recording.
+- [Change D1’s commitment time](play/view.js), test O2’s pace and export paired runs.
+- [Exercise replacement components and preserve the failed reconstruction](play/lane.test.js).
+- [Test upstream arrival braking](reports/lane.md) against the original 14 paths and transfer.
+- [Compare a one-second running start](examples/lead-in.json). Keep it experimental because D1 and O2 regress.
+- [Restrict passive defense](play/lane.test.js) and rerun all 18 switch times.
+- [Screen fresh football cuts](examples/football-cuts.csv) and [compare braking on both matches](reports/football-cuts.csv). Nine improve and three regress.
+- [Measure exit direction and pace on all 12 cuts](reports/football-cuts.csv). Ten simulated exits are too fast. Jog improves ten paths in a follow-up sensitivity test.
+- [Check run-speed changes of direction](reports/football-cuts.csv). No pair matches both entry speed and signed turn within the M03 limits.
+- [Compare cut workload and stamina](reports/cut-load.csv) with Floodlight. Stamina penalties never activate in the fresh drills.
+- [Compare matched entry speeds and turns](reports/turns.md) on 27 Ultimate and 12 football cuts. Thirteen of 23 matched Ultimate exits are too fast.
+- [Test repeated cuts](reports/repeats.csv) and [check shuttle recovery](reports/shuttle.csv). Six identical times fail to reproduce the published slowdown.
+- [Sprint splits](reports/sprints.csv). Early segments are fast against the combined soccer sample. Final segment falls inside its screening range.
+- [Matched stopping](reports/stops.csv). The default athlete stops in 1.64 m versus 3.70 m in the study. Backpedal sensitivity fails too.
+- [Independent cut check](reports/independent.csv) on two additional SkillCorner games. Six misses and one unresolved. The M11 reserve remains untouched.
+- [Engine decision](reports/engine.md). Retain the current motor for comparisons only. Block tactical rankings.
+- [Evaluate trackeR recovery](reports/shuttle-capacity.csv). Capacity carries over between shuttles. No speed prediction, so it cannot replace performance fatigue.
+- [Separate solo and paired drill evidence](reports/sidesteps.svg). Within-athlete comparisons show a pace difference without identifying its cause.
+- [Benchmark five upstream alternatives](reports/motor.md) on fresh sprint and braking gates. Cutting Lab passes the sprint screen but fails cuts and repeated efforts. Keep tactical rankings blocked.
+- [Replay 27 recorded cuts](Cuts.html) and [compare planned and reactive turns](reports/motor.md#planned-turns). Planning helps Cutting Lab, but its best mean path error remains 1.51 m. Retain the baseline.
+- [Test planned routes on 12 DFL cuts](reports/motor.md#football-transfer). Neither pace setting passes a complete cut. Holding pace worsens path errors in both matches. Keep planned turns out of the passing lane.
+- [Test MetaboliSim's supplied athlete on six shuttles and fresh controls](reports/energy.md). Energy-limited mode never slows these runs. Maximum effort ignores rest. Fatigue remains unverified.
+- [Run Google Research Football under direct control](reports/grf.md). Plausible 40 m time, excessively fast start, no matched braking speed and no repeated sprint slowdown. Keep the baseline.
+- [Test O9’s earlier sprint](reports/lane.md#o9-sprint-start). The isolated p95 error falls from 5.52 to 2.92 m. Neither shared start preserves the D1 and O2 paths. Keep the original replay.
+- [Check O9 against source footage](reports/ufa.md). Two receptions support the clock. The distance remains unverified. Two of 27 development cuts have review flags and all scores are preserved.
+- [Compare 27 cuts with the 25 unflagged cases](reports/curves.md). The exit speed error ranking holds on shared matches.
+- [Inspect all 14 routes and player views](Play.html). Extra directions reduce bend error but worsen the defender gap. Keep the original orders.
+- [Screen body contact on all 18 D1 switches](reports/lane-spacing.csv). Eight outcomes need review. Test a sprint directly at the thrower.
+- [Check eight contact cases](reports/curves.md#contact-review). Six pre-release runs miss the pick criteria. Two later impacts meet the receiving-foul threshold conditional on a failed catch. All eight remain unresolved.
+- [Run the upstream catch contest](reports/contest.md) on the original play and 18 D1 switches. Distinguish catches, blocks, drops and call remedies. Keep all eight contact cases unresolved.
+- [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
+- [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
+- [Test U9 from a moving start](M03.md#lane-motor-result) across one full stride. All 92 paths miss the square cut. M03 remains open.
+- [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
+- [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
+- [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
+- [Compare a half-second approach on 22 eligible plays](reports/reception-starts.csv). Mean entry error is 1.02 m. Stopping runs improve on seven paths but aggregate error rises.
+- [Inspect the 23 solo receivers](Play.html) with both braking requests and all eligible starts.
+- [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
+- [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
+- [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 17 pairs clear of warnings in both variants.
+- [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 16 shared pairs.
+- [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
+- [Test three braking requests](reports/pairs.md#braking). Sprint with arrival braking recovers clip 3 O5 but loses two other entries.
+- [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius with an invalid plant. Exclude lead-ins that overlap possession.
+- [Compare 44 team approaches](reports/pairs.md#team-spacing). Only one direct run and no turn runs clear the review checks.
+- [Isolate D5 in the O6 miss](play/spacing.test.js). Registration order changes the three-player gap by 0.76 m with identical commands.
+- [Compare the Cutting Lab challenger with disc](reports/contact.md). Both fail the three-player order check. The challenger wins 12 of 22 spacing comparisons but misses three more entries.
+- [Challenge with hard contact alone](reports/contact.md#hard-contact-only). Three registrations reach and three miss with the same commands. Reject the challenger.
+- [Transfer braking between engines](reports/contact.md#combined-arrival). Test native stop requests and Cutting Lab speed requests with the disc motor.
+- [Check combined defense on 44 team runs](reports/combined-roster.csv). Mean player p95 falls in 42 runs. All 22 turning trials still require review.
+- [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. No passes and 24 support shifts in both engines.
+- [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
+- [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
+- [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
+- [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
+- [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
+- [Repair contact order in disc](reports/contact.md#contact-repair). The two-body corrections match, all six trio registrations agree and all 18 D1 switches survive reversal. [Upstream PR 67](https://github.com/gsiener/disc/pull/67) is pending.
+- [Measure help defense and screen 18 O6 approaches](reports/contact.md#help-defense). Nearest coverage changes 13 of 154 comparisons. The on-time approach leaves both defenders over a metre too far away.
+- [Use one athlete renderer for player view and video](reports/arms.md). Measure six run and sprint recordings on the same rig. The live animator overextends elbows in the 4 to 5 m/s band.
+- [Test motion matching on all 13 off-disc players](reports/arms.md#matching-the-passing-lane). Reject both native queries and the combination with lane toe and hip positions. Every challenger worsens path error.
+- [Synchronize captured elbow bend to running stride](reports/arms.md#running-comparison). Mean elbow percentile error falls from 21.7 to 12.5 degrees at 4 to 5 m/s. [Watch O9](reports/stride-comparison.mp4).
+- [Isolate O11's hand jump](reports/arms.md#o11-stop) with just the pivot and one jog command. Both render settings reproduce it.
+- [Reduce the displayed hand jump while stopping](reports/arms.md#stop-comparison). O11's peak falls from 468 to 85 mm per tick in the full play. Low-speed elbow error worsens by 1.6 degrees.
+- [Compare startup motion across 26 hands](reports/arms.md#first-stride). Reject shoulder carry into the first stride on low-speed arm lift.
+- [Check both crossings against camera footage](reports/contact.md#d5-crossing). A wider D5 route restores O6 entry but misses timing and still requires contact review. [Replay the decision](Play.html#crossingCase).
+- [ ] Recheck [upstream #68](https://github.com/gsiener/disc/issues/68) and verify hand motion through starts, cuts, stops and throws. Withhold reach and block conclusions.
+- [Test first-leg pace across all 22 receptions](reports/contact.md#pace-into-the-cut). Reject the best average spacing result because it loses two O12 entries and still misses O6.
+- [Check recorded clearance before judging simulated contact](reports/contact.md#recorded-clearance). Flag six samples in two trios and repeat the pace verdict on the remaining 18 unflagged plays.
+- [ ] Resolve the O6/D5 clearance discrepancy with independent tracking or measured body geometry before requiring exact replay. Resolve the O6 entry miss with D5 present. Keep the 0.640 m recorded gap, 1.6 s entry and contact and support checks together. Compare all 22 receptions before promotion.
+- [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.

@@ -12,7 +12,34 @@ import { bodycam } from "./bodycam.js";
 import bendOrders from "../examples/bend-orders.json" with { type: "json" };
 import { route, bend } from "./bends.js";
 
+import { capturePass, catchSeeds, contest } from "./contest.js";
 const reference = REFERENCE;
+function trial(plan) {
+  const trace = capturePass(initial, plan, engine);
+  return { ...contest(trace, catchSeeds(1)[0]), contact: trace.contact };
+}
+function possessionAt(result, at, i) {
+  const label = (id) =>
+    id == null
+      ? "none"
+      : (initial.players.find((p) => p.id === id).team === 0 ? "O" : "D") + id;
+  const r = result.trial;
+  const tag = reference[i] ? label(reference[i].holder) : "outside clip";
+  const status =
+    at < result.releaseTime
+      ? label(initial.holder)
+      : r.t == null
+        ? "unresolved"
+        : at < r.t
+          ? "in flight"
+          : r.outcome + " at " + clock(r.t) + " / holder " + label(r.holder);
+  const warning = result.orderCheck.unstable
+    ? " / order sensitive"
+    : r.contact?.t <= Math.min(at, r.t ?? at)
+      ? " / review contact"
+      : "";
+  return "Recorded tag " + tag + " | Simulated " + status + warning;
+}
 const $ = (id) => document.getElementById(id);
 let base, grade, scenario, initial, engine;
 const label = (p) => (p.team ? "D" : "O") + p.id;
@@ -58,6 +85,7 @@ function compare() {
   }
   base = run(initial, scenario, engine, { inspect: true });
   base.orderCheck = orderCheck(base, reversedRun(initial, scenario, engine));
+  base.trial = trial(scenario);
   grade = score(reference, base);
   $("runner").textContent =
     "Path error (95th percentile) · " +
@@ -330,6 +358,7 @@ function draw(at = +$("time").value / 10) {
       );
   }
   $("clock").textContent = clock(at);
+  $("possession").textContent = possessionAt(active ? variant : base, at, i);
   $("live").textContent =
     (at >= event.t
       ? summary({ event })
@@ -658,6 +687,7 @@ function change(display = true) {
   const delay = +$("delay").value;
   script = cover(scenario, delay);
   variant = run(initial, script, engine, { inspect: true });
+  variant.trial = trial(script);
   variant.orderCheck = sweep.find((d) => d.at === delay).orderCheck;
   $("when").textContent = clock(delay);
   $("variation").textContent = "Cover · " + summary(variant);
