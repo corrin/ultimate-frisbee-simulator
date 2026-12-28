@@ -1,13 +1,57 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { capturePass, contest, catchSeeds } from "./contest.js";
-import { standing } from "./disc.js";
+import { standing, settled } from "./disc.js";
+import { score } from "./score.js";
 import { passage } from "./recording.js";
 import { cover, run } from "./run.js";
 import play from "../examples/lane.json" with { type: "json" };
 
 const start = passage(play)[0];
 const pass = (delay) => capturePass(start, cover(play, delay));
+
+test("O2's stop request improves the recorded lane without moving the other runners", () => {
+  const ref = passage(play);
+  const base = run(start, play, standing);
+  const result = run(start, play, settled);
+  const grade = score(ref, result);
+  assert.ok(grade.consistent && grade.flagged);
+  assert.ok(Math.abs(grade.predicted - grade.observed) < 0.03);
+  assert.ok(grade.rows.find((p) => p.id === 2).p95 < 1);
+  assert.deepEqual(result.plants, []);
+  for (const [i, f] of result.frames.entries()) {
+    const others = (frame) => frame.players.filter((p) => p.id !== 2);
+    assert.deepEqual(others(f), others(base.frames[i]));
+  }
+  const trace = capturePass(start, play, settled);
+  assert.equal(contest(trace, 394065380).t, result.event.t);
+  const poseFrames = [];
+  const replay = run(start, play, {
+    ...settled,
+    lineup: (s) =>
+      settled.lineup(s, (t, players) => {
+        poseFrames.push({ t, x: players.find((p) => p.id === 2).pos.x });
+      }),
+  });
+  assert.deepEqual(replay, result);
+  for (const f of result.frames)
+    assert.equal(
+      poseFrames.find((p) => p.t === f.t).x,
+      f.players.find((p) => p.id === 2).x,
+    );
+});
+
+test("stopping O2 removes receiver shifts but exposes contact in eleven cover runs", () => {
+  const runs = Array.from({ length: 18 }, (_, i) =>
+    run(start, cover(play, i / 10), settled),
+  );
+  assert.equal(runs.filter((r) => r.review).length, 11);
+  assert.equal(
+    runs.flatMap((r) => r.plants).filter((p) => p.id === 2 && p.shift > 0)
+      .length,
+    0,
+  );
+});
 
 test("a catch or drop at midfield leaves the original first reach and contact history intact", () => {
   const trace = capturePass(start, play);

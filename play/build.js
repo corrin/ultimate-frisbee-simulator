@@ -3,6 +3,7 @@ import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { passage } from "./recording.js";
+import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
@@ -20,6 +21,34 @@ if (
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
+const audits = results("receiver-audit");
+const receivers = results("receptions")
+  .filter((r) => !r.exclude)
+  .map(({ clip, frame, id, targetX, targetZ }) => {
+    if (![1, 2, 3, 4, 5].includes(clip))
+      throw Error("Outside receiver development set");
+    const source = passage({
+      source: "2_" + clip,
+      start: frame - 23,
+      end: frame,
+    });
+    const positions = source.map((f) => f.players.find((p) => p.id === id));
+    const audit = audits.find(
+      (r) => r.clip === clip && r.frame === frame && r.id === id,
+    );
+    if (!audit) throw Error("Missing receiver audit");
+    return {
+      audit,
+      clip,
+      frame,
+      id,
+      targetX,
+      targetZ,
+      cue: bendOrder(receiverPoints(positions.slice(5)), targetX, targetZ),
+      lead: positions[0],
+      reference: positions.slice(5),
+    };
+  });
 const initial = passage({ ...play, start: prefix.start, end: prefix.start })[0];
 initial.t = (prefix.start - play.start) / 10;
 const bundle = await build({
@@ -31,6 +60,7 @@ const bundle = await build({
   metafile: true,
   define: {
     REFERENCE: JSON.stringify(reference),
+    RECEIVERS: JSON.stringify(receivers),
     EARLY: JSON.stringify(initial),
     PAUSE_LINEUP: JSON.stringify(
       passage({ ...play, start: pauseFrame, end: pauseFrame })[0],
@@ -38,6 +68,10 @@ const bundle = await build({
     REVISION: JSON.stringify(revision),
     CONTEST: JSON.stringify(results("contest")),
     PAIR: JSON.stringify(results("pair-contest")),
+    SETTLED: JSON.stringify([
+      ...results("settled-contest"),
+      ...results("settled-pair-contest"),
+    ]),
   },
 });
 const licenses = new Set(["upstream/disc"]);

@@ -1,7 +1,6 @@
 import { csvFormat, mean, max } from "d3";
 import { writeFileSync } from "node:fs";
-import { Vector2 } from "three";
-import { route, bend } from "./bends.js";
+import { route, bend, bendOrder } from "./bends.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { standing } from "./disc.js";
 import { passage } from "./recording.js";
@@ -11,6 +10,7 @@ import { run, cover } from "./run.js";
 const ref = passage(play);
 const spacing = [];
 const contacts = [];
+const plants = [];
 for (let i = -1; i < 18; i++) {
   const scenario = i < 0 ? play : cover(play, i / 10);
   let closest = { distance: Infinity },
@@ -42,6 +42,12 @@ for (let i = -1; i < 18; i++) {
       };
     },
   });
+  for (const p of result.plants)
+    plants.push({
+      key: i < 0 ? "base" : i / 10,
+      ...p,
+      beforeResolution: p.t <= (result.diagnosticReach ?? result.event).t,
+    });
   for (const hit of result.impacts) {
     const candidate = result.review?.catchScreen;
     const screen =
@@ -73,29 +79,20 @@ for (let i = -1; i < 18; i++) {
   });
 }
 writeFileSync("reports/lane-spacing.csv", csvFormat(spacing) + "\n");
+writeFileSync("reports/lane-hard-plants.csv", csvFormat(plants) + "\n");
 writeFileSync("reports/lane-contact.csv", csvFormat(contacts) + "\n");
 const moves = [];
 for (const m of play.moves) {
   const [at, id, x, y, mode] = m;
   const points = route(ref, id);
-  const { offset, index } = bend(points);
-  if (
-    at ||
-    play.moves.filter((r) => r[1] === id).length !== 1 ||
-    Math.abs(offset) <= 0.5
-  ) {
+  const cue = bendOrder(points, x, y);
+  if (at || play.moves.filter((r) => r[1] === id).length !== 1 || !cue) {
     moves.push(m);
     continue;
   }
-  // Retain the original target distance so arrival braking does not target the bend.
-  const first = points[index]
-    .clone()
-    .sub(points[0])
-    .setLength(points[0].distanceTo(new Vector2(x, y)))
-    .add(points[0]);
   moves.push(
-    [0, id, Math.round(first.x * 2) / 2, Math.round(first.y * 2) / 2, mode],
-    [ref[index].t, id, x, y, mode],
+    [0, id, cue.targetX, cue.targetZ, mode],
+    [ref[cue.index].t, id, x, y, mode],
   );
 }
 writeFileSync(

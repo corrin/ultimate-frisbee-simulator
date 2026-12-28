@@ -1,5 +1,62 @@
 # Passing lane iteration log
 
+## Receiver braking
+
+**Development result, Q2 sequence 10 only.** In [Play.html](../Play.html), compare **O2 stops at target** with **Arrival braking**. Both receive the original target, pace and clock. For O2 the stop option gets the speed request and arrival radius from the pinned [TeamAI.intent](../upstream/disc/src/sim/AI.ts) formatter with its settle flag and full effort. It uses that runner's motor state and current order only. The original target goes to Locomotion. No autonomous team update runs. Stopping is an inferred instruction.
+
+| Inferred play | Arrival braking | O2 stops at target |
+|---|---:|---:|
+| O2 p95 position error | 1.48 m | 0.95 m |
+| O2 supported-foot shifts | 1 | 0 |
+| First O2 reach, transfer at 14.800 s | 14.708 s | 14.742 s |
+| Nearest defender gap error | 0.664 m | 0.023 m |
+| Mean p95 error, all players | 2.22 m | 2.18 m |
+
+This passes the [predeclared comparison](../MILESTONES.md) for selecting the lane default. The other thirteen trajectories remain identical. O2 still misses the 0.5 m path screen. The [18 cover runs](settle.csv) contain zero O2 supported-foot shifts but eleven contact reviews, up from eight. D1's plants still fail in some runs. The [catch replay](settled-contest.csv) reports 248 completions and eight drops in the inferred play. At 13.7–14.0 s switches it reports 248 completions and eight strips each. The [two-player comparison](settled-pair-contest.csv) has no foul calls by design. See [individual rolls per trial](settled-contest-trials.csv). These results cannot rank tactics.
+
+### Other receivers
+
+Use all offensive holder changes in development clips 1–5 after at least 18 frames since the previous holder change. Run a solo receiver from rest toward the reception point rounded to half metres in run mode. Score p95 error over 19 samples including both endpoints. Exclude short possessions, turnovers and targets outside the upstream field margin. Require lower mean p95 in every eligible clip and no increase in same-foot shifts before generalising. These are reconstructions using endpoints inferred from the same tracks, all from one match.
+
+| Clip | Receptions | Arrival braking | Stop request |
+|---|---:|---:|---:|
+| 1 | 8 | 1.75 m | 1.62 m |
+| 2 | 5 | 2.50 m | 2.27 m |
+| 3 | 7 | 2.18 m | 2.05 m |
+| 5 | 3 | 2.81 m | 2.81 m |
+
+Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Supported-foot shifts fall from three to zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
+
+### Receiver curves
+
+Use the same 23 stationary starts and [the lane bend procedure](curves.md#routes-and-footwork). Before testing, require lower mean absolute signed bend error and mean p95 with no increase in supported-foot shifts. Fifteen recorded paths bend by more than 0.5 m. Each gets one extra direction change. The other eight keep their original single order.
+
+| Braking | Bend error, direct → turn | Mean p95, direct → turn | Supported-foot shifts |
+|---|---:|---:|---:|
+| Arrival braking | 0.92 → 0.53 m | 2.18 → 2.05 m | 3 → 3 |
+| Stop at target | 0.92 → 0.52 m | 2.05 → 1.92 m | 0 → 0 |
+
+With stopping, the extra order improves 14 of 15 bend errors and 13 of 15 p95 errors. Clip 2 O5 at frame 254 and clip 3 O12 at frame 43 have worse p95. See [every outcome](reception-bends.csv). This supports sparse turn orders for reconstruction. The same observed tracks informed the commands and scores, so the result cannot establish predictive accuracy. The receiver comparison opens with the inferred turn enabled. The full team replay retains its original orders.
+
+### Tracking review
+
+The [receiver audit](receiver-audit.csv) checks the pinned UFATrack files with the existing half-second speed and boundary screens. Only clip 2 O5 triggers a flag. At the 23.6 s start, O5 already averages 8.46 m/s over the preceding half-second. The lead-in reaches 3.73 m/s and starts scoring 3.24 m behind in position. The recorded bend is 0.77 m at 24.2 s. The last two half-second windows end at frames 253 and 254, with 10.89 and 12.03 m/s respectively. Frame 254 is the first holder change to O5. The 9.14 m/s screening threshold comes from the existing sprint comparison. It is no absolute speed limit. Frame numbering is continuous, but distance and elapsed time lack independent confirmation.
+
+Keep O5's original 5.92 m p95 and 5.94 m with the extra turn. Over the remaining 22, braking with a stop gives mean p95 of 1.87 m direct and 1.74 m with the turn. Bend error falls from 0.93 to 0.52 m. Arrival braking gives 2.01 to 1.87 m p95 and 0.93 to 0.53 m bend error. Supported-foot shift counts are unchanged. Run `npm run receivers`, then `uv run --no-project --python 3.11 --with numpy==1.23.5 --with pandas==2.3.3 receiver_audit.py` before rebuilding the replay.
+
+### Rolling entry
+
+The [lead-in experiment](reception-starts.csv) starts each isolated receiver half a second earlier. The first order requests the mean approach velocity inferred over that half-second. The engine accelerates from rest without a state reset or injected velocity. At the scoring boundary the original target takes over. Mean start error is 0.995 m. Negative deltas mean a lower p95 than starting on the recorded spot at rest.
+
+| Clip | Mean entry error (m) | Arrival braking p95 (m) | Stop request p95 (m) | Same-foot shifts, arrival / stop |
+|---|---:|---:|---:|---:|
+| 1 | 0.73 | 2.06 | 1.86 | 2 / 1 |
+| 2 | 0.72 | 2.95 | 2.69 | 0 / 0 |
+| 3 | 1.17 | 2.16 | 2.02 | 5 / 2 |
+| 5 | 1.77 | 3.03 | 2.86 | 0 / 0 |
+
+Mean stop-request p95 rises from 2.05 to 2.22 m. Eight of 23 improve. The lead-in measures a stationary start shifted back half a second, so it cannot tell us whether a correctly initialised moving runner would perform better. Keep the stationary control. In [Play.html](../Play.html), open Receiver comparison to switch starts and inspect all 19 samples per reception.
+
 ## O9 sprint start
 
 In [the offline replay](../Play.html), choose either O9 early sprint option and scrub from 13 s. O9's target remains (55, 20). The sprint begins at 12.5 s, the local pause before the recorded acceleration. The engine starts from rest and carries movement and stamina across 13 s. The other 13 orders and the pass keep their original times in both options.

@@ -1,8 +1,9 @@
-import { select, line, range } from "d3";
+import { select, line, range, quantile, extent } from "d3";
+import { receiverRun } from "./receiver.js";
 import play from "../examples/lane.json" with { type: "json" };
 import { run, cover, withLeadIn } from "./run.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
-import { components, arrival, standing } from "./disc.js";
+import { components, arrival, standing, settled } from "./disc.js";
 import { score } from "./score.js";
 import { sprintStart } from "./o9.js";
 import { bodycam } from "./bodycam.js";
@@ -38,6 +39,7 @@ function compare() {
     original: components,
     arrival,
     standing,
+    settled,
     early: arrival,
     isolated: standing,
     shared: standing,
@@ -55,9 +57,17 @@ function compare() {
   base = run(initial, scenario, engine, { inspect: true });
   grade = score(reference, base);
   $("runner").textContent =
-    "O9 path error (95th percentile) · " +
-    grade.rows.find((p) => p.id === 9).p95.toFixed(2) +
-    " m";
+    "Path error (95th percentile) · " +
+    [2, 9]
+      .map(
+        (id) =>
+          "O" +
+          id +
+          " " +
+          grade.rows.find((p) => p.id === id).p95.toFixed(2) +
+          " m",
+      )
+      .join(" · ");
   $("setup").textContent =
     model === "isolated"
       ? "O9 starts at 12.5 s. The other 13 wait at their 13 s locations. This isolates the start and mixes recording times."
@@ -66,6 +76,9 @@ function compare() {
         : "Players start at rest at " +
           (model === "early" ? "12" : "13") +
           " s.";
+  if (model === "settled")
+    $("setup").textContent +=
+      " O2 is asked to slow to a stop at the target. The recording does not tell us whether O2 intended to stop.";
   sweep = range(18).map((i) => {
     const at = i / 10;
     return { at, event: run(initial, cover(scenario, at), engine).event };
@@ -467,12 +480,14 @@ function inspectContact({ review, event, impacts, releaseTime }) {
 function matchingTrials() {
   if (
     $("route").value !== "direct" ||
-    $("model").value !== "standing" ||
+    !["standing", "settled"].includes($("model").value) ||
     $("pace").value !== "run"
   )
     return [];
   const key = active ? +$("delay").value : "base";
-  return [...CONTEST, ...PAIR].filter((r) => r.key === key);
+  return (
+    $("model").value === "settled" ? SETTLED : [...CONTEST, ...PAIR]
+  ).filter((r) => r.key === key);
 }
 function showContest(result) {
   const trials = matchingTrials();
@@ -485,7 +500,7 @@ function showContest(result) {
     : "Inferred play";
   if (!trials.length) {
     $("diagnostic").textContent =
-      "No trials for this setup. Choose original orders, O2 run and arrival braking with passive defense.";
+      "No trials for this setup. Choose original orders, O2 run and either passive defense model.";
     return;
   }
   const first = trials[0];
@@ -538,9 +553,49 @@ function showContest(result) {
       : "") +
     "These experiments cannot rank tactics.";
 }
+function showPlants(result) {
+  const panel = select("#footcheck");
+  panel.selectAll("*").remove();
+  const shifts = result.plants.filter((p) => p.shift > 0);
+  panel.property("hidden", !shifts.length);
+  if (!shifts.length) return;
+  panel
+    .append("b")
+    .text("Unreliable footwork · " + (active ? "D1 cover" : "inferred play"));
+  panel
+    .append("p")
+    .text(
+      "The motor moved a supported foot in one physics step. Timing and possession remain unverified. Select a shift to inspect the surrounding steps.",
+    );
+  for (const p of shifts) {
+    const name = label(reference[0].players.find((q) => q.id === p.id));
+    panel
+      .append("button")
+      .text(
+        name +
+          " · " +
+          p.foot +
+          " foot · " +
+          (100 * p.shift).toFixed(1) +
+          " cm at " +
+          clock(p.t),
+      )
+      .property("disabled", p.t < 0)
+      .on("click", () => {
+        pause();
+        $("viewer").value = p.id;
+        $("look").value = "feet";
+        $("time").value = Math.round(p.t * 10);
+        mode(true);
+        recenter();
+        $("eye").scrollIntoView({ block: "start" });
+      });
+  }
+}
 function show(alternative) {
   pause();
   active = alternative;
+  showPlants(active ? variant : base);
   inspectContact(active ? variant : base);
   showContest(active ? variant : base);
   plotRoutes(active ? variant : base);
@@ -631,6 +686,127 @@ $("save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+function compareReceivers() {
+  const {
+    audit,
+    cue,
+    frame,
+    id,
+    lead,
+    targetX,
+    targetZ,
+    reference: recorded,
+  } = RECEIVERS[+$("receiverCase").value];
+  const start = $("receiverStart").value === "lead" ? lead : null;
+  $("receiverFlag").hidden = !(audit.fast || audit.edge);
+  $("receiverFlag").textContent =
+    "Tracking review · peak half-second speed " +
+    audit.peak.toFixed(2) +
+    " m/s. This sample remains in the comparison. Its distance and timing need independent confirmation.";
+  const turn = $("receiverBend").value === "bend" ? cue : null;
+  $("receiverOrder").textContent =
+    (turn
+      ? "Aim at (" +
+        turn.targetX +
+        ", " +
+        turn.targetZ +
+        "), then at " +
+        ((frame - 18 + turn.index) / 10).toFixed(1) +
+        " s turn toward "
+      : "Run directly toward ") +
+    "(" +
+    targetX +
+    ", " +
+    targetZ +
+    ") m." +
+    (!cue ? " The recorded bend stays within 0.5 m." : "");
+  const order = { id, targetX, targetZ, mode: "run" };
+  const stats = select("#receiverStats");
+  stats.selectAll("*").remove();
+  const tracks = [{ samples: recorded, color: "#fff" }];
+  for (const [name, stop, color] of [
+    ["Arrival braking", undefined, "#ffac86"],
+    ["Stop at target", id, "#78edd5"],
+  ]) {
+    const { samples, shifts } = receiverRun(
+      recorded[0],
+      order,
+      stop,
+      start,
+      turn,
+    );
+    const p95 = quantile(
+      samples.map((p, i) =>
+        Math.hypot(p.x - recorded[i].x, p.y - recorded[i].y),
+      ),
+      0.95,
+    );
+    stats
+      .append("b")
+      .style("color", color)
+      .text(name + " · p95 " + p95.toFixed(2) + " m · foot shifts " + shifts);
+    tracks.push({ samples, color });
+  }
+  const all = [...tracks.flatMap((t) => t.samples), { x: targetX, y: targetZ }];
+  const [x, right] = extent(all, (p) => p.x),
+    [y, bottom] = extent(all, (p) => p.y);
+  const chart = select("#receiverPlot");
+  chart.selectAll("*").remove();
+  chart.attr(
+    "viewBox",
+    [x - 0.6, y - 0.6, right - x + 1.2, bottom - y + 1.2].join(" "),
+  );
+  for (const i of [1, 2, 0]) {
+    chart
+      .append("path")
+      .attr("d", path(tracks[i].samples))
+      .attr("stroke", tracks[i].color)
+      .attr("stroke-width", i === 1 ? 7 : 2.5)
+      .attr("vector-effect", "non-scaling-stroke")
+      .attr("stroke-dasharray", i ? null : "6 5")
+      .attr("fill", "none");
+  }
+  chart
+    .append("path")
+    .attr("d", "M-.16 0H.16 M0 -.16V.16")
+    .attr("transform", "translate(" + targetX + "," + targetZ + ")")
+    .attr("stroke", "#ffdc80")
+    .attr("stroke-width", 0.055);
+  const dots = chart
+    .selectAll("circle")
+    .data(tracks)
+    .join("circle")
+    .attr("r", 0.11)
+    .attr("fill", (d) => d.color)
+    .attr("stroke", "#10242b")
+    .attr("stroke-width", 0.02);
+  function scrub() {
+    const i = +$("receiverTime").value;
+    dots.attr("cx", (d) => d.samples[i].x).attr("cy", (d) => d.samples[i].y);
+    $("receiverClock").textContent = ((frame - 18 + i) / 10).toFixed(1) + " s";
+  }
+  $("receiverTime").oninput = scrub;
+  scrub();
+}
+RECEIVERS.forEach(({ clip, frame, id }, i) =>
+  $("receiverCase").add(
+    new Option(
+      "Q2 · Clip " +
+        clip +
+        " · O" +
+        id +
+        " · " +
+        (frame / 10).toFixed(1) +
+        " s",
+      i,
+    ),
+  ),
+);
+$("receiverBend").onchange =
+  $("receiverCase").onchange =
+  $("receiverStart").onchange =
+    compareReceivers;
+compareReceivers();
 mode(true);
 compare();
 $("time").value = 0;

@@ -1,5 +1,7 @@
 # Can first reach settle this pass?
 
+Select **Arrival braking + passive defense** for the trials below. [O2 stopping at the target](lane.md#receiver-braking) has separate results.
+
 **Unresolved.** The [offline replay](../Play.html) separates the recorded transfer, first physical reach, simulated possession and calls. O2 has possession in tracking at 14.8 s. No independent disc flight, hand contact, failed catch or ruling is labelled. All model outcomes below are synthetic. Keep tactical rankings blocked.
 
 ## Possession and calls

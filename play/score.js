@@ -59,6 +59,9 @@ export function score(reference, result) {
   const observed = gap(reference[last], receiver);
   const predicted = gap(result.frames[last], receiver);
   const { event } = result;
+  const shiftedPlants = result.plants.filter(
+    (p) => p.t <= reference[last].t && p.shift > 0,
+  );
   const consistent =
     event.kind === "Offensive reach" &&
     event.ids[0] === receiver &&
@@ -69,7 +72,9 @@ export function score(reference, result) {
     observed,
     predicted,
     consistent,
+    shiftedPlants,
     flagged:
+      shiftedPlants.length > 0 ||
       !consistent ||
       Math.abs(predicted - observed) > 0.5 ||
       rows.some((r) => r.first !== undefined),

@@ -1,5 +1,7 @@
 # Ultimate Frisbee Simulator
 
+**[Replay O2 braking into the catch](Play.html)** · [23 additional receptions](reports/lane.md#receiver-braking) · [Moving square-cut comparison](M03.md#lane-motor-result). The new default removes a supported-foot shift on this pass. The broader test remains inconclusive.
+
 **[Catch experiment](Play.html)** · [Possession and contact results](reports/contest.md). Choose D1 covers lane and switch at 13.8 or 13.9 s. Compare the first reach with two upstream models on the same simulated pass. All outcomes are diagnostic.
 
 **[Bodycam and route comparison](Play.html)** · [Contact and bend measurements](reports/curves.md). Select a route card to watch that player. Choose Footwork to look down, or Overhead to compare all 14 paths. R marks contact requiring review.

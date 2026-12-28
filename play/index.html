@@ -33,6 +33,8 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #contest{overflow:auto;margin:16px 0}#contest tr+tr{border-top:1px solid #384e5b}
 #contest th:first-child,#contest td:first-child{text-align:left;white-space:nowrap}
 #contest td{padding:9px}#contest tr:first-child td{color:#8cead0}
+#footcheck{color:#ffd68d;padding:12px 0}#footcheck button{margin-top:7px;font-size:14px}
+#receiverPlot{height:clamp(235px,30vw,390px)}#receiverStats{display:flex;flex-wrap:wrap;gap:18px;font-variant-numeric:tabular-nums}
 #camera:active{cursor:grabbing}#lens:fullscreen #camera{height:100%;width:100%}
 #hud,#expand{position:absolute;bottom:12px;background:#091e2cdb;color:white;font-size:13px;border-radius:6px;padding:7px 10px}
 #hud{left:12px;pointer-events:none;font-variant-numeric:tabular-nums}#expand{right:12px}
@@ -45,6 +47,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <label>O2 pace <select id="pace" style="font:inherit;padding:7px;border-radius:6px"><option>run</option><option>jog</option><option>sprint</option></select></label>
 <label class="row">D1 changes course <input type="range" id="delay" min="0" max="1.7" value="0.5" step=".1"><output id="when"></output></label></nav>
 <p><label>Movement and reach <select id="model" style="font:inherit;padding:6px;border-radius:6px">
+<option value="settled">O2 stops at target + passive defense</option>
 <option value="standing">Arrival braking + passive defense</option>
 <option value="isolated">O9 early sprint · isolated</option>
 <option value="shared">O9 early sprint · shared start</option>
@@ -64,6 +67,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p id="live"></p><p id="hint"></p><p>Playback runs at half speed. The animated feet follow the running model. Plants constrain cuts and pivots. Camera direction is illustrative and supplies no information to the players.</p>
 </section>
 <aside><small>First reach · simulation</small><div id="baseline"></div><div id="variation"></div>
+<div id="footcheck" hidden></div>
 <div id="contact" hidden>
 <small>Contact review · 120 Hz</small><h2 id="incident"></h2>
 <svg id="closeup" role="img" aria-label="Player bodies at the selected physics step"></svg>
@@ -85,6 +89,18 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <section><small>Where the routes bend · 13.0–14.8 s</small>
 <p>Each pair shares a scale. The numbers show maximum sideways distance from each route’s start-to-end line in metres. Dashed white is recorded, solid colour is simulated. A dash means no net travel. Select a player for their view.</p>
 <div id="routes"></div></section>
+<details id="receiverLab"><summary>Receiver comparison · 23 recorded runs</summary>
+<p>Each run ends at a recorded change of possession. The simulated receiver runs alone toward the same rounded target in both tests. The lead-in starts half a second earlier and keeps any error at the start of scoring.</p>
+<div class="row"><select id="receiverCase" aria-label="Reception"></select>
+<select id="receiverStart" aria-label="Starting motion"><option value="rest">From rest</option><option value="lead">Half-second lead-in</option></select>
+<select id="receiverBend" aria-label="Receiver directions"><option value="bend">Infer a turn</option><option value="direct">Direct run</option></select></div>
+<p id="receiverOrder"></p>
+<p id="receiverFlag" style="color:#ffd68d" hidden></p>
+<p>White dashes show the recording. The cross marks the target. The dots follow the selected time.</p>
+<div id="receiverStats"></div>
+<svg id="receiverPlot" role="img" aria-label="Recorded and simulated approaches to the reception"></svg>
+<div class="row"><input type="range" aria-label="Receiver replay time" id="receiverTime" min="0" max="18" step="1" value="12"><output id="receiverClock"></output></div>
+</details>
 <details><summary>Why turn timing and fatigue remain unverified</summary>
 <p>Baseline only. At a 6.31 m/s approach, the model braked in 1.64 m versus a published mean of 3.70 m. It exited all four square cuts too quickly on two additional football games. These tests cannot establish how much time a player needs to notice a cue.</p>
 <p>On 23 Ultimate cuts with similar incoming speed and turn angle, 13 simulated exits were too fast and five were too slow. The simulator also ran six shuttles in identical times with 20 seconds of rest. A published football group slowed across those efforts. These controls use the default athlete. Avoid ranking tactics that depend on recovery or close turn timing.</p></details>

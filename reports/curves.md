@@ -1,5 +1,7 @@
 # Q2 sequence 10 · contact and curved routes
 
+Select **Arrival braking + passive defense** to reproduce this page. The [O2 stop request](lane.md#receiver-braking) has a separate comparison.
+
 Open [Play.html](../Play.html) and select D1 covers lane at 13.5 s. The default run puts D1 and O2 in contact at 14.058 s. The later reach cannot settle who wins the lane.
 
 ## Body contact

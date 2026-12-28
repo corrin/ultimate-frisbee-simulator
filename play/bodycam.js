@@ -12,7 +12,6 @@ import {
   ringSamples,
 } from "../upstream/disc/src/world/stadium/Layout.ts";
 import { StadiumMaterials } from "../upstream/disc/src/world/stadium/Materials.ts";
-import { lineup, components } from "./disc.js";
 import { run } from "./run.js";
 
 function stadium(scene) {
@@ -194,7 +193,7 @@ export function bodycam(canvas) {
     }
     run(initial, scenario, {
       ...engine,
-      lineup: (start) => lineup(start, engine !== components, pose),
+      lineup: (start) => engine.lineup(start,pose),
     });
     return frames;
   }

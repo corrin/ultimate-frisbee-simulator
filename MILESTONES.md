@@ -35,7 +35,16 @@
 - [x] [Run the upstream catch contest](reports/contest.md) on the original play and 18 D1 switches. Distinguish catches, blocks, drops and call remedies. Keep all eight contact cases unresolved.
 - [x] [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
 - [x] [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
-- [ ] Reproduce the recorded play within measured uncertainty, including legal possession. The default run misses the defender gap by 0.66 m. Tactical conclusions remain blocked.
+- [x] [Test U9 from a moving start](M03.md#lane-motor-result) across one full stride. All 92 paths miss the square cut. M03 remains open.
+- [x] [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
+- [x] [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
+- [x] [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
+- [x] [Compare a half-second approach on 23 plays](reports/reception-starts.csv). Mean entry error is 1.00 m. Stopping runs improve on eight paths but aggregate error rises.
+- [x] [Inspect the 23 solo receivers](Play.html) with both braking requests and both starts.
+- [x] [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
+- [x] [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
+- [ ] Test simultaneous cutter and defender orders on the 22 unflagged approaches. Compare separation and reach timing with direct runs, retain contact warnings and reject any improvement that depends on a shifted plant.
+- [ ] Reproduce the recorded play within measured uncertainty, including legal possession. O2's gap error is 0.023 m on this play but the path misses by 0.95 m at p95. Tactical conclusions remain blocked.
 
 ## Validation campaign
 

@@ -1,0 +1,87 @@
+"""Grade U9's two locked aims after the independent lane motor run."""
+import json
+from pathlib import Path
+import subprocess
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from grade_d5 import cut_metrics, recorded_cut, save_plot
+
+
+def grade():
+    result = json.loads(subprocess.check_output(["node", "play/check-square.js"]))
+    play = json.loads(Path("examples/square.json").read_text())
+    if result["play"] != play or result["dt"] != 1 / 120:
+        raise ValueError("Unexpected U9 trial")
+    frames, observed = recorded_cut("square", play)
+    target = cut_metrics("square", observed)
+    scores, paths = [], []
+    for run in result["trials"]:
+        samples = pd.DataFrame(run["samples"])
+        np.testing.assert_array_equal(samples.tick, 12 * np.arange(len(frames)))
+        np.testing.assert_array_equal(samples.decision, (frames >= 130).astype(int))
+        xy = samples[["x", "y"]].to_numpy()
+        if not np.isfinite(xy).all():
+            raise ValueError("Invalid U9 position")
+        np.testing.assert_allclose(xy[0], observed[0], rtol=0, atol=1e-8)
+        v = samples[["vx", "vy"]].to_numpy()[0]
+        start_error = np.linalg.norm(v - play["players"]["U9"]["velocity_m_s"])
+        error = np.linalg.norm(xy - observed, axis=1)
+        metrics = cut_metrics("square", xy)
+        delta = abs((metrics["turn_deg"] - target["turn_deg"] + 180) % 360 - 180)
+        median, p95 = np.percentile(error, [50, 95])
+        peak = frames[xy[:, 0].argmax()]
+        passed = (
+            samples.contact[0] and start_error <= .1
+            and all(abs(metrics[k] - target[k]) <= .5 for k in ("approach_m_s", "exit_m_s"))
+            and delta <= 15 and abs(peak - 131) <= 2
+            and median <= .75 and p95 <= 1.5
+        )
+        plant = run["entryPlant"]
+        scores.append(dict(entry=run["entry"], foot=samples.foot[0], support=samples.contact[0],
+                           next_foot=plant["foot"], hard_plant=plant["hard"],
+                           next_support=plant["contact"], same_foot_shift_m=plant["displacement"],
+                           phase=samples.phase[0], velocity_error=start_error, **metrics,
+                           peak_frame=peak, median_m=median, p95_m=p95,
+                           worst_m=error.max(), worst_frame=frames[error.argmax()],
+                           trajectory_pass=passed))
+        paths.append(xy)
+    out = Path("reports/m03")
+    scores = pd.DataFrame(scores)
+    scores.to_csv(out / "lane-entries.csv", index=False, float_format="%.9g")
+    primary = pd.DataFrame(result["trials"][0]["samples"])
+    primary["frame"] = frames
+    primary[["recorded_x", "recorded_y"]] = observed
+    primary.to_csv(out / "lane-path.csv", index=False, float_format="%.9g")
+    print(target, scores.iloc[0].to_dict(), scores.trajectory_pass.sum())
+    print(scores[["turn_deg", "p95_m", "approach_m_s", "exit_m_s"]].agg(["min", "max"]))
+    draw(frames, observed, paths, out)
+
+
+def draw(frames, observed, paths, out):
+    fig, (route, timing) = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
+    fig.suptitle("Q2 · Player 9     /     Two orders from a moving start", fontweight="bold")
+    for xy, name, color in [(observed, "Recorded", "#153656"), (paths[0], "Lane motor", "#b14419")]:
+        route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=name)
+        route.scatter(*xy[12], marker="D", s=70, color=color, zorder=3)
+    route.set(xlabel="Field x (m)", ylabel="Field y (m)", aspect="equal",
+              title="Diamonds mark the second order at 13.0 s")
+    route.legend()
+    errors = np.linalg.norm(np.asarray(paths) - observed, axis=2)
+    timing.fill_between(frames / 10, errors.min(axis=0), errors.max(axis=0),
+                        color="#e9a478", label="Range across entry ticks")
+    timing.plot(frames / 10, errors[0], color="#b14419", lw=2, label="First supported entry")
+    timing.axvline(13, color="#153656", ls="--")
+    timing.set(xlabel="Match time (s)", ylabel="Position error (m)", ylim=(0, None),
+               title="Distance from the recorded player")
+    timing.legend()
+    for ax in (route, timing):
+        ax.grid(alpha=.2)
+    save_plot(fig, out / "lane-square.svg")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    grade()
