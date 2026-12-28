@@ -1,5 +1,5 @@
 import { Scene, Vector3 } from "three";
-import { greatest } from "d3";
+import { greatest, median, max } from "d3";
 import { bakeLane } from "./athlete.js";
 import { settled } from "./disc.js";
 import { passage } from "./recording.js";
@@ -18,7 +18,7 @@ export function stopComparison() {
     [start, play],
   ]) {
     for (const [renderer, options] of [
-      ["stride", { stops: false }],
+      ["stride", { stops: false, starts: false }],
       ["live", undefined],
     ]) {
       const samples = [];
@@ -69,4 +69,42 @@ export function stopComparison() {
   }
   return results;
 }
-if (import.meta.main) console.table(stopComparison());
+export function startComparison() {
+  return [false, true].map((starts) => {
+    const previous = new Map(),
+      peaks = new Map();
+    bakeLane(
+      new Scene(),
+      new Map(),
+      start,
+      play,
+      settled,
+      (t, p, rig) => {
+        if (p.id === play.pass.id || t > 0.5) return;
+        for (const side of ["L", "R"]) {
+          const key = p.id + side;
+          const hand = rig.bones["hand_" + side].getWorldPosition(
+            new Vector3(),
+          );
+          if (previous.has(key))
+            peaks.set(
+              key,
+              Math.max(peaks.get(key) ?? 0, hand.distanceTo(previous.get(key))),
+            );
+          previous.set(key, hand);
+        }
+      },
+      { starts },
+    );
+    return {
+      starts,
+      hands: peaks.size,
+      medianMetres: median(peaks.values()),
+      maxMetres: max(peaks.values()),
+    };
+  });
+}
+if (import.meta.main) {
+  console.table(stopComparison());
+  console.table(startComparison());
+}

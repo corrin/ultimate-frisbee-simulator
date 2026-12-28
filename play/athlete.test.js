@@ -3,7 +3,7 @@ import { autoType, csvParse, mean } from "d3";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Scene } from "three";
-import { stopComparison } from "./check-stop.js";
+import { stopComparison, startComparison } from "./check-stop.js";
 import { bakeLane } from "./athlete.js";
 import { run } from "./run.js";
 import { settled } from "./disc.js";
@@ -36,7 +36,7 @@ test("the player view preserves every recorded-clock lane position and arm pose"
   }
 });
 
-for (const layer of ["stride", "stops"])
+for (const layer of ["stride", "stops", "starts"])
   test(layer + " preserves paths, feet, other bones and release", () => {
     const actors = new Map();
     const states = [];
@@ -47,7 +47,7 @@ for (const layer of ["stride", "stops"])
       play,
       settled,
       undefined,
-      layer === "stride" ? { weight: () => 0 } : { stops: false },
+      layer === "stride" ? { weight: () => 0 } : { [layer]: false },
     );
     const live = bakeLane(
       new Scene(),
@@ -76,6 +76,12 @@ for (const layer of ["stride", "stops"])
           assert.notEqual(id, play.pass.id);
 
           const bone = rig.skeleton.bones[Math.floor(k / 4)];
+          if (layer === "starts") {
+            assert.ok(["idle", "jog", "run", "sprint"].includes(state));
+            assert.match(bone.name, /^(clavicle|upperArm)_[RL]$/);
+            changed.add(bone.name);
+            return;
+          }
           if (layer === "stops") {
             assert.equal(state, "idle");
             assert.match(bone.name, /^(clavicle|upperArm|foreArm|hand)_[RL]$/);
@@ -89,7 +95,8 @@ for (const layer of ["stride", "stops"])
       }
     }
     if (layer === "stride") assert.equal(changed.size, 2);
-    else assert.ok(changed.has("foreArm_R"));
+    else
+      assert.ok(changed.has(layer === "starts" ? "upperArm_R" : "foreArm_R"));
   });
 
 test("lane elbow distribution improves against five non-source clips", () => {
@@ -115,7 +122,15 @@ test("O11's right hand settles in both plays without shifting the jump to startu
   const comparisons = stopComparison();
   for (const players of [2, 14]) {
     const [before, after] = comparisons.filter((r) => r.players === players);
-    assert.equal(after.startMetres, before.startMetres);
+    assert.ok(after.startMetres <= before.startMetres);
     assert.ok(after.handMetres < before.handMetres);
   }
+});
+
+test("both typical and worst hand travel decrease across the first half second", () => {
+  const [before, after] = startComparison();
+  assert.equal(before.hands, 26);
+  assert.equal(after.hands, 26);
+  assert.ok(after.medianMetres < before.medianMetres);
+  assert.ok(after.maxMetres < before.maxMetres);
 });

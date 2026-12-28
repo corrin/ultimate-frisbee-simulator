@@ -48,7 +48,7 @@ for (const [name, weight] of [
           ...measure(rig.skeleton, side, true),
         });
     },
-    { weight, stops: !weight },
+    { weight, stops: !weight, starts: !weight },
   );
 }
 

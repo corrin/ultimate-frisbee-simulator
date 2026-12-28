@@ -37,9 +37,9 @@ export function bakeLane(
   scenario,
   engine,
   observe,
-  { weight = (speed) => speed, stops = true } = {},
+  { weight = (speed) => speed, stops = true, starts = true } = {},
 ) {
-  const idle = new Map();
+  const transitions = new Map();
   const layer = new Pose(),
     display = new Pose();
   const axis = new T.Vector3(0, 0, 1);
@@ -103,27 +103,47 @@ export function bakeLane(
         display.blendMask(layer, elbows, mix);
         h.kine.commit(display);
       }
-      if (stops) {
-        let transition = idle.get(p.id);
-        if (p.state === "idle" && freeArms) {
-          // gsiener/disc#68: armTuneFor switches presets at 0.35 m/s.
-          const moving = h.body.speed >= 0.35;
-          if (!transition) {
-            const bones = ["L", "R"].flatMap((side) =>
-              ["clavicle", "upperArm", "foreArm", "hand"].map(
-                (name) => rig.bones[name + "_" + side],
+      const idle = p.state === "idle";
+      let transition = transitions.get(p.id);
+      if ((starts || stops) && freeArms && (idle || running)) {
+        // gsiener/disc#68: armTuneFor switches presets at 0.35 m/s.
+        const moving = h.body.speed >= 0.35;
+        if (!transition) {
+          const group = (...names) =>
+            new PoseInertializer(
+              ["L", "R"].flatMap((side) =>
+                names.map((name) => rig.bones[name + "_" + side]),
               ),
             );
-            transition = { moving, arms: new PoseInertializer(bones) };
-            idle.set(p.id, transition);
-          }
-          if (transition.moving && !moving) transition.arms.capture();
-          transition.moving = moving;
-          transition.arms.apply(1 / 60, 0.15);
-        } else if (transition) {
-          transition.arms.dispose();
-          idle.delete(p.id);
+          transition = {
+            moving,
+            idle,
+            shoulders: group("clavicle", "upperArm"),
+            group,
+          };
+          transitions.set(p.id, transition);
         }
+        if (stops && idle)
+          transition.elbows ??= transition.group("foreArm", "hand");
+        else if (transition.elbows) {
+          transition.elbows?.dispose();
+          transition.elbows = undefined;
+        }
+        if (stops && idle && transition.idle && transition.moving && !moving) {
+          transition.shoulders.capture();
+          transition.elbows.capture();
+        }
+        // The stride owns elbow bend at takeoff.
+        if (starts && transition.idle && !transition.moving && moving)
+          transition.shoulders.capture();
+        transition.moving = moving;
+        transition.idle = idle;
+        transition.shoulders.apply(1 / 60, 0.15);
+        transition.elbows?.apply(1 / 60, 0.15);
+      } else if (transition) {
+        transition.shoulders.dispose();
+        transition.elbows?.dispose();
+        transitions.delete(p.id);
       }
       observe?.(t, p, rig);
       const bones = rig.skeleton.bones;
@@ -152,7 +172,10 @@ export function bakeLane(
       lineup: (start) => engine.lineup(start, pose),
     });
   } finally {
-    for (const { arms } of idle.values()) arms.dispose();
+    for (const { shoulders, elbows } of transitions.values()) {
+      shoulders.dispose();
+      elbows?.dispose();
+    }
   }
   return frames;
 }
