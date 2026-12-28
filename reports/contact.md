@@ -1,14 +1,14 @@
 # Contact champion and challenger
 
-**Keep disc as the comparison baseline. Neither engine passes.** A
+**Keep disc as the comparison baseline. No candidate passes.** A
 challenger must handle the O6/D12/D5 collision consistently, reproduce
 spacing and entry without more misses, and support contact and foot
 review before replacing the champion. These development checks cannot
 establish legal possession, a block, or the quality of a strategy.
 
-Run `npm run contact-order` to generate the [264 runs](contact-order.csv)
-and [22 paired scores](contact-score.csv). Choose the same two nearest
-defenders at recorded transfer for both engines. This choice is offline.
+Run `npm run contact-order` to generate the [396 runs](contact-order.csv)
+and [22 paired scores per challenger](contact-score.csv). Choose the same two nearest
+defenders at recorded transfer for each engine. This choice is offline.
 Use the existing rounded destinations and one optional timed bend per
 player. Commands arrive in ID order. Each group runs from rest with all
 six body registration orders. Only active targets reach the motors.
@@ -53,3 +53,25 @@ the narrower pitch. Bounds checks reject excursions. Lab contact is
 screened before separation and after the tick. Disc uses its contact
 events and overlap screen. Neither package supplies a verified human
 collision benchmark here. The check does not run a decision policy.
+
+## Hard contact only
+
+The second challenger sets the upstream Locomotion.separate switch to
+false. This runs the native hard contact solver without its personal
+space pass. Movement, braking, commands, clocks and seed match the disc
+champion. Compare the same six registrations on each of the same 22
+approaches. No physical parameters change.
+
+**Reject this challenger.** It wins three spacing comparisons, loses
+three and ties 16. All three wins require review. On the 14 plays clear
+of warnings it loses one and ties 13. The mean worst-order p95 is
+1.345 m against 1.335 m for the champion. Seven plays miss at least one
+entry against six. Mean worst absolute entry error across 15 shared
+entries is 0.300 s against 0.307 s. This timing comparison excludes
+misses in either model. The sample clock is 0.1 s.
+
+For clip 1 frame 113, three registrations reach at 1.8 s, the other
+three never enter. The gap changes from 0.788 to 1.587 m. Contact begins
+at 0.6 s in all six. This failure survives removal of the personal
+space pass. It blocks any claim that a different defensive decision
+caused the changed outcome.

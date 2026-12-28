@@ -48,6 +48,7 @@ function settleOrder(formatter, p, order, dt) {
 
 export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
+  if (start.hardOnly) motor.separate = false;
   const formatter =
     settleId != null ? new TeamAI(0, 1, new Rng(0x10c05eed)) : null;
   const hits = [];

@@ -10,6 +10,9 @@ function reception(runs) {
     unstable:
       runs.some((r) => r.change > 1e-9) ||
       new Set(runs.map((r) => r.entry)).size > 1,
+    timing: max(runs, (r) =>
+      r.entry == null ? null : Math.abs(r.entry - r.recordedEntry),
+    ),
     missed: runs.some((r) => r.entry == null),
     contact: runs.some((r) => r.contact != null),
     plant: runs.some((r) => r.shifts == null)
@@ -20,7 +23,9 @@ function reception(runs) {
   };
 }
 
-export function scoreReceptions(rows) {
+export function scoreReceptions(rows, challenger = "lab") {
+  if (!["lab", "hard"].includes(challenger)) throw Error("Unknown challenger");
+  rows = rows.filter((r) => r.engine === "disc" || r.engine === challenger);
   return groups(rows, (r) => r.clip + "/" + r.frame).map(([, runs]) => {
     const { clip, frame, id, defense, third, tracking } = runs[0];
     if (
@@ -36,7 +41,7 @@ export function scoreReceptions(rows) {
     )
       throw Error("Mismatched play");
     const a = reception(runs.filter((r) => r.engine === "disc"));
-    const b = reception(runs.filter((r) => r.engine === "lab"));
+    const b = reception(runs.filter((r) => r.engine === challenger));
     const delta = b.error - a.error;
     return {
       clip,
@@ -45,18 +50,21 @@ export function scoreReceptions(rows) {
       defense,
       third,
       tracking,
+      challenger,
       disc: a.error,
-      lab: b.error,
+      candidate: b.error,
       delta,
       result: Math.abs(delta) <= 1e-9 ? "tie" : delta < 0 ? "win" : "loss",
       discUnstable: a.unstable,
-      labUnstable: b.unstable,
+      candidateUnstable: b.unstable,
       discMiss: a.missed,
-      labMiss: b.missed,
+      candidateMiss: b.missed,
+      discTiming: a.missed ? null : a.timing,
+      candidateTiming: b.missed ? null : b.timing,
       discContact: a.contact,
-      labContact: b.contact,
+      candidateContact: b.contact,
       discPlant: a.plant,
-      labPlant: b.plant,
+      candidatePlant: b.plant,
       review:
         tracking ||
         [a, b].some((r) => r.unstable || r.contact || r.plant !== "clear"),
@@ -65,10 +73,14 @@ export function scoreReceptions(rows) {
 }
 
 export function summary(scores) {
+  const both = scores.filter((r) => !r.discMiss && !r.candidateMiss);
   return {
+    sharedEntries: both.length,
+    discTiming: mean(both, (r) => r.discTiming),
+    candidateTiming: mean(both, (r) => r.candidateTiming),
     plays: scores.length,
     disc: mean(scores, (r) => r.disc),
-    lab: mean(scores, (r) => r.lab),
+    candidate: mean(scores, (r) => r.candidate),
     ...Object.fromEntries(
       ["win", "loss", "tie"].map((k) => [
         k,
@@ -78,11 +90,11 @@ export function summary(scores) {
     ...Object.fromEntries(
       [
         "discUnstable",
-        "labUnstable",
+        "candidateUnstable",
         "discMiss",
-        "labMiss",
+        "candidateMiss",
         "discContact",
-        "labContact",
+        "candidateContact",
         "review",
       ].map((k) => [k, scores.filter((r) => r[k]).length]),
     ),

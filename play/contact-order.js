@@ -27,7 +27,7 @@ export function compareContact(source, third) {
     point,
   );
   const rows = [];
-  for (const engine of ["disc", "lab"]) {
+  for (const engine of ["disc", "lab", "hard"]) {
     let first;
     for (const indices of [
       [0, 1, 2],
@@ -41,7 +41,12 @@ export function compareContact(source, third) {
       const runner =
         engine === "lab"
           ? labContest(players, id)
-          : lineup({ players }, true, undefined, id);
+          : lineup(
+              { players, hardOnly: engine === "hard" },
+              true,
+              undefined,
+              id,
+            );
       const run = runApproach(runner, commands);
       const tracks = starts.map((p) =>
         run.frames.map((frame) => frame.find((q) => q.id === p.id)),
