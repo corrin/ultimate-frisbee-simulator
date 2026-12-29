@@ -32,6 +32,7 @@
 - [x] [Test moving openings and pass power](reports/possession-windows.md#opening-motion). O10 starts within 0.001 m/s. The first reception and return remain unresolved.
 - [x] [Project a free throw onto the visible camera arc](reports/camera-flight.md). A position match at release hides a discontinuous plate angle. Reject the handoff for tactical evaluation.
 - [x] [Test an independent 100 Hz disc recording](reports/optitrack.md). The live engine ends 16–29 cm high. No candidate wins on position and pose.
+- [x] [Test the measured disc centre and spin phase](reports/marker-origin.md). A 15 mm offset changes the opening velocity by up to 0.51 m/s. Two rankings reverse and every model still misses the position limit.
 - [x] [Carry the grip angle into flight](reports/handoff.md). The apparent O2 completion becomes a ground hit. Withhold all dependent possession results until the exit state is supported.
 - [x] [Compare moving starts at 1,336 boundaries](reports/slices.md). Inspect and export all 14 vectors in any recorded window. Keep prior contact and source-velocity uncertainty visible.
 - [x] [Check the timing of each player's velocity across 5,508 windows](reports/stride-clock.md). Five exported samples reduce half-second errors on every clip. Treat all three starts as retrospective.
