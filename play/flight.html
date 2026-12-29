@@ -36,6 +36,7 @@
 <button id="flightSave">Save flight CSV</button></header>
 <div class="flightSource">
 <label>Recording<select id="flightRecording"><option value="lab">Lab · 100 Hz capture</option></select></label>
+<label hidden>Shadows used to launch<select id="flightShadows"><option value="paired">Every pair · 3D + image</option><option value="first">First shadow · image</option><option value="none">None · image</option></select></label>
 <label>Last frame used to launch<select id="flightStart"><option value="165">1.65 s · frame 165</option><option value="169">1.69 s · frame 169</option></select></label>
 <label>Velocity over seven samples<select id="flightFit"><option value="2">Quadratic fit</option><option value="1">Linear fit</option></select></label>
 <label hidden>Throw hypothesis<select id="flightStyle"></select></label>
@@ -54,7 +55,7 @@
 <div class="flightNumbers" id="flightNumbers">
 <span><span id="flightPrediction">Predicted height</span><b id="flightHeight"></b></span>
 <span><span id="flightHeightLabel">Measured height</span><b id="flightObserved"></b></span>
-<span>3D miss<b id="flightMiss"></b></span>
+<span><span id="flightMissLabel">3D miss</span><b id="flightMiss"></b></span>
 <span><span id="flightAngleLabel">Disc tilt error</span><b id="flightAngle"></b></span>
 </div>
 <p id="flightNote"></p>
@@ -63,7 +64,7 @@
 <section>
 <small id="flightWindow">Scored window · 24 measured samples</small>
 <h2>Compare predictions</h2>
-<table aria-label="Flight error across scoring samples"><thead><tr><th>Choose a model</th><th>3D RMS</th><th id="flightColumn">Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
+<table aria-label="Flight error across scoring samples"><thead><tr><th>Choose a model</th><th id="flightRmsLabel">3D RMS</th><th id="flightColumn">Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
 <p id="flightVerdict"></p>
 <p id="plateRms" hidden></p>
 <p id="flightExplanation">Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across all 24 samples. A disc radius is 13.5 cm.</p>
@@ -76,7 +77,8 @@
 <p><a id="flightSource" target="_blank" rel="noreferrer">UTAFrisbee · HyvaHeitto.csv</a> · <a href="reports/optitrack.md" target="_blank" rel="noreferrer">Measurement method</a></p>
 <pre id="throwLicense"></pre></details>
 <details class="flightNotes" id="passNotes" hidden><summary>How the camera estimate works</summary>
-<p>Compare the disc and its shadow against the field markings and the direction of sunlight. Each dot needs both a clear disc and a clear shadow. The camera estimates are uncertain, especially in depth. They cannot establish a catch.</p>
+<p>Field markings, the disc and its shadow together give an estimate of the disc’s position. The camera estimates are uncertain, especially in depth. They cannot establish a catch.</p>
+<p id="imageNotes" hidden>With one shadow or none, compare only the centre of the disc in the original images. Clear RMS omits frames where the disc is partly hidden. A shadow in the launch fit constrains depth at that instant. The other dots have no measured depth. Inferred speed and spin remain uncertain.</p>
 <p id="speedNotes">For the short passes, compare a speed fitted directly to the early images with a fit constrained to the game’s release range. A disc already in the air can be slower than the lowest release speed. The comparison cannot establish which throw the player made.</p>
 <p id="droneNotes" hidden>The drone captured a 3-on-3 game. Pass 2 was used to set up the measurement. Passes 1, 4 and 6 use those same settings. Passes 3 and 5 have too few clear shadows. Each image coordinate is in the original 1920 × 774 frame. The ground lines and player shadows give a 3D estimate under an assumed median head height of 1.6 m. Compare the image errors first. Choose by early fit uses only the first half of the pass for the selected launch model.</p>
 <p>The shaded interval supplies the starting estimate. The remaining dots score the prediction. Start with the first pair to compare fits to the same early observations. Start at the last shaded dot to compare the game’s predicted motion with position and velocity estimated from recent pairs. All later starts keep the game’s estimated disc orientation and rotation at that point.</p>
