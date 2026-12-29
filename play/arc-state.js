@@ -55,8 +55,15 @@ for await (const line of createInterface({ input: process.stdin })) {
   });
   const opening = capture(state),
     path = [];
-  const { ground, sample } = passExposures(state, times, step, (d) => {
-    path.push([d.pos.x, d.pos.z, d.pos.y]);
+  const { ground, sample } = passExposures(state, times, step, (d, landed) => {
+    if (!landed) path.push([d.pos.x, d.pos.z, d.pos.y]);
   });
-  console.log(JSON.stringify({ opening, path, ground, end: capture(sample) }));
+  console.log(
+    JSON.stringify({
+      opening,
+      path,
+      ground,
+      end: ground === undefined ? capture(sample) : null,
+    }),
+  );
 }

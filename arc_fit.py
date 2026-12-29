@@ -76,6 +76,45 @@ def fit_flight(
     if not np.array_equal(early[:, 0], allowed) or not np.isfinite(early[:, :5]).all():
         raise ValueError(f"Expected the {len(allowed)} early observations")
     times = (early[:, 0] - allowed[0]) * RATE
+    return fit_observed_flight(
+        settings,
+        fly,
+        early,
+        times,
+        project,
+        sun,
+        style,
+        spin,
+        method,
+        field=(109.73, 48.77),
+        opening=sequence == (5, 1),
+    )
+
+
+def fit_observed_flight(
+    settings,
+    fly,
+    early,
+    times,
+    project,
+    sun,
+    style,
+    spin,
+    method="paired",
+    *,
+    field,
+    opening=False,
+    observed_speed=None,
+):
+    if (
+        len(early) != len(times)
+        or not len(times)
+        or times[0] != 0
+        or not np.all(np.diff(times) > 0)
+    ):
+        raise ValueError(
+            "Expected consecutive sighting times from the first observation"
+        )
     targets = sites(project, sun, early)[:, :3] if method == "field" else None
 
     def residual(shot):
@@ -97,10 +136,10 @@ def fit_flight(
     count = 4 if method == "preset" else 5
     bounds = (
         [0, 0, 0, *settings["low"][:count]],
-        [109.73, 48.77, np.inf, *settings["high"][:count]],
+        [*field, np.inf, *settings["high"][:count]],
     )
     seed = [68, 32, 1, np.pi / 8]
-    if sequence != (5, 1):
+    if not opening:
         if method != "paired":
             raise ValueError("Returns require the disc and shadow")
         start, end = sites(project, sun, early[[0, -1]])[:, :3]
@@ -116,11 +155,17 @@ def fit_flight(
     if settings["airspeed"]:
         # The speed of a disc in flight can fall below the release preset.
         bounds[1][4] = np.inf
-        drives = settings["speedSeeds"][style]
+        drives = list(settings["speedSeeds"][style])
+        if observed_speed is not None:
+            drives.append(observed_speed)
     for drive in drives:
         guess = [*seed, drive, 0.1, 0, 0][: 3 + count]
+        if observed_speed is not None and not np.all(np.isfinite(residual(guess))):
+            continue
         visit = least_squares(residual, guess, bounds=bounds, max_nfev=100)
         trial.append(visit)
+    if not trial:
+        raise ValueError("No airborne starting guess")
     return min(trial, key=lambda v: v.cost)
 
 
@@ -135,17 +180,19 @@ def evaluate(settings, fly, marks, radial, group, style, spin, method):
     result = fly(style, spin, fit.x, [*times, TAG])
     fine = fly(style, spin, fit.x, [*times, TAG], True)
     path = np.array(result["path"])
-    xyz = path[:-1]
+    xyz = path[: len(marks)]
+    if len(xyz) < early.sum():
+        raise ValueError("Landing before the last early exposure")
+    visible = marks[: len(xyz)]
+    fitted = early[: len(xyz)]
     pixels = pass_pixels(project, sun, xyz)
-    residuals = sites(project, sun, marks)[:, :3] - xyz
+    residuals = sites(project, sun, visible)[:, :3] - xyz
     observed = np.linalg.norm(residuals, axis=1)
-    image = np.linalg.norm(pixels[:, :2] - marks[:, 1:3], axis=1)
-    shade = np.linalg.norm(pixels[:, 2:] - marks[:, 3:5], axis=1)
-    ground = result.get("ground", np.inf)
-    early_ok = times[early][-1] < ground
-    late_ok = times[-1] < ground
-    matched = np.r_[times, TAG] < min(ground, fine.get("ground", np.inf))
-    start_distance = np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
+    image = np.linalg.norm(pixels[:, :2] - visible[:, 1:3], axis=1)
+    shade = np.linalg.norm(pixels[:, 2:] - visible[:, 3:5], axis=1)
+    late_ok = len(xyz) == len(marks)
+    matched = min(len(path), len(fine["path"]))
+    at_tag = len(path) == len(marks) + 1
 
     def rms(values):
         return np.sqrt(np.mean(values**2))
@@ -170,17 +217,21 @@ def evaluate(settings, fly, marks, radial, group, style, spin, method):
         "omega": result["opening"]["omega"][2],
         "ground": result.get("ground"),
         "fineGround": fine.get("ground"),
-        "earlyRMS": rms(observed[early]) if early_ok else None,
+        "earlyRMS": rms(observed[fitted]),
         "lateRMS": rms(observed[~early]) if late_ok else None,
         "lateP95": np.percentile(observed[~early], 95) if late_ok else None,
         "lateWorst": max(observed[~early]) if late_ok else None,
         "latePixelRMS": rms(image[~early]) if late_ok else None,
         "lateShadowRMS": rms(shade[~early]) if late_ok else None,
-        "heightAtTag": path[-1, 2] if TAG < ground else None,
-        "siteAtTag": start_distance if TAG < ground else None,
+        "heightAtTag": path[-1, 2] if at_tag else None,
+        "siteAtTag": np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
+        if at_tag
+        else None,
         "stepMiss": np.linalg.norm(
-            path[matched] - np.array(fine["path"])[matched], axis=1
-        ).max(),
+            path[:matched] - np.array(fine["path"])[:matched], axis=1
+        ).max()
+        if matched
+        else None,
     }
     return record, start["end"] if "ground" not in start and fit.success else None
 

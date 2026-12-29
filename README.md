@@ -12,7 +12,7 @@ Select **Choose a slice** to run any interval from the 20 recordings. **Position
 
 Try **Inspect D9’s sprint** and switch between 1.5 and 3 seconds of preparation. For a [disputed change of direction](reports/d10-camera.md), choose **Inspect D10 at 6.1 s** and compare the cap and shadow estimate with the track. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the reference vectors, opening requests and actual motor motion.
 
-Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md) or [four passes from games](reports/pass-predictions.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. For a short pass, compare the speed estimated from video with the game's release range.
+Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md), [four UFA passes](reports/pass-predictions.md) or [four drone passes](reports/drone-passes.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. On drone pass 2, use **Choose by early fit** for each launch model. Compare the errors in pixels and metres before and after switching engines.
 
 Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). Play stops when the disc enters D5’s reach. An interrupted step makes the apparent body intersection unreliable. The camera estimates show where the disc went in the recording.
 

@@ -42,6 +42,7 @@
 <label hidden>Speed at first sighting<select id="flightSpeed"><option value="free">Fit to camera</option><option value="preset">Game release limits</option></select></label>
 <label hidden>Starting state<select id="flightMotion"></select></label>
 <label hidden>Model used for the launch fit<select id="flightLaunch"><option value="disc120">Game · 120 Hz</option><option value="TDisc">TDisc · UltraStar</option></select></label>
+<button id="earlyDrone" hidden>Choose by early fit</button>
 <label hidden>Plot<select id="flightAxis"><option value="y">Height</option><option value="x">Field length · x</option><option value="z">Field width · y</option></select></label>
 <p id="flightSetup"></p>
 </div>
@@ -57,12 +58,14 @@
 <span><span id="flightAngleLabel">Disc tilt error</span><b id="flightAngle"></b></span>
 </div>
 <p id="flightNote"></p>
+<p id="pixelNote" hidden></p>
 </section>
 <section>
 <small id="flightWindow">Scored window · 24 measured samples</small>
 <h2>Compare predictions</h2>
 <table aria-label="Flight error across scoring samples"><thead><tr><th>Choose a model</th><th>3D RMS</th><th id="flightColumn">Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
 <p id="flightVerdict"></p>
+<p id="plateRms" hidden></p>
 <p id="flightExplanation">Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across all 24 samples. A disc radius is 13.5 cm.</p>
 <p>The game runs the throw locally. The other rows use saved simulations of the same start. The no-air control keeps gravity. Only its position passes the <a href="reports/flight-heading.md">heading test</a>, so its tilt is blank.</p>
 </section>
@@ -74,10 +77,11 @@
 <pre id="throwLicense"></pre></details>
 <details class="flightNotes" id="passNotes" hidden><summary>How the camera estimate works</summary>
 <p>Compare the disc and its shadow against the field markings and the direction of sunlight. Each dot needs both a clear disc and a clear shadow. The camera estimates are uncertain, especially in depth. They cannot establish a catch.</p>
-<p>For the short passes, compare a speed fitted directly to the early images with a fit constrained to the game’s release range. A disc already in the air can be slower than the lowest release speed. The comparison cannot establish which throw the player made.</p>
+<p id="speedNotes">For the short passes, compare a speed fitted directly to the early images with a fit constrained to the game’s release range. A disc already in the air can be slower than the lowest release speed. The comparison cannot establish which throw the player made.</p>
+<p id="droneNotes" hidden>The drone captured a 3-on-3 game. Pass 2 was used to set up the measurement. Passes 1, 4 and 6 use those same settings. Passes 3 and 5 have too few clear shadows. Each image coordinate is in the original 1920 × 774 frame. The ground lines and player shadows give a 3D estimate under an assumed median head height of 1.6 m. Compare the image errors first. Choose by early fit uses only the first half of the pass for the selected launch model.</p>
 <p>The shaded interval supplies the starting estimate. The remaining dots score the prediction. Start with the first pair to compare fits to the same early observations. Start at the last shaded dot to compare the game’s predicted motion with position and velocity estimated from recent pairs. All later starts keep the game’s estimated disc orientation and rotation at that point.</p>
 <p>Spin and throw type are hypotheses. The two game clocks and TDisc use still air. The no-air control tests gravity alone. Replay runs at one third speed.</p>
-<p>Field x runs along the length. Field y runs across the width towards the camera. In the exported engine coordinates these are x and z, with height in a separate column.</p>
-<p><a id="passVideo" target="_blank" rel="noreferrer">Original UFA video</a> · <a href="reports/pass-predictions.md" target="_blank" rel="noreferrer">Method and limitations</a></p>
+<p>Field x runs along the length. Field y runs across the width towards the bottom of the image. In the exported engine coordinates these are x and z, with height in a separate column.</p>
+<p><a id="passVideo" target="_blank" rel="noreferrer">Original UFA video</a> · <a id="passMethod" href="reports/pass-predictions.md" target="_blank" rel="noreferrer">Method and limitations</a></p>
 </details>
 </div>
