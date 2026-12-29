@@ -156,3 +156,48 @@ test("reference velocity never controls the motor", () => {
   assert.notEqual(original[0].velocityError, probe[0].velocityError);
   assert.deepEqual(original.slice(14), probe.slice(14));
 });
+
+test("moving openings preserve motor history across a cut and release", () => {
+  const source = passage({ source: "2_5", start: 0, velocities: true });
+  const run = (start, end) =>
+    replaySlice(source, start, end, 0, "history", [14], undefined, "approach");
+  const full = run(0, 37);
+  const runner = full.states.find((s) => s.id === 10);
+  assert.ok(runner.velocityError < 0.001 && runner.positionError < 0.001);
+  assert.deepEqual(run(21, 37).states, full.states.slice(21 * 14));
+  assert.deepEqual(run(0, 0).states, full.states.slice(0, 14));
+  assert.equal(full.contact, undefined);
+  assert.equal(full.attempts[0].blocked, undefined);
+  const missing = structuredClone(source[0]);
+  delete missing.players[0].vx;
+  assert.throws(
+    () =>
+      replaySlice(
+        [missing],
+        0,
+        0,
+        0,
+        "history",
+        undefined,
+        undefined,
+        "approach",
+      ),
+    /Missing opening velocity/,
+  );
+});
+
+test("a cropped recording retains contact before the first camera frame", () => {
+  const source = passage({ source: "2_2", start: 0, velocities: true });
+  const result = replaySlice(
+    source,
+    5,
+    6,
+    0,
+    "history",
+    undefined,
+    undefined,
+    "approach",
+  );
+  assert.equal(result.contact.t, -0.5);
+  assert.deepEqual(result.contact.ids, [5, 10]);
+});

@@ -55,7 +55,7 @@ function observeThrows() {
   return { observe, grips, samples };
 }
 
-function flight(trace, attempt, tag, target, type, frames) {
+function flight(trace, attempt, tag, target, type, frames, power) {
   const { frame, thrower, blocked } = attempt;
   if (blocked) return { result: blocked };
   const from = trace.grips.get(frame).clone();
@@ -74,7 +74,7 @@ function flight(trace, attempt, tag, target, type, frames) {
     type,
     angle: 0.02,
     bank: 0,
-    power: MathUtils.clamp(powerForSpeed(type, speed) * 1.02, 0.12, 1),
+    power: power ?? MathUtils.clamp(powerForSpeed(type, speed) * 1.02, 0.12, 1),
     spin: 0.45 + (0.55 * attr.throwPower) / 100,
   };
   const disc = new DiscRuntime();
@@ -166,6 +166,7 @@ function flight(trace, attempt, tag, target, type, frames) {
 
 const runs = [],
   throws = [],
+  powers = [],
   pairs = [];
 const flags = csvParse(readFileSync("reports/ufa-flags.csv", "utf8"), autoType);
 for (const { clip, end, passes } of windows) {
@@ -201,7 +202,10 @@ for (const { clip, end, passes } of windows) {
       name,
       passes.map((p) => p.release[i]),
     ]),
-    ["sprint", passes.map((p) => p.release[1])],
+    ...["sprint", "projected", "approach", "approach-sprint"].map((name) => [
+      name,
+      passes.map((p) => p.release[1]),
+    ]),
   ]) {
     const trace = observeThrows();
     const { states, attempts, contact, shifts } = replaySlice(
@@ -209,9 +213,14 @@ for (const { clip, end, passes } of windows) {
       0,
       end,
       0,
-      variant === "sprint" ? "sprint" : "history",
+      variant.endsWith("sprint") ? "sprint" : "history",
       schedule,
       trace.observe,
+      variant.startsWith("approach")
+        ? "approach"
+        : variant === "projected"
+          ? "projected"
+          : "rest",
     );
     assert.equal(states.length, 14 * (end + 1));
     assert.equal(attempts.length, schedule.length);
@@ -236,6 +245,10 @@ for (const { clip, end, passes } of windows) {
       samples: states.length,
       tracking: flags.some((p) => p.clip === clip && p.start <= end),
       blocked: attempts.filter((a) => a.blocked).length,
+      openingPosition: mean(states.slice(0, 14), (p) => p.positionError),
+      openingVelocity: mean(states.slice(0, 14), (p) => p.velocityError),
+      firstVelocity: at(0, passes[0].receiver).velocityError,
+      firstPosition: at(0, passes[0].receiver).positionError,
       position: mean(states, (p) => p.positionError),
       p95: quantile(states, 0.95, (p) => p.positionError),
       velocity: mean(states, (p) => p.velocityError),
@@ -247,6 +260,20 @@ for (const { clip, end, passes } of windows) {
     });
     for (const [i, attempt] of attempts.entries()) {
       const p = receivers[i];
+      if (variant === "approach-sprint") {
+        for (const type of ["backhand", "forehand"]) {
+          for (const power of [undefined, 0.12, 0.5, 1]) {
+            powers.push({
+              clip,
+              tag: p.frame,
+              receiver: p.id,
+              type,
+              power: power ?? "AI",
+              ...flight(trace, attempt, p.frame, p, type, frames, power),
+            });
+          }
+        }
+      }
       for (const type of ["backhand", "forehand"])
         throws.push({
           clip,
@@ -264,7 +291,7 @@ for (const { clip, end, passes } of windows) {
     }
   }
 }
-assert.equal(throws.length, 84);
+assert.equal(throws.length, 144);
 assert.equal(pairs.filter((p) => p.contact !== undefined).length, 38);
 const firstPass = throws.find(
   (p) =>
@@ -279,3 +306,5 @@ assert.ok(firstPass.recordedGap < 0.51 && firstPass.simGap > 4.9);
 writeFileSync("reports/possession-windows.csv", csvFormat(runs) + "\n");
 writeFileSync("reports/possession-flights.csv", csvFormat(throws) + "\n");
 writeFileSync("reports/return-contact.csv", csvFormat(pairs) + "\n");
+assert.equal(powers.length, 80);
+writeFileSync("reports/pass-power.csv", csvFormat(powers) + "\n");

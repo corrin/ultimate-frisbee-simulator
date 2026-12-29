@@ -74,7 +74,7 @@ uses different orders after frame 37 and cannot certify this sequence.
 
 ## Flight checks
 
-[84 flight probes](possession-flights.csv) include repeated controls.
+[144 flight probes](possession-flights.csv) include repeated controls.
 Hold the same synthetic right-handed handler profile across attempts
 (default overall, seed 0x10c05eed). Use Animator's live grip with lane
 rig seed 340 + player ID. Aim at the recorded site rounded to 0.5 m,
@@ -98,3 +98,52 @@ tracked speed of 2.81 m/s and trails the recorded site by 4.34 m at
 frame 37. Neither throw type reaches O10 by that tag. A trajectory
 crossing a runner's path early cannot validate the pass. None of the
 tested schedules supports a tactical ranking.
+
+
+## Opening motion
+
+Run `node play/check-openings.js` for [five complete development
+clips](openings.csv) with scripted pivots. Use
+`node play/slice.js 2_5 21 37 sprint 14 approach` for a moving slice.
+Pass a dash for a tag-only schedule. Rest remains the comparison default.
+
+The unrecorded half-second is a hypothesis. Project each off-disc
+player backwards along their opening velocity and request a run through
+their opening position. The approach variant uses one rehearsal of those
+orders to estimate the displacement during acceleration. Choose the
+starting positions before creating the team, then let the upstream motor
+run uninterrupted. Score contact from -0.5 s. Keep the pivot anchored.
+No velocity is imposed on the motor. Frame-zero errors measure how
+closely it can reproduce its inputs. The later centred position differences
+provide a separate check on motion within the same tracks.
+
+Mean opening velocity error falls in all five clips. Clips 1 and 2
+have contact at -0.5 s. Clip 3 shows slightly worse interior motion
+error and earlier contact. Clip 4 stays clear but has nearly unchanged
+interior errors. Clip 5 gains a 5/11 contact even with tag-only pivots.
+Do not promote a universal moving start.
+
+With central releases on clip 5, the approach reduces mean opening
+velocity error from 1.594 to 0.039 m/s. O10 begins within 1 mm and
+0.001 m/s of the supplied state. His position error at frame 37 falls
+from 4.34 to 3.00 m and to 1.66 m with sprint. Across the five tags,
+approach plus sprint reduces mean receiver error to 0.795 m and gap
+error to 0.383 m. Contact at 6.933 s blocks the return. On clip 2 the
+same variant has 0.910 m receiver error versus 0.907 m from rest and
+opens with a 5/10 overlap. Neither recording passes.
+
+## Power and timing
+
+[80 probes](pass-power.csv) compare the AI request with 12%, 50% and
+100% power for both throw types on the same ten central attempts with
+approach and sprint. The release solver can adjust speed. These are
+alternative decisions with fixed model parameters. The AI controls
+repeat rows of the main comparison. A zero offset on a censored row
+means the probe expired.
+
+O10 comes within standing reach of the low-power backhand 1.33 s early,
+11.04 m from the recorded site. The other seven probes miss the intended
+receiver by the tag. No common setting recovers both possessions. A
+standing reach alone cannot award a legal catch. The observed throw
+state, the arm motion and the reason for the timing mismatch remain
+unknown. Keep all downstream tactics unranked.

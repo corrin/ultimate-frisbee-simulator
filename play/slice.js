@@ -70,6 +70,57 @@ export function sliceState(team, frames, frame) {
   });
 }
 
+// The first half-second before the recording is hypothetical. Only the
+// opening velocity supplies direction and speed for each off-disc runner.
+function openingLineup(frame, opening, observe) {
+  const { holder } = frame;
+  const players = frame.players
+    .map(({ id, team, x, y }) => ({ id, team, x, y }))
+    .sort((a, b) => a.id - b.id);
+  const start = { holder, players };
+  if (opening === "rest") return { team: lineup(start, true, observe) };
+  if (!["projected", "approach"].includes(opening))
+    throw Error("Unknown opening");
+  const lead = players.map((p) => {
+    const { vx, vy } = frame.players.find((q) => q.id === p.id);
+    if (![vx, vy].every(Number.isFinite))
+      throw Error("Missing opening velocity");
+    return p.id === holder ? p : { ...p, x: p.x - vx * 0.5, y: p.y - vy * 0.5 };
+  });
+  const orders = approachOrders({ holder, players: lead }, start, 5);
+  const ticks = 0.5 / standing.dt;
+  if (!Number.isInteger(ticks)) throw Error("Incompatible opening clock");
+  if (opening === "approach") {
+    // Estimate the distance each motor covers accelerating into the play.
+    // All placements are chosen before the scored team is created.
+    const trial = lineup({ holder, players: lead }, true);
+    for (let i = 0; i < ticks; i++) trial.advance(orders, standing.dt);
+    for (const body of trial.read()) {
+      if (body.id === holder) continue;
+      const p = lead.find((q) => q.id === body.id),
+        target = players.find((q) => q.id === body.id);
+      p.x += target.x - body.x;
+      p.y += target.y - body.y;
+    }
+  }
+  const team = lineup({ holder, players: lead }, true, observe);
+  let previous,
+    contact,
+    shifts = 0;
+  for (let i = -ticks; i < 0; i++) {
+    const t = i * standing.dt;
+    const bodies = team.read();
+    const hits = team.takeHits();
+    contact ??=
+      reviewContact(bodies, t, previous) ??
+      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
+    shifts += team.takePlants().filter((p) => p.shift > 0).length;
+    previous = bodies;
+    team.advance(orders, standing.dt);
+  }
+  return { team, previous, contact, shifts };
+}
+
 // Offline holder tags constrain pivots only. They cannot establish a legal catch.
 // Script boundaries depend on the recording, independent of the viewing window.
 export function replaySlice(
@@ -80,6 +131,7 @@ export function replaySlice(
   script = "history",
   releaseFrame,
   observe,
+  opening = "rest",
 ) {
   if (!["continuous", "split", "history", "sprint"].includes(script))
     throw Error("Unknown approach script");
@@ -116,26 +168,19 @@ export function replaySlice(
       (f, i) => i > at && f.holder !== frames[at].holder,
     );
   }
-  const team = lineup(
-    {
-      holder: frames[origin].holder,
-      players: frames[origin].players
-        .map(({ id, team, x, y }) => ({ id, team, x, y }))
-        .sort((a, b) => a.id - b.id),
-    },
-    true,
-    observe,
-  );
+  let {
+    team,
+    previous,
+    contact,
+    shifts = 0,
+  } = openingLineup(frames[origin], opening, observe);
   const states = [];
   const ticks = 0.1 / standing.dt;
   if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
   let next = origin,
     established,
     released = false,
-    orders,
-    previous,
-    contact,
-    shifts = 0;
+    orders;
   for (let i = origin; i <= end; i++) {
     const thrower = frames[i].holder;
     if (i > origin && thrower !== frames[i - 1].holder) {
@@ -200,18 +245,21 @@ export function replaySlice(
 }
 
 if (import.meta.main) {
-  const [source, start, end, script, release] = process.argv.slice(2);
+  const [source, start, end, script, release, opening] = process.argv.slice(2);
   if (!/^2_([1-9]|1[0-9]|20)$/.test(source))
     throw Error("Expected Q2 source, first and last frame");
   const frames = passage({ source, start: 0, velocities: true });
-  const { states, attempts } = replaySlice(
+  const { states, attempts, contact, shifts } = replaySlice(
     frames,
     Number(start),
     Number(end),
     0,
     script,
-    release === undefined ? undefined : release.split(",").map(Number),
+    !release || release === "-" ? undefined : release.split(",").map(Number),
+    undefined,
+    opening,
   );
+  if (contact || shifts) console.error("Review movement", { contact, shifts });
   for (const a of attempts) if (a.blocked) console.error("Blocked release", a);
   console.log(csvFormat(states));
 }
