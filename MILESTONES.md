@@ -15,7 +15,8 @@
 - [x] [Recheck D10 and the full roster](reports/possession.md#support-through-a-cut). The upstream candidate eliminates all 39 support shifts in 44 approaches with all 33 entries retained. Hand release still gives 239/256. M03 remains open.
 - [x] [Isolate the O3/D10 contact](reports/possession.md#o3-and-d10). Both the pair and the full team collide at tick 314. Exclude the disputed draws.
 - [x] Compare the solo routes. Both requests close the gap over 0.5 m too far by frame 131, before D10 plants.
-- [ ] Check D10's approach speed and heading against the recording before the cut. Test any alternative on the fork across the other approaches before proposing an upstream change.
+- [x] [Compare D10's approach speed and heading](reports/possession.md#defensive-approach-speed). A jog reduces speed error but still leaves contact on the reach tick. With team braking it improves defender paths across 38 other runs. Keep the champion on O2's path and spacing.
+- [ ] Isolate the remaining O2 moving-start error. Compare O2 alone and in traffic with the same lead-in, then test the inferred cutter gait on eligible receptions. Require retained entries and check spacing before promoting a change.
 
 ## Validation campaign
 
