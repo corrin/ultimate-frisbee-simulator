@@ -38,9 +38,13 @@
 @media(max-width:480px){#readPanel .setup label{width:100%}#readPanel .filmTools button,#readPanel .playback button{font-size:14px;padding:6px 9px}#readPanel .playback{gap:5px}#readPanel #readClock{min-width:70px}#readPanel .pulses{gap:2px}}
 </style>
 <div id="readPanel" hidden>
-<header><div><small>7 on 7 &nbsp; / &nbsp; Q2 · Clip 5 &nbsp; / &nbsp; 2.5–3.7 s</small><h1>Who sees the pass?</h1></div>
+<header><div><small>7 on 7 &nbsp; / &nbsp; Q2 · Clip 5 &nbsp; / &nbsp; <span id="readSpan">2.5–3.7 s</span></small><h1>Who sees the pass?</h1></div>
 <button id="readSave" disabled>Save decisions CSV</button></header>
 <div class="setup">
+<label>Comparison<select id="readModeChoice"><option value="regular">Moving starts</option><option value="look">O10’s first look</option><option value="jump">O10’s jump</option></select></label>
+<label hidden>Start the play<select id="readOpening"><option value="18">1.8 s · Frame 18</option><option value="21">2.1 s · Frame 21</option><option value="24">2.4 s · Frame 24</option><option value="25">2.5 s · Frame 25</option></select></label>
+<label hidden>O10 checks<select id="readShoulder"><option value="firstRight">Right on first miss</option><option value="left">Left on second miss</option><option value="firstLeft">Left on first miss</option><option value="right">Right on second miss</option><option value="forward">Watch ahead</option></select></label>
+<label hidden>Jump request<select id="readJumpAt"><option value="">No jump</option><option value="0.7">At +0.70 s</option><option value="0.8" selected>At +0.80 s</option><option value="0.9">At +0.90 s</option></select></label>
 <label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Disc + shadow · Forehand</option><option value="backhand">Disc + shadow · Backhand</option><option value="forehandImage">Disc alone · Forehand</option><option value="backhandImage">Disc alone · Backhand</option></select></label>
 <label>When the disc is hidden<select id="readPlan"></select></label>
 <label>O10’s moving start<select id="readStartO10"></select></label>
@@ -62,6 +66,8 @@
 <p>Each cell is one decision. Select a cell to inspect the <span class="off">sighting</span>, <span class="orderRisk">pursuit request</span> or missing cue.</p>
 <div class="filmTools"><b>O10’s approach</b><button id="seeTag" disabled>Inspect frame 333</button></div>
 <p id="receiverVelocity"></p><p id="receiverError"></p>
+<p id="readTestNote" hidden></p>
+<p id="readJumpCurrent" class="scan" hidden></p>
 <p id="receiverSite"></p>
 </section>
 <aside>
@@ -76,11 +82,12 @@
 </aside>
 </article>
 <details class="notes"><summary>What each player can know</summary>
-<p>Each motor prepares a moving start from that player’s positions at frames 23–25. O10 can also start from a line fitted to five positions through frame 25, or from the <a href="reports/receiver-shadow.md">head and shadow in the video</a>. A head can move relative to the body. At frame 333 three possible shadow tips give different estimates. None establishes a catch.</p>
-<p>The initial gaze follows the run. Each disc path uses 23 camera samples through video frame 294. Compare fitting the disc alone with adding its shadow on the turf. Later player and disc positions are for scoring only. The spin direction, first throw and clearance of the mark are unverified.</p>
+<p>Each motor prepares a moving start from the last three positions through the selected frame. At 2.5 s O10 can also start from a line fitted to five positions or the <a href="reports/receiver-shadow.md">head and shadow before the opening</a>. A head can move relative to the body. At frame 333 three shadow tips give different estimates. None establishes a catch.</p>
+<p>The initial gaze follows the run. The 2.5 s start uses 23 disc samples through video frame 294. <a href="reports/early-look.md">Earlier starts</a> estimate the disc from shorter prefixes. Later positions are for review only. The spin direction, first throw and clearance of the mark are unverified.</p>
+<p>In the two O10 comparisons the other 13 players check left after two missed views. A <a href="reports/receiver-jump.md">scripted jump</a> requests takeoff without telling O10 where the disc is. The wrist gap measures distance to the disc centre. A close approach cannot prove a touch. The jump check follows the player past the tag to inspect the landing separately.</p>
 <p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player’s hand can hide it. If all three points are visible, the player receives the centre in pixels and apparent width in milliradians after 0.1 s. Two consecutive views at least 9 milliradians wider than the narrowest sighting suggest an approach. A drop of 9 from the peak or losing sight ends that cue. The player pursues at 32 and requests a reach at 100. These thresholds are assumptions.</p>
 <p>When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
-<p>Close-up shows the selected player, D9 and O10. Short lines indicate velocity. All 14 players affect sight and contact in every view. Mean path error covers all players every 0.1 s after the opening. A possible touch or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
+<p>Close-up shows the selected player, D9 and O10. Short lines indicate velocity. All 14 players affect sight and contact in every view. Mean path error covers all players every 0.1 s after the opening. A possible touch, collision, support shift or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
 <table><thead><tr><th>Time</th><th>Player</th><th>View</th><th>Movement</th></tr></thead><tbody id="readLog"></tbody></table>
 </details>
 </div>

@@ -32,6 +32,8 @@ Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Sw
 
 Change **O10’s moving start** to compare the camera and tracking estimates before the jump. The [receiver check](reports/receiver-shadow.md) keeps the other 13 runners and the flight the same. The overlapping shadows near the catch allow several interpretations.
 
+Under **Comparison**, try [O10’s first look](reports/early-look.md) from 2.1 s. Compare the forehand at both physics rates. In [O10’s jump](reports/receiver-jump.md) try the backhand at 240 Hz with a 0.80 s jump request. The replay stops for review when O10 and D9 meet.
+
 ## What the simulation can tell you
 
 The passing lane and recorded slices follow scripted decisions. In Read the pass all 14 players decide where to look and whether to pursue from private observations. This test starts in mid-flight and stops at possible contact. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).
