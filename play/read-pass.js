@@ -7,7 +7,7 @@ import {
   isFiniteState,
   simulate,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
-import { lineup } from "./disc.js";
+import { coast, lineup } from "./disc.js";
 import { laneRig, playerPose } from "./lane-rig.js";
 import { openingLineup } from "./motion.js";
 import { reviewContact } from "./run.js";
@@ -59,19 +59,6 @@ export function openPass({ players }, flight) {
   )
     throw Error("Incomplete airborne disc");
   return { start, flight: { position, velocity, orient, omega } };
-}
-
-// Preserve the incoming movement until a decision asks for a different run.
-// The motor alone has access to speed, orientation and the original eye pose.
-function coast(p) {
-  return {
-    id: p.id,
-    targetX: p.pos.x + 3 * p.vel.x,
-    targetZ: p.pos.z + 3 * p.vel.z,
-    mode: "sprint",
-    desiredSpeed: Math.hypot(p.vel.x, p.vel.z),
-    arriveRadius: 0,
-  };
 }
 
 function execute(p, h, decision, { camera, visual }) {

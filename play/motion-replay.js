@@ -1,8 +1,13 @@
 import { group } from "d3";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { standing } from "./disc.js";
-import { scriptSlice, sliceState } from "./motion.js";
-import { approachLength, compareOpening } from "./approach-vector.js";
+import { openingLineup, scriptSlice, sliceState } from "./motion.js";
+import {
+  approachFrame,
+  approachLength,
+  compareOpening,
+} from "./approach-vector.js";
+import { cameraStart, cameraFrame, compareD10, d10Approach } from "./d10.js";
 import { executeSlice } from "./execute-slice.js";
 import { launchPass } from "./handoff.js";
 import { observeThrows, aimedPass } from "./possession-pass.js";
@@ -47,11 +52,17 @@ function passTrace(trace, attempt, target, type, end) {
 export function motionReplay(
   frames,
   { clip, first, last, start, script, throws },
+  cameraSites,
 ) {
   if (
     (!["history", "restart", "rest"].includes(start) &&
+      !cameraStart(start) &&
       !approachLength(start)) ||
+    (cameraStart(start) && script !== "coast") ||
+    (script === "coast" && (start === "history" || throws !== "tags")) ||
     !Number.isInteger(first) ||
+    !Number.isInteger(last) ||
+    last >= frames.length ||
     first < 0 ||
     first > last
   )
@@ -78,14 +89,33 @@ export function motionReplay(
       });
     }
   }
-  const plan = scriptSlice(
-    frames,
-    origin,
-    last,
-    script,
-    orders.map((o) => o.at),
-    opening,
-  );
+  const request = cameraStart(start)
+    ? cameraFrame(frames[first], start, d10Approach(clip, first, cameraSites))
+    : undefined;
+  const length = approachLength(opening);
+  const plan =
+    script === "coast"
+      ? {
+          ...openingLineup(
+            request ??
+              (length
+                ? approachFrame(frames, first, length)
+                : { players: frames[first].players }),
+            opening === "rest" ? "rest" : "stride",
+          ),
+          origin,
+          end: last,
+          events: [],
+          keepRunning: true,
+        }
+      : scriptSlice(
+          frames,
+          origin,
+          last,
+          script,
+          orders.map((o) => o.at),
+          opening,
+        );
   const trace = orders.length ? observeThrows() : undefined;
   const states = [];
   const { attempts, contact, shifts } = executeSlice(plan, {
@@ -95,6 +125,12 @@ export function motionReplay(
     },
   });
   compareOpening(states, frames, origin, opening);
+  compareD10(
+    states,
+    clip,
+    request && { ...request, samples: start === "cameraPosition" ? 1 : 5 },
+    cameraSites,
+  );
   const passes = attempts.map((attempt, i) =>
     passTrace(
       trace,

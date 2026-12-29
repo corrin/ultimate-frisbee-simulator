@@ -1,5 +1,6 @@
 import { csvFormat, extent, line, mean, range, select, timer } from "d3";
 import { motionReplay, passWindow } from "./motion-replay.js";
+import { cameraStart, d10Approach } from "./d10.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toFixed(2);
@@ -66,6 +67,7 @@ export function pitch(selector = "#slicePitch") {
 
 function plot(layer, result, i, selected, side, focus) {
   layer.selectAll("*").remove();
+  const close = $("sliceZoom").value === "follow";
   const current = result.samples.get(i);
   const history = range(Math.max(i - 12, result.first), i + 1).map((t) =>
     result.samples.get(t).find((p) => p.id === selected),
@@ -76,7 +78,7 @@ function plot(layer, result, i, selected, side, focus) {
       .attr("x2", dx * 0.4)
       .attr("y2", dy * 0.4)
       .attr("stroke", color)
-      .attr("stroke-width", 0.19)
+      .attr("stroke-width", close ? 0.12 : 0.19)
       .attr("marker-end", "url(#v" + k + ")");
   };
   for (const recorded of [true, false]) {
@@ -102,7 +104,7 @@ function plot(layer, result, i, selected, side, focus) {
       g.append("circle").attr("r", 1.35).attr("fill", "transparent");
       if (active)
         g.append("circle")
-          .attr("r", 1.55)
+          .attr("r", close ? 0.9 : 1.55)
           .attr("fill", "none")
           .attr("stroke", color)
           .attr("stroke-width", 0.14);
@@ -114,20 +116,52 @@ function plot(layer, result, i, selected, side, focus) {
         color,
       );
       g.append("circle")
-        .attr("r", recorded ? 0.86 : 0.58)
+        .attr("r", close ? (recorded ? 0.55 : 0.36) : recorded ? 0.86 : 0.58)
         .attr("fill", recorded ? "none" : color)
         .attr("stroke", color)
         .attr("stroke-width", 0.14);
       if (!recorded)
         g.append("text")
-          .attr("y", tone ? 2.2 : -1.12)
-          .attr("text-anchor", "middle")
+          .style("font-size", close ? "0.95px" : null)
+          .attr("x", close ? (tone ? 1.16 : -1.16) : 0)
+          .attr("y", close ? 0.34 : tone ? 2.2 : -1.12)
+          .attr("text-anchor", close ? (tone ? "start" : "end") : "middle")
           .attr("fill", color)
           .attr("stroke", "#0c3935")
           .attr("paint-order", "stroke")
           .attr("stroke-width", 0.4)
           .text((tone ? "D" : "O") + p.id);
     }
+  }
+  const cap = current.find((p) => p.capX != null);
+  if (cap && selected === cap.id) {
+    layer
+      .append("path")
+      .attr(
+        "d",
+        line()
+          .defined((p) => p.capX != null)
+          .x((p) => p.capX)
+          .y((p) => p.capY)(history),
+      )
+      .attr("fill", "none")
+      .attr("stroke", "#80cdff")
+      .attr("stroke-width", 0.27);
+    layer
+      .append("path")
+      .attr("d", "M0,-1.13 L1.13,0 L0,1.13 L-1.13,0 Z")
+      .attr(
+        "transform",
+        "translate(" +
+          cap.capX +
+          "," +
+          cap.capY +
+          ")" +
+          (close ? " scale(.62)" : ""),
+      )
+      .attr("fill", "none")
+      .attr("stroke", "#80cdff")
+      .attr("stroke-width", 0.22);
   }
   const pass = result.passes.findLast((p) => p.frame <= i);
   const arc = pass?.path.filter((p) => p.t <= i / 10);
@@ -243,6 +277,20 @@ export function motionPanel() {
       .text((p) => fmt(p.velocityError))
       .style("color", (p) => (p.velocityError > 0.5 ? "#ffcf8e" : null));
     const pass = plot(layer, result, i, selected, side, focus);
+    $("sliceCamera").hidden = !(
+      selected === 10 &&
+      result.clip === 4 &&
+      i >= 54 &&
+      i <= 74
+    );
+    $("sliceCamera").textContent =
+      runner.capX == null
+        ? "D10’s shadow overlaps another runner. No camera position here."
+        : "◇ D10’s cap above the field · " +
+          fmt(runner.capTrackGap) +
+          " m from track · " +
+          fmt(runner.capMotorGap) +
+          " m from motor. The estimate includes head movement and lean.";
     $("sliceDisc").textContent = pass
       ? "Trial at " +
         clock(pass.frame) +
@@ -261,7 +309,9 @@ export function motionPanel() {
               ? "No reach by end of trial"
               : "Free flight")) +
         ". Grip angle held, speed and spin assumed. A later mock release is conditional on possession."
-      : "Tags supply mock pivot constraints. The replay awards no catches.";
+      : result.script === "coast"
+        ? "Free running ignores holder tags. No disc, future targets or new decisions."
+        : "Tags supply mock pivot constraints. The replay awards no catches.";
   }
   function setup() {
     stop();
@@ -269,6 +319,16 @@ export function motionPanel() {
     $("sliceResult").hidden = true;
     $("sliceSave").disabled = true;
     $("sliceProblem").textContent = "";
+    const paired = d10Approach(source, +first.value);
+    for (const option of start.options)
+      if (cameraStart(option.value))
+        option.disabled = !paired && !option.selected;
+    orders.disabled = cameraStart(start.value);
+    if (orders.disabled) orders.value = "coast";
+    orders.querySelector('[value="coast"]').disabled =
+      start.value === "history";
+    if (start.value === "history" && orders.value === "coast")
+      orders.value = "history";
     const canThrow = start.value === "history" && !!passWindow(+clip.value);
     throws.disabled = !canThrow;
     if (!canThrow) throws.value = "tags";
@@ -284,11 +344,18 @@ export function motionPanel() {
         five: "Estimate all 14 opening vectors from the last five samples, including the selected frame.",
         seven:
           "Estimate all 14 opening vectors from the last seven samples, including the selected frame.",
+        camera:
+          "Estimate D10’s location and velocity from the cap and its shadow. Keep the other 13 track starts.",
+        cameraVelocity:
+          "Fit D10’s incoming velocity to five cap positions. Keep all track positions.",
+        cameraPosition: "Start D10 below the cap. Keep all track velocities.",
         rest: "Start every runner stationary to expose the effect of missing motion.",
       }[start.value] +
-      (canThrow
-        ? " Pass trials use five inferred releases."
-        : " Pass trials are available in sequences 2 and 5 with continuous history.");
+      (cameraStart(start.value)
+        ? " Change Start state to compare the same free run."
+        : canThrow
+          ? " Pass trials use five inferred releases."
+          : " Pass trials are available in sequences 2 and 5 with continuous history.");
   }
   function run() {
     if (source !== +clip.value) return;
@@ -304,6 +371,11 @@ export function motionPanel() {
         "Choose whole frames from 0 to " +
         (frames.length - 1) +
         ", with the first at or before the last.";
+      return;
+    }
+    if (cameraStart(start.value) && !d10Approach(source, +first.value)) {
+      $("sliceProblem").textContent =
+        "D10 needs five visible pairs. Start at 58–65 or 73–74 in sequence 4, or choose a track start.";
       return;
     }
     const request = {
@@ -347,6 +419,9 @@ export function motionPanel() {
       .map((p) => label(p.id));
     const c = result.contact;
     $("sliceReview").textContent = [
+      result.clip === 4 && result.first <= 67 && result.last >= 59
+        ? "D10’s apparent reversal conflicts with the cap and shadow. Select D10 to compare."
+        : "",
       result.clip === 5 && result.first < 37 && result.last >= 16
         ? "O6's holder tag extends into the airborne pass. See Read the pass for the camera comparison."
         : "",
@@ -376,7 +451,7 @@ export function motionPanel() {
     $("sliceSave").disabled = false;
     draw();
   }
-  async function load() {
+  async function load(inspect = false) {
     stop();
     const requested = +clip.value;
     $("sliceRun").disabled = true;
@@ -393,7 +468,14 @@ export function motionPanel() {
       if (requested !== +clip.value) return;
       frames = decoded;
       first.max = last.max = frames.length - 1;
-      if (source !== undefined) {
+      if (inspect) {
+        first.value = 61;
+        last.value = 71;
+        start.value = "camera";
+        $("sliceZoom").value = "follow";
+        selected = 10;
+      } else if (source !== undefined) {
+        if (cameraStart(start.value)) start.value = "restart";
         first.value = 0;
         last.value = Math.min(40, frames.length - 1);
       }
@@ -412,7 +494,11 @@ export function motionPanel() {
     .attr("value", String)
     .text((n) => "Q2 · " + n);
   clip.value = 5;
-  clip.onchange = load;
+  clip.onchange = () => load();
+  $("sliceD10").onclick = () => {
+    clip.value = 4;
+    load(true);
+  };
   $("sliceZoom").onchange = () => draw();
   first.oninput = last.oninput = setup;
   orders.onchange = start.onchange = throws.onchange = run;

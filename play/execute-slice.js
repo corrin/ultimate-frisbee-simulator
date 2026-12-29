@@ -1,13 +1,15 @@
-import { lineup, standing } from "./disc.js";
+import { coast, lineup, standing } from "./disc.js";
 import { reviewContact } from "./run.js";
 
 // The replay reads sparse mock decisions. Only due orders cross into the motor.
 export function executeSlice(
-  { start, runUp, origin, end, events },
+  { start, runUp, origin, end, events, keepRunning },
   { observe, record } = {},
 ) {
   const ticks = 0.1 / standing.dt;
   if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
+  if (keepRunning && (events.length || start.holder || runUp))
+    throw Error("A continuation requires free runners without a script");
   const team = lineup(start, true, observe);
   const attempts = [];
   let previous,
@@ -72,7 +74,11 @@ export function executeSlice(
       const t = (i - origin) / 10 + step * standing.dt;
       team.present?.(t, players, step === 0 ? fired : undefined);
       inspect(players, t);
-      if (i < end) team.advance(orders, standing.dt);
+      if (i < end) {
+        if (keepRunning && step % (ticks / 2) === 0)
+          orders = team.catchBodies().map(coast);
+        team.advance(orders, standing.dt);
+      }
       if (holder && !released) established ??= team.pivot(holder);
     }
   }

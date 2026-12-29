@@ -10,6 +10,8 @@ Open the local [Play.html](Play.html) in a modern browser. If browsing GitHub, [
 
 Select **Choose a slice** to run any interval from the 20 recordings. The [moving start](reports/slices.md) prepares all 14 players through the motor. Try **Fit last 5 velocity samples** to [check a turn](reports/stride-clock.md) or **Continue from frame zero** to retain the preceding simulation. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the recorded vectors, fitted requests and actual movement.
 
+Choose **Inspect D10 at 6.1 s** for a [disputed change of direction](reports/d10-camera.md). Compare the cap and shadow estimate with **Prepare all 14 at first frame**. **Keep running freely** works on any fresh slice and withholds later targets and holder tags.
+
 Select **Measured throw** to [compare a real flight](Play.html#flight) with five predictions. Try a different starting window and watch the height and angle errors. The [100 Hz capture](reports/optitrack.md) covers one short flight. It does not identify the instant of release.
 
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.

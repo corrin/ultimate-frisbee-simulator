@@ -11,6 +11,19 @@ import { FIXED_DT, simulate } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { launchPass } from "./handoff.js";
 
+// Keep running on the incoming line until a decision calls for a change.
+// Only the motor uses this player's physical feedback.
+export function coast(p) {
+  return {
+    id: p.id,
+    targetX: p.pos.x + 3 * p.vel.x,
+    targetZ: p.pos.z + 3 * p.vel.z,
+    mode: "sprint",
+    desiredSpeed: Math.hypot(p.vel.x, p.vel.z),
+    arriveRadius: 0,
+  };
+}
+
 export function arrivalOrder(p, order) {
   // intentToDesired tapers only explicit speeds. Radii follow TeamAI.intent.
   return {
