@@ -4,7 +4,7 @@ Use **Compare O6’s pivot** in [Choose a slice](../Play.html#motion) to compare
 
 For [Measured throw](../Play.html#flight), regenerate the [marker comparison](../reports/optitrack.md) and [game forecasts](../reports/pass-predictions.md) with `python flight_lab.py` and `python game_flights.py`. Run `node --test play/flight-lab.test.js play/game-flight.test.js` before `npm run build`. The [heading check](../reports/flight-heading.md) excludes original FrisPy aerodynamic fits, forecasts and tilt. Inferred airborne states are for comparisons only.
 
-Use `node play/check-release-mark.js` to reproduce the [opening block check](../reports/release-mark.md). The comparison stops at a potential touch during the upstream catch delay. No catch or continuation can depend on an unchecked flight through a player.
+Use `node play/check-release-mark.js` to reproduce the [opening block check](../reports/release-mark.md) for all starts before each release. Test the two athletes alone and with all 14. An [interrupted step](pivot-step.js) excludes the affected pose. The comparison stops at a potential touch during the upstream catch delay. The mesh overlap test continues for diagnosis only.
 
 For a [continuous tracking slice](../reports/slices.md), run `node play/slice.js 2_3 247 269`. Each frame includes all 14 recorded and simulated velocity vectors. Frame bounds are inclusive. Add `history - stride slice` to initialise at frame 247. The equivalent options in [Play](../Play.html#motion) are **Continue from frame zero** and **Prepare all 14 at first frame**. Use `node play/check-slice-starts.js` and `python camera_entry.py` to reproduce the comparisons. The offline build embeds all 20 recordings and the camera check.
 

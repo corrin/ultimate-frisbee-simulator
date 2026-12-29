@@ -1,6 +1,6 @@
 # Can five passes be replayed without resetting the players?
 
-The [release check](handoff.md) repeats all 144 flight comparisons with the disc at the animated grip angle. All fail the combined receiver and time check.
+The [release check](handoff.md) compares 144 requests at each of two plate angles. An interrupted step blocks 32 requests per angle. None of the remaining flights meets the combined receiver and time check.
 
 **Player continuity passes. Physical possession fails.** The same 14
 motor states run through the entire clip. Smaller slices reproduce the
@@ -53,17 +53,23 @@ Run the [half-second orders](slices.md) from rest at the start of each
 recording. At each release check the thrower's own established pivot,
 then free only that player. Preserve the other orders. The next tag
 sets a fresh pivot constraint. The sprint sensitivity uses identical
-speed requests with sprint mode. No release was blocked and no support
-shifts were detected.
+speed requests with sprint mode. No hard plant shifts were detected.
+In [16 later attempts](interrupted-steps.csv) an airborne foot returned
+to its old plant as the player began running. The displacement of the
+animation target is 11–23 mm in one step. That distance alone cannot
+establish impossible motion. The same [support transition](release-mark.md)
+can move a foot over half a metre. Withhold the affected releases until
+the transition is supported. The motor continues from the blocked attempt
+with that holder anchored until a new holder tag.
 
 | Clip and schedule | Mean position error (m) | Mean velocity error (m/s) | Mean receiver error at tags (m) | Mean gap error (m) | First contact (s) |
 |---|---:|---:|---:|---:|---:|
 | 5 tags only | 1.610 | 0.929 | 3.195 | 1.370 | None |
-| 5 central | 1.376 | 0.849 | 1.569 | 0.592 | 6.600 |
-| 5 central sprint | 1.203 | 0.844 | 1.121 | 0.409 | 6.858 |
+| 5 central | 1.379 | 0.850 | 1.569 | 0.592 | 6.600 |
+| 5 central sprint | 1.253 | 0.862 | 1.986 | 0.493 | 6.858 |
 | 2 tags only | 0.817 | 0.651 | 1.270 | 0.792 | 0 |
-| 2 central | 0.736 | 0.627 | 0.839 | 0.707 | 0 |
-| 2 central sprint | 0.727 | 0.620 | 0.837 | 0.705 | 0 |
+| 2 central | 0.775 | 0.641 | 1.057 | 0.731 | 0 |
+| 2 central sprint | 0.766 | 0.635 | 1.055 | 0.729 | 0 |
 
 [All runs](possession-windows.csv) score spacing against the same
 nearest recorded defender at each tag. Clip 2 starts with 5/9 overlap
@@ -129,9 +135,9 @@ With central releases on clip 5, the approach reduces mean opening
 velocity error from 1.594 to 0.039 m/s. O10 begins within 1 mm and
 0.001 m/s of the supplied state. His position error at frame 37 falls
 from 4.34 to 3.00 m and to 1.66 m with sprint. Across the five tags,
-approach plus sprint reduces mean receiver error to 0.787 m and gap
-error to 0.334 m. Contact at 6.933 s blocks the return. On clip 2 the
-same variant has 0.841 m receiver error versus 0.839 m from rest and
+approach plus sprint gives mean receiver error of 1.570 m and gap
+error of 0.544 m. Contact at 6.933 s blocks the return. On clip 2 the
+same variant has 1.059 m receiver error versus 1.057 m from rest and
 opens with a 5/10 overlap. Neither recording passes.
 
 [Camera observations](camera-flight.md) show an overhead attempt and a
@@ -142,7 +148,8 @@ reach results below remain diagnostic.
 
 [80 probes](pass-power.csv) compare the AI request with 12%, 50% and
 100% power for both throw types on the same ten central attempts with
-approach and sprint. The release solver can adjust speed. These are
+approach and sprint. Three attempts require step review at every power,
+leaving 56 flights. The release solver can adjust speed. These are
 alternative decisions with fixed model parameters. The AI controls
 repeat rows of the main comparison. A zero offset on a censored row
 means the probe expired.

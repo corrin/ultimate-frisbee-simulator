@@ -1,5 +1,6 @@
 import { coast, lineup, standing } from "./disc.js";
 import { reviewContact } from "./run.js";
+import { observeThrows } from "./possession-pass.js";
 
 function pivotOrder(id, stance) {
   const { faceX, faceZ, targetX, targetZ, desiredSpeed } = stance ?? {};
@@ -26,7 +27,20 @@ export function executeSlice(
   if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
   if (keepRunning && (events.length || start.holder || runUp))
     throw Error("A continuation requires free runners without a script");
-  const team = lineup(start, true, observe);
+  // A release trial needs a foot history even when no camera is recording it.
+  const support =
+    !releaseSupport && events.some((e) => e.release)
+      ? observeThrows()
+      : undefined;
+  const present =
+    support && observe
+      ? (...args) => {
+          support.observe(...args);
+          observe(...args);
+        }
+      : (support?.observe ?? observe);
+  releaseSupport ??= support?.releaseSupport;
+  const team = lineup(start, true, present);
   const attempts = [];
   let previous,
     contact,

@@ -76,6 +76,14 @@ loses it. None of these receives a free flight. The other 96 split into
 52 possible contacts with D5 and 44 ground strikes. They include the
 [original cold carry](release-mark.md).
 
+During the 0.7 s reversal the animation sets the airborne right foot
+back on a plant 0.606 m away at 0.800 s. The ankle itself moves 0.608 m
+in one step. The [single-player test](../play/pivot-step.test.js)
+reproduces the change without a throw or opponent. The early, turn,
+late and full-pace requests all show the [interrupted step](release-mark.md).
+The movement engine and the animation have different foot positions.
+All 192 of those cases fail the pivot checks independently of this fault.
+
 The held disc's upward normal component ranges from −0.893 to −0.483
 across the 96 forehand swings and from +0.372 to +0.963 on the backhands.
 The forehand shows the top face pointing down. Grip-centre speeds in

@@ -217,6 +217,7 @@ export function replaySlice(
   releaseFrame,
   observe,
   opening = "rest",
+  releaseSupport,
 ) {
   if (!Number.isInteger(start) || origin > start || start > end)
     throw Error("Invalid slice bounds");
@@ -224,6 +225,7 @@ export function replaySlice(
   const states = [];
   const result = executeSlice(plan, {
     observe,
+    releaseSupport,
     record: (team, i) => {
       if (i >= start) states.push(...sliceState(team, frames, i));
     },

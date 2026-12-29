@@ -1,10 +1,12 @@
 # Does O6 clear D5?
 
-**The opening pass intersects D5 in the moving replay.** In
+**D5 can be in the way. The detailed body intersection is unreliable.** In
 [Choose a slice](../Play.html#motion), select **Inspect O6’s pass**.
 The forehand stops for review at 1.442 s. The recording shows a disc
 in flight well beyond that point. This failure blocks the opening pass,
 the return, possession scores and any tactical comparison based on them.
+The reach check uses body positions independently of the animation.
+The mesh evidence below follows a disputed step at 0.783 s.
 
 ## Smallest failure
 
@@ -41,12 +43,61 @@ separately. The sweep uses the defender's pose at the end of each step.
 Neither test can certify clear passage between samples or simulate a
 deflection. The rig is an animation with unknown body dimensions.
 
-Across [48 comparisons](release-mark.csv) the 1.3 and 1.4 s launches
-intersect the mesh in all 32 trials. The 16 launches at 1.5 s enter
-reach but have no sampled mesh intersection. Each release crosses both
-movement scripts, both throws, both plane hypotheses and 120 or 240 Hz
-flight. Player poses always use 120 Hz. Discard conclusions from a
-flight that continues through this review.
+## Interrupted step
+
+In the [foot scheduler](https://github.com/corrin/disc/blob/5a1853074076aaf2768f99a95d404efb41d3d00c/src/entities/anim/Feet.ts#L392)
+the idle step has a start, a target and a current position. When speed
+crosses 0.35 m/s the running cycle takes over. The motor's lead foot
+takes its current position as a plant. The other foot can still be
+mid-step, then acquire contact on a plant from before the step.
+At tick 94 the left target on D5 moves 0.441 m in one tick. Discard the
+32 mesh intersections in the 48 opening trials with a cold O6 animation.
+An intersection in the diagnostic table cannot award a block.
+
+The [one-player regression](../play/pivot-step.test.js) uses O6's
+incoming stride and the first two [early orders](../examples/o6-pivot.json).
+The right ankle moves 0.608, 0.594, 0.591 and 0.590 m in one step at
+120, 240, 480 and 960 Hz. Each test uses the same 180 preparation
+ticks at 120 Hz. The decreasing step size does not remove the jump.
+The [world check](../play/pivot-step.js) records a foot in mid-step
+that makes instant contact at exactly the stored plant on this
+transition. It uses no guessed foot speed limit. Withhold a release or
+player view that depends on that transition. Keep [smaller cases](interrupted-steps.csv)
+under review. The upstream animation and joint velocities are unchanged.
+
+## Restart the contest
+
+Try every earlier tracking frame for each of releases 13, 14 and 15.
+Compare two movement scripts and both a cold and a prepared handler
+animation. Prepare D5's animation with the motor in every case.
+Run each [start](mark-starts.csv) with all players and again with just
+O6 and D5 following the same orders. For every unblocked request,
+[test](release-mark.csv) both throws, both disc planes and both flight
+clocks. The 200 ms diagnostic uses a 120 Hz player clock.
+
+For the pair, 96 of 168 starts have an interrupted D5 step and 16
+have no supported O6 pivot. In the remaining 56 starts both initial
+velocity errors are below 10⁻⁹ m/s. The 448 trials repeat one play.
+
+| Opening frame | Trials | Enter reach in first 100 ms | Mesh intersections |
+|---:|---:|---:|---:|
+| 7 | 96 | 0 | 0 |
+| 8 | 96 | 64 | 16 |
+| 9 | 96 | 68 | 56 |
+| 11 | 96 | 64 | 56 |
+| 12 | 64 | 32 | 32 |
+
+In the full team the runs from frames 7–9 also flag contact between
+players 8 and 14. The starts from 11 and 12 miss D9's velocity by
+0.965 and 1.254 m/s. In the frame-11 sprint case at 1.4 s D5 is
+0.102 m and 0.063 m/s off. O6 is 0.826 m and 2.80 m/s off. The paired
+comparison cannot certify an unblocked pass. Each restart tests an
+independent state and cannot restore the earlier possession.
+
+Run `node --test play/pivot-step.test.js play/release-mark.test.js`,
+`node play/check-release-mark.js` and `node play/check-possession-windows.js`.
+Use Node 24.19.0, Three.js 0.186.1, the [local fork](../play/README.md)
+at 5a18530, rig seeds 345 and 346, and the default motor seed 0x10c05eed.
 
 ## Why the camera matters
 

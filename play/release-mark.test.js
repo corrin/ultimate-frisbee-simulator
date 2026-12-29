@@ -9,7 +9,7 @@ import { motionReplay } from "./motion-replay.js";
 import { passage } from "./recording.js";
 import { releaseMark } from "./release-mark.js";
 
-test("O6's held forehand stops before D5's mesh on both disc clocks", () => {
+test("O6's held forehand stops for review even when the D5 mesh is disputed", () => {
   const frames = passage({ source: "2_5", start: 0, velocities: true });
   const { passes } = motionReplay(frames, {
     clip: 5,
@@ -24,7 +24,10 @@ test("O6's held forehand stops before D5's mesh on both disc clocks", () => {
   assert.deepEqual(pass.event.ids, [5]);
   assert.equal(pass.path.length, 2);
   assert.equal(pass.path.at(-1).t, pass.event.t);
-  const rows = releaseMark(frames);
+  const { rows, start } = releaseMark(frames);
+  assert.equal(start.foot, "L");
+  assert.equal(start.interruptedAt, 94 / 120);
+  assert.ok(start.footGap > 0.44);
   for (const hz of [120, 240]) {
     const shots = rows.filter(
       (s) => s.hz === hz && s.plane === "held" && s.type === "forehand",
@@ -41,6 +44,29 @@ test("O6's held forehand stops before D5's mesh on both disc clocks", () => {
       [8, 9, 10],
     );
     assert.ok(shots[9].gap < 0.17);
+  }
+});
+
+test("independent O6 and D5 starts retain the measured speeds and expose uncertainty at the mark", () => {
+  const frames = passage({ source: "2_5", start: 0, velocities: true });
+  for (const origin of [7, 11]) {
+    const pair = releaseMark(frames, "sprint", 14, origin, true, true);
+    const team = releaseMark(frames, "sprint", 14, origin, true, false);
+    assert.equal(pair.start.interruptedAt, undefined);
+    assert.equal(pair.start.contact, undefined);
+    assert.equal(pair.start.blocked, undefined);
+    assert.ok(pair.start.worstVelocity < 1e-9);
+    assert.equal(pair.rows[0].t, 1.4);
+    assert.equal(
+      pair.rows.some((p) => p.mesh),
+      origin === 11,
+    );
+    assert.deepEqual(pair.rows, team.rows);
+    if (origin === 7) assert.equal(team.start.players, "8/14");
+    else {
+      assert.equal(team.start.worstId, 9);
+      assert.ok(team.start.worstVelocity > 0.96);
+    }
   }
 });
 

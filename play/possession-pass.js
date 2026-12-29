@@ -11,6 +11,7 @@ import {
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { laneRig } from "./lane-rig.js";
 import { seatDisc } from "./grip.js";
+import { leavingStance } from "./pivot-step.js";
 import { standing } from "./disc.js";
 import {
   DEFAULT_TIMING,
@@ -61,18 +62,31 @@ export function observeThrows(gesture) {
     normals = new Map(),
     held = [];
   let plate, holder;
+  const interrupted = new Map();
   function prepareHandler(p) {
     anim.add(laneRig(p), p, { id: p.id, handed: -1 });
     return (dt) => anim.update(dt);
   }
   function observe(t, bodies, players, fired) {
+    const steps = [];
     for (const p of bodies) {
       if (!anim.get(p.id) && p.anchored) prepareHandler(p);
       const actor = anim.get(p.id);
-      if (actor) actor.carrying = p.anchored || p.id === fired;
+      if (actor) {
+        actor.carrying = p.anchored || p.id === fired;
+        const check = leavingStance(actor);
+        if (check) steps.push(check);
+      }
     }
     gesture?.(t, anim);
     anim.update(t === 0 ? 0 : standing.dt);
+    for (const check of steps) {
+      const fault = check();
+      if (fault && !interrupted.has(fault.id))
+        interrupted.set(fault.id, { ...fault, t });
+    }
+    if (fired && interrupted.has(fired))
+      throw Error("Release on an interrupted step");
     const carrier = fired ?? bodies.find((p) => p.anchored)?.id;
     if (carrier !== holder) {
       plate?.removeFromParent();
@@ -96,7 +110,19 @@ export function observeThrows(gesture) {
     }
     samples.push(players);
   }
-  return { observe, prepareHandler, grips, normals, samples, held };
+  function releaseSupport(id) {
+    if (interrupted.has(id)) return "Review interrupted step";
+  }
+  return {
+    observe,
+    prepareHandler,
+    grips,
+    normals,
+    samples,
+    held,
+    interrupted,
+    releaseSupport,
+  };
 }
 
 export function aimedPass(from, target, type, power) {
