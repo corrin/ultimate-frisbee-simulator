@@ -110,6 +110,47 @@ function prepare(p, policy) {
   };
 }
 
+function jumpMotion(t, p) {
+  return {
+    t,
+    id: p.id,
+    state: p.state,
+    airborne: p.air.airborne,
+    lift: p.pos.y - p.groundY - p.hipHeight,
+    vertical: p.vel.y,
+    vx: p.vel.x,
+    vy: p.vel.z,
+  };
+}
+
+// The disc can land before the runner. Stop scoring the play at the ground.
+function finishJumps(team, players, roster, ground, dt, steps, before) {
+  const landing = [];
+  let tick = Math.round(ground / dt);
+  while (
+    tick < steps &&
+    players.some((p) => p.air.airborne || p.state === "jump")
+  ) {
+    team.advance([], dt);
+    const t = ++tick * dt;
+    for (const a of roster) a.pose(dt);
+    const bodies = team.read();
+    const hit = team.takeHits()[0];
+    const contact =
+      reviewContact(bodies, t, before) ?? (hit && { t, ids: [hit.a, hit.b] });
+    const shift = team.takePlants().find((p) => p.shift > 0);
+    landing.push({
+      t,
+      players: players.map((p) => jumpMotion(t, p)),
+      contact,
+      shift,
+    });
+    if (contact || shift) break;
+    before = bodies;
+  }
+  return landing;
+}
+
 // No scoring tracks, release schedule or receiver identity cross this boundary.
 export async function readPass(
   { start, flight },
@@ -119,6 +160,8 @@ export async function readPass(
     dt = FIXED_DT,
     duration = 1.2,
     bake = false,
+    jumpRequest,
+    inspectJump = false,
     progress,
   } = {},
 ) {
@@ -161,7 +204,9 @@ export async function readPass(
     sample = Math.round(0.05 / dt);
   const history = [],
     poses = [],
+    jumps = [],
     decisions = [];
+  const wrist = new Vector3();
   let contact, shift, touch, ground, before;
   const previous = disc.pos.clone();
   for (let tick = 0; tick <= steps; tick++) {
@@ -187,9 +232,10 @@ export async function readPass(
         possibleTouch(roster[i].surface(tick), previous, disc.pos)
       );
     });
-    if (ground === undefined && near.length)
+    if (!contact && !shift && ground === undefined && near.length)
       touch = { t, ids: near.map((p) => p.id) };
-    if (tick % sample === 0 && !touch && ground === undefined) {
+    const stopped = contact || shift || touch || ground !== undefined;
+    if (tick % sample === 0 && !stopped) {
       const screens = roster.map((a) => a.surface(tick));
       for (const [i, a] of roster.entries()) {
         const camera = fieldOfView(a.rig);
@@ -227,15 +273,37 @@ export async function readPass(
       })),
     };
     history.push(frame);
+    if (inspectJump)
+      jumps.push(
+        players.map((p, i) => {
+          const bones = roster[i].rig.bones;
+          const left = bones.hand_L
+            .getWorldPosition(wrist)
+            .distanceTo(disc.pos);
+          const right = bones.hand_R
+            .getWorldPosition(wrist)
+            .distanceTo(disc.pos);
+          return {
+            ...jumpMotion(t, p),
+            reach: bodies[i].reach,
+            wristGap: Math.min(left, right),
+          };
+        }),
+      );
     if (bake)
       poses.push(
         new Map(players.map((p, i) => [p.id, playerPose(roster[i].rig, p)])),
       );
     if (progress && tick % sample === 0) await progress(t);
-    if (tick === steps || touch || ground !== undefined) break;
+    if (tick === steps || stopped) break;
     previous.copy(disc.pos);
+    const jumper = jumpRequest?.(t);
+    if (jumper !== undefined && !players.some((p) => p.id === jumper))
+      throw Error("Unknown jumper");
     team.advance(
-      roster.map((a) => a.order),
+      roster.map(({ order }) =>
+        order.id === jumper ? { ...order, action: { kind: "jump" } } : order,
+      ),
       dt,
     );
     simulate(disc, dt);
@@ -249,6 +317,11 @@ export async function readPass(
     touch,
     ground,
     poses,
+    jumps,
+    landing:
+      inspectJump && ground !== undefined && !contact && !shift
+        ? finishJumps(team, players, roster, ground, dt, steps, before)
+        : [],
     lineup: players.map(({ id, team, attr }) => ({
       id,
       team,
