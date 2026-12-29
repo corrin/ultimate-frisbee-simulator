@@ -46,7 +46,7 @@
 
 [D5 benchmark](M01.md) · [Recorded cut selection and evaluation split](CUTS.md) · [Project-wide tool audit and acceptance criteria](reports/Ultimate%20simulator%20framework%20selection.md)
 
-[M03 research and failed trials](M03.md) · Both MoCapAct controllers fell. The [camera check and native pace trials](M03.md#does-the-initial-velocity-explain-the-missed-turn) expose a disputed entry velocity and persistent overshoot.
+[M03 research and failed trials](M03.md) · Both MoCapAct controllers fell. [AMP in Newton](reports/m03/amp.md) falls even on a straight control. The [camera check and native pace trials](M03.md#does-the-initial-velocity-explain-the-missed-turn) expose a disputed entry velocity and persistent overshoot.
 
 **Simulator defects block conclusions.** Impossible motion, impossible throws and leaked knowledge invalidate affected results. Save the failing play, fix or replace the component and rerun dependent tests. Each decision policy receives only its own eyes, ears and memory. Use external packages for every general capability under [AGENTS.md](AGENTS.md).
 
