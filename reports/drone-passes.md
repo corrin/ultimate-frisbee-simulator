@@ -24,14 +24,14 @@ errors. The different models can imply different apparent grips.
 
 ## What the camera saw
 
-Open [Measured throw](../Play.html#flight), choose **Drone · 3 on 3** pass 2 and use **Choose by early fit**. Changing the launch model can reverse which engine finishes closer. Both live game rates run from the same position, velocity, orientation and spin. TDisc and the no-air control replay saved predictions. At a later start you can keep the game's estimated state or use the last six pairs to estimate position and velocity. The CSV includes missing exposures and both pixel and metre errors.
+Open [Measured throw](../Play.html#flight), choose **Drone · 3 on 3** pass 2 and use **Choose by early fit**. Change the launch model and check whether the disc reaches the last image. Both live game rates run from the same position, velocity, orientation and spin. TDisc and the no-air control replay saved predictions. At a later start you can keep the game's estimated state or use the last six pairs to estimate position and velocity. The CSV includes missing exposures and both pixel and metre errors.
 
-[TDisc](https://github.com/TDisc/FrisPy/tree/ec3d950d17f581ee07372a84e8cd9d13077c9820) wins all four image comparisons with its own estimated launch. **Keep the live engine for play.** On pass 2 the game estimates a backhand. With that same state TDisc misses by 40.10 px RMS, versus 15.09 for the game. TDisc estimates a push. With that start the game misses by 120.90 px versus TDisc's 11.59. The apparent type disagrees on every eligible pass. We have no measured release, wind, spin, tilt or disc model here.
+[TDisc](https://github.com/TDisc/FrisPy/tree/ec3d950d17f581ee07372a84e8cd9d13077c9820) gives smaller image errors on the three short transfer passes with its own estimated starts. **Keep the live engine for play.** On pass 2 the game estimates a backhand. With that same state TDisc misses by 40.10 px RMS, versus 15.09 for the game. TDisc estimates a push. With that start the game misses by 120.90 px and TDisc [touches grass](rim.md) after 2.184 s, before frame 213 at 2.200 s. The apparent type disagrees on every eligible pass. We have no measured release, wind, spin, tilt or disc model here.
 
 | Pass | Early frames through cut → last | Pairs early / late | Line px | Game px | TDisc px | Game / TDisc last px |
 |---|---|---:|---:|---:|---:|---:|
 | 1 | 29–38 → 47 | 10 / 8 | 2.41 | 2.28 | 1.40 | 3.78 / 2.29 |
-| 2, development | 147–181 → 213 | 33 / 32 | 27.01 | 15.09 | 11.59 | 30.52 / 15.62 |
+| 2, development | 147–181 → 213 | 33 / 32 | 27.01 | 15.09 | Landed | 30.52 / — |
 | 3 | Too few early pairs | 1 / 6 | — | — | — | — |
 | 4 | 408–424 → 439 | 16 / 12 | 14.36 | 10.99 | 8.89 | 17.99 / 13.86 |
 | 5 | Too few pairs | 1 / 0 | — | — | — | — |
@@ -40,7 +40,7 @@ Open [Measured throw](../Play.html#flight), choose **Drone · 3 on 3** pass 2 an
 | Pass | Game / TDisc type | Shadow RMS px, game / TDisc | Estimated 3D RMS m, line / game / TDisc | Last gap m, game / TDisc |
 |---|---|---:|---:|---:|
 | 1 | forehand / backhand | 0.96 / 1.69 | 0.183 / 0.070 / 0.050 | 0.116 / 0.083 |
-| 2 | backhand / push | 21.49 / 11.18 | 1.858 / 0.465 / 0.534 | 1.008 / 1.086 |
+| 2 | backhand / push | 21.49 / — | 1.858 / 0.465 / — | 1.008 / — |
 | 4 | backhand / push | 15.26 / 16.41 | 0.421 / 0.674 / 0.552 | 0.997 / 0.801 |
 | 6 | push / backhand | 1.11 / 1.24 | 0.226 / 0.050 / 0.029 | 0.093 / 0.056 |
 
@@ -65,11 +65,11 @@ The ray through each head and its shadow helps estimate the common sunlight dire
 
 ## Launch and ground contact
 
-Use the [same free-speed fitting procedure as the UFA passes](pass-predictions.md), with the speed between the first and sixth accepted positions as an additional starting guess. SciPy least squares fits position, heading, speed, elevation, bank and nose to four pixel coordinates per exposure. Use still air and the same spin command 0.9760047121. It is an input assumption. Exclude the [rotation-sensitive model](flight-heading.md). [All 421 result rows](drone-forecasts.csv) include 383 complete predictions, 22 early landings and 16 insufficient windows. Rows share footage and launches.
+Use the [same free-speed fitting procedure as the UFA passes](pass-predictions.md), with the speed between the first and sixth accepted positions as an additional starting guess. SciPy least squares fits position, heading, speed, elevation, bank and nose to four pixel coordinates per exposure. Use still air and the same spin command 0.9760047121. It is an input assumption. Exclude the [rotation-sensitive model](flight-heading.md). [All 421 result rows](drone-forecasts.csv) include 382 complete predictions, 23 early landings and 16 insufficient windows. Rows share footage and launches.
 
 For each game's selected start the 240 Hz plate RMS differs from 120 Hz by at most 0.005 px. Changing the head scale or the player calibration subset gives 15.1–17.5 px on pass 2. At the lowest spin command the selected game backhand lands early. Moving the split by one track tick changes the selected game family on pass 1. Only offsets that change the observations are listed. No parameter of either engine was adjusted to the movie.
 
-**Failure case** Pass 2, TDisc backhand estimate, game at 120 Hz. First ground contact occurs 1.950 s after frame 147. The disc is still moving on the ground at the next exposure, 206. Stop the aerial path and withhold the full-window score. All four affected first-pair comparisons, including the 240 Hz run and two TDisc trajectories, are excluded as landings. The [regression](../test_drone_pass.py) saves the launch. The [offline tests](../play/drone-flight.test.js) check the 72 model and launch combinations, the timing change and later moving starts.
+**Failure case** Pass 2, TDisc backhand estimate, game at 120 Hz. First rim contact occurs 1.925 s after frame 147. Stop the aerial path and withhold the full-window score. Five first-pair forecasts, including the 240 Hz run and three TDisc trajectories, end early. The [regression](../test_drone_pass.py) saves the launch. The [offline tests](../play/drone-flight.test.js) check the 72 model and launch combinations, the timing change and later moving starts.
 
 ## Reproduce
 

@@ -14,7 +14,11 @@ Try **Inspect Nagoya at 15 Hz** to [start from frames 1 and 2](reports/player-hi
 
 Try **Inspect D9’s sprint** and switch between 1.5 and 3 seconds of preparation. For a [disputed change of direction](reports/d10-camera.md), choose **Inspect D10 at 6.1 s** and compare the cap and shadow estimate with the track. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the reference vectors, opening requests and actual motor motion.
 
-Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md), [four UFA passes](reports/pass-predictions.md) or [four drone passes](reports/drone-passes.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. On drone pass 2, use **Choose by early fit** for each launch model. Compare the errors in pixels and metres before and after switching engines.
+Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md), [four UFA passes](reports/pass-predictions.md) or [six drone passes](reports/drone-plates.md). On drone pass 2, use **Choose by early fit** for each launch model. Under **Shadows used to launch**, compare **First shadow** with **None**. Even a close fit to the early images can put the disc metres above its true height. Choose **Every pair** to [try starting later in flight](reports/drone-passes.md) using velocity estimated from the last few disc and shadow pairs.
+
+In **[Compare cuts](Play.html#cut)**, try **Database · entry pace** on U9, then **Largest miss**. The gap opens before the second command. Compare the [different starting velocities](M03.md) and use the same playhead to inspect all 14 running trials. D5 offers a second cut with three aims.
+
+Use **First pair** on U9 to see [where the two cameras place the cap](reports/m03/stereo.md). Try a one-frame offset. The estimated depth changes for both U9 and the flying disc.
 
 Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). Play stops when the disc enters D5’s reach. An interrupted step makes the apparent body intersection unreliable. The camera estimates show where the disc went in the recording.
 

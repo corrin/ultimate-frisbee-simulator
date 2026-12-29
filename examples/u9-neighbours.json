@@ -1,0 +1,14 @@
+{
+  "source": "square-camera.json",
+  "point": "Approximate crown of head or top of cap in left-camera pixels",
+  "players": {
+    "603": {"4":[1705,585], "10":[1588,540], "11":[1348,541], "13":[1591,557], "14":[1637,545]},
+    "633": {"4":[1588,576], "8":[1651,539], "10":[1603,547], "11":[1310,540], "13":[1531,555], "14":[1626,547]},
+    "660": {"4":[1518,573], "5":[1789,559], "8":[1659,535], "10":[1601,545], "11":[1263,539], "13":[1499,559], "14":[1624,556]}
+  },
+  "notes": [
+    "Use the threshold-106 component centres from u9-cap.csv for the moving cap.",
+    "O8 crosses behind O14 near 603. Omit the distant cap in that overlap.",
+    "Identities use kit, motion and approximate positions in the same recording. These marks check consistency of the view and cannot validate identity independently."
+  ]
+}

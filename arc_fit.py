@@ -10,7 +10,15 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from camera_flight import FILM, PLAYERS, ROOT
-from shadow_pass import FIT_THROUGH, geometry, observations, pass_pixels, sites
+from plate_contact import LandingDuringFit, airborne_probes
+from shadow_pass import (
+    FIT_THROUGH,
+    geometry,
+    observations,
+    opening_guess,
+    pass_pixels,
+    sites,
+)
 
 RATE = FILM["rate"][1] / FILM["rate"][0]
 FIRST = 268
@@ -116,22 +124,31 @@ def fit_observed_flight(
             "Expected consecutive sighting times from the first observation"
         )
     targets = sites(project, sun, early)[:, :3] if method == "field" else None
+    partial = method == "partial"
+    if partial:
+        mask = np.isfinite(early[:, 1:5])
+        if not (mask[:, :2].all() and np.array_equal(mask[:, 2], mask[:, 3])):
+            raise ValueError("Expected plate centres and optional shadow pairs")
 
     def residual(shot):
         result = fly(style, spin, shot, times)
-        if result.get("ground", np.inf) <= times[-1]:
+        # The integrator can accumulate a few ulps past the last requested
+        # exposure. Its ground event and airborne sample count are decisive.
+        if np.isfinite(result.get("ground", np.inf)):
             # A grounded disc cannot explain the remaining airborne sightings.
-            return np.full(
-                len(times) * ({"field": 3, "image": 2}.get(method, 4)), np.inf
-            )
+            dimensions = {"field": 3, "image": 2}.get(method, 4)
+            return np.full(mask.sum() if partial else len(times) * dimensions, np.inf)
         pos = np.asarray(result["path"])
+        if pos.shape != (len(times), 3) or not np.isfinite(pos).all():
+            raise ValueError("Incomplete airborne observations without a landing")
         if method == "image":
             return (project(pos * [1, 1, -1]) - early[:, 1:3]).ravel()
         if method == "field":
             return (pos - targets).ravel()
-        return (pass_pixels(project, sun, pos) - early[:, 1:5]).ravel()
+        error = pass_pixels(project, sun, pos) - early[:, 1:5]
+        return error[mask] if partial else error.ravel()
 
-    if method not in ("paired", "field", "image", "preset"):
+    if method not in ("paired", "field", "image", "preset", "partial"):
         raise ValueError("Unknown fit")
     count = 4 if method == "preset" else 5
     bounds = (
@@ -140,9 +157,12 @@ def fit_observed_flight(
     )
     seed = [68, 32, 1, np.pi / 8]
     if not opening:
-        if method != "paired":
+        if partial:
+            start, end = opening_guess(project, early[[0, -1], 1:3])
+        elif method == "paired":
+            start, end = sites(project, sun, early[[0, -1]])[:, :3]
+        else:
             raise ValueError("Returns require the disc and shadow")
-        start, end = sites(project, sun, early[[0, -1]])[:, :3]
         # Centre the heading interval on the pass so a cut back across
         # the negative x axis can turn either way through 180 degrees.
         dx, dy, _ = end - start
@@ -151,6 +171,7 @@ def fit_observed_flight(
         for side in bounds:
             side[3] += heading
     trial = []
+    probe_landings = []
     drives = [0.25, 0.55]
     if settings["airspeed"]:
         # The speed of a disc in flight can fall below the release preset.
@@ -162,11 +183,21 @@ def fit_observed_flight(
         guess = [*seed, drive, 0.1, 0, 0][: 3 + count]
         if observed_speed is not None and not np.all(np.isfinite(residual(guess))):
             continue
-        visit = least_squares(residual, guess, bounds=bounds, max_nfev=100)
+        try:
+            visit = least_squares(
+                residual, guess, bounds=bounds, max_nfev=100, workers=airborne_probes
+            )
+        except LandingDuringFit:
+            probe_landings.append(drive)
+            continue
         trial.append(visit)
     if not trial:
+        if probe_landings:
+            raise LandingDuringFit("Every airborne launch lost a flight probe")
         raise ValueError("No airborne starting guess")
-    return min(trial, key=lambda v: v.cost)
+    best = min(trial, key=lambda v: v.cost)
+    best.probe_landings = probe_landings
+    return best
 
 
 def evaluate(settings, fly, marks, radial, group, style, spin, method):
