@@ -1,0 +1,11 @@
+# Is a collision warning a surface intersection?
+
+## Comparison before measuring
+
+The [four-pass trial](airborne-slices.md) stops at a possible touch by O6 on clip 5, pass 2, frame 68. It also flags D8 and O14 or D3 and O5 before the first decision in 16 slices. Check whether the warning depends on the shape used for the test. Never advance an athlete past a disputed stop to collect measurements.
+
+Use the [disc fork](../play/README.md) at 5a18530. Compare every blocked opening in the 33 windows and the unblocked neighbours for the same two pairs using the original three-position approach. Record the horizontal circle clearance, closest surface gap, any intersection of the actual posed triangle surfaces and how the answer changes across frames. Never clear a disputed opening based on one assumed orientation, shirt shape or contact radius.
+
+For O6 compare the three eligible starts, both forehand and backhand estimates and the two game step sizes up to the first stop. Use the **Check left** response. Retain every step. Count the game's swept sphere warning, test the tilted disc cylinder at both endpoints with [Three Mesh BVH](https://github.com/gkjohnson/three-mesh-bvh), and check the space between those poses with the [IPC Toolkit](https://ipctk.xyz/tutorials/getting_started.html#continuous-collision-detection). Use separate vertex patches so a sleeve crossing the wearer's torso cannot count as a touch. Stop interpreting continuous motion from an intersecting start. Report screening mismatches and the minimum observed gap. Keep the warning until motion between samples, surface shape and hand control can be justified.
+
+Use IPC's default [Tight Inclusion](https://continuous-collision-detection.github.io/tight_inclusion/) method and compare Additive CCD, which uses a safety margin. The authors compare edge and face queries on moving triangles. Tight Inclusion is conservative for linear vertex motion and can flag near misses. Neither approach measures human hands or resolves curved trajectories. The live method tests a segment against the **end** pose of a skinned athlete and encloses the disc in a sphere. It can overstate plate extent and cannot exclude a sweep of the arm through the disc. No catch or block can be inferred solely from these checks.
