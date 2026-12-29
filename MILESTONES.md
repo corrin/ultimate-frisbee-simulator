@@ -20,7 +20,8 @@
 - [x] [Test the paired turn across 22 receptions](reports/pairs.md#paired-turns-in-traffic). Isolated entry timing improves but transfer spacing worsens. O6 misses two clear receptions even alone. Keep the original orders.
 - [x] [Compare O6's approach and braking](reports/pairs.md#o6-approach-speed). Both direct sprints reach the target late without a stop request. Across 19 receptions, more entries come with worse paths and spacing. Keep the default.
 - [x] [Extend the approach to the earliest stable pivot](reports/pairs.md#continuous-approaches). O6 reaches on time in clip 5 with the original request but starts scoring 1.93 m off. Earlier starts worsen mean boundary error across 18 receptions.
-- [ ] Test whether the upstream run speed cap limits O6 before the scoring window. Compare run and sprint lead-in requests at identical requested speeds, starts and targets. Keep scored orders frozen and check all eligible receptions.
+- [x] [Test the approach speed cap](reports/pairs.md#run-and-sprint-limits). Sprint lets O6 reach 6.943 m/s on clip 3 but leaves a 3.49 m starting error. The matched 20-reception comparison keeps 18 entries and worsens spacing. Retain run.
+- [ ] Check how much of O6 and O10's position error accumulates during acceleration from rest. Compare recorded and simulated progress along the approach at 10 Hz before testing another starting method.
 
 ## Validation campaign
 

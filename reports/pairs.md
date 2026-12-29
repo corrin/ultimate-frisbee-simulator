@@ -99,6 +99,34 @@ The earlier starts lose the entry in clip 1 frame 74, a flagged tracking window.
 
 Run `node play/check-continuous.js` and `node --test play/continuous.test.js` with the same versions and seed as the O6 approach check. The [regressions](../play/continuous.test.js) compare all 240 eligible control rows with the prior report and check the pivot boundary, contact timing and entry sensitivity.
 
+## Run and sprint limits
+
+**Keep the run request.** The cap accounts for part of O6's speed shortfall on clip 3. Changing the gait cannot recover the distance already lost during the approach. The [fork's gait limits](https://github.com/corrin/disc/blob/5a1853074076aaf2768f99a95d404efb41d3d00c/src/sim/move/Attributes.ts#L22-L32) give a fresh default runner 78% of 8.7 m/s in run and 100% in sprint. The [ground solver](https://github.com/corrin/disc/blob/5a1853074076aaf2768f99a95d404efb41d3d00c/src/sim/Locomotion.ts#L886-L914) limits the target speed before applying acceleration and grip constraints. These are model parameters. They do not measure either athlete's physical limits.
+
+### O6 at the scoring boundary
+
+Start from the earliest stable pivot and infer the requested speed from the full approach. Change only the receiver's gait before scoring. Use a direct sprint with arrival braking during scoring. The following speeds use displacement over the last half second. The separate boundarySpeed columns in the [paired results](lead-speed.csv) give instantaneous motor speed.
+
+| Clip and lead | Recorded speed | Requested | Run | Sprint | Position error, run / sprint | Entry, run / sprint |
+|---|---:|---:|---:|---:|---:|---:|
+| 3, 2.2 s | 7.315 m/s | 6.943 m/s | 6.786 m/s | 6.943 m/s | 3.643 / 3.487 m | 1.8 / 1.8 s |
+| 5, 1.6 s | 5.876 m/s | 5.429 m/s | 5.429 m/s | 5.429 m/s | 1.968 / 1.968 m | 1.8 / 1.8 s |
+
+Both recordings enter at 1.7 s. On clip 3 the longer request averages over a different window from the measured speed. Sprint removes 0.157 m/s of the shortfall but still leaves 0.372 m/s. On a half-second start the request is 7.315 m/s. The isolated runner reaches only 3.733 m/s instantaneously with either gait. With the 2.2 s start and the original 15-frame request, sprint restores the recorded entry time but players 4 and 7 make contact before scoring. Exclude that result.
+
+### One matched comparison per reception
+
+Use the same longest stable approach and full-window request for each of 20 eligible receptions, then the same direct sprint and arrival braking. Clip 3 frame 192 and clip 5 frame 90 have less than half a second of stable possession. Only O6 on clip 3 and O10 on clip 5 frame 37 request more than the fresh run limit in this comparison.
+
+| Lead gait | Mean starting error | Mean receiver p95 | Mean gap error | Entries |
+|---|---:|---:|---:|---:|
+| Run | 1.036 m | 2.298 m | 1.086 m | 18/20 |
+| Sprint | 1.006 m | 2.259 m | 1.133 m | 18/20 |
+
+Fifteen runs flag contact and five flag tracking, with overlap between the groups. Only four clear all screens. Both gaits retain three entries in that subset. O10's p95 improves from 5.199 to 4.556 m while the gap error rises from 3.290 to 4.056 m. Neither gait reaches the reception point. Using the shorter 15-frame request from that same start recovers a late entry under sprint but leaves a 4.429 m gap error.
+
+Run `node play/check-lead-speed.js` and `node --test play/lead-speed.test.js` with the O6 comparison versions and seed. The [audit](../play/check-lead-speed.js) pairs 1,104 team and 288 solo trials across start windows and scored orders. The receiver's target and requested speed match within each pair. The unprefixed results use run during the approach. The sprint-prefixed results use sprint. The mode column describes the scored leg. Variations of one recording count as sensitivity tests. All 1,008 continuous controls reproduce the original entry, speed, position, path, gap, first contact time and support counts.
+
 ## What changed the gap
 
 Run `npm run receivers` with the pinned disc revision in play/build.js.
