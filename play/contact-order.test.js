@@ -140,10 +140,7 @@ test("combination results keep missed receptions visible beside spacing improvem
     assert.equal(result.candidateMiss, name === "labSpeed" ? 8 : 6);
     assert.ok(result.candidate < result.disc);
     assert.equal(result.candidateUnstable, 0);
-    assert.equal(
-      scored.filter((r) => r.candidatePlant === "shift").length,
-      name === "stopAll" ? 1 : 0,
-    );
+    assert.equal(scored.filter((r) => r.candidatePlant === "shift").length, 0);
   }
 });
 import { playMatchup, matchup } from "./spacing.js";

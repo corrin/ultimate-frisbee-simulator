@@ -5,7 +5,7 @@ import { challengers, scoreReceptions, summary } from "./contact-score.js";
 import { passage } from "./recording.js";
 import { compareContact, referenceContacts } from "./contact-order.js";
 for (const [name, commit] of [
-  ["disc", "eddbffef66be01c21e28a91253151da7a19115e6"],
+  ["disc", "5a1853074076aaf2768f99a95d404efb41d3d00c"],
   ["ultimate-sim", "f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e"],
 ]) {
   const git = (...args) =>

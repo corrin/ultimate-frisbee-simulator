@@ -7,12 +7,12 @@
 | Inferred play | Arrival braking | O2 stops at target |
 |---|---:|---:|
 | O2 p95 position error | 1.48 m | 0.95 m |
-| O2 supported-foot shifts | 1 | 0 |
+| O2 supported-foot shifts | 0 | 0 |
 | First O2 reach, transfer at 14.800 s | 14.708 s | 14.742 s |
 | Nearest defender gap error | 0.664 m | 0.023 m |
 | Mean p95 error, all players | 2.22 m | 2.18 m |
 
-This passes the [predeclared comparison](../MILESTONES.md) for selecting the lane default. The other thirteen trajectories remain identical. O2 still misses the 0.5 m path screen. The [18 cover runs](settle.csv) contain zero O2 supported-foot shifts but eleven contact reviews, up from eight. D1's plants still fail in some runs. The [catch replay](settled-contest.csv) reports 248 completions and eight drops in the inferred play. At 13.7–14.0 s switches it reports 248 completions and eight strips each. The [two-player comparison](settled-pair-contest.csv) has no foul calls by design. See [individual rolls per trial](settled-contest-trials.csv). These results cannot rank tactics.
+This passes the [predeclared comparison](../MILESTONES.md) for selecting the lane default. The other thirteen trajectories remain identical. O2 still misses the 0.5 m path screen. The [18 cover runs](settle.csv) contain zero O2 supported-foot shifts but eleven contact reviews, up from eight. No same-foot shifts occur across the roster. The [catch replay](settled-contest.csv) reports 248 completions and eight drops in the inferred play. At 13.7–14.0 s switches it reports 248 completions and eight strips each. The [two-player comparison](settled-pair-contest.csv) has no foul calls by design. See [individual rolls per trial](settled-contest-trials.csv). These results cannot rank tactics.
 
 ### Other receivers
 
@@ -25,7 +25,7 @@ Use all offensive holder changes in development clips 1–5 after at least 18 fr
 | 3 | 7 | 2.18 m | 2.05 m |
 | 5 | 3 | 2.81 m | 2.81 m |
 
-Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Supported-foot shifts fall from three to zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
+Of [31 holder changes](receptions.csv), six targets fall outside the playable margin, one possession is too short and clip 4 has only a turnover. Eleven of the 23 paths improve and twelve tie. Both requests keep the same-foot shift count at zero. Clip 5 ties, so the generalisation criterion fails. Use the stop request only for this O2 scenario. Rebuild with `npm run receivers`, `npm run contests` and `npm run build`.
 
 ### Receiver curves
 
@@ -33,7 +33,7 @@ Use the same 23 stationary starts and [the lane bend procedure](curves.md#routes
 
 | Braking | Bend error, direct → turn | Mean p95, direct → turn | Supported-foot shifts |
 |---|---:|---:|---:|
-| Arrival braking | 0.92 → 0.53 m | 2.18 → 2.05 m | 3 → 3 |
+| Arrival braking | 0.92 → 0.53 m | 2.18 → 2.05 m | 0 → 0 |
 | Stop at target | 0.92 → 0.52 m | 2.05 → 1.92 m | 0 → 0 |
 
 With stopping, the extra order improves 14 of 15 bend errors and 13 of 15 p95 errors. Clip 2 O5 at frame 254 and clip 3 O12 at frame 43 have worse p95. See [every outcome](reception-bends.csv). This supports sparse turn orders for reconstruction. The same observed tracks informed the commands and scores, so the result cannot establish predictive accuracy. The receiver comparison opens with the inferred turn enabled. The full team replay retains its original orders.
@@ -50,9 +50,9 @@ The [lead-in experiment](reception-starts.csv) starts each isolated receiver hal
 
 | Clip | Mean entry error (m) | Arrival braking p95 (m) | Stop request p95 (m) | Same-foot shifts, arrival / stop |
 |---|---:|---:|---:|---:|
-| 1 | 0.73 | 2.06 | 1.86 | 2 / 1 |
+| 1 | 0.73 | 2.06 | 1.86 | 0 / 0 |
 | 2 | 0.72 | 2.95 | 2.69 | 0 / 0 |
-| 3 | 1.17 | 2.16 | 2.02 | 5 / 2 |
+| 3 | 1.17 | 2.16 | 2.02 | 0 / 0 |
 | 5 | 2.44 | 3.76 | 3.76 | 0 / 0 |
 
 Mean stop-request p95 rises from 2.08 to 2.27 m. Seven of 22 improve. The lead-in measures a stationary start shifted back half a second, so it cannot tell us whether a correctly initialised moving runner would perform better. Keep the stationary control. In [Play.html](../Play.html), open Receiver comparison to switch starts and inspect all 19 samples per reception.

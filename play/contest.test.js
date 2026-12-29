@@ -168,7 +168,7 @@ test("the heading challenger keeps the grip and flight while changing the defenc
   assert.equal(retrySensitive(champion, contest(champion, 394065380)), false);
 });
 
-test("D10 replants the same supporting foot before contact even on a solo approach", () => {
+test("D10 keeps the loaded foot anchored solo and before the O3 contact", () => {
   const initial = passage({
     ...play,
     start: prefix.start,
@@ -188,7 +188,7 @@ test("D10 replants the same supporting foot before contact even on a solo approa
     team.advance([{ id, targetX, targetZ, mode }], settled.dt);
   const [plant] = team.takePlants();
   assert.equal(plant.previous, plant.foot);
-  assert.ok(plant.shift > 0.4);
+  assert.equal(plant.shift, 0);
   const plan = withLeadIn(play, prefix);
   const moving = run(initial, plan, gripRelease);
   assert.equal(moving.plants.find((p) => p.id === 10).shift, plant.shift);
