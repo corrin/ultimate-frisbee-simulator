@@ -26,6 +26,7 @@
 - [x] [Check slice velocity against position history](reports/slices.md#checking-movement-against-positions). Half-second orders improve velocity and position on all five development clips. Keep the reception experiment separate.
 - [x] [Test the clip 5 release against footage](reports/slices.md#clip-5-release). All eight release hypotheses restore the return entry, 0.1 s early. Exact timing remains uncertain.
 - [x] [Replay five consecutive releases on two recordings](reports/possession-windows.md). All 14 players carry through every boundary. Neither sequence passes the flight and contact checks.
+- [x] [Reproduce a measured wobbling flight](reports/flight.md#reproducing-f2302). TDisc is closest in the late window. The launch is fitted.
 - [ ] Independently check disc flight against timed 3D throws with measured initial conditions. Separate release uncertainty from flight error. Resolve clip 5 O10's opening motion before scoring the return.
 
 ## Validation campaign
