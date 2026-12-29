@@ -1,4 +1,5 @@
 import { Vector3 } from "three";
+import { touchesGrass } from "./disc-volume.js";
 import { watchCover, CATCH_REACH } from "./contact.js";
 import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
@@ -282,16 +283,21 @@ export function release(
     keepPlane,
   );
   const { state } = disc;
+  let landed = touchesGrass(state);
   return {
     handoff,
     catchVelocity: () => state.vel.clone(),
-    advance: (dt) => simulate(state, dt),
+    advance(dt) {
+      if (landed) return;
+      simulate(state, dt);
+      landed = touchesGrass(state);
+    },
     read: () => ({
       x: state.pos.x,
       y: state.pos.z,
       height: state.pos.y,
       orientation: state.orient.toArray(),
-      ground: state.touchedGround,
+      ground: landed,
     }),
   };
 }

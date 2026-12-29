@@ -74,7 +74,7 @@ function requireAction(result) {
     throw Error("Rejected catch fixture: " + JSON.stringify(result));
 }
 
-// The pinned GameSystem exposes tryCatch at runtime. Isolate its private
+// GameSystem exposes tryCatch at runtime. Isolate its private
 // match state so that a stoppage cannot reposition the simulated players.
 export function contest(trace, seed, { stride = 1 } = {}) {
   if (trace.obstruction)
@@ -167,7 +167,9 @@ export function contest(trace, seed, { stride = 1 } = {}) {
     discRuntime.state.vel.copy(vector(velocity));
     currentTime = t;
     const resolved =
-      !releaseWindow(t - trace.releaseTime) && game.tryCatch(gs.phase);
+      !disc.ground &&
+      !releaseWindow(t - trace.releaseTime) &&
+      game.tryCatch(gs.phase);
     if (!resolved && disc.ground)
       requireAction(gs.ground(discRuntime.state.pos));
     if (resolved || disc.ground) {

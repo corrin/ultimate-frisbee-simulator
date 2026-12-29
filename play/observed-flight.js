@@ -5,6 +5,7 @@ import {
   isFiniteState,
   FIXED_DT,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { touchesGrass } from "./disc-volume.js";
 
 // Inspect off-clock exposures on a copy. Only whole physics ticks carry
 // the live disc to the next observation. Ground contact ends scoring.
@@ -17,19 +18,19 @@ export function passExposures(state, times, dt, observe, inspectTick) {
   ) {
     throw Error("Invalid measured flight clock");
   }
-  let ground,
+  let ground = touchesGrass(state) ? state.t : undefined,
     sample = state;
-  inspectTick?.(state);
+  if (ground === undefined) inspectTick?.(state);
   for (const time of times) {
     while (time - state.t >= dt - 1e-10) {
       simulate(state, dt);
-      if (state.touchedGround) ground ??= state.t;
+      if (touchesGrass(state)) ground ??= state.t;
       if (ground === undefined) inspectTick?.(state);
     }
     sample = cloneDiscState(state);
     if (time - state.t > 1e-10) simulate(sample, time - state.t);
     if (!isFiniteState(sample)) throw Error("Nonfinite disc state");
-    if (sample.touchedGround) ground ??= sample.t;
+    if (touchesGrass(sample)) ground ??= sample.t;
     observe(sample, ground !== undefined);
   }
   return { ground, sample };

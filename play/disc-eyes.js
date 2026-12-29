@@ -1,5 +1,4 @@
 import {
-  CylinderGeometry,
   DoubleSide,
   Line3,
   Matrix4,
@@ -20,14 +19,9 @@ import {
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
 import { pixels, verticalFov } from "./pass-camera.js";
+import { plateGeometry } from "./disc-volume.js";
 const up = new Vector3(0, 1, 0);
 const faceForward = new Quaternion().setFromAxisAngle(up, Math.PI);
-const plateGeometry = new CylinderGeometry(
-  DISC.radius,
-  DISC.radius,
-  2 * DISC.halfHeight,
-  64,
-);
 
 // The visible disc cylinder can intersect a sleeve, torso or arm.
 // Mesh overlap cannot tell us whether the player controls the disc.

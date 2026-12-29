@@ -1,4 +1,5 @@
 import { Line3, Vector3 } from "three";
+import { touchesGrass } from "./disc-volume.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import {
   createDiscState,
@@ -173,7 +174,7 @@ export async function readPass(
     before = bodies;
     for (const plant of team.takePlants())
       if (plant.shift > 0) shift ??= { t, ...plant };
-    if (disc.touchedGround) ground = t;
+    if (touchesGrass(disc)) ground = t;
     const path = new Line3(previous, disc.pos);
     const near = players.filter((p, i) => {
       const point = path.closestPointToPoint(p.pos, true, new Vector3());
@@ -182,7 +183,8 @@ export async function readPass(
         possibleTouch(roster[i].surface(tick), previous, disc.pos)
       );
     });
-    if (near.length) touch = { t, ids: near.map((p) => p.id) };
+    if (ground === undefined && near.length)
+      touch = { t, ids: near.map((p) => p.id) };
     if (tick % sample === 0 && !touch && ground === undefined) {
       const screens = roster.map((a) => a.surface(tick));
       for (const [i, a] of roster.entries()) {

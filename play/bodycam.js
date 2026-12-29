@@ -10,7 +10,7 @@ import { StadiumMaterials } from "../upstream/disc/src/world/stadium/Materials.t
 import { athlete, bakeLane } from "./athlete.js";
 import { fieldOfView } from "./disc-eyes.js";
 import { pixels } from "./pass-camera.js";
-import { DISC } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { plateGeometry } from "./disc-volume.js";
 
 function stadium(scene) {
   const quality = { tier: "low", anisotropy: 4 };
@@ -105,7 +105,7 @@ export function passEyes(canvas, lineup) {
   stadium(scene);
   const players = new Map(lineup.map((p) => [p.id, athlete(scene, p).rig]));
   const plate = new T.Mesh(
-    new T.CylinderGeometry(DISC.radius, DISC.radius, DISC.halfHeight * 2, 64),
+    plateGeometry,
     new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 }),
   );
   scene.add(plate);
@@ -136,7 +136,7 @@ export function bodycam(canvas) {
     camera = new T.PerspectiveCamera(68, 1, 0.055, 190);
   stadium(scene);
   const disc = new T.Mesh(
-    new T.CylinderGeometry(0.135, 0.135, 0.033, 48),
+    plateGeometry,
     new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x555555 }),
   );
   scene.add(disc);
