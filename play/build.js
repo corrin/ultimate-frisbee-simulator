@@ -152,6 +152,7 @@ writeFileSync(
   "Play.html",
   read("play/index.html")
     .replace("MOTION_PANEL", () => read("play/motion.html"))
+    .replace("FLIGHT_PANEL", () => read("play/flight.html"))
     .replace("CREDITS", () =>
       credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
     )

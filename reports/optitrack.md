@@ -76,11 +76,32 @@ Keep the source repository separate.
   Classify this as short free-flight evidence with inferred initial rates.
 
 
+### Inspect the throw in Play
+
+Open [Measured throw](../Play.html#flight). Each start uses the seven
+poses ending at frame 165 or 169. A linear or quadratic fit estimates
+velocity. The initial face comes from the three markers at frame 159.
+The resting calibration is excluded from this live comparison because
+it uses later measurements.
+
+The browser runs [DiscPhysics](../play/observed-flight.js) at 120 and
+240 Hz. [Four sets of inputs](../examples/observed-throw.json) include
+the other three models' precomputed predictions. They share the same
+launch state as the game simulation. The [comparison](../play/flight-lab.js)
+reads the recorded poses only after the path is complete. Its 20 sets
+of errors are tested against the corresponding marker rows in
+[the benchmark](optitrack.csv). Use the slider or click the chart to
+inspect a sample. The CSV contains predictions at every 10 ms tick and
+leaves measurements blank outside the 24 scoring frames.
+
 ### Reproduce
 
 ```sh
 git clone https://github.com/woroko/UTAFrisbee.git upstream/UTAFrisbee
 python optitrack.py
+python flight_lab.py
+node --test play/flight-lab.test.js
+npm run build
 python -m pytest -q test_optitrack.py test_f2302.py
 ```
 

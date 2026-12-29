@@ -10,6 +10,8 @@ Open the local [Play.html](Play.html) in a modern browser. If browsing GitHub, [
 
 Select **Choose a slice** to run any interval from the 20 recordings. The [moving start](reports/slices.md) prepares all 14 players through the motor and shows the source and simulated velocities side by side. Choose **Continue from frame zero** to retain the preceding simulation. Select a player and **Follow player** for a closer view. **Save slice CSV** exports every vector.
 
+Select **Measured throw** to [compare a real flight](Play.html#flight) with five predictions. Try a different starting window and watch the height and angle errors. The [100 Hz capture](reports/optitrack.md) covers one short flight. It does not identify the instant of release.
+
 ## What the simulation can tell you
 
 The players follow scripted decisions. Movement, disc flight and catches are simulated. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).

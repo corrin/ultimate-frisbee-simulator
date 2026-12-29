@@ -1,5 +1,6 @@
 import { reactive } from "./sight.js";
 import { motionPanel } from "./motion-view.js";
+import { flightPanel } from "./flight-view.js";
 import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
 import { orderCheck, reversedRun } from "./order-check.js";
@@ -1467,7 +1468,23 @@ mode(true);
 compare();
 $("time").value = 0;
 show(false);
-motionPanel(pause);
+const replays = {
+  lane: { stop: pause },
+  motion: motionPanel(),
+  flight: flightPanel(),
+};
+function openReplay(name) {
+  for (const [key, replay] of Object.entries(replays)) {
+    replay.stop();
+    $(key + "Panel").hidden = key !== name;
+    $(key + "Mode").setAttribute("aria-pressed", key === name);
+  }
+  replays[name].show?.();
+}
+for (const key of Object.keys(replays)) {
+  $(key + "Mode").onclick = () => openReplay(key);
+  if (location.hash === "#" + key) openReplay(key);
+}
 
 if (location.hash === "#recovery") {
   $("delay").value = 0.5;
