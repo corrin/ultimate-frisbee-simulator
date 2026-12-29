@@ -110,4 +110,44 @@ Four history runs and two recent runs clear both screens.
   with O6 through frame 36 and are 18.05 m from O6 at frame 37.
   All moving variants lose the entry. A timestamp for
   the next holder does not establish when the thrower released the disc.
-  Resolve that interval before using this pivot assumption again.
+  See the [release check](#clip-5-release) for the effect of ending the pivot during flight.
+
+## Clip 5 release
+
+**Holding O6 until O10's reception costs the return entry.** Test the
+first pass in Q2 clip 5 with the [right camera, file 4](https://drive.google.com/file/d/10B1JIlg9EV_ThdbAhfw4s9tQOIQeK-_m/view).
+The 22.76 s stream appears to cover tracks 4 and 5 together. Treat the
+alignment as provisional. Frame numbers count decoded frames from zero
+at 30000/1001 fps (FFmpeg 8.1.1). The left view misses the thrower.
+
+* Around frames 212–228 a dark-shirted player bends to pick up the disc.
+  A white marker faces the thrower. The disc leaves around frames 263–266.
+* The dark receiver reaches overhead under pressure around frames 326–339
+  and turns back for the return. This is consistent with tracking frame 37
+  about 3.7 s after pickup. The return reaches the group around frames
+  420–440, consistent with the next change at tracking frame 71.
+* Subtracting the visible flight interval from 3.7 s suggests a release
+  around 1.4 s into track 5. Sweep tracking frames 11–18 to cover the
+  timing uncertainty. These are hypotheses, with no fitted frame selected.
+
+Run `node play/check-slices.js` for the [paired results](slice-release.csv).
+To inspect a single hypothesis at the handover use
+`node play/slice.js 2_5 37 37 history 14`. The optional final argument
+requests release during the initial possession. The motor must have a
+legal established pivot. The script releases that constraint and gives
+the thrower a movement order through the next scheduled change. The
+other 13 keep their orders. Their states through frame 38 match the
+control. The next holder tag anchors O10. No velocity is injected.
+
+| O6 measure | Anchored to frame 37 | Release frames 11–18 |
+|---|---:|---:|
+| Velocity error at frame 37 (m/s) | 4.80 | 0.32–0.45 |
+| Position error at frame 37 (m) | 4.75 | 0.47–0.65 |
+| Path p95 over the return approach (m) | 6.65 | 1.21–1.32 |
+| Defender gap error at frame 71 (m) | 2.62 | 0.29–0.30 |
+| First target entry after frame 53 | Miss | 1.6 s |
+
+Recorded entry is 1.7 s. No case flags tracking, contact or support
+shifts. This experiment tests pivot timing only. It cannot verify the
+flight, catch legality or a universal release offset. The other clips
+and the default diagnostic retain the holder-tag control.

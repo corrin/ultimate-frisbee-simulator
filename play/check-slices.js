@@ -20,7 +20,8 @@ const trials = read("lead-speed").filter(
 );
 const rows = [],
   vectors = [];
-const windows = [];
+const windows = [],
+  releases = [];
 for (const clip of [1, 2, 3, 4, 5]) {
   const frames = passage({ source: "2_" + clip, start: 0, velocities: true });
   for (const script of ["continuous", "split", "history"]) {
@@ -69,9 +70,18 @@ for (const clip of [1, 2, 3, 4, 5]) {
       .sort((a, b) => a.order.id - b.order.id);
     const incoming = approachOrders(frames[start], frames[boundary], lead);
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    for (const variant of start
+    const variants = start
       ? ["restart", "continuous", "split", "history", "recent"]
-      : ["restart"]) {
+      : ["restart"];
+    const releaseFrames =
+      clip === 5 && frame === 71 ? [11, 12, 13, 14, 15, 16, 17, 18] : [];
+    for (const { variant, releaseFrame } of [
+      ...variants.map((variant) => ({ variant })),
+      ...releaseFrames.map((releaseFrame) => ({
+        variant: "history",
+        releaseFrame,
+      })),
+    ]) {
       const origin =
         variant === "restart"
           ? start
@@ -89,10 +99,12 @@ for (const clip of [1, 2, 3, 4, 5]) {
           : variant === "recent"
             ? "history"
             : variant,
+        releaseFrame,
       );
-      vectors.push(
-        ...states.map((s) => ({ clip, transfer: frame, variant, ...s })),
-      );
+      if (releaseFrame === undefined)
+        vectors.push(
+          ...states.map((s) => ({ clip, transfer: frame, variant, ...s })),
+        );
       const result = runApproach(team, routes, incoming, lead);
       const track = result.frames.map((ps) => ps.find((p) => p.id === id));
       const ref = roster[0].samples;
@@ -131,11 +143,35 @@ for (const clip of [1, 2, 3, 4, 5]) {
           ))
       )
         throw Error("Unmatched control");
-      rows.push(row);
+      if (releaseFrames.length && variant === "history")
+        releases.push({
+          ...row,
+          releaseFrame: releaseFrame ?? null,
+          simVx: receiver.simVx,
+          simVy: receiver.simVy,
+        });
+      if (releaseFrame === undefined) rows.push(row);
     }
   }
 }
 if (rows.length !== 84) throw Error("Expected 16 groups and four clip starts");
+if (
+  releases.length !== 9 ||
+  releases[0].entry !== null ||
+  releases
+    .slice(1)
+    .some(
+      (r) =>
+        r.entry === null ||
+        r.contact ||
+        r.tracking ||
+        r.shifts ||
+        r.p95 >= releases[0].p95 ||
+        r.gapError >= releases[0].gapError,
+    )
+)
+  throw Error("Review clip 5 release sensitivity");
 writeFileSync("reports/slices.csv", csvFormat(rows) + "\n");
 writeFileSync("reports/slice-vectors.csv", csvFormat(vectors) + "\n");
 writeFileSync("reports/slice-windows.csv", csvFormat(windows) + "\n");
+writeFileSync("reports/slice-release.csv", csvFormat(releases) + "\n");
