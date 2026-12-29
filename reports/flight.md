@@ -38,6 +38,54 @@ describes fitting coefficients from observed flights. A fitted example
 can help reproduce the original study. Independent validation needs a
 separate measured trajectory and a compatible launch state.
 
+## Reproducing f2302
+
+Can the engines carry the same wobbling Ultimate disc to the late camera
+window? [Run data](f2302.csv) compare the disc fork, original FrisPy and
+[TDisc's quaternion model](https://github.com/TDisc/FrisPy/tree/ec3d950d17f581ee07372a84e8cd9d13077c9820/frispy)
+with its UltraStar preset. Each uses its own coefficients and still air.
+The referee here is the camera position, never a receiver or a catch.
+
+I read approximate centre positions from Hummel Figure 3-6 at 0.15 s
+(1.1, -0.7, -0.9) and 1.40 s (14.4, -1.3, -0.5) m in forward, right,
+down coordinates. Section 3.3.2 describes the two camera windows.
+Do not score the gap. These are visual readings without raw marker
+data or a quantified measurement uncertainty.
+
+| Engine | 0.15 s error | 1.40 s error | 1.40 s with appendix launch |
+| --- | ---: | ---: | ---: |
+| disc at 120 Hz | ~0.05 m | ~1.55 m | ~1.58 m |
+| FrisPy | ~0.12 m | grounded at 0.56 s | grounded at 0.56 s |
+| TDisc | ~0.04 m | ~0.66 m | ~0.62 m |
+
+[Replay](../f2302.py) uses Table 3-3 and repeats with the MATLAB listing's
+rounding. FrisPy supplies the phase-free frame and body angular velocity.
+The [disc adapter](../play/f2302.js) loads the full state directly for
+free flight. Halving its step changes the late position by about 1.2 mm.
+[The TDisc adapter](../tdisc_f2302.py) calls its equations through SciPy
+in a separate process because both Python packages import as frispy.
+A terminal centre-height event censors both Python predictions at ground.
+
+TDisc merits another test. Even allowing a hypothetical 0.2 m reading
+error on each axis, the late distance ordering holds for both launches
+(the distance can change by at most 0.35 m). This sensitivity check
+does not address errors in the launch itself. The fitted launch and
+study coefficients depend on the same experiment. Keep the live model
+pending independent throws, with measured spin, attitude, wobble, air
+conditions and time-aligned positions. No catch ranking follows.
+
+Run with the existing local engines and a separate clean checkout.
+
+```sh
+git clone https://github.com/TDisc/FrisPy.git upstream/tdisc
+python f2302.py
+python -m pytest -q test_f2302.py
+```
+
+Reference run with disc 5a18530, FrisPy 4715eb9, TDisc ec3d950,
+Node 24.19.0, Python 3.12.14, NumPy 2.5.5 and SciPy 1.18.1.
+Recheck the outcomes when upstream changes.
+
 ## Hand release
 
 [Run the comparison](../Play.html) or use `npm run possession -- grip` with the [lane orders](../examples/lane.json) and disc eddbffef. The [paired report](grip-possession.csv) keeps the historical champion label for the rejected body-centre launch. All results relying on that release, including earlier catch, sight and aim comparisons, are diagnostic only.

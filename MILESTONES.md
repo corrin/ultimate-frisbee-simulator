@@ -1,5 +1,7 @@
 # Reconstruct a recorded play from sparse decisions
 
+**Project goal** Validate autonomous 7-on-7 Ultimate against held-out recordings. Require continuous legal movement and possession, measured flight accuracy, and decisions based only on each player's own sight, hearing and memory. Report unresolved measurements and failed plays before comparing tactics.
+
 **Build order** 24 27 28 30 12 25 26 29 13 14 15 16 17 18 19 20 21 22 23 07 08 09 10 11
 
 **Strategy verdict withheld.** [Replay the recovery](Play.html#recovery) and [compare possession](reports/possession.md). The [held-out test](reports/teams.md) failed on all 70 Ultimate tracks and all 21 football cuts. The [physical stress test](reports/ground.md) rejected every D5 trial. [M03](M03.md) remains open. Completed rows count delivered tests, including negative findings.
@@ -26,7 +28,9 @@
 - [x] [Check slice velocity against position history](reports/slices.md#checking-movement-against-positions). Half-second orders improve velocity and position on all five development clips. Keep the reception experiment separate.
 - [x] [Test the clip 5 release against footage](reports/slices.md#clip-5-release). All eight release hypotheses restore the return entry, 0.1 s early. Exact timing remains uncertain.
 - [x] [Replay five consecutive releases on two recordings](reports/possession-windows.md). All 14 players carry through every boundary. Neither sequence passes the flight and contact checks.
-- [ ] Independently check disc flight against timed 3D throws with measured initial conditions. Separate release uncertainty from flight error. Resolve clip 5 O10's opening motion before scoring the return.
+- [x] [Reproduce a measured wobbling flight](reports/flight.md#reproducing-f2302). TDisc is closest in the late window. The launch is fitted.
+- [x] [Test moving openings and pass power](reports/possession-windows.md#opening-motion). O10 starts within 0.001 m/s. The first reception and return remain unresolved.
+- [ ] Independently check disc flight against timed 3D throws with measured initial conditions. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign
 
@@ -44,7 +48,7 @@
 
 ## How progress counts
 
-- One session takes one row. Extend the same drill, runner and report. Start with the smallest runnable case. No separate framework, research-only session or second demo. A row can take less than a session.
+- Use each row as a checkpoint and continue through the build order. Extend the same drill, runner and report. Start with the smallest runnable case. No separate framework, research-only session or second demo. Stop at unresolved dependencies for the affected result.
 - Only tick `[x]` when the named output runs, the check has been exercised and the last column links to a durable result. Record the command, inputs, units, finding, largest uncertainty and what the next row can use. A reproducible failure that rules out a model counts as a finding. A broken implementation stays open.
 - Update this file and rebuild with `python milestones.py` in the same change. The board derives the count and next task from these rows. No partial credit. Keep the 30 IDs stable. Replace scope explicitly if necessary and explain the trade in the result. Park unrelated ideas outside the campaign.
 - A tick tracks delivery. Label findings **synthetic**, **observed**, **held out** or **unresolved**. If evidence is missing, say exactly which conclusion is blocked. Never relabel an assumed coefficient as measured. If a required engine capability fails, repair it before building on it.
