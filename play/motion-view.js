@@ -206,6 +206,9 @@ export function motionPanel() {
     $("sliceName").textContent =
       label(selected) + " · " + fmt(runner.positionError) + " m apart";
     $("sliceVectors").textContent =
+      (runner.approachSamples
+        ? "Requested " + pair(runner.requestVx, runner.requestVy) + " m/s. "
+        : "") +
       "Speed · track " +
       fmt(Math.hypot(runner.vx, runner.vy)) +
       " m/s · motor " +
@@ -278,6 +281,9 @@ export function motionPanel() {
           "Keep movement, support and contact history from a prepared opening.",
         restart:
           "Prepare each stride independently from the selected velocity. Prior contact and support are unknown.",
+        five: "Estimate all 14 opening vectors from the last five samples, including the selected frame.",
+        seven:
+          "Estimate all 14 opening vectors from the last seven samples, including the selected frame.",
         rest: "Start every runner stationary to expose the effect of missing motion.",
       }[start.value] +
       (canThrow
@@ -316,11 +322,34 @@ export function motionPanel() {
     cursor.disabled = play.disabled = result.first === result.last;
     const opening = result.samples.get(result.first);
     $("sliceOpening").textContent = fmt(mean(opening, velocity)) + " m/s";
+    const length = opening[0].approachSamples;
+    $("sliceCrosscheck").textContent = [
+      length === 1
+        ? "Too little history for the fit. Using each recorded vector."
+        : "",
+      length
+        ? "Motor vs requested start " +
+          fmt(mean(opening, (p) => p.requestMiss)) +
+          " m/s."
+        : "",
+      opening[0].motionError != null
+        ? "Against adjacent positions at the opening, track and motor errors are " +
+          fmt(mean(opening, (p) => p.sourceDifference)) +
+          " and " +
+          fmt(mean(opening, (p) => p.motionError)) +
+          " m/s."
+        : "An adjacent position check needs both neighbouring frames.",
+    ]
+      .filter(Boolean)
+      .join(" ");
     const misses = opening
-      .filter((p) => velocity(p) > 0.5)
+      .filter((p) => (p.requestMiss ?? velocity(p)) > 0.5)
       .map((p) => label(p.id));
     const c = result.contact;
     $("sliceReview").textContent = [
+      result.clip === 5 && result.first < 37 && result.last >= 16
+        ? "O6's holder tag extends into the airborne pass. See Read the pass for the camera comparison."
+        : "",
       result.clip === 5 && result.plan.origin === 0
         ? "Check O10 at frame zero. The source vector predicts " +
           Math.round(CAP_CHECK.predicted) +

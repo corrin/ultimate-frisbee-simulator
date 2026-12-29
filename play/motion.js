@@ -2,6 +2,11 @@ import { Vector2 } from "three";
 import { lineup, standing } from "./disc.js";
 import { incomingOrder } from "./receiver.js";
 import { executeSlice } from "./execute-slice.js";
+import {
+  approachFrame,
+  approachLength,
+  compareOpening,
+} from "./approach-vector.js";
 
 export function approachOrders(from, to, ticks) {
   return from.players
@@ -196,7 +201,11 @@ export function scriptSlice(
     }
     if (event.pivot || event.release) events.push(event);
   }
-  return { ...openingLineup(frames[origin], opening), origin, end, events };
+  const samples = approachLength(opening);
+  const initial = samples
+    ? openingLineup(approachFrame(frames, origin, samples), "stride")
+    : openingLineup(frames[origin], opening);
+  return { ...initial, origin, end, events };
 }
 
 export function replaySlice(
@@ -219,5 +228,6 @@ export function replaySlice(
       if (i >= start) states.push(...sliceState(team, frames, i));
     },
   });
+  if (origin === start) compareOpening(states, frames, origin, opening);
   return { ...result, states };
 }
