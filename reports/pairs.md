@@ -66,6 +66,39 @@ Both 1.5 s full-team starts are disputed immediately. Players 5 and 13 start 0.5
 
 Each row flags contact in 14 runs. Only one reception clears contact, tracking and support checks across all four rows. Treat the comparison as a diagnostic. The lead-in changes the starting lineup and its inferred commands, so comparisons across starts cannot isolate braking.
 
+## Continuous approaches
+
+**Keep the 1.5 s comparison start.** Starting earlier reduces O6's position error slightly in both clips at the earliest eligible frame. Across the other receivers the effect varies, and mean error increases. The motor starts from rest at the selected recorded lineup and runs continuously. Only the initial positions and the inferred orders enter the replay.
+
+For each reception, walk back from the scoring boundary until the holder changes or the recording begins. Compare the previous 15-frame approach with the longest available approach. First send the original 15-frame request from the earlier position, keeping its absolute target and requested speed. Then infer the approach again over the longer interval. Both are offline mock orders. Keep the 1.8 s of scored orders identical within each comparison.
+
+[All 1,008 trials](continuous.csv) retain the twelve combinations of gait, bend and braking. Four additional rows identify receptions with no earlier stable start. Lead, limit and orderFrames use 10 Hz frames. Contact time is relative to scoring. An initial overlap means the first lineup already fails the collision screen. The later contact counts below cover runs whose first contact occurs after that initial check.
+
+### O6 with a direct sprint and arrival braking
+
+| Reception | Start frame | Request window | Position error at scoring start | Entry time | First contact |
+|---|---:|---:|---:|---:|---|
+| Clip 3 frame 287 | 254 | 1.5 s | 3.669 m | 1.8 s | Initial 5/13 |
+| Clip 3 frame 287 | 247 | 1.5 s | 3.652 m | 1.8 s | 4/7 at −1.233 s |
+| Clip 3 frame 287 | 247 | 2.2 s | 3.643 m | 1.8 s | None |
+| Clip 5 frame 71 | 38 | 1.5 s | 2.004 m | 1.8 s | Initial 8/14 |
+| Clip 5 frame 71 | 37 | 1.5 s | 1.934 m | 1.7 s | None |
+| Clip 5 frame 71 | 37 | 1.6 s | 1.968 m | 1.8 s | None |
+
+Both recordings enter at 1.7 s. Every intervening start was also tested alone and in traffic. Clip 3 starts at frames 248–251 clear contact with both requests, but O6 still enters late. Its last half-second speed reaches 6.786 m/s against 7.315 m/s recorded. Clip 5's one-frame gain disappears when the request is inferred over all 16 frames. Even the on-time run has 2.147 m path p95. These are horizontal entries only.
+
+### Same 18 receptions with an earlier stable start
+
+| Direct sprint and arrival braking | Mean boundary error | Mean path p95 | Mean transfer gap error | Entries | Initial overlaps | Later contacts |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.5 s control | 0.998 m | 2.353 m | 1.093 m | 17 | 6 | 7 |
+| Earliest start, original request | 2.133 m | 2.959 m | 0.969 m | 16 | 5 | 9 |
+| Earliest start, longer request | 1.115 m | 2.323 m | 1.127 m | 16 | 5 | 8 |
+
+The earlier starts lose the entry in clip 1 frame 74, a flagged tracking window. Tracking flags affect three controls and five earlier starts. Only two receptions clear all contact, tracking and support checks across the three configurations. The aggregate figures include disputed runs and cannot establish a tactical advantage.
+
+Run `node play/check-continuous.js` and `node --test play/continuous.test.js` with the same versions and seed as the O6 approach check. The [regressions](../play/continuous.test.js) compare all 240 eligible control rows with the prior report and check the pivot boundary, contact timing and entry sensitivity.
+
 ## What changed the gap
 
 Run `npm run receivers` with the pinned disc revision in play/build.js.
