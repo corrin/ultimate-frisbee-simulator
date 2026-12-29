@@ -1,5 +1,6 @@
 import { reactive } from "./sight.js";
 import { motionPanel } from "./motion-view.js";
+import { cutPanel } from "./cut-view.js";
 import { flightPanel } from "./flight-view.js";
 import { readPanel } from "./read-view.js";
 import { swingPanel } from "./swing-view.js";
@@ -1473,6 +1474,7 @@ show(false);
 const replays = {
   lane: { stop: pause },
   motion: motionPanel(),
+  cut: cutPanel(),
   flight: flightPanel(),
   read: readPanel(),
   swing: swingPanel(),
