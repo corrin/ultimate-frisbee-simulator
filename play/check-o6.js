@@ -24,7 +24,13 @@ export function approaches(
   lead,
   traffic,
   orderFrames = lead,
+  leadMode,
 ) {
+  if (
+    leadMode !== undefined &&
+    (!lead || !["run", "sprint"].includes(leadMode))
+  )
+    throw Error("Expected a moving run or sprint request");
   if (
     !["team", "solo"].includes(traffic) ||
     !Number.isInteger(lead) ||
@@ -75,6 +81,8 @@ export function approaches(
         .sort((a, b) => a.id - b.id)
     : null;
   const receiver = (ps) => ps.find((p) => p.id === id);
+  const request = incoming?.find((order) => order.id === id);
+  if (leadMode) request.mode = leadMode;
   const ref = cutter.samples;
   const target = ref.at(-1);
   const observed = approach(receiver(source.at(-24).players), ref[0]);
@@ -112,6 +120,15 @@ export function approaches(
           .find((p) => p.id === defender.order.id);
         rows.push({
           ...key,
+          ...(leadMode
+            ? {
+                leadMode,
+                requested: request.desiredSpeed,
+                targetX: request.targetX,
+                targetZ: request.targetZ,
+                boundarySpeed: track[0].speed,
+              }
+            : {}),
           mode,
           bend,
           braking,
