@@ -8,6 +8,7 @@ import {
 } from "../upstream/disc/src/sim/aero/ThrowSolver.ts";
 import { observeThrows, aimedPass } from "./possession-pass.js";
 import { launchPass } from "./handoff.js";
+import { passExposures } from "./observed-flight.js";
 import { standing } from "./disc.js";
 import { passage } from "./recording.js";
 import { scriptSlice } from "./slice.js";
@@ -82,7 +83,7 @@ for (const pose of poses)
     openings.set(pose + type, opening(pose, type));
 console.log(
   JSON.stringify({
-    dt: standing.dt,
+    tagTime: (tag - frame) / 10,
     poses,
     low: [-Math.PI, 0, SOLVE_ELEV_LO, -SOLVE_BANK_MAX],
     high: [Math.PI, 1, SOLVE_ELEV_HI, SOLVE_BANK_MAX],
@@ -92,7 +93,8 @@ console.log(
 // Free flight continues past a potential reach to test the visible arc.
 // The only inputs to the motor are the grip and one release request.
 for await (const line of createInterface({ input: process.stdin })) {
-  const { type, action, half, pose, keepPlane } = JSON.parse(line);
+  const { type, action, half, pose, keepPlane, times, checkReach } =
+    JSON.parse(line);
   const { trace, grip, handler, request, hand, velocity } = openings.get(
     pose + type,
   );
@@ -117,26 +119,26 @@ for await (const line of createInterface({ input: process.stdin })) {
     velocityChange,
   } = launchPass(disc, shot, { ...hand, velocity, id: handler.id }, keepPlane);
   const path = [];
-  let ground, reach;
-  const stride = half ? 2 : 1;
-  for (let i = 0; i <= (tag - frame) * ticks * stride; i++) {
-    const t = (i * standing.dt) / stride;
-    if (i) disc.step(standing.dt / stride);
-    const { pos, touchedGround } = disc.state;
-    if (touchedGround) ground ??= t;
-    if (i % stride) continue;
-    path.push([pos.x, pos.z, -pos.y]);
-    if (!reach && !touchedGround) {
-      const players = trace.samples[frame * ticks + i / stride];
-      const event = standing.firstReach(
-        players,
-        { x: pos.x, y: pos.z, height: pos.y, ground: false },
-        handler,
-        t,
-      );
-      if (event) reach = { ...event, t };
-    }
-  }
+  let reach;
+  const inspect = ({ pos, t }) => {
+    if (reach) return;
+    const i = Math.round(t / standing.dt);
+    const players = trace.samples[frame * ticks + i];
+    const event = standing.firstReach(
+      players,
+      { x: pos.x, y: pos.z, height: pos.y, ground: false },
+      handler,
+      t,
+    );
+    if (event) reach = { ...event, t: i * standing.dt };
+  };
+  const { ground } = passExposures(
+    disc.state,
+    times,
+    half ? standing.dt / 2 : standing.dt,
+    ({ pos }) => path.push([pos.x, pos.z, -pos.y]),
+    checkReach && !half ? inspect : undefined,
+  );
   console.log(
     JSON.stringify({
       speed,

@@ -7,7 +7,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.interpolate import interp1d
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parent
@@ -83,52 +82,74 @@ def compare(
     frames, u, v = np.array(film["disc"]).T
     measurements = np.column_stack((u, v))
     early = frames <= film["fitThrough"]
-    dt = settings["dt"]
+    tag = settings["tagTime"]
 
-    def replay(action, half=False):
+    def replay(action, half=False, fit_times=None):
+        exposures = np.append(times, tag) if fit_times is None else fit_times
         request = {
             "type": style,
             "pose": pose,
             "action": None if action is None else list(action),
             "half": half,
             "keepPlane": keep_plane,
+            "times": exposures.tolist(),
+            "checkReach": fit_times is None,
         }
         print(json.dumps(request), file=motor.stdin, flush=True)
         result = json.loads(motor.stdout.readline())
         path = np.array(result.pop("path"))
-        clock = dt * np.arange(len(path))
-        samples = interp1d(clock, path, axis=0)(times)
-        return result, path, project(samples)
+        return result, path, project(path[:-1] if fit_times is None else path)
 
     for release in film["release"]:
         if radial and release != 264:
             continue
         times = (frames - release) * film["rate"][1] / film["rate"][0]
-        if times.min() < 0:
-            raise ValueError("Observation before release")
+        if times.min() < 0 or times.max() >= tag or np.any(np.diff(times) <= 0):
+            raise ValueError("Check the camera exposure and tag times")
         for style in ["backhand", "forehand"]:
             for scope in scopes:
                 action = None
                 if scope != "AI":
                     use = early if scope == "early" else np.ones(len(times), dtype=bool)
 
-                    def residual(shot, use=use):
-                        _, _, predicted = replay(shot)
-                        return (predicted[use] - measurements[use]).ravel()
+                    def residual(shot, use=use, window=times[use]):
+                        trial, _, predicted = replay(shot, fit_times=window)
+                        if "ground" in trial:
+                            # SciPy differentiates either side of the first turf
+                            # contact. A whole image diagonal keeps both probes finite.
+                            return np.full(
+                                2 * len(predicted), np.linalg.norm(film["size"])
+                            )
+                        return (predicted - measurements[use]).ravel()
 
                     dimensions = 3 if keep_plane else 4
-                    fits = [
-                        least_squares(
-                            residual,
-                            [np.pi / 8, power, 0.1, 0][:dimensions],
-                            bounds=(
-                                settings["low"][:dimensions],
-                                settings["high"][:dimensions],
-                            ),
-                            max_nfev=100,
+                    bounds = settings["low"][:dimensions], settings["high"][:dimensions]
+                    fits = []
+                    for elevation in (0.1, bounds[1][2]):
+                        for power in (0.3, 0.6):
+                            guess = [np.pi / 8, power, elevation, 0][:dimensions]
+                            if "ground" not in replay(guess, fit_times=times[use])[0]:
+                                fits.append(
+                                    least_squares(
+                                        residual, guess, bounds=bounds, max_nfev=100
+                                    )
+                                )
+                        if fits:
+                            break
+                    if not fits:
+                        yield (
+                            {
+                                "lens": "radial" if radial else "fixed",
+                                "pose": pose,
+                                "release": release,
+                                "type": style,
+                                "scope": scope,
+                                "converged": False,
+                                "fitStatus": "No airborne start",
+                            },
+                            [],
                         )
-                        for power in [0.3, 0.6]
-                    ]
+                        continue
                     fit = min(fits, key=lambda f: f.cost)
                     if not fit.success:
                         print("No convergence", pose, scope, style, release)
@@ -138,6 +159,8 @@ def compare(
                 d = np.linalg.norm(pixels - measurements, axis=1)
                 ground = outcome.get("ground", np.inf)
                 valid = times < ground
+                if scope != "AI" and not valid[use].all():
+                    raise ValueError("A grounded pass cannot fit the airborne window")
                 touch = outcome.get("reach", {})
                 matched = valid & (times < fine.get("ground", np.inf))
                 heading, power, angle, bank = outcome["action"]
@@ -148,6 +171,7 @@ def compare(
                     "type": style,
                     "scope": scope,
                     "converged": None if scope == "AI" else fit.success,
+                    "fitStatus": None if scope == "AI" else fit.message,
                     "heading": heading,
                     "power": power,
                     "angle": angle,
@@ -172,7 +196,7 @@ def compare(
                     "ids": "/".join(map(str, touch.get("ids", []))),
                     "time": touch.get("t"),
                     "siteAtTag": np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
-                    if ground > dt * (len(path) - 1)
+                    if ground > tag
                     else None,
                 }
                 yield (

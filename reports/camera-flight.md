@@ -34,15 +34,16 @@ One view cannot identify depth, spin or legal control.
 
 **The recorded pass remains unresolved.** The receiver reaches overhead.
 None of the 96 diagnostics identifies O10 as the first player with
-standing reach. Fourteen runs hit ground before the last disc observation.
-The other projections ignore potential touches after reporting the first
-reach. A possible block stops interpretation of the remaining path.
+standing reach. Thirteen early fits hit ground before the last disc
+observation. D5 requires [release review](release-mark.md) in 21 runs,
+and is in reach later in five others. Projections continue through
+potential touches solely to diagnose free flight.
 
 | Release at camera frame 264 | First error (px) | Early RMS (px) | Late RMS (px) | Horizontal miss at tag (m) |
 | --- | ---: | ---: | ---: | ---: |
 | Carry, AI backhand | 40.3 | 68.1 | 198.6 | 8.86 |
 | Carry, AI forehand | 40.1 | 67.8 | 199.9 | 8.77 |
-| Facing downfield, AI forehand | 25.0 | 83.3 | 210.7 | 8.90 |
+| Facing downfield, AI forehand | 25.0 | 83.3 | 210.6 | 8.90 |
 | Forehand swing, default facing, AI | 28.0 | 71.3 | 205.8 | Ground |
 | Forehand swing facing downfield, AI | 8.7 | 81.1 | 212.3 | Ground |
 | Same pose, early fit | 12.3 | 10.3 | 29.1 | 5.77 |
@@ -50,7 +51,7 @@ reach. A possible block stops interpretation of the remaining path.
 
 [Trials](camera-flight.csv) and [frame errors](camera-pixels.csv) use
 the fixed lens unless marked radial. In the early forehand fit D5 has
-a potential touch 0.108 s after release. Moving the assumed release to
+a potential touch 0.067 s after release. Moving the assumed release to
 263 or 265 changes the late error to 45.6 or 43.3 px, and the free-flight
 miss at the tag to 14.82 or 22.22 m. Fitting radial distortion at 264
 gives 29.7 px but 7.77 m at the tag. Small image errors can hide large
@@ -100,10 +101,14 @@ The reports contain observations only. No camera files are redistributed.
   whip key and an assumed 0.25 s charge. The visual charge and flight
   power are separate. Keep all 14 running on the original clock.
 * SciPy least squares starts at heading pi/8 from +x toward +y,
-  elevation offset 0.1 rad, zero bank and powers 0.3 and 0.6. Use
-  the lower pixel cost within the engine's control bounds. The
-  optimizer can see the simulated ground response. Scores exclude
-  ground and all later frames, and incomplete windows have blank RMS.
+  elevation offset 0.1 rad, zero bank and powers 0.3 and 0.6. If both
+  hit ground in the fit window, try the engine's upper elevation bound.
+  Exclude grounded starts and choose the lower pixel cost. Each
+  finite-difference probe that hits ground incurs a full image diagonal
+  per coordinate. No accepted fit can hit the turf in its fit window.
+  [Sample each exposure](../play/observed-flight.js) from the preceding
+  physics tick on a copy of the state. Scores exclude ground and all
+  later frames. Incomplete windows have blank RMS.
   Fitted shots share the seeded spin setting and preset nose angles.
   The AI control uses the prerecorded target. The early fit uses only
   early disc samples, verified by changing all later image positions.

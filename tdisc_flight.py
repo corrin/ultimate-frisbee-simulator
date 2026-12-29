@@ -4,24 +4,60 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from scipy.integrate import solve_ivp
+from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "upstream/tdisc"))
 from frispy.disc import Disc
 from frispy.discs import Discs
+from frispy.environment import Environment
 
 
 def landing(t, state):
     return state[2]
 
 
-if __name__ == "__main__":
-    state, times = json.load(sys.stdin)
+landing.terminal = True
+
+
+def flat_crossing(speed, height, spin, plane, vacuum):
+    disc = Disc(
+        model=Discs.ultrastar,
+        initial_conditions={"vx": speed, "z": height, "dgamma": spin},
+        environment=Environment(air_density=0, g=9.81) if vacuum else Environment(),
+    )
+    velocity = np.array([speed, 0.0, 0.0])
+    forces = disc.eom.compute_forces(
+        Rotation.identity(), velocity, np.array([0.0, 0.0, spin])
+    )
+    if not vacuum and forces["F_drag"] @ velocity >= 0:
+        raise ValueError("Drag fails the still-air check")
+
+    def arrival(t, state):
+        return state[0] - plane
+
+    arrival.terminal = True
+    sol = solve_ivp(
+        disc.eom.compute_derivatives,
+        (0, 5),
+        disc.initial_conditions_as_ordered_list,
+        events=(arrival, landing),
+        rtol=1e-9,
+        atol=1e-11,
+    )
+    if not sol.success or not any(map(len, sol.t_events)):
+        raise ValueError("No resolved crossing or landing")
+    if not len(sol.t_events[0]):
+        return None
+    return sol.t_events[0][0], sol.y_events[0][0][2]
+
+
+def trajectory(state, times):
     disc = Disc(model=Discs.ultrastar)
     disc.initial_conditions.update(
         zip(disc.ordered_coordinate_names, state, strict=True)
     )
-    landing.terminal = True
     sol = solve_ivp(
         disc.eom.compute_derivatives,
         (0, max(times)),
@@ -33,12 +69,21 @@ if __name__ == "__main__":
     )
     if not sol.success:
         raise ValueError(sol.message)
-    json.dump(
-        [
-            (None, sol.y[[0, 1, 2, 6, 7, 8, 9], i].tolist())
-            if i < len(sol.t)
-            else (sol.t_events[0][0], None)
-            for i in range(len(times))
-        ],
-        sys.stdout,
-    )
+    return [
+        (None, sol.y[[0, 1, 2, 6, 7, 8, 9], i].tolist())
+        if i < len(sol.t)
+        else (sol.t_events[0][0], None)
+        for i in range(len(times))
+    ]
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--flat"]:
+        json.dump(flat_crossing(*json.load(sys.stdin)), sys.stdout, allow_nan=False)
+    elif sys.argv[1:] == ["--passes"]:
+        for line in sys.stdin:
+            print(
+                json.dumps(trajectory(*json.loads(line)), allow_nan=False), flush=True
+            )
+    else:
+        json.dump(trajectory(*json.load(sys.stdin)), sys.stdout, allow_nan=False)

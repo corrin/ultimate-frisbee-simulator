@@ -16,10 +16,17 @@ RATE = FILM["rate"][1] / FILM["rate"][0]
 FIRST = 268
 READ_AT = 1.1 - (FIRST - 264) * RATE
 TAG = 2.3 - (FIRST - 264) * RATE
+# Windows end before the observations used to judge the free flights.
+EARLY_PAIRS = {
+    (5, 1): np.r_[268:272, 273:282, 285:295],
+    (2, 4): np.r_[403:420],
+    (5, 2): np.r_[413:418, 419:421],
+    (5, 4): np.r_[575:580, 584:587],
+}
 
 
 @contextmanager
-def shots():
+def shots(*, airspeed=False):
     with subprocess.Popen(
         ["node", "play/arc-state.js"],
         cwd=ROOT,
@@ -28,8 +35,15 @@ def shots():
         text=True,
     ) as motor:
         settings = json.loads(motor.stdout.readline())
+        settings["airspeed"] = airspeed
 
         def fly(style, spin, shot, times, half=False):
+            if (
+                not np.isfinite(shot[4])
+                or shot[4] < 0
+                or (not airspeed and shot[4] > 1)
+            ):
+                raise ValueError("Invalid airborne speed or throw power")
             print(
                 json.dumps(
                     {
@@ -38,6 +52,7 @@ def shots():
                         "shot": list(shot),
                         "times": list(times),
                         "half": half,
+                        "airspeed": airspeed,
                     },
                     allow_nan=False,
                 ),
@@ -54,17 +69,22 @@ def shots():
         raise RuntimeError("Clip 5 flight failed")
 
 
-def fit_flight(settings, fly, early, project, sun, style, spin, method="paired"):
-    if (
-        not np.array_equal(early[:, 0], np.r_[268:272, 273:282, 285:295])
-        or not np.isfinite(early[:, :5]).all()
-    ):
-        raise ValueError("Expected the 23 early observations")
-    times = (early[:, 0] - FIRST) * RATE
+def fit_flight(
+    settings, fly, early, project, sun, style, spin, method="paired", *, sequence=(5, 1)
+):
+    allowed = EARLY_PAIRS[sequence]
+    if not np.array_equal(early[:, 0], allowed) or not np.isfinite(early[:, :5]).all():
+        raise ValueError(f"Expected the {len(allowed)} early observations")
+    times = (early[:, 0] - allowed[0]) * RATE
     targets = sites(project, sun, early)[:, :3] if method == "field" else None
 
     def residual(shot):
         result = fly(style, spin, shot, times)
+        if result.get("ground", np.inf) <= times[-1]:
+            # A grounded disc cannot explain the remaining airborne sightings.
+            return np.full(
+                len(times) * ({"field": 3, "image": 2}.get(method, 4)), np.inf
+            )
         pos = np.asarray(result["path"])
         if method == "image":
             return (project(pos * [1, 1, -1]) - early[:, 1:3]).ravel()
@@ -79,9 +99,26 @@ def fit_flight(settings, fly, early, project, sun, style, spin, method="paired")
         [0, 0, 0, *settings["low"][:count]],
         [109.73, 48.77, np.inf, *settings["high"][:count]],
     )
+    seed = [68, 32, 1, np.pi / 8]
+    if sequence != (5, 1):
+        if method != "paired":
+            raise ValueError("Returns require the disc and shadow")
+        start, end = sites(project, sun, early[[0, -1]])[:, :3]
+        # Centre the heading interval on the pass so a cut back across
+        # the negative x axis can turn either way through 180 degrees.
+        dx, dy, _ = end - start
+        heading = np.arctan2(dy, dx)
+        seed = [*start, heading]
+        for side in bounds:
+            side[3] += heading
     trial = []
-    for power in [0.25, 0.55]:
-        guess = [68, 32, 1, np.pi / 8, power, 0.1, 0, 0][: 3 + count]
+    drives = [0.25, 0.55]
+    if settings["airspeed"]:
+        # The speed of a disc in flight can fall below the release preset.
+        bounds[1][4] = np.inf
+        drives = settings["speedSeeds"][style]
+    for drive in drives:
+        guess = [*seed, drive, 0.1, 0, 0][: 3 + count]
         visit = least_squares(residual, guess, bounds=bounds, max_nfev=100)
         trial.append(visit)
     return min(trial, key=lambda v: v.cost)

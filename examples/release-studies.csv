@@ -1,0 +1,6 @@
+study,group,throw,players,meanSpeedMps,sdSpeedMps,spinUnit,meanSpin,sdSpin,meanDistanceM,sdDistanceM,meanNoseDeg,meanBankDeg,meanAttackDeg,meanPitchRadSec,meanRollRadSec
+Hummel2003,backhand,backhand,1,12.7,0.92,rad/s,46.5,3.7,,,,,,,
+Sasakawa2008,skilled,forehand,10,21.7,1.7,rev/s,12.9,1.3,51.4,6.6,,,,,
+Sasakawa2008,unskilled,forehand,7,20.7,2.5,rev/s,9.4,1.3,29.5,7.6,,,,,
+Sasakawa2018,skilled,forehand,27,22.4,1.3,rev/s,11.5,1.1,51.9,4.1,13.7,19.4,-0.6,2.9,-2.7
+Sasakawa2018,unskilled,forehand,20,18.0,1.6,rev/s,8.3,1.3,26.2,8.1,17.0,11.7,3.2,-7.1,-7.6
