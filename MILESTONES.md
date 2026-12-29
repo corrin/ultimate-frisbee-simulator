@@ -10,7 +10,8 @@
 - [x] [Recheck sight and recovery with the disc in hand](reports/possession.md#sight-and-recovery-from-the-grip). Seeing the held disc triggers an early cut. Reject the visual challenger on path and spacing.
 - [x] [Test a cut on visible flight](reports/possession.md#cutting-on-visible-flight). The size cue waits through a fake and follows a delayed throw. Keep the scripted cut on separation.
 - [x] [Test held-disc false reactions across 22 approaches](reports/possession.md#held-disc-controls). The combined cue still mistakes a held disc for a release on Q2 clip 5. Keep the scripted champion.
-- [ ] Compare a recorded approach into the cut against the stationary start for the whole lane. Use sparse orders before the cut, keep O7 anchored and rerun both roster orders. Check player path error, separation, foot shifts, contact and the hand-release transfer together.
+- [x] [Compare moving starts and team braking](reports/possession.md#moving-starts-and-stopping-at-targets). Support improves across 44 approaches. Moving starts worsen O2's path. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) isolates D10.
+- [ ] Test stopping only at final destinations against stopping at every bend. Compare all 22 reception windows with the same orders. Keep the O6 miss, contact and foot shifts visible.
 
 ## Validation campaign
 

@@ -32,6 +32,8 @@ Original code and other original project materials by Corrin Lakeland are licens
 
 ## Replay experiments
 
+[Compare moving starts and team braking](reports/possession.md#moving-starts-and-stopping-at-targets) in [Play](Play.html). Choose **Team stops at targets** to compare the four combinations. Choose **O2 cuts on visible flight** to inspect [a response to disc motion](reports/possession.md#cutting-on-visible-flight).
+
 **[Watch D5 cross the lane](reports/D5-crossing.mp4)** or [toggle the route in Play](Play.html#crossingCase). [What the recording supports](reports/contact.md#d5-crossing).
 
 **[Watch O11 stop](reports/stop-comparison.mp4)**. [Measurements and limitations](reports/arms.md#stop-comparison).

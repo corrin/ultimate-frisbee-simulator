@@ -1,4 +1,4 @@
-import { gripRelease, withGrip } from "./hands.js";
+import { gripRelease, gripStops, withGrip } from "./hands.js";
 import { pacedLane } from "./pace-orders.js";
 import {
   possessionReview,
@@ -7,7 +7,8 @@ import {
   catchSeeds,
   contest,
 } from "./contest.js";
-import { run, cover } from "./run.js";
+import prefix from "../examples/lead-in.json" with { type: "json" };
+import { run, cover, withLeadIn } from "./run.js";
 import { score } from "./score.js";
 import { orderCheck } from "./order-check.js";
 import { defenses } from "./cover-order.js";
@@ -20,7 +21,20 @@ const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
 const mode = process.argv[2] ?? "lane";
+const checkRetries = mode === "lane" || mode === "approach";
 const comparisons = new Map([
+  [
+    "approach",
+    {
+      file: "approach-possession",
+      engines: {
+        champion: gripRelease,
+        approach: gripRelease,
+        stops: gripStops,
+        movingStops: gripStops,
+      },
+    },
+  ],
   [
     "lane",
     {
@@ -57,13 +71,28 @@ const comparisons = new Map([
 if (!comparisons.has(mode)) throw Error("Unknown lane comparison");
 const { file, engines } = comparisons.get(mode);
 const paced = engines.pace ? pacedLane(ref, play) : null;
+const earlier =
+  mode === "approach"
+    ? passage({ ...play, start: prefix.start, end: play.start })
+    : null;
+if (earlier) {
+  if (earlier.some((f) => f.holder !== play.pass.id))
+    throw Error("Unstable pivot in lead-in");
+  earlier[0].t = (prefix.start - play.start) / 10;
+}
 const seeds = catchSeeds(256);
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
   for (const [model, engine] of Object.entries(engines)) {
-    const input = model === "pace" ? paced : play;
+    const leading = model === "approach" || model === "movingStops";
+    const input =
+      model === "pace" ? paced : leading ? withLeadIn(play, prefix) : play;
+    const initial = leading ? earlier[0] : start;
     const plan = cue === "base" ? input : cover(input, cue);
-    const starts = [start, { ...start, players: start.players.toReversed() }];
+    const starts = [
+      initial,
+      { ...initial, players: initial.players.toReversed() },
+    ];
     const runs = starts.map((s) => run(s, plan, engine));
     const audit = orderCheck(...runs);
     const traces = starts.map((s) => capturePass(s, plan, engine));
@@ -89,14 +118,13 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     );
     const attempted = runs[0].attempt ? primary.length : 0;
     const failed = runs[0].attempt?.blocked ? attempted : 0;
-    const sensitive =
-      mode === "lane"
-        ? primary.map(
-            (r, i) =>
-              retrySensitive(traces[0], r) ||
-              retrySensitive(traces[1], reverse[i]),
-          )
-        : [];
+    const sensitive = checkRetries
+      ? primary.map(
+          (r, i) =>
+            retrySensitive(traces[0], r) ||
+            retrySensitive(traces[1], reverse[i]),
+        )
+      : [];
     const pending = (r, i) =>
       sensitive[i] ||
       audit.unstable ||
@@ -110,13 +138,21 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     const firstMiss = min(g.rows, (r) => r.first);
     const origin = traces[0].samples[0]?.disc;
     rows.push({
-      ...(mode === "grip" || mode === "lane"
+      ...(mode === "grip" || checkRetries
         ? { fromX: origin?.x, fromY: origin?.y, height: origin?.height }
         : {}),
-      ...(mode === "lane"
+      ...(checkRetries
         ? {
             retryChanges: sensitive.filter(Boolean).length,
             firstRetrySeed: primary[sensitive.indexOf(true)]?.seed,
+          }
+        : {}),
+      ...(mode === "approach"
+        ? {
+            cutterP95: g.rows.find((p) => p.id === 2).p95,
+            defenderP95: g.rows.find((p) => p.id === 1).p95,
+            initialSpeed: mean(runs[0].frames[0].players, (p) => p.speed),
+            startTime: initial.t,
           }
         : {}),
       fork:

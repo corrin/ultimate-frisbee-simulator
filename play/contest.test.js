@@ -1,4 +1,5 @@
-import { gripRelease, withGrip } from "./hands.js";
+import prefix from "../examples/lead-in.json" with { type: "json" };
+import { gripRelease, gripStops, withGrip } from "./hands.js";
 import { defenses } from "./cover-order.js";
 import { pacedLane } from "./pace-orders.js";
 import { test } from "node:test";
@@ -10,10 +11,10 @@ import {
   retrySensitive,
   possessionReview,
 } from "./contest.js";
-import { standing, settled } from "./disc.js";
+import { standing, settled, lineup } from "./disc.js";
 import { score } from "./score.js";
 import { passage } from "./recording.js";
-import { cover, run } from "./run.js";
+import { cover, run, withLeadIn } from "./run.js";
 import play from "../examples/lane.json" with { type: "json" };
 
 const start = passage(play)[0];
@@ -165,4 +166,37 @@ test("the heading challenger keeps the grip and flight while changing the defenc
     trace.samples.map((s) => s.players.filter((p) => p.team === 1));
   assert.notDeepEqual(paths(champion), paths(challenger));
   assert.equal(retrySensitive(champion, contest(champion, 394065380)), false);
+});
+
+test("D10 replants the same supporting foot before contact even on a solo approach", () => {
+  const initial = passage({
+    ...play,
+    start: prefix.start,
+    end: prefix.start,
+  })[0];
+  initial.t = (prefix.start - play.start) / 10;
+  const player = initial.players.find((p) => p.id === 10);
+  const team = lineup({ players: [player] }, true);
+  const [, id, targetX, targetZ, mode] = prefix.moves.find((m) => m[1] === 10);
+  assert.deepEqual(play.moves.find((m) => m[1] === 10).slice(1), [
+    id,
+    targetX,
+    targetZ,
+    mode,
+  ]);
+  for (let tick = 0; tick < 296; tick++)
+    team.advance([{ id, targetX, targetZ, mode }], settled.dt);
+  const [plant] = team.takePlants();
+  assert.equal(plant.previous, plant.foot);
+  assert.ok(plant.shift > 0.4);
+  const plan = withLeadIn(play, prefix);
+  const moving = run(initial, plan, gripRelease);
+  assert.equal(moving.plants.find((p) => p.id === 10).shift, plant.shift);
+  assert.deepEqual(moving.event.ids, [3, 10]);
+  const stops = run(initial, plan, gripStops);
+  assert.ok(stops.frames[0].players.some((p) => p.speed > 0));
+  assert.equal(stops.frames[0].t, 0);
+  assert.equal(stops.releaseTime, play.pass.at);
+  assert.equal(stops.review, undefined);
+  assert.equal(stops.plants.filter((p) => p.shift > 0).length, 0);
 });
