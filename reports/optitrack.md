@@ -8,17 +8,17 @@ to longer passes or rankings that depend on release height.
 
 | Model | Position RMS | Worst sample per run | Normal RMS | Runs within one radius throughout |
 | --- | ---: | ---: | ---: | ---: |
-| disc, 120 Hz | 13.4 cm | 26.2 cm | 6.2? | 0/8 |
-| disc, 240 Hz | 13.4 cm | 26.2 cm | 6.2? | 0/8 |
-| FrisPy | 11.9 cm | 20.0 cm | 68.8? | 2/8 |
-| TDisc | 14.6 cm | 29.4 cm | 6.6? | 0/8 |
-| FrisPy without air | 13.4 cm | 25.3 cm | 68.9? | 0/8 |
+| disc, 120 Hz | 13.4 cm | 26.2 cm | 6.2° | 0/8 |
+| disc, 240 Hz | 13.4 cm | 26.2 cm | 6.2° | 0/8 |
+| FrisPy | 11.9 cm | 20.0 cm | 68.8° | 2/8 |
+| TDisc | 14.6 cm | 29.4 cm | 6.6° | 0/8 |
+| FrisPy without air | 13.4 cm | 25.3 cm | 68.9° | 0/8 |
 
 Each error column gives the median across eight interpretations of one
 throw. The gravity row is a position control. Its orientation still
 comes from FrisPy. No aerodynamic engine beats gravity on position
-for every start. The 120 Hz disc finishes 16?29 cm high and TDisc
-20?32 cm high. Halving the live step changes position RMS by at most
+for every start. The 120 Hz disc finishes 16–29 cm high and TDisc
+20–32 cm high. Halving the live step changes position RMS by at most
 0.023 mm. TDisc's advantage on [Hummel's fitted flight](flight.md#reproducing-f2302)
 does not transfer to this test.
 
@@ -28,7 +28,7 @@ Starting at 1.65 s from the marker plane and quadratic derivative gives
 7.19 m/s, -28.55 rad/s axial spin and 6.48 rad/s transverse rate.
 The last sample is 0.37 s later. The live disc misses it by 23.1 cm,
 including 21.7 cm high. The timestamped rigid-body error-per-marker
-field spans 1.27?2.30 mm over scored samples. This describes marker
+field spans 1.27–2.30 mm over scored samples. This describes marker
 fit, not uncertainty on centre of mass, velocity or aerodynamic forces.
 The two estimates of the local face axis differ by 1.14 degrees.
 The three model marker positions average to within 0.001 mm of the
