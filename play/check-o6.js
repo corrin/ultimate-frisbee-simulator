@@ -18,11 +18,20 @@ function approach(from, to) {
   };
 }
 
-export function approaches({ clip, frame, id, holder }, flags, lead, traffic) {
+export function approaches(
+  { clip, frame, id, holder },
+  flags,
+  lead,
+  traffic,
+  orderFrames = lead,
+) {
   if (
     !["team", "solo"].includes(traffic) ||
     !Number.isInteger(lead) ||
-    (lead !== 0 && lead < 5)
+    (lead !== 0 && lead < 5) ||
+    !Number.isInteger(orderFrames) ||
+    orderFrames > lead ||
+    (lead === 0 ? orderFrames !== 0 : orderFrames < 5)
   )
     throw Error("Invalid approach window or lineup");
   const key = { clip, frame, id, lead, traffic };
@@ -55,7 +64,13 @@ export function approaches({ clip, frame, id, holder }, flags, lead, traffic) {
         .map((r) =>
           r.order.id === holder
             ? r.order
-            : incomingOrder(r.samples[0], initial(r), lead),
+            : incomingOrder(
+                r.samples[0],
+                source
+                  .at(-19 - orderFrames)
+                  .players.find((p) => p.id === r.order.id),
+                orderFrames,
+              ),
         )
         .sort((a, b) => a.id - b.id)
     : null;

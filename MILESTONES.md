@@ -19,7 +19,8 @@
 - [x] [Separate O2's route from traffic](reports/possession.md#receiver-approach-and-turn). Turning O2 and D1 together improves their opening paths and keeps 239 matches. Inferred receiver gaits worsen entry timing across the other approaches.
 - [x] [Test the paired turn across 22 receptions](reports/pairs.md#paired-turns-in-traffic). Isolated entry timing improves but transfer spacing worsens. O6 misses two clear receptions even alone. Keep the original orders.
 - [x] [Compare O6's approach and braking](reports/pairs.md#o6-approach-speed). Both direct sprints reach the target late without a stop request. Across 19 receptions, more entries come with worse paths and spacing. Keep the default.
-- [ ] Check whether a continuous approach from an earlier recorded start reduces O6's position error at the scoring boundary. Require a stable pivot and report initial overlaps separately. Preserve the same scored orders.
+- [x] [Extend the approach to the earliest stable pivot](reports/pairs.md#continuous-approaches). O6 reaches on time in clip 5 with the original request but starts scoring 1.93 m off. Earlier starts worsen mean boundary error across 18 receptions.
+- [ ] Test whether the upstream run speed cap limits O6 before the scoring window. Compare run and sprint lead-in requests at identical requested speeds, starts and targets. Keep scored orders frozen and check all eligible receptions.
 
 ## Validation campaign
 
