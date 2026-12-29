@@ -26,3 +26,82 @@ scale of the ground checks. Preserve the 0.5 m site and 0.1 s timing
 warnings from the lane test and check contact separately. Keep standing
 reach distinct from the overhead attempt visible in this play.
 One view cannot identify depth, spin or legal control.
+
+
+## Result
+
+**The recorded pass remains unresolved.** The receiver reaches overhead.
+None of the 96 diagnostics identifies O10 as the first player with
+standing reach. Fourteen runs hit ground before the last disc observation.
+The other projections ignore potential touches after reporting the first
+reach. A possible block stops interpretation of the remaining path.
+
+| Release at camera frame 264 | First error (px) | Early RMS (px) | Late RMS (px) | Horizontal miss at tag (m) |
+| --- | ---: | ---: | ---: | ---: |
+| Carry, AI backhand | 40.3 | 68.1 | 198.6 | 8.86 |
+| Carry, AI forehand | 40.1 | 67.8 | 199.9 | 8.77 |
+| Facing downfield, AI forehand | 25.0 | 83.3 | 210.7 | 8.90 |
+| Forehand swing, default facing, AI | 28.0 | 71.3 | 205.8 | Ground |
+| Forehand swing facing downfield, AI | 8.7 | 81.1 | 212.3 | Ground |
+| Same pose, early fit | 12.3 | 10.3 | 29.1 | 5.77 |
+| Same pose, full fit | 13.3 | 13.1 | 7.7 | 1.12 |
+
+[Trials](camera-flight.csv) and [frame errors](camera-pixels.csv) use
+the fixed lens unless marked radial. In the early forehand fit D5 has
+a potential touch 0.108 s after release. Moving the assumed release to
+263 or 265 changes the late error to 45.6 or 43.3 px, and the free-flight
+miss at the tag to 14.82 or 22.22 m. Fitting radial distortion at 264
+gives 29.7 px but 7.77 m at the tag. Small image errors can hide large
+errors in depth. Halving the flight step changes projected positions by
+less than 0.1 px at the shared airborne samples.
+
+### Release defect
+
+The smallest control is O6's held grip at 1.4 s and the AI backhand.
+The [animated hand](../play/possession-pass.js) and free disc agree
+on position, but their plate normals differ by 59.7 degrees at the same
+instant. Across the trials this difference spans 35.2 to 151.6 degrees.
+The requested velocity differs by 14 to 27 m/s from the last 1/120 s
+grip displacement divided by the step. The latter is a finite-window
+estimate, not an instantaneous speed measurement. The animator supplies
+a pose and DiscRuntime.release sets a separate attitude and speed.
+A different stance or a better camera fit cannot certify this handoff.
+Treat the first pass, its descendants, inferred throws and catch counts
+as diagnostics. Require continuous attitude and a measured or supported
+throwing motion before using the results for tactics.
+
+### Reproduce
+
+Run `node play/check-possession-windows.js`, `python camera_flight.py` and
+`python -m pytest -q test_camera_flight.py` with the local disc fork
+5a18530, Node 24.19.0, Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1 and
+OpenCV 5.1.0.95. Use the [same handler and rig seeds](possession-windows.md#flight-checks).
+The reports contain observations only. No camera files are redistributed.
+
+* Frame numbers start at the first decoded frame, 30000/1001 fps,
+  1920 by 1080. Pixel coordinates start at the top left. Inspect the
+  white disc clearing the mark, rising across the field and approaching
+  the raised hands. Stop at 324 before the disc crosses a white jersey.
+  Exclude frame 267 against the mark. For example, inspect frame 294
+  with `ffmpeg -i q4r.mp4 -vf "select=eq(n\,294)" -frames:v 1 pass294.png`.
+* [OpenCV](../camera_flight.py) fits a centred pinhole camera with square
+  pixels to approximate foot locations and four assumed landmarks.
+  The halfway line intersects a nominal 10-yard soccer circle twice.
+  The near goal pylon and far back corner use the UFATrack field.
+  Manual readings, lens assumptions, airborne players, pitch markings
+  and timing all contribute to error. Ground fit RMS is 4.3 px.
+  [18 other player observations](camera-ground.csv) give 7.8 px RMS.
+  Those checks use the same tracking calibration, so they cannot
+  establish metric accuracy or a confidence interval.
+* The [pose comparison](../play/camera-pass.js) crosses facing with
+  charge. The face order is +x. The swing uses the upstream 0.075 s
+  whip key and an assumed 0.25 s charge. The visual charge and flight
+  power are separate. Keep all 14 running on the original clock.
+* SciPy least squares starts at heading pi/8 from +x toward +y,
+  elevation offset 0.1 rad, zero bank and powers 0.3 and 0.6. Use
+  the lower pixel cost within the engine's control bounds. The
+  optimizer can see the simulated ground response. Scores exclude
+  ground and all later frames, and incomplete windows have blank RMS.
+  Fitted shots share the seeded spin setting and preset nose angles.
+  The AI control uses the prerecorded target. The early fit uses only
+  early disc samples, verified by changing all later image positions.
