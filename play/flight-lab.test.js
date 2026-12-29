@@ -73,6 +73,43 @@ test("the offline viewer keeps only the predictions that pass the heading test",
     }
   }
 });
+test("assumptions about the disc centre change the launch and scoring locations together", () => {
+  const trials = csvParse(
+    readFileSync("reports/marker-origin.csv", "utf8"),
+    autoType,
+  ).filter((r) => r.plate === "markers");
+  assert.equal(trials.length, 48);
+  for (const row of trials) {
+    const reference = row.centre === "reported" ? data : data[row.centre];
+    const run = reference.runs.find(
+      (r) => r.start === row.start && r.degree === row.degree,
+    );
+    const expected = data.runs.find(
+      (r) => r.start === row.start && r.degree === row.degree,
+    );
+    assert.deepEqual(run.opening.orient, expected.opening.orient);
+    assert.deepEqual(run.opening.omega, expected.opening.omega);
+    assert.deepEqual(run.opening.velocity, [row.vx, row.vy, row.vz]);
+    const path = predictThrow(run, row.engine);
+    const score = scoreThrow(path, reference);
+    assert.ok(Math.abs(score.rms - row.rms) < 1e-8);
+    assert.ok(Math.abs(score.worst - row.worst) < 1e-8);
+    assert.ok(Math.abs(score.rows.at(-1).vertical - row.lastHeight) < 1e-8);
+    if (reference !== data) {
+      assert.notDeepEqual(run.opening.velocity, expected.opening.velocity);
+      assert.notEqual(scoreThrow(path, data).rms, score.rms);
+      for (const [i, frame] of reference.measured.entries()) {
+        assert.ok(
+          Math.abs(
+            Math.hypot(
+              ...frame.slice(0, 3).map((v, j) => v - data.measured[i][j]),
+            ) - data.offsetMetres,
+          ) < 1e-10,
+        );
+      }
+    }
+  }
+});
 test("measurements and stored comparisons cannot steer the game disc", () => {
   const { opening, start } = data.runs[0];
   const path = predictThrow({ opening, start }, "disc120");
