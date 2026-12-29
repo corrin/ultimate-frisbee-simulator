@@ -2,6 +2,7 @@ import { reactive } from "./sight.js";
 import { motionPanel } from "./motion-view.js";
 import { flightPanel } from "./flight-view.js";
 import { readPanel } from "./read-view.js";
+import { swingPanel } from "./swing-view.js";
 import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
 import { orderCheck, reversedRun } from "./order-check.js";
@@ -1474,6 +1475,7 @@ const replays = {
   motion: motionPanel(),
   flight: flightPanel(),
   read: readPanel(),
+  swing: swingPanel(),
 };
 function openReplay(name) {
   for (const [key, replay] of Object.entries(replays)) {

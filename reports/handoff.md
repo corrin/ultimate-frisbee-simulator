@@ -23,6 +23,8 @@ The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flig
 
 ## During the swing
 
+The [arm comparison](swings.md) checks the wrist and elbow against two motion captures and published measurements of release. The wrist joint can stop while the hand rotates. Neither joint speed alone nor an assumed disc speed establishes a physical launch.
+
 **Keep the disc attached to one side of the hand.** In the upstream
 [grip calculation](https://github.com/gsiener/disc/blob/f514a47a996b1b49c5244d908ab157a2890c1673/src/entities/anim/Upper.ts)
 the thumb axis can reverse as the hand moves across the body. The disc

@@ -18,6 +18,8 @@ Select **Inspect O6’s pass** in **Choose a slice** for the [release check](rep
 
 Use **Compare O6’s pivot** for a [close-up of the step around the mark](reports/pivot.md). Change the reversal time and watch the violet pivot and gold grip. An earlier turn keeps the motor pivot in place, but the animated foot still moves.
 
+Choose **Throwing motion** to [step through a swing](Play.html#swing) beside either of two motion captures. Select **Last wrist step** and jump between **Wrist peak** and **O6 cue**. The [measured releases](reports/swings.md) show where the simulation needs more work.
+
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
 
 ## What the simulation can tell you

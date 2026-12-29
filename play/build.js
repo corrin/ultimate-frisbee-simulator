@@ -110,6 +110,9 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
+    SWINGS: JSON.stringify(
+      gzipSync(readFileSync("reports/swing-poses.json")).toString("base64"),
+    ),
     PASS_SITES: JSON.stringify(
       results("return-arc")
         .filter((r) => r.lens === "fixed" && r.calibration === "both")
@@ -188,6 +191,7 @@ writeFileSync(
     .replace("MOTION_PANEL", () => read("play/motion.html"))
     .replace("FLIGHT_PANEL", () => read("play/flight.html"))
     .replace("READ_PANEL", () => read("play/read.html"))
+    .replace("SWING_PANEL", () => read("play/swing.html"))
     .replace("CREDITS", () =>
       credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
     )

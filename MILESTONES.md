@@ -46,6 +46,7 @@
 - [x] [Forecast the unseen part of four passes](reports/pass-predictions.md). Test the velocity at the start of each airborne slice. Apparent throw type depends on the speed range.
 - [x] [Move O6 around D5 with a planted pivot](reports/pivot.md). Reversing at 0.7 s improves O6's path. The animation loses the planted foot and the throw fails review.
 - [x] [Check the mark after an interrupted step](reports/release-mark.md). A 44 cm snap in D5's animation invalidates body contact on the opening run. The isolated pair changes verdict with the slice boundary.
+- [x] [Compare O6 and O7 with recorded throws](reports/swings.md). O6's square backhand wrist drops from 15.18 m/s to 0.01 m/s at the cue. O7's elbow stops extending before release at both powers and all three sample rates. Keep throw execution open.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign
