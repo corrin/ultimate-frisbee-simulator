@@ -1,0 +1,9 @@
+# Does a jump put O10 in reach?
+
+## Trial plan
+
+Use the two paired estimates of O6's first pass in Q2 clip 5. Freeze all 14 starts from track frames 23, 24 and 25. The primary replay opens at 25, 1.2 s before the reception tag at 37. Retain the two throw hypotheses, both rates and both shoulder checks from the [earlier look](early-look.md). O10 uses **Check left** or **Right on first miss**. Everyone else checks left. Compare no order to a single external jump request at 0.70, 0.80 or 0.90 s. The motor's gather precedes takeoff. The middle request targets takeoff around the last apparent planted foot at video 324. The raised shadows are ambiguous. This uses reviewed footage and is a scripted intent test. No claim of an inferred or autonomous jump.
+
+Only a present jump request may cross from the script into movement. Keep ordinary player decisions, including their delayed private visual cues. A jump by itself gives no knowledge of the disc, hand target or cut direction. Do not aim a hand from telemetry. Pass the existing movement request and jump action to the upstream motor. Ignore movement targets in the air. Keep the takeoff, clearance, velocity and landing for review. A rejected jump, rebound without contact, steering aloft, unresolved landing or player contact blocks physical conclusions.
+
+Check through the tag before looking at the recovery. Report the earliest possible touch, opening and tag errors, minimum wrist-to-disc-centre distance, opportunity to see, jump, reach request and joint clock sensitivity. Stop on a possible touch or ground event and withhold later scores. A wrist-centre gap or vertical reach envelope does not certify a catch. Follow the runner beyond the tag to check recovery where the play remains unobstructed. Compare with the no-jump response using the same flight and policy. Reject promotion if spacing or the runner’s position worsens, results depend on the rate or no validated touch is possible.
