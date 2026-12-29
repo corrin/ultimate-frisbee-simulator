@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { overlap, control, laneSpace } from "./control.js";
-import { settled } from "./disc.js";
+import { lineup, settled } from "./disc.js";
 import { capturePass } from "./contest.js";
 import { cover } from "./run.js";
 import { passage } from "./recording.js";
@@ -28,8 +28,70 @@ test("an O2 jump commits through landing despite repeated jump and brake orders"
   assert.ok(up.every((p) => p.state === "jump"));
   assert.ok(up[0].vel.y > 0 && up.at(-1).vel.y < 0);
   assert.ok(Math.hypot(up[0].vel.x, up[0].vel.z) > 0);
-  for (let i = 1; i < up.length; i++) assert.ok(up[i].vel.y < up[i - 1].vel.y);
+  for (let i = 1; i < up.length; i++) {
+    assert.ok(up[i].vel.y < up[i - 1].vel.y);
+    assert.equal(up[i].vel.x, up[0].vel.x);
+    assert.equal(up[i].vel.z, up[0].vel.z);
+  }
   assert.equal(bodies[land].state, "landing");
+});
+
+test("sparse orders cannot suspend a jump or move O2 twice on one tick", () => {
+  for (const arrival of [false, true]) {
+    const players = [{ id: 2, team: 0, x: 45, y: 24 }];
+    const team = lineup({ players }, arrival);
+    const jump = { id: 2, mode: "jump" };
+    const idle = { id: 2, mode: "idle" };
+    const read = () => team.catchBodies()[0];
+    team.advance([jump], 1 / 120);
+    for (let i = 0; i < 40; i++) team.advance([idle], 1 / 120);
+    const airborne = read();
+    assert.equal(airborne.air.airborne, true);
+    assert.throws(() => team.advance([idle, jump], 1 / 120), /Multiple/);
+    assert.throws(
+      () => team.advance([{ id: 9, mode: "idle" }], 1 / 120),
+      /Unknown/,
+    );
+    assert.deepEqual(read(), airborne);
+    team.advance([], 1 / 120);
+    assert.ok(read().vel.y < airborne.vel.y);
+    for (let i = 0; i < 239; i++) team.advance([], 1 / 120);
+    const landed = read();
+    assert.equal(landed.air.airborne, false);
+    assert.ok(landed.pos.y < airborne.pos.y);
+  }
+});
+
+test("O2 cannot reverse across the lane until landing in either running mode", () => {
+  for (const hz of [120, 240]) {
+    for (const arrival of [false, true]) {
+      const team = lineup(
+        {
+          players: [{ id: 2, team: 0, x: 45, y: 24, facing: Math.PI / 2 }],
+        },
+        arrival,
+      );
+      let takeoff, landing;
+      for (let tick = 0; tick < hz * 3; tick++) {
+        const [p] = team.catchBodies();
+        if (p.air.airborne) {
+          takeoff ??= p;
+          assert.equal(p.vel.x, takeoff.vel.x);
+          assert.equal(p.vel.z, takeoff.vel.z);
+        } else if (takeoff) landing ??= p;
+        const order = {
+          id: 2,
+          mode: tick === hz ? "jump" : "sprint",
+          targetX: tick <= hz ? 55 : 35,
+          targetZ: 24,
+        };
+        team.advance([order], 1 / hz);
+      }
+      assert.ok(takeoff.vel.x > 0);
+      assert.equal(landing.state, "landing");
+      assert.ok(team.catchBodies()[0].vel.x < 0);
+    }
+  }
 });
 
 test("a recovery crossing between motor samples cannot disappear", () => {

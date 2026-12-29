@@ -116,7 +116,7 @@
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
 | [x] | 19 | Moving reach | Sweep a bounded hand reach volume along the defender path over one disc step. Return first possible contact time. | Detect a crossing between samples and reject one just above reach. Compare at half step. | [Moving hand](reports/possession.md) |
-| [x] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump before landing. Save the resulting contact window. | [Jump commitment](reports/possession.md) |
+| [x] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump or steering thrust before landing. Save the resulting contact window. | [Jump commitment](reports/possession.md#m20-to-m23--who-controls-the-disc) |
 | [x] | 21 | Receiver control | Reuse the moving athlete for one receiver. Require a configurable control interval after first contact. | Distinguish a brief touch, sustained catch and miss. Report the assumption that changes the catch result. | [Control interval](reports/possession.md) |
 | [x] | 22 | Contested outcome | Resolve the two contact timelines together for a single pass. Preserve ambiguous overlaps. | Exercise clean catch, block before contact, untouched miss and unresolved tie. Swapping actor order preserves the result. | [Contested passage](reports/possession.md) |
 | [x] | 23 | Legal space | Select one target ruleset and cite one applicable contact provision. Add a swept body overlap check for this drill. | Flag a recovery through the receiver for review and keep it out of clean wins. A separated control remains playable. | [Legal space](reports/possession.md) |
@@ -194,6 +194,7 @@ Stop and review the verdict before funding more scope. A robust failure can rule
 - [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. Neither engine passes. Both retain support in all 24 same-foot cases.
 - [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
+- [Check U9 against earlier cap images and shadows](reports/m03/cap-entry.md). Three positions give the smallest image velocity error in all 102 comparisons. A large mismatch precedes the cut and leaves its true starting state unresolved.
 - [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
 - [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
 - [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
