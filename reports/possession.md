@@ -42,6 +42,38 @@ The recording shows 2.625 m at frame 146 and a minimum of 1.568 m across frames 
 
 For both solo comparisons the gap first undershoots the recording by more than 0.5 m at frame 131, by 0.823 m. At frame 146 the individual position errors are 0.472 m for O3 and 2.539 m for D10. Team stops avoid contact and reduce those errors to 0.412 m and 1.785 m. The early discrepancy predates D10's hard plant. The inferred orders, starting motion and motor remain possible causes. Tracking between samples is unknown.
 
+## Defensive approach speed
+
+At frame 131, when the solo gap first falls more than 0.5 m short, D10 travels at 5.56 m/s against 3.34 m/s recorded. The direction of travel differs by 1.62°. [Twenty overlapping half-second windows](d10-approach.csv) end at frames 125–144 before the original plant. Speed is displacement divided by 0.5 s. Heading is the displacement angle from positive field x toward positive y, in degrees. These are measurements on one approach.
+
+Use the [engine classifier](../play/pace-orders.js) on each defender's median 10 Hz speed from frames 120–130. Only D10's first request changes, from run to jog. From frame 130 the commands are identical. This is an offline reconstruction. The engine receives neither observed velocities nor a trajectory to follow.
+
+| D10 lead-in and braking | Mean absolute speed error | Mean heading error | Position error at frame 144 |
+|---|---:|---:|---:|
+| Run, receiver stops | 1.65 m/s | 4.99° | 2.75 m |
+| Jog, receiver stops | 0.98 m/s | 4.96° | 1.42 m |
+| Run, team stops | 1.57 m/s | 4.99° | 2.32 m |
+| Jog, team stops | 0.97 m/s | 4.96° | 1.36 m |
+
+With receiver braking, the jog delays O3/D10 contact from +1.617 s to +1.708 s. The [first draw](../play/moving-contact.test.js) with seed 394065380 resolves on the contact tick. All 256 opening draws remain disputed, including the 240 raw matches.
+
+**Keep the scripted champion.** With team braking, both [moving starts](lead-possession.csv) give 240 undisputed opening matches out of 256. Adding the jog lowers mean player p95 from 1.965 to 1.891 m. O2's p95 stays at 1.147 m against the stationary champion's 0.951 m. The defender gap remains 2.874 m against 2.746 m recorded and 2.769 m for the champion. Across the opening and 18 alternative cues, both team braking runs exclude 2,560 of 4,864 draws and retain 2,160 matches. Only the opening has a recorded outcome.
+
+### Other receptions
+
+[Repeat on the full roster](lead-roster.csv) from rest one second before scoring. The control asks every runner to run along the observed lead-in displacement toward twice that displacement from the start. The challenger changes only defenders' gait labels. Both use the same stationary pivot and the same 1.8 s of direct or turning orders. Clip 2 frame 25 lacks history. Clip 3 frame 192 and clip 5 frame 90 lack a stable pivot. That leaves 19 receptions and two routes each. Six runs have tracking warnings.
+
+| Lead-in and braking | Mean defender p95 | Mean team p95 | Mean absolute transfer gap error | Runs with contact |
+|---|---:|---:|---:|---:|
+| Run, receiver stops | 2.166 m | 2.139 m | 0.521 m | 33/38 |
+| Inferred, receiver stops | 1.955 m | 2.031 m | 0.565 m | 32/38 |
+| Run, team stops | 1.898 m | 1.921 m | 0.431 m | 30/38 |
+| Inferred, team stops | 1.747 m | 1.843 m | 0.424 m | 28/38 |
+
+All four have the same 29 entries and nine misses, with three changes in entry time and zero support shifts. The gap uses the defender nearest at recorded transfer. Only five routes across three receptions clear contact and tracking screens under every configuration. On those five, inferring gait changes mean gap error from 0.750 to 0.841 m with receiver stops and 0.685 to 0.650 m with team stops. Clip 3 frame 174 isolates the risk. With turns and receiver stops, defender paths improve but the gap error grows from 0.119 to 0.778 m.
+
+Reproduce with `node play/check-lead.js` and `npm run possession -- lead` on disc 5a18530, Node 24.19.0 and Three.js 0.186.1. The upstream disc head f514a47 is an ancestor of the fork. Cutting Lab's upstream head matches f7a2c19. No engine patch is required for this comparison.
+
 ## Moving starts and stopping at targets
 
 In [Play](../Play.html), choose **Team stops at targets** to see all four comparisons. Team braking uses the upstream TeamAI stop request for every runner with the same receive preset as O2. The moving start uses the recorded 12.0 s lineup and [one extra order per runner](../examples/lead-in.json). O7 stays anchored. The motor produces the velocities at 13.0 s.

@@ -1,5 +1,5 @@
 import { gripRelease, gripStops, withGrip } from "./hands.js";
-import { pacedLane } from "./pace-orders.js";
+import { defensiveLead, pacedLane } from "./pace-orders.js";
 import {
   possessionReview,
   retrySensitive,
@@ -21,8 +21,21 @@ const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
 const mode = process.argv[2] ?? "lane";
-const checkRetries = mode === "lane" || mode === "approach";
+const approach = mode === "approach" || mode === "lead";
+const checkRetries = mode === "lane" || approach;
 const comparisons = new Map([
+  [
+    "lead",
+    {
+      file: "lead-possession",
+      engines: {
+        approach: gripRelease,
+        defensiveLead: gripRelease,
+        movingStops: gripStops,
+        defensiveStops: gripStops,
+      },
+    },
+  ],
   [
     "approach",
     {
@@ -71,23 +84,29 @@ const comparisons = new Map([
 if (!comparisons.has(mode)) throw Error("Unknown lane comparison");
 const { file, engines } = comparisons.get(mode);
 const paced = engines.pace ? pacedLane(ref, play) : null;
-const earlier =
-  mode === "approach"
-    ? passage({ ...play, start: prefix.start, end: play.start })
-    : null;
+const earlier = approach
+  ? passage({ ...play, start: prefix.start, end: play.start })
+  : null;
 if (earlier) {
   if (earlier.some((f) => f.holder !== play.pass.id))
     throw Error("Unstable pivot in lead-in");
   earlier[0].t = (prefix.start - play.start) / 10;
 }
 const seeds = catchSeeds(256);
+const moving = approach ? withLeadIn(play, prefix) : null;
+const inferred =
+  mode === "lead" ? withLeadIn(play, defensiveLead(earlier, prefix)) : null;
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
   for (const [model, engine] of Object.entries(engines)) {
-    const leading = model === "approach" || model === "movingStops";
-    const input =
-      model === "pace" ? paced : leading ? withLeadIn(play, prefix) : play;
-    const initial = leading ? earlier[0] : start;
+    const lead =
+      model === "defensiveLead" || model === "defensiveStops"
+        ? inferred
+        : model === "approach" || model === "movingStops"
+          ? moving
+          : null;
+    const input = lead ?? (model === "pace" ? paced : play);
+    const initial = lead ? earlier[0] : start;
     const plan = cue === "base" ? input : cover(input, cue);
     const starts = [
       initial,
@@ -147,7 +166,7 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
             firstRetrySeed: primary[sensitive.indexOf(true)]?.seed,
           }
         : {}),
-      ...(mode === "approach"
+      ...(approach
         ? {
             cutterP95: g.rows.find((p) => p.id === 2).p95,
             defenderP95: g.rows.find((p) => p.id === 1).p95,

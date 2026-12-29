@@ -5,6 +5,9 @@ import { passage } from "./recording.js";
 import { run, withLeadIn } from "./run.js";
 import { gripRelease, gripStops } from "./hands.js";
 import { lineup } from "./disc.js";
+import { defensiveLead } from "./pace-orders.js";
+import { d10Approach, transfer } from "./check-lead.js";
+import { capturePass, contest, possessionReview } from "./contest.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
 
@@ -13,6 +16,51 @@ const pair = (players) => players.filter((p) => p.id === 3 || p.id === 10);
 const gap = ([a, b]) => Math.hypot(a.x - b.x, a.y - b.y);
 const recording = passage({ ...play, start: prefix.start });
 const start = { ...recording[0], t: (prefix.start - play.start) / 10 };
+
+test("D10's inferred jog delays contact until the reach and still excludes the draw", () => {
+  const lead = defensiveLead(recording.slice(0, 11), prefix);
+  assert.deepEqual(
+    lead.moves,
+    prefix.moves.map((m) => (m[1] === 10 ? [...m.slice(0, 4), "jog"] : m)),
+  );
+  assert.throws(() => defensiveLead(recording, prefix), /one second/);
+  const input = withLeadIn(play, lead);
+  const result = run(start, input, gripRelease);
+  assert.equal(result.event.kind, "Review contact");
+  assert.deepEqual(result.event.ids, [3, 10]);
+  assert.equal(result.event.t, result.diagnosticReach.t);
+  const trace = capturePass(start, input, gripRelease);
+  const draw = contest(trace, 394065380);
+  assert.equal(draw.holder, 2);
+  assert.equal(draw.t, result.event.t);
+  assert.equal(possessionReview(trace, draw), "contact");
+});
+
+test("the frame 131 gap warning coincides with excessive approach speed", () => {
+  const rows = d10Approach();
+  assert.equal(rows.length, 80);
+  const [run, stops, jog] = rows.filter((r) => r.frame === 131);
+  assert.equal(run.recordedSpeed.toFixed(2), "3.34");
+  assert.equal(run.speed.toFixed(2), "5.56");
+  assert.equal(stops.speed, run.speed);
+  assert.equal(jog.speed.toFixed(2), "3.89");
+  assert.ok(run.headingError < 2 && jog.headingError < 2);
+});
+
+test("clip 3 frame 174 retains entry but loses spacing on the turn", () => {
+  const [run, jog] = transfer(
+    { clip: 3, frame: 174, variant: "turn", holder: 5, id: 7 },
+    [],
+  );
+  for (const r of [run, jog]) {
+    assert.equal(r.entry, 1.5);
+    assert.equal(r.contact, undefined);
+    assert.equal(r.shifts, 0);
+  }
+  assert.ok(jog.defenseP95 < run.defenseP95);
+  assert.equal(run.gapError.toFixed(3), "0.119");
+  assert.equal(jog.gapError.toFixed(3), "0.778");
+});
 
 // Replay only the two runners, without the thrower, disc or catch draws.
 function isolated(players, stops, dt, ticks) {
@@ -80,9 +128,9 @@ test("the solo routes close too early before D10 plants", () => {
       isolated([player], stops, gripRelease.dt, (146 - prefix.start) * stride),
     );
     const solo = (i) => runners.map((r) => r.path[i * stride][0]);
-    const deficits = recording.slice(0, 147 - prefix.start).map(
-      (f, i) => gap(pair(f.players)) - gap(solo(i)),
-    );
+    const deficits = recording
+      .slice(0, 147 - prefix.start)
+      .map((f, i) => gap(pair(f.players)) - gap(solo(i)));
     const firstShort = deficits.findIndex((d) => d > 0.5);
     assert.equal(prefix.start + firstShort, 131);
     assert.equal(deficits[firstShort].toFixed(3), "0.823");

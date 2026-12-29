@@ -56,3 +56,28 @@ export function pacedLane(ref, play) {
   ]);
   return { ...play, moves };
 }
+
+// Only the lead-in supplies the mock gait. The scored orders stay frozen.
+export function defensiveLead(frames, prefix) {
+  if (frames.length !== 11 || prefix.moves.some(([at]) => at !== -1))
+    throw Error("Expected one second of lead-in orders");
+  const defenders = new Set(
+    frames[0].players.filter((p) => p.team === 1).map((p) => p.id),
+  );
+  const { moves } = pacedLane(frames, {
+    moves: prefix.moves
+      .filter(([, id]) => defenders.has(id))
+      .map(([, ...order]) => [0, ...order]),
+  });
+  const modes = new Map(moves.map(([, id, , , mode]) => [id, mode]));
+  return {
+    ...prefix,
+    moves: prefix.moves.map(([at, id, x, y, mode]) => [
+      at,
+      id,
+      x,
+      y,
+      modes.get(id) ?? mode,
+    ]),
+  };
+}
