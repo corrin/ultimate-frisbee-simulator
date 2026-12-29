@@ -44,11 +44,10 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
     }
     if (i < 18 * ticks)
       runner.advance(
-        routes.map(({ order, cue, through }) =>
+        routes.map(({ order, cue }) =>
           cue && i < cue.index * ticks
             ? {
                 ...order,
-                ...(through ? { through: true } : {}),
                 targetX: cue.targetX,
                 targetZ: cue.targetZ,
                 ...(cue.pace == null

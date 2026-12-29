@@ -3,12 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { passage } from "./recording.js";
 import { matchup, playMatchup } from "./spacing.js";
 
-const modes = new Map([
-  ["stops", ["team", "stops-roster"]],
-  ["finish", ["finish", "finish-roster"]],
-  ["baseline", ["stop", "roster"]],
-]);
-const [braking, report] = modes.get(process.argv[2] ?? "baseline");
+const teamStops = process.argv[2] === "stops";
+const braking = teamStops ? "team" : "stop";
 const rows = [];
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
@@ -63,7 +59,10 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     entry: full.simulated.cutter,
   });
 }
-writeFileSync("reports/" + report + ".csv", csvFormat(rows) + "\n");
+writeFileSync(
+  teamStops ? "reports/stops-roster.csv" : "reports/roster.csv",
+  csvFormat(rows) + "\n",
+);
 for (const v of ["direct", "turn"]) {
   const group = rows.filter((r) => r.variant === v);
   for (const check of ["tracking", "review", "shifts", "change", "pairShifts"])

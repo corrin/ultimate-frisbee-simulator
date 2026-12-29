@@ -151,7 +151,6 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
           order.mode === "jump" ||
           order.mode === "idle" ||
           order.desiredSpeed !== undefined ||
-          order.through ||
           order.id === untaperedId
         ) {
           motor.stepIntent(p, order, dt);
