@@ -76,11 +76,11 @@ The default run gets O2 within reach at 14.71 s versus a recorded transfer at 14
 
 ## Historical controller benchmarks
 
-These videos preserve the original controller tests. Use [Play.html](Play.html) for all new simulator footage.
+These clips show individual controller tests. Open [Play.html](Play.html) for the interactive simulator.
 
-**[Watch D5 follow three cut commands](reports/d5-cut.mp4)** · [Compare paths](reports/d5-path.svg) · [Reproduce the benchmark](M01.md)
+**[Watch D5 attempt the opening cut](reports/d5-cut.mp4)** · [Compare paths](reports/d5-path.svg) · [Reproduce the benchmark](M01.md)
 
-DeepMind’s CMU humanoid and Microsoft’s MoCapAct controller complete the drill in MuJoCo. The mean speed is close, but the simulated defender misses the recorded turn. The clip shows the simulated player only. The pink sphere marks the active aim.
+DeepMind’s CMU humanoid and Microsoft’s MoCapAct controller start from a supported walking pose in MuJoCo. The simulated defender falls at 1.38 s, before the second aim. The pink sphere marks the active aim.
 
 **[Watch the simulated run and stop](Athlete.mp4)** · [Pelvis trace](reports/motivo.csv)
 

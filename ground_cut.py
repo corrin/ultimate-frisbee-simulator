@@ -10,7 +10,6 @@ import numpy as np
 import torch
 
 from d5_cut import run
-from square_probe import u9_start
 
 
 def support(log, foot_ids, ground_ids):
@@ -47,9 +46,9 @@ def support(log, foot_ids, ground_ids):
                 "t": p.time(),
                 "cone": "pyramid" if pyramidal else "ellipse",
                 "feet": feet,
-                "xy": p.data.qpos[:2].tolist(),
-                "v": p.data.qvel[:2].tolist(),
-                "expected_v": data.qvel[:2].tolist(),
+                "xy": (p.data.qpos[:2] * [1, -1]).tolist(),
+                "v": (p.data.qvel[:2] * [1, -1]).tolist(),
+                "expected_v": (data.qvel[:2] * [1, -1]).tolist(),
             }
         )
 
@@ -72,7 +71,6 @@ def trial(bundle, rotation=False, offset=0, dt=0.005):
         None,
         bundle,
         failure,
-        square_start=u9_start,
         observe=lambda feet, ground: support(log, feet, set(ground)),
         physics_dt=dt,
     )
@@ -98,7 +96,9 @@ def score(bundle, log, failure, offset=0):
         "peak_N": max(f["normal"] for f in contacts),
         "feet": " ".join(
             sorted({f["foot"] for f in after[0]["feet"] if f["normal"] > 0})
-        ),
+        )
+        if after
+        else None,
         "reverse": reverse,
         "fall": failure.get("elapsed_s"),
     }
@@ -123,9 +123,10 @@ def sweep():
         )
         for offset in (-0.03, 0.03):
             log, stop = trial(bundle, offset=offset)
-            n = round(min(1.2, 1.2 + offset) / 0.005)
-            if log[:n] != reference[:n]:
+            due = round(min(1.2, 1.2 + offset) / 0.005)
+            if log[:due] != reference[:due]:
                 raise ValueError("Later U9 command changed earlier support")
+            n = min(due, len(log))
             impulse = 0.005 * sum(f["normal"] for r in log[:n] for f in r["feet"])
             yield dict(
                 **score(bundle, log, stop, offset),

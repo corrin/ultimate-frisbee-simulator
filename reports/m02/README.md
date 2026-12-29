@@ -1,41 +1,52 @@
-# M02 · Five trials stopped before the first change of aim
+# M02 · Four falls and two wrong turns
 
-**Keep the locomotion bundle as a regression baseline.** Only its D5 run completed 5.5 s. Neither bundle demonstrated the additional cuts. The general bundle failed the [selection criteria](../../M02.md) on D5 alone. Do not use either configuration to rank tactics.
+**Neither controller passes.** The supported D5 baseline reproduces exactly. Both controllers fall on D5 and U9 before the second aim. Both complete the football drill but turn the opposite way to the recorded player. Keep locomotion as the regression comparison only. The [earlier standing-body results](https://github.com/corrin/ultimate-frisbee-simulator/blob/cf40fe705b20c00179039f17aede1807879af1dc/reports/m02/README.md) cannot support controller selection.
 
 ![Recorded and simulated paths on the same clock](paths.svg)
 
 [D5 general video](cut-general.mp4) · [D5 baseline video](../d5-cut.mp4) · [Matched samples](paths.csv) · [Scores](scores.csv)
 
-## Simulated outcomes
+## Supported entries
 
-Times are elapsed seconds. Each termination time is the first control tick where the package reported non-foot ground contact. Each linked trace contains the last valid state, initial conditions, commands and contact labels. The crosses on the plot mark the last valid control samples. No completed-path statistics are assigned to a partial trial.
+Both bundles start from the same full CMU 2020 state in each case. Use DeepMind's reference-pose initializer, keep the captured speed and joint state, and rotate the entire pose to the specified travel direction. Verify foot contact without non-foot ground contact, no more than 10 mm ground overlap and at most 0.10 m/s planar velocity error. The selected pose is a test condition. The recordings lack joint-level ground truth.
 
-| Development case | Next aim | Locomotion | General |
+| Play | CMU clip and zero-based frame | Initial support | Field velocity (m/s) | Entry error (m/s) |
+|---|---|---|---:|---:|
+| D5 | 047_01, 34 | Left toes | −0.958, +0.268 | 0.044 |
+| U9 | 143_42, 68 | Right foot | +2.906, −0.888 | 0.027 |
+| Football | 127_08, 29 | Right foot | −4.939, +0.694 | 0.0998 |
+
+Use the first [supported D5 walking phase](../ground.md) and the [screened U9 start](../../M03.md#start-screening-before-rollout). For the reversal use the first supported speed match in dm_control's RUN_JUMP_TINY in dataset order and increasing frame order. The tenth speed match passes the contact check. No outcome enters selection. Field y runs towards the camera for UFATrack and upwards in [SkillCorner's field map](https://github.com/SkillCorner/opendata/blob/master/assets/field.jpg). The [field axes](../../cut_starts.py) govern initial heading, target positions and scoring. Raw qpos and qvel stay in MuJoCo axes.
+
+## Results
+
+| Play | Second aim | Locomotion | General |
 |---|---:|---|---|
-| [D5](../../examples/cut.json) | 1.50 | [Completed](cut-locomotion.json) | [1.44, left fingers](cut-general.json) |
-| [Ultimate square cut](../../examples/square.json) | 1.20 | [0.96, left thigh and right fingers](square-locomotion.json) | [0.87, left thigh and right fingers](square-general.json) |
-| [Football reversal](../../examples/reversal.json) | 1.20 | [0.51, left hand](reversal-locomotion.json) | [0.42, right thigh](reversal-general.json) |
+| [D5](../../examples/cut.json) | 1.50 s | [1.38 s, right thigh and finger](cut-locomotion.json) | [1.44 s, left fingers](cut-general.json) |
+| [U9](../../examples/square.json) | 1.20 s | [1.14 s, left arm](square-locomotion.json) | [1.08 s, right thigh](square-general.json) |
+| [Football](../../examples/reversal.json) | 1.20 s | [5.50 s, completed](reversal-locomotion.json) | [5.50 s, completed](reversal-general.json) |
 
-Every failure repeated with identical samples and contact data. All starts had both feet in contact and pelvis height 1.087 m. Changing D5’s second aim left the locomotion trajectory identical through 15.0 s and changed it by 15.3 s. The general trajectory stayed identical until termination at 14.94 s. Its response to the second aim remains untested.
+Fall times are the first control tick with reported non-foot ground contact. The crosses mark the last valid control samples. Repeating each failed trial reproduces all samples and contacts. Changing D5’s second aim has no effect before either termination. Its response remains untested. The scorer stops at the last simultaneous time.
 
-## D5 approach
+### D5
 
-Each entry gives (x, y) velocity, speed and signed speed error relative to the recording, in m/s. Both bundles first move the wrong way along y in the opening half-second.
-
-| Clip time | Observed | Locomotion | General |
+| Window | Recording (vx, vy) and speed in m/s | Locomotion | General |
 |---|---|---|---|
-| 13.5–14.0 | (−0.92, −0.94) 1.315 | (−1.04, +0.28) 1.074, −0.241 | (−1.09, +0.24) 1.120, −0.195 |
-| 14.0–14.5 | (−0.66, −3.40) 3.463 | (−1.97, −0.02) 1.966, −1.497 | (−2.32, −0.11) 2.319, −1.144 |
-| 14.5–15.0 | (−1.02, −2.06) 2.299 | (−1.37, −1.59) 2.100, −0.198 | Incomplete |
-| Final minus middle speed | −1.165 | +0.134, +1.299 | Unavailable |
+| 13.5–14.0 s | (−0.92, −0.94) 1.32 | (−0.98, +0.31) 1.03 | (−1.14, +0.31) 1.18 |
+| 14.0–14.5 s | (−0.66, −3.40) 3.46 | (−1.21, −0.43) 1.28 | (−0.98, +0.41) 1.06 |
+| 14.5–15.0 s | (−1.02, −2.06) 2.30 | — | — |
 
-The complete run reproduced every [M01](../../M01.md) sample. Interior median, 95th percentile and maximum position errors were 1.911, 2.807 and 3.008 m. The worst frame was **148**, before the second cue. At frame 162 the error was 2.309 m. Signed excursion reached −0.406 m at 15.1 s versus +0.770 m recorded at 16.3 s. The general bundle has no comparable turn or braking measurement.
+Both bundles initially move the wrong way in y. Neither can be graded on the final speed window, deceleration, bend or complete path. The [promotion checks](../../M02.md) therefore reject both.
 
-## Recorded cuts and limits
+### Football
 
-The [screening windows](../../CUTS.md) give a +105.1° heading change for Ultimate player 9 with approach and exit speeds of 2.48 and 2.67 m/s. In [SkillCorner Open Data](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656/data/matches/1874553), football player 797295 changed heading by −162.5° with speeds of 3.01 and 2.06 m/s. Both simulated pairs terminated before the approach window ended. Neither gives a measured turn direction, exit speed or full-path median. The 21 evaluation cases were excluded.
+| Source | Approach / exit (m/s) | Signed turn | Median error (m) |
+|---|---:|---:|---:|
+| Recorded | 3.01 / 2.06 | −162.54° | — |
+| Locomotion | 4.47 / 1.85 | +127.95° | 1.76 |
+| General | 3.18 / 1.38 | +61.79° | 1.73 |
 
-**Unresolved moving start.** The M01–02 adapter sets root velocity on a standing pose at 1.04, 3.01 and 4.89 m/s for D5, the square cut and the reversal. These failures rule out the tested combinations for the fixtures. They do not establish the cause. Keep this setup for reproducing the failure only. Use a published controller’s supported start for the next trial.
+Full trials have 56 samples. The signed turn uses the same two half-second displacement windows as U9. Similar median errors conceal two different direction errors. This transfer drill cannot certify either controller for Ultimate.
 
 ## Reproduce
 
@@ -43,6 +54,8 @@ From the repository root on Windows, use the [pinned SkillCorner checkout](../..
 
 ```powershell
 .\setup_d5.ps1
+.venv\cut\Scripts\python.exe d5_cut.py
+.venv\cut\Scripts\python.exe grade_d5.py
 .venv\cut\Scripts\python.exe d5_cut.py --m02
 .venv\cut\Scripts\python.exe grade_d5.py --m02
 ```

@@ -11,7 +11,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import torch
-from scipy.spatial.transform import Rotation
+
+from square_frame import u9_field_to_motor
 
 ROOT = Path(__file__).resolve().parent
 KIT = ROOT / "upstream/MimicKit"
@@ -72,7 +73,7 @@ def u9_support(motor):
     return pose, support
 
 
-def u9_entry(env, incoming):
+def u9_entry(env, incoming, mirror):
     motor, runner = env._engine, env._get_char_id()
     matches = []
     speed = np.linalg.norm(incoming)
@@ -82,8 +83,7 @@ def u9_entry(env, incoming):
         if abs(np.linalg.norm(velocity) - speed) > 0.10:
             continue
         # Rotate the field around the native start, leaving the athlete untouched.
-        yaw = np.arctan2(*velocity[::-1]) - np.arctan2(*incoming[::-1])
-        to_motor = Rotation.from_euler("z", yaw)
+        to_motor = u9_field_to_motor(incoming, velocity, mirror=mirror)
         pose, support = u9_support(motor)
         error = np.linalg.norm(to_motor.inv().apply(pose.qvel[:3])[:2] - incoming)
         matches.append(
@@ -113,12 +113,12 @@ def attempt_aim(env, agent, aim):
     return terminal.item()
 
 
-def cut(env, agent, initial, commands, duration):
+def cut(env, agent, initial, commands, duration, mirror):
     motor, runner = env._engine, env._get_char_id()
     names = motor.get_obj_body_names(runner)
     if not FEET.issubset(names) or motor.get_timestep() != 1 / 30:
         raise ValueError("Unexpected U9 character or control rate")
-    rotation, matches = u9_entry(env, initial["velocity_m_s"])
+    rotation, matches = u9_entry(env, initial["velocity_m_s"], mirror)
     native = motor.get_root_pos(runner)[0].numpy().copy()
     origin = np.array(initial["xy_m"])
     samples = []
@@ -143,8 +143,8 @@ def cut(env, agent, initial, commands, duration):
                 "tick": tick,
                 "xy_m": position.tolist(),
                 "z_m": float(pose.qpos[2]),
-                "velocity_m_s": rotation.inv().apply(v).tolist(),
-                "origin_velocity_m_s": rotation.inv().apply(pose.qvel[:3]).tolist(),
+                "velocity_m_s": rotation.inv().apply(v)[:2].tolist(),
+                "origin_velocity_m_s": rotation.inv().apply(pose.qvel[:3])[:2].tolist(),
                 "support": support,
                 "ground_N": loads,
                 "done": done,
@@ -164,7 +164,12 @@ def main():
         action="store_true",
         help="Same start and first distance, straight ahead",
     )
+    parser.add_argument(
+        "--mirror", action="store_true", help="Reflect U9 about the initial direction"
+    )
     option = parser.parse_args()
+    if option.mirror and option.straight:
+        parser.error("The straight control has no change in aim")
     os.chdir(ROOT / ".venv/mimickit/probe")
     for asset in (CHARACTER, MOTIONS):
         if asset.read_bytes() != (KIT / asset).read_bytes():
@@ -183,7 +188,8 @@ def main():
         commands = {0: start + distance * velocity / np.linalg.norm(velocity)}
     env, agent = location_task()
     with torch.no_grad():
-        result = cut(env, agent, initial, commands, duration)
+        result = cut(env, agent, initial, commands, duration, option.mirror)
+    result["mirrored"] = option.mirror
     selected = result["speed_matches"][-1]
     selected["file"] = env._motion_lib.get_motion_file(selected["motion"])
     result["seed"] = 0
@@ -208,6 +214,8 @@ def main():
         / "reports/m03"
         / ("amp-straight.json" if option.straight else "amp-location.json")
     )
+    if option.mirror:
+        path = ROOT / "reports/m03/amp-mirror.json"
     path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(selected, result["samples"][-1])
 

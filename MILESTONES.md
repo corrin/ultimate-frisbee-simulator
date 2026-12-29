@@ -40,13 +40,13 @@
 
 **First campaign · 30 single-session milestones.** Take the first open build item, then the first open numbered row. The [offline board](Milestones.html) counts completed rows and copies the next brief. [Research direction](DIRECTION.md) describes the longer goal of testing strategies on grass.
 
-**Starting evidence** — [Recorded replay](README.md) ✓. The [D5 benchmark](M01.md) misses the recorded turn. [Five of six development runs](reports/m02/README.md) ended before the second aim. Keep that configuration for regression only.
+**Starting evidence** — [Recorded replay](README.md) ✓. The [D5 benchmark](M01.md) ends before the turn. In [six supported development runs](reports/m02/README.md) all four Ultimate attempts end early and both football trials turn the wrong way. Keep that configuration for regression only.
 
 **Finish line** — [Reconstruct one recorded passage](RECONSTRUCTION.md) with 14 players and a contested pass from compact, inferred instructions. Score the motion and interactions before changing one defensive decision. The recording supplies evidence for inferring and grading decisions. The running engine gets only initial state and due instructions.
 
 [D5 benchmark](M01.md) · [Recorded cut selection and evaluation split](CUTS.md) · [Project-wide tool audit and acceptance criteria](reports/Ultimate%20simulator%20framework%20selection.md)
 
-[M03 research and failed trials](M03.md) · Both MoCapAct controllers fell. [AMP in Newton](reports/m03/amp.md) falls even on a straight control. The [camera check and native pace trials](M03.md#does-the-initial-velocity-explain-the-missed-turn) expose a disputed entry velocity and persistent overshoot.
+[M03 research and failed trials](M03.md) · Both MoCapAct controllers fell. [AMP in Newton](reports/m03/amp.md) falls even on a straight control. [31 Motion VAE approaches](reports/m03/mvae.md) miss the path. The [camera check and native pace trials](M03.md#does-the-initial-velocity-explain-the-missed-turn) expose a disputed entry velocity and persistent overshoot.
 
 **Simulator defects block conclusions.** Impossible motion, impossible throws and leaked knowledge invalidate affected results. Save the failing play, fix or replace the component and rerun dependent tests. Each decision policy receives only its own eyes, ears and memory. Use external packages for every general capability under [AGENTS.md](AGENTS.md).
 
@@ -64,8 +64,8 @@
 
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
-| [x] | 01 | Benchmark defender 05 | Use M01.md and a published athlete biomechanics controller to attempt D5’s three cut decisions. | Verify initial pose and contact, isolate the recording and score the turn and path. | [Turn missed by 2.31 m at 16.2 s](M01.md) |
-| [x] | 02 | Approach and braking | Follow M02.md to compare two MoCapAct controllers on D5, a square cut and a reversal. Preserve M01. | Check D5’s approach and slowing. Report both additional cases and apply the selection criteria in M02.md. | [Five of six trials stopped before the next aim](reports/m02/README.md) |
+| [x] | 01 | Benchmark defender 05 | Use M01.md and a published athlete biomechanics controller to attempt D5’s three cut decisions. | Verify initial pose and contact, isolate the recording and score the turn and path. | [Fall at 1.38 s before the turn](M01.md) |
+| [x] | 02 | Approach and braking | Follow M02.md to compare two MoCapAct controllers on D5, a square cut and a reversal. Preserve M01. | Check D5’s approach and slowing. Report both additional cases and apply the selection criteria in M02.md. | [Four falls and two wrong turns](reports/m02/README.md) |
 | [ ] | 03 | Reproduce the square cut | Use published tools with evidence for changes of direction and a supported moving start. Keep both commands and timing in examples/square.json. Freeze tolerances before running. | Compare the full 5.5 s against the recording using the M02 grader. Check starting velocity, approach and exit speeds, signed turn angle, timing and path error. A fall, injected velocity, future track input or missed tolerance leaves this open. | [Failed trials](M03.md) |
 | [x] | 04 | Shared traction | Test one recorded turn against the package’s coupled ground contact model. | Check the force against the configured friction model. Rotating the drill preserves distances. | [Coupled ground forces](reports/ground.md) |
 | [x] | 05 | Plant commitment | Inspect the package’s planted-foot contact in one cut. Sweep the reversal cue across one interval. | Log the first attainable change of direction. A late cue cannot rewrite an earlier impulse. | [Cue and plant sweep](reports/ground.md) |
