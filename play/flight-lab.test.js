@@ -110,10 +110,57 @@ test("assumptions about the disc centre change the launch and scoring locations 
     }
   }
 });
+test("the isolated pose changes scoring only and agrees with the 25-sample check", () => {
+  const trials = csvParse(
+    readFileSync("reports/marker-check.csv", "utf8"),
+    autoType,
+  ).filter((r) => r.plate === "markers");
+  assert.equal(trials.length, 48);
+  for (const row of trials) {
+    const capture = row.centre === "reported" ? data : data[row.centre];
+    const run = capture.runs.find(
+      (r) => r.start === row.start && r.degree === row.degree,
+    );
+    const path = predictThrow(run, row.engine);
+    const original = scoreThrow(path, capture);
+    const result = scoreThrow(path, capture, true);
+    const isolated = result.rows.find((s) => s.frame === 197);
+    assert.equal(result.rows.filter((s) => s.obs).length, 25);
+    assert.equal(
+      result.rows.filter((s) => s.obs && s.frame !== 197).length,
+      24,
+    );
+    assert.ok(Math.abs(isolated.miss - row.miss197) < 1e-8);
+    assert.ok(Math.abs(isolated.vertical - row.height197) < 1e-8);
+    assert.ok(Math.abs(result.rms - row.extraRMS) < 1e-8);
+    assert.ok(Math.abs(result.worst - row.extraWorst) < 1e-8);
+    if (row.engine === "gravity") assert.equal(isolated.tilt, undefined);
+    else {
+      assert.ok(Math.abs(isolated.tilt - row.tilt197) < 1e-7);
+      assert.ok(Math.abs(result.normalRMS - row.extraNormal) < 1e-7);
+    }
+    assert.deepEqual(
+      result.rows.filter((s) => s.frame !== 197),
+      original.rows.filter((s) => s.frame !== 197),
+    );
+    assert.deepEqual(scoreThrow(path, capture), original);
+  }
+});
 test("measurements and stored comparisons cannot steer the game disc", () => {
   const { opening, start } = data.runs[0];
   const path = predictThrow({ opening, start }, "disc120");
   const copy = structuredClone(data);
+  delete copy.check197;
+  assert.throws(() => scoreThrow(path, copy, true), /pose/);
+  assert.throws(
+    () =>
+      scoreThrow(
+        path.filter((s) => s.frame !== 197),
+        data,
+        true,
+      ),
+    /cover/,
+  );
   copy.measured[0][0] += 1;
   assert.deepEqual(predictThrow(copy.runs[0], "disc120"), path);
   assert.notEqual(scoreThrow(path, copy).rms, scoreThrow(path, data).rms);

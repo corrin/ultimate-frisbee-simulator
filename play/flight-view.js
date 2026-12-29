@@ -39,6 +39,7 @@ export function flightPanel() {
   const play = $("flightPlay"),
     recording = $("flightRecording"),
     centre = $("flightCentre"),
+    check = $("flightCheck"),
     shadows = $("flightShadows"),
     axis = $("flightAxis"),
     style = $("flightStyle"),
@@ -141,7 +142,16 @@ export function flightPanel() {
                 : s.frame < 171
                   ? "Scoring starts at frame 171."
                   : "Tracking gap. Only the model position is available.";
-    $("flightNote").textContent = "Frame " + s.frame + " · " + note;
+    const isolated = !match && s.frame === 197;
+    $("flightNote").textContent =
+      "Frame " +
+      s.frame +
+      " · " +
+      (isolated
+        ? s.obs
+          ? "Isolated measurement. " + note
+          : "Isolated measurement excluded. Choose 25 samples to compare it."
+        : note);
     $("pixelNote").hidden = !match?.plate;
     if (match?.plate)
       $("pixelNote").textContent =
@@ -438,16 +448,22 @@ export function flightPanel() {
               predictGame(run, name, head, tail, dt, match.clock),
               match,
             )
-          : scoreThrow(predictThrow(run, name), capture),
+          : scoreThrow(
+              predictThrow(run, name),
+              capture,
+              check.value === "extra",
+            ),
       ]),
     );
     seek.max = tail - head;
-    seek.value = seek.max;
+    seek.value = !match && check.value === "extra" ? 197 - head : seek.max;
     $("flightWindow").textContent = match
       ? "Score · " +
         comparison.disc120.scored +
         (match.mask ? " later images" : " later pairs")
-      : "Scored window · 24 measured samples";
+      : "Scored window · " +
+        comparison.disc120.rows.filter((s) => s.obs).length +
+        " measured samples";
     const table = select("#flightRows");
     table.selectAll("*").remove();
     for (const name of Object.keys(models)) {
@@ -495,6 +511,7 @@ export function flightPanel() {
     sample(+seek.max);
   };
   start.onchange =
+    check.onchange =
     centre.onchange =
     fit.onchange =
     style.onchange =
@@ -546,6 +563,7 @@ export function flightPanel() {
     $("speedNotes").hidden = overhead;
     speed.parentElement.hidden = !match?.free;
     start.parentElement.hidden =
+      check.parentElement.hidden =
       centre.parentElement.hidden =
       $("centreNote").hidden =
       fit.parentElement.hidden =
@@ -638,6 +656,7 @@ export function flightPanel() {
       ...(!match
         ? {
             assumed_centre: centre.value,
+            include_frame_197: check.value === "extra",
             offset_toward_ring_m:
               centre.value === "reported"
                 ? 0
@@ -664,7 +683,14 @@ export function flightPanel() {
       model,
       frame: s.frame,
       elapsed_s: match?.clock?.[s.frame - head] ?? (s.frame - head) * dt,
-      phase: !s.obs ? "gap" : s.fit ? "fit" : "score",
+      phase:
+        !match && !s.obs && s.frame === 197
+          ? "excluded"
+          : !s.obs
+            ? "gap"
+            : s.fit
+              ? "fit"
+              : "score",
       airborne: s.pending ? undefined : !!s.pos,
       x_m: s.pos?.x,
       height_m: s.pos?.y,

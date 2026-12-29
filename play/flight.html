@@ -40,6 +40,7 @@
 <label hidden>Shadows used to launch<select id="flightShadows"><option value="paired">Every pair · 3D + image</option><option value="first">First shadow · image</option><option value="none">None · image</option></select></label>
 <label>Last frame used to launch<select id="flightStart"><option value="165">1.65 s · frame 165</option><option value="169">1.69 s · frame 169</option></select></label>
 <label>Velocity over seven samples<select id="flightFit"><option value="2">Quadratic fit</option><option value="1">Linear fit</option></select></label>
+<label>Measured samples<select id="flightCheck"><option value="original">24 · Original</option><option value="extra">25 · Include frame 197</option></select></label>
 <label hidden>Throw hypothesis<select id="flightStyle"></select></label>
 <label hidden>Speed at first sighting<select id="flightSpeed"><option value="free">Fit to camera</option><option value="preset">Game release limits</option></select></label>
 <label hidden>Starting state<select id="flightMotion"></select></label>
@@ -68,7 +69,7 @@
 <table aria-label="Flight error across scoring samples"><thead><tr><th>Choose a model</th><th id="flightRmsLabel">3D RMS</th><th id="flightColumn">Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
 <p id="flightVerdict"></p>
 <p id="plateRms" hidden></p>
-<p id="flightExplanation">Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across all 24 samples. The game disc has a radius of 13.65 cm.</p>
+<p id="flightExplanation">Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across the selected samples. The game disc has a radius of 13.65 cm.</p>
 <p id="centreNote"></p>
 <p>The game runs the throw locally. The other rows use saved simulations of the same start. The no-air control keeps gravity. Only its position passes the <a href="reports/flight-heading.md">heading test</a>, so its tilt is blank.</p>
 </section>
@@ -76,7 +77,8 @@
 <details class="flightNotes" id="indoorNotes"><summary>What this throw can tell us</summary>
 <p>Replay runs at one tenth speed. The disc is already moving at the start. Seven poses provide the initial velocity and rotation. The comparison uses later observations only. No thrower's grip or catch is inferred. The recording lost the disc for frames 191–198, so the chart and export leave those measurements blank.</p>
 <p>One short flight cannot validate longer throws. The recorded pivot is the average of three markers. The <a href="reports/marker-origin.md" target="_blank" rel="noreferrer">marker ring</a> assumes the markers are equally far from the centre. The opposite offset tests the sensitivity to that choice. Each estimate moves with the spinning disc and changes both the starting velocity and the measured path. The actual mass centre, wind, disc model and hand separation time are unknown.</p>
-<p><a id="flightSource" target="_blank" rel="noreferrer">UTAFrisbee · HyvaHeitto.csv</a> · <a href="reports/optitrack.md" target="_blank" rel="noreferrer">Measurement method</a></p>
+<p>The camera reports one isolated disc pose on frame 197. Add it to the score to check the prediction between tracking gaps. The other eight missing poses stay blank.</p>
+<p><a id="flightSource" target="_blank" rel="noreferrer">UTAFrisbee · HyvaHeitto.csv</a> · <a href="reports/optitrack.md" target="_blank" rel="noreferrer">Measurement method</a> · <a href="reports/marker-gaps.md" target="_blank" rel="noreferrer">Marker gaps</a></p>
 <pre id="throwLicense"></pre></details>
 <details class="flightNotes" id="passNotes" hidden><summary>How the camera estimate works</summary>
 <p>Field markings, the disc and its shadow together give an estimate of the disc’s position. The camera estimates are uncertain, especially in depth. They cannot establish a catch.</p>
