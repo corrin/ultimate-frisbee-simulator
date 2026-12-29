@@ -269,7 +269,7 @@ step. Simultaneous movement is essential to this comparison.
 
 ## First divergence
 
-[Two-player fixture](../examples/o6-contact.json) ? [Regression](../play/o6-contact.test.js)
+[Two-player fixture](../examples/o6-contact.json) · [Regression](../play/o6-contact.test.js)
 
 O6 and D12 need just their first commands, from rest at frame 95.
 Run the default disc motor with O6 stop, D12 arrival, seed 0x10c05eed
