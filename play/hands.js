@@ -3,6 +3,7 @@ import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
 import { seatDisc } from "./grip.js";
+import { leavingStance, checkView } from "./pivot-step.js";
 import {
   lineup,
   settled,
@@ -92,7 +93,11 @@ export function markTrial({
         }
         if (trackMark)
           anim.get(8).marking = hands.length >= Math.ceil(at / dt) ? force : 0;
+        const step = leavingStance(handler);
+        const defender = trackMark ? leavingStance(anim.get(8)) : undefined;
         anim.update(t === 0 ? 0 : dt);
+        checkView(step?.());
+        checkView(defender?.());
         if (trackMark) {
           const wrists = [new Vector3(), new Vector3()];
           if (

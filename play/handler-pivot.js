@@ -26,7 +26,12 @@ export function requestPivot(plan, choice) {
 
 // The movement engine and the rendered feet have independent support
 // models. Record both before interpreting a grip as a possible release.
-export function observePivot(type, frame = opening.release, swing = true) {
+export function observePivot(
+  type,
+  frame = opening.release,
+  swing = true,
+  measure,
+) {
   const { holder } = opening;
   const gesture = swing ? armMotion(holder, type, frame) : undefined;
   const feet = [];
@@ -43,13 +48,15 @@ export function observePivot(type, frame = opening.release, swing = true) {
       if (p.id === holder) return trace.prepareHandler(p);
     },
     releaseSupport(id) {
-      if (id !== holder || finished) return;
+      if (id !== holder || finished) return trace.releaseSupport(id);
       const first = feet.findIndex((p) => p.pivotOn);
       if (first < 0 || feet.slice(first).some((p) => !p.pivotOn || !p.leftDown))
         return "Review animated pivot";
+      return trace.releaseSupport(id);
     },
     observe(t, bodies, players, fired) {
       trace.observe(t, bodies, players, fired);
+      measure?.(t, actor.rig.bones);
       if (finished) return;
       if (t >= frame / 10 - 1e-9) finished = true;
       const { L, R, pivotOn } = actor.feet;
@@ -82,7 +89,12 @@ export function pivotReview(trace, frame) {
   const firstLock = earlier.find((s) => s.pivotOn);
   const off = firstLock && earlier.find((s) => s.t > firstLock.t && !s.pivotOn);
   const pos = held[tick].pos;
+  const fault = trace.interrupted.get(opening.holder);
+  const interrupted = fault?.t <= sample.t ? fault : undefined;
   return {
+    interruptedAt: interrupted?.t,
+    interruptedFoot: interrupted?.side,
+    interruptedGap: interrupted?.gap,
     gripX: pos.x,
     gripY: pos.z,
     gripHeight: pos.y,

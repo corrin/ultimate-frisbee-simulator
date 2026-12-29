@@ -7,41 +7,55 @@ import { passage } from "./recording.js";
 import { passWindow } from "./motion-replay.js";
 
 const frames = passage({ source: "2_5", start: 0, velocities: true });
-const rows = [];
+const rows = [],
+  starts = [];
 for (const release of passWindow(5).passes[0].release) {
   for (const script of ["history", "sprint"]) {
-    const trace = releaseMark(frames, script, release);
-    for (const samples of group(trace, (p) =>
-      [p.type, p.plane, p.hz].join("/"),
-    ).values()) {
-      const { type, plane, hz } = samples[0];
-      const nearest = least(samples, (p) => p.gap);
-      const first = samples.find((p) => p.reach);
-      const mesh = samples.filter((p) => p.mesh);
-      if (mesh.length) {
-        assert.ok(
-          first?.tick <= mesh[0].tick,
-          `Late review on ${script} ${release} ${type} ${plane} ${hz}`,
-        );
-        if (mesh[0].tick <= 12) assert.equal(first.reach, RELEASE_REVIEW);
-      }
-      rows.push({
-        script,
-        release,
-        type,
-        plane,
-        hz,
-        review: first?.reach,
-        firstTick: first?.tick,
-        nearestTick: nearest.tick,
-        gap: nearest.gap,
-        firstSweep: samples.find((p) => p.swept)?.tick,
-        firstMesh: mesh[0]?.tick,
-        lastMesh: mesh.at(-1)?.tick,
-        overlapTicks: mesh.length,
-      });
-    }
+    for (let origin = 0; origin < release; origin++)
+      for (const warm of [false, true])
+        for (const pair of [false, true]) {
+          const { rows: trace, start } = releaseMark(
+            frames,
+            script,
+            release,
+            origin,
+            warm,
+            pair,
+          );
+          starts.push(start);
+          for (const samples of group(trace, (p) =>
+            [p.type, p.plane, p.hz].join("/"),
+          ).values()) {
+            const { type, plane, hz } = samples[0];
+            const nearest = least(samples, (p) => p.gap);
+            const first = samples.find((p) => p.reach);
+            const mesh = samples.filter((p) => p.mesh);
+            if (mesh.length) {
+              assert.ok(
+                first?.tick <= mesh[0].tick,
+                `Late review on ${script} ${release} ${type} ${plane} ${hz}`,
+              );
+              if (mesh[0].tick <= 12) assert.equal(first.reach, RELEASE_REVIEW);
+            }
+            rows.push({
+              ...start,
+              type,
+              plane,
+              hz,
+              review: first?.reach,
+              firstTick: first?.tick,
+              nearestTick: nearest.tick,
+              gap: nearest.gap,
+              firstSweep: samples.find((p) => p.swept)?.tick,
+              firstMesh: mesh[0]?.tick,
+              lastMesh: mesh.at(-1)?.tick,
+              overlapTicks: mesh.length,
+            });
+          }
+        }
   }
 }
-assert.equal(rows.length, 48);
+assert.equal(starts.length, 336);
+assert.equal(rows.length, starts.filter((p) => !p.blocked).length * 8);
+writeFileSync("reports/mark-starts.csv", csvFormat(starts) + "\n");
 writeFileSync("reports/release-mark.csv", csvFormat(rows) + "\n");

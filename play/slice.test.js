@@ -11,7 +11,7 @@ for (const { clip, end, passes } of windows) {
   test(
     "clip " +
       clip +
-      " preserves all 14 players across five consecutive releases",
+      " preserves all 14 players across five attempts, including the interrupted step",
     () => {
       const source = passage({
         source: "2_" + clip,
@@ -27,7 +27,10 @@ for (const { clip, end, passes } of windows) {
         passes.map((p, i) => ({
           frame: schedule[i],
           thrower: i === 0 ? source[0].holder : passes[i - 1].receiver,
-          blocked: undefined,
+          blocked:
+            p.tag === (clip === 5 ? 137 : 150)
+              ? "Review interrupted step"
+              : undefined,
         })),
       );
       const start = passes[1].tag - 1,

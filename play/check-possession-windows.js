@@ -131,6 +131,7 @@ function flight(
 }
 
 const runs = [],
+  interrupted = [],
   throws = [],
   powers = [],
   handoffs = [],
@@ -188,6 +189,7 @@ for (const { clip, end, passes } of windows) {
         : variant === "projected"
           ? "projected"
           : "rest",
+      trace.releaseSupport,
     );
     assert.equal(states.length, 14 * (end + 1));
     assert.equal(attempts.length, schedule.length);
@@ -227,6 +229,20 @@ for (const { clip, end, passes } of windows) {
     });
     for (const [i, attempt] of attempts.entries()) {
       const p = receivers[i];
+      if (attempt.blocked === "Review interrupted step") {
+        const { t, side, gap } = trace.interrupted.get(attempt.thrower);
+        assert.ok(t < attempt.frame / 10 && !trace.grips.has(attempt.frame));
+        interrupted.push({
+          clip,
+          variant,
+          release: attempt.frame,
+          thrower: attempt.thrower,
+          tag: p.frame,
+          at: t,
+          side,
+          gap,
+        });
+      }
       if (variant === "approach-sprint") {
         for (const type of ["backhand", "forehand"]) {
           for (const power of [undefined, 0.12, 0.5, 1]) {
@@ -288,6 +304,7 @@ assert.equal(firstPass.result, "No reach by tag");
 assert.equal(firstPass.closestFrame, 21);
 assert.ok(firstPass.recordedGap < 0.51 && firstPass.simGap > 4.9);
 writeFileSync("reports/possession-windows.csv", csvFormat(runs) + "\n");
+writeFileSync("reports/interrupted-steps.csv", csvFormat(interrupted) + "\n");
 writeFileSync("reports/possession-flights.csv", csvFormat(throws) + "\n");
 writeFileSync("reports/possession-handoff.csv", csvFormat(handoffs) + "\n");
 writeFileSync("reports/return-contact.csv", csvFormat(pairs) + "\n");

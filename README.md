@@ -14,7 +14,7 @@ Choose **Inspect D10 at 6.1 s** for a [disputed change of direction](reports/d10
 
 Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md) or [four passes from games](reports/pass-predictions.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. For a short pass, compare the speed estimated from video with the game's release range.
 
-Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). The simulated disc would pass through D5. Play stops the flight for review and shows the camera estimates beyond the possible block.
+Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). Play stops when the disc enters D5’s reach. An interrupted step makes the apparent body intersection unreliable. The camera estimates show where the disc went in the recording.
 
 Use **Compare O6’s pivot** for a [close-up of the step around the mark](reports/pivot.md). Change the reversal time and watch the violet pivot and gold grip. An earlier turn keeps the motor pivot in place, but the animated foot still moves.
 

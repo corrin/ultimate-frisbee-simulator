@@ -376,6 +376,14 @@ export function motionPanel() {
           : holder.rigLocked
             ? "Animation holds the foot."
             : "Animation has no locked foot.",
+        holder.interruptedAt != null
+          ? (holder.interruptedFoot === "L" ? "Left" : "Right") +
+            " foot returned " +
+            fmt(holder.interruptedGap) +
+            " m to its old plant at " +
+            fmt(holder.interruptedAt) +
+            " s. Step needs review."
+          : "",
       ].join(" ");
     $("sliceCamera").hidden = !(
       selected === 10 &&

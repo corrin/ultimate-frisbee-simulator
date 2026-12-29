@@ -9,6 +9,7 @@ import {
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { coast, lineup } from "./disc.js";
 import { laneRig, playerPose } from "./lane-rig.js";
+import { leavingStance, checkView } from "./pivot-step.js";
 import { openingLineup } from "./motion.js";
 import { reviewContact } from "./run.js";
 import {
@@ -90,7 +91,11 @@ function prepare(p, policy) {
   const handle = anim.add(rig, p, { id: p.id });
   return {
     handle,
-    pose: (dt) => anim.update(dt),
+    pose: (dt) => {
+      const step = leavingStance(handle);
+      anim.update(dt);
+      checkView(step?.());
+    },
     rig,
     surface: athleteSurface(rig.skinnedMesh),
     queue: [],
