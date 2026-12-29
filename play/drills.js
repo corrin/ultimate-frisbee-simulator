@@ -6,7 +6,7 @@ export function athlete() {
   const motor = new Locomotion();
   const p = motor.create({ id: 1, facing: Math.PI / 2 });
   return {
-    step: (order) => motor.step(p, order, FIXED_DT),
+    step: (order) => motor.step(p, p.air.airborne ? {} : order, FIXED_DT),
     read: () => ({
       x: p.pos.x,
       y: p.pos.z,
