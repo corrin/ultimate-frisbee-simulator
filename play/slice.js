@@ -3,7 +3,7 @@ import { Vector2 } from "three";
 import { lineup, standing } from "./disc.js";
 import { passage } from "./recording.js";
 import { incomingOrder } from "./receiver.js";
-import { reviewContact } from "./run.js";
+import { executeSlice } from "./execute-slice.js";
 
 export function approachOrders(from, to, ticks) {
   return from.players
@@ -72,13 +72,13 @@ export function sliceState(team, frames, frame) {
 
 // The first half-second before the recording is hypothetical. Only the
 // opening velocity supplies direction and speed for each off-disc runner.
-function openingLineup(frame, opening, observe) {
+function openingLineup(frame, opening) {
   const { holder } = frame;
   const players = frame.players
     .map(({ id, team, x, y }) => ({ id, team, x, y }))
     .sort((a, b) => a.id - b.id);
   const start = { holder, players };
-  if (opening === "rest") return { team: lineup(start, true, observe) };
+  if (opening === "rest") return { start };
   if (!["projected", "approach"].includes(opening))
     throw Error("Unknown opening");
   const lead = players.map((p) => {
@@ -103,43 +103,24 @@ function openingLineup(frame, opening, observe) {
       p.y += target.y - body.y;
     }
   }
-  const team = lineup({ holder, players: lead }, true, observe);
-  let previous,
-    contact,
-    shifts = 0;
-  for (let i = -ticks; i < 0; i++) {
-    const t = i * standing.dt;
-    const bodies = team.read();
-    const hits = team.takeHits();
-    contact ??=
-      reviewContact(bodies, t, previous) ??
-      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
-    shifts += team.takePlants().filter((p) => p.shift > 0).length;
-    previous = bodies;
-    team.advance(orders, standing.dt);
-  }
-  return { team, previous, contact, shifts };
+  return { start: { holder, players: lead }, runUp: { orders, ticks } };
 }
 
-// Offline holder tags constrain pivots only. They cannot establish a legal catch.
-// Script boundaries depend on the recording, independent of the viewing window.
-export function replaySlice(
+// Holder changes supply mock pivot decisions. A tag cannot award a catch.
+export function scriptSlice(
   frames,
-  start,
+  origin,
   end,
-  origin = 0,
   script = "history",
   releaseFrame,
-  observe,
   opening = "rest",
 ) {
   if (!["continuous", "split", "history", "sprint"].includes(script))
     throw Error("Unknown approach script");
   if (
-    ![origin, start, end].every(Number.isInteger) ||
+    ![origin, end].every(Number.isInteger) ||
     origin < 0 ||
-    origin > start ||
-    start > end ||
+    origin > end ||
     end >= frames.length
   )
     throw Error("Invalid slice bounds");
@@ -148,7 +129,6 @@ export function replaySlice(
     : releaseFrame === undefined
       ? []
       : [releaseFrame];
-  const attempts = [];
   let first = origin;
   for (const at of schedule) {
     if (
@@ -168,80 +148,63 @@ export function replaySlice(
       (f, i) => i > at && f.holder !== frames[at].holder,
     );
   }
-  let {
-    team,
-    previous,
-    contact,
-    shifts = 0,
-  } = openingLineup(frames[origin], opening, observe);
-  const states = [];
-  const ticks = 0.1 / standing.dt;
-  if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
-  let next = origin,
-    established,
-    released = false,
-    orders;
+  const events = [];
+  let next = origin;
+  const run = (p) =>
+    script === "sprint" && p.mode === "run" ? { ...p, mode: "sprint" } : p;
   for (let i = origin; i <= end; i++) {
-    const thrower = frames[i].holder;
-    if (i > origin && thrower !== frames[i - 1].holder) {
-      released = false;
-      established = undefined;
-    }
+    const from = frames[i];
+    const holder = from.holder;
+    const event = { at: i };
     if (i === next) {
-      team.replayPivot(released ? undefined : frames[i].holder);
-      next = frames.findIndex((f, j) => j > i && f.holder !== frames[i].holder);
+      event.pivot = { holder };
+      next = frames.findIndex((f, j) => j > i && f.holder !== holder);
       if (next < 0) next = frames.length - 1;
       if (script === "split" && next - i >= 20) next -= 15;
-      // End the last half-second order at the change of thrower.
       if ((script === "history" || script === "sprint") && next - i > 5)
         next = i + ((next - i) % 5 || 5);
-      if (i < end)
-        orders = approachOrders(
-          released ? { ...frames[i], holder: undefined } : frames[i],
+      if (i < end) {
+        event.orders = approachOrders(
+          { ...from, holder: undefined },
           frames[next],
           next - i,
-        );
-    }
-    let fired;
-    if (schedule.includes(i)) {
-      const blocked = team.releaseBlock(thrower, established);
-      attempts.push({ frame: i, thrower, blocked });
-      if (blocked && !Array.isArray(releaseFrame)) throw Error(blocked);
-      if (!blocked) {
-        fired = thrower;
-        team.release(thrower);
-        released = true;
-        // Preserve the other thirteen orders until their scheduled change.
-        if (i < end) {
-          const player = (f) => f.players.find((p) => p.id === thrower);
-          orders = orders.map((o) =>
-            o.id === thrower
-              ? incomingOrder(player(frames[next]), player(frames[i]), next - i)
-              : o,
-          );
-        }
+        ).map(run);
       }
     }
-    if (script === "sprint" && i < end)
-      for (const order of orders)
-        if (order.mode === "run") order.mode = "sprint";
-    if (i >= start) states.push(...sliceState(team, frames, i));
-    for (let step = 0; step < (i === end ? 1 : ticks); step++) {
-      const players = team.read();
-      const hits = team.takeHits();
-      const t = (i - origin) / 10 + step * standing.dt;
-      team.present?.(t, players, step === 0 ? fired : undefined);
-      contact ??=
-        reviewContact(players, t, previous) ??
-        (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
-      shifts += team.takePlants().filter((p) => p.shift > 0).length;
-      previous = players;
-      if (i < end) team.advance(orders, standing.dt);
-      if (thrower && !released && schedule.length)
-        established ??= team.pivot(thrower);
+    if (schedule.includes(i)) {
+      const player = (f) => f.players.find((p) => p.id === holder);
+      event.release = { thrower: holder, strict: !Array.isArray(releaseFrame) };
+      if (i < end)
+        event.release.exit = run(
+          incomingOrder(player(frames[next]), player(from), next - i),
+        );
     }
+    if (event.pivot || event.release) events.push(event);
   }
-  return { team, states, contact, shifts, attempts };
+  return { ...openingLineup(frames[origin], opening), origin, end, events };
+}
+
+export function replaySlice(
+  frames,
+  start,
+  end,
+  origin = 0,
+  script = "history",
+  releaseFrame,
+  observe,
+  opening = "rest",
+) {
+  if (!Number.isInteger(start) || origin > start || start > end)
+    throw Error("Invalid slice bounds");
+  const plan = scriptSlice(frames, origin, end, script, releaseFrame, opening);
+  const states = [];
+  const result = executeSlice(plan, {
+    observe,
+    record: (team, i) => {
+      if (i >= start) states.push(...sliceState(team, frames, i));
+    },
+  });
+  return { ...result, states };
 }
 
 if (import.meta.main) {

@@ -132,6 +132,10 @@ error to 0.383 m. Contact at 6.933 s blocks the return. On clip 2 the
 same variant has 0.910 m receiver error versus 0.907 m from rest and
 opens with a 5/10 overlap. Neither recording passes.
 
+[Camera observations](camera-flight.md) show an overhead attempt and a
+discontinuity in simulated disc orientation at release. All flight and
+reach results below remain diagnostic.
+
 ## Power and timing
 
 [80 probes](pass-power.csv) compare the AI request with 12%, 50% and

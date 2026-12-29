@@ -30,6 +30,7 @@
 - [x] [Replay five consecutive releases on two recordings](reports/possession-windows.md). All 14 players carry through every boundary. Neither sequence passes the flight and contact checks.
 - [x] [Reproduce a measured wobbling flight](reports/flight.md#reproducing-f2302). TDisc is closest in the late window. The launch is fitted.
 - [x] [Test moving openings and pass power](reports/possession-windows.md#opening-motion). O10 starts within 0.001 m/s. The first reception and return remain unresolved.
+- [x] [Project a free throw onto the visible camera arc](reports/camera-flight.md). A position match at release hides a discontinuous plate angle. Reject the handoff for tactical evaluation.
 - [ ] Independently check disc flight against timed 3D throws with measured initial conditions. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign

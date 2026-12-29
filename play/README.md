@@ -2,6 +2,8 @@
 
 For a [continuous tracking slice](../reports/slices.md), run `node play/slice.js 2_3 247 269`. Each frame includes all 14 recorded and simulated velocity vectors. Frame bounds are inclusive.
 
+For an [opening with motion](../reports/possession-windows.md#opening-motion), use `node play/slice.js 2_5 21 37 sprint 14 approach`. The half-second run-up is hypothetical. [Script extraction](slice.js) uses the recording offline. The [replay](execute-slice.js) accepts saved sparse orders, including mock pivots, and runs without the tracks. Pivots do not adjudicate catches.
+
 For [five successive releases](../reports/possession-windows.md) run `node play/slice.js 2_5 0 153 history 14,65,85,117,132`. The release list gives one absolute frame per successive possession from the start of the clip. Use `node play/check-possession-windows.js` to check the motion and flight evidence.
 
 In [Play](../Play.html), choose **O2 turns** or **O2 and D1 turn** under Routes. Keep O2 running and use the default hand release or **Inferred defensive pace + team stops** to see the six paired results. The [receiver comparison](../reports/possession.md#receiver-approach-and-turn) uses `node play/check-bends.js`, `node play/check-lead.js` and `npm run possession -- cutter` before `npm run build`.
