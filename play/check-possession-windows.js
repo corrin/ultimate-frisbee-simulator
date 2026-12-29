@@ -10,82 +10,20 @@ import {
   range,
 } from "d3";
 import assert from "node:assert/strict";
-import { Vector3, MathUtils } from "three";
-import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
-import { solveRelease } from "../upstream/disc/src/sim/aero/ThrowSolver.ts";
-import {
-  powerForSpeed,
-  throwDisc,
-  simulate,
-} from "../upstream/disc/src/sim/DiscPhysics.ts";
-import {
-  AIM_HEIGHT,
-  makeAttributes,
-  throwReleaseSpeed,
-} from "../upstream/disc/src/sim/AI.ts";
-import { Rng } from "../upstream/disc/src/sim/Rng.ts";
-import { laneRig } from "./lane-rig.js";
+import { throwDisc, simulate } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { standing } from "./disc.js";
+import { observeThrows, aimedPass } from "./possession-pass.js";
 import { passage } from "./recording.js";
 import { replaySlice } from "./slice.js";
 import windows from "../examples/possession-windows.json" with { type: "json" };
-
-// Observe grips and standing reach independently of the scripted pivot timeline.
-function observeThrows() {
-  const anim = new Animator({ detail: 0.65 }),
-    samples = [],
-    grips = new Map();
-  function observe(t, bodies, players, fired) {
-    for (const p of bodies) {
-      if (!anim.get(p.id) && p.anchored)
-        anim.add(laneRig(p), p, { id: p.id, handed: -1 });
-      const actor = anim.get(p.id);
-      if (actor) actor.carrying = p.anchored || p.id === fired;
-    }
-    anim.update(t === 0 ? 0 : standing.dt);
-    if (fired) {
-      const from = new Vector3();
-      if (!anim.discAnchor(fired, from, new Vector3()))
-        throw Error("Missing release hand");
-      grips.set(Math.round(t * 10), from);
-    }
-    samples.push(players);
-  }
-  return { observe, grips, samples };
-}
 
 function flight(trace, attempt, tag, target, type, frames, power) {
   const { frame, thrower, blocked } = attempt;
   if (blocked) return { result: blocked };
   const from = trace.grips.get(frame).clone();
-  const aim = new Vector3(
-    Math.round(target.x * 2) / 2,
-    from.y,
-    Math.round(target.y * 2) / 2,
-  ).sub(from);
-  const distance = aim.length();
-  const attr = makeAttributes(new Rng(0x10c05eed), "handler");
-  const speed = throwReleaseSpeed({ attr }, type, distance);
-  const request = {
-    from,
-    aim: aim.normalize(),
-    hand: "R",
-    type,
-    angle: 0.02,
-    bank: 0,
-    power: power ?? MathUtils.clamp(powerForSpeed(type, speed) * 1.02, 0.12, 1),
-    spin: 0.45 + (0.55 * attr.throwPower) / 100,
-  };
+  const request = aimedPass(from, target, type, power);
   const disc = new DiscRuntime();
-  solveRelease(
-    disc,
-    request,
-    Math.atan2(aim.x, aim.z),
-    distance,
-    AIM_HEIGHT,
-    disc.wind,
-  );
   const launch = disc.release(request).length();
   const direct = throwDisc(
     type,

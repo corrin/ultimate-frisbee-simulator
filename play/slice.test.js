@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { passage, lineups } from "./recording.js";
-import { replaySlice } from "./slice.js";
+import { replaySlice, scriptSlice } from "./slice.js";
+import { executeSlice } from "./execute-slice.js";
 import windows from "../examples/possession-windows.json" with { type: "json" };
 
 const frames = passage({ source: "2_3", start: 0, velocities: true });
@@ -200,4 +201,54 @@ test("a cropped recording retains contact before the first camera frame", () => 
   );
   assert.equal(result.contact.t, -0.5);
   assert.deepEqual(result.contact.ids, [5, 10]);
+});
+
+test("serialized mock orders replay without tracking data, future orders or a tag catch", () => {
+  const source = passage({ source: "2_5", start: 0, velocities: true });
+  const script = scriptSlice(source, 0, 37, "sprint", [14], "approach");
+  const plan = JSON.parse(JSON.stringify(script));
+  assert.ok(plan.events.length < 12);
+  assert.ok(
+    plan.start.players.every(
+      (p) => Object.keys(p).sort().join(",") === "id,team,x,y",
+    ),
+  );
+  assert.equal(JSON.stringify(plan).includes('"vx"'), false);
+  assert.equal(JSON.stringify(plan).includes('"receiver"'), false);
+  const control = replaySlice(
+    source,
+    0,
+    37,
+    0,
+    "sprint",
+    [14],
+    undefined,
+    "approach",
+  );
+  source.length = 0;
+  const cuts = [];
+  const result = executeSlice(plan, {
+    record(team) {
+      cuts.push(team.catchBodies());
+    },
+  });
+  for (const row of control.states) {
+    const body = cuts[row.frame].find((b) => b.id === row.id);
+    assert.deepEqual(
+      [body.pos.x, body.pos.z, body.vel.x, body.vel.z],
+      [row.simX, row.simY, row.simVx, row.simVy],
+    );
+  }
+  assert.deepEqual(result.attempts, control.attempts);
+  for (const event of plan.events.filter((e) => e.at >= 17)) {
+    for (const o of event.orders ?? []) o.mode = "idle";
+  }
+  const alt = [];
+  executeSlice(plan, {
+    record(team) {
+      alt.push(team.catchBodies());
+    },
+  });
+  assert.deepEqual(alt.slice(0, 18), cuts.slice(0, 18));
+  assert.notDeepEqual(alt[20], cuts[20]);
 });
