@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { referenceContacts } from "./contact-order.js";
 import { matchup } from "./spacing.js";
 import { passage, canLead } from "./recording.js";
+import { positionFrame } from "./approach-vector.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
@@ -123,6 +124,9 @@ const bundle = await build({
         })),
     ),
     ARC_STARTS: JSON.stringify(airborne),
+    ARC_OPENING: JSON.stringify(
+      positionFrame(passage({ source: "2_5", start: 23, end: 25 }), 2),
+    ),
     ARC_SITES: JSON.stringify(
       results("clip5-arc")
         .filter(

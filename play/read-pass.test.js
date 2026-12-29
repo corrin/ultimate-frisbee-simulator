@@ -2,12 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { group } from "d3";
 import { passage } from "./recording.js";
+import { positionFrame } from "./approach-vector.js";
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead } from "./read-score.js";
 import starts from "../examples/clip5-airborne.json" with { type: "json" };
 import { checkLeft } from "./read-player.js";
 
 const frames = passage({ source: "2_5", start: 25, end: 37, velocities: true });
+const incoming = positionFrame(
+  passage({ source: "2_5", start: 23, end: 25 }),
+  2,
+);
 const { forehand, backhand } = starts;
 
 test("the camera start has no later observations, score fields or intended receiver", () => {
@@ -18,24 +23,24 @@ test("the camera start has no later observations, score fields or intended recei
       "orient",
       "omega",
     ]);
-  const copy = structuredClone(frames[0]);
+  const copy = structuredClone(incoming);
   copy.holder = 10;
   copy.players.reverse();
   for (const p of copy.players) p.selected = true;
   assert.deepEqual(
     openPass(copy, { ...forehand, receiver: 9 }),
-    openPass(frames[0], forehand),
+    openPass(incoming, forehand),
   );
   delete copy.players[2].vx;
   assert.throws(() => openPass(copy, forehand), /opening/);
   assert.throws(
-    () => openPass(frames[0], { ...forehand, omega: [] }),
+    () => openPass(incoming, { ...forehand, omega: [] }),
     /airborne/,
   );
 });
 
 test("all 14 read a camera pass with private delayed sightings and no future steering", async () => {
-  const result = await readPass(openPass(frames[0], forehand), {
+  const result = await readPass(openPass(incoming, forehand), {
     policy: "left",
     bake: true,
   });
@@ -64,16 +69,22 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
   const original = structuredClone(history);
   const later = structuredClone(frames);
   later.at(-1).players[0].x += 10;
-  const score = scoreRead(result, frames);
+  const score = scoreRead(result, frames, incoming);
   assert.notEqual(score.metrics.path, scoreRead(result, later).metrics.path);
   assert.deepEqual(history, original);
-  assert.ok(score.metrics.openingVelocity < 0.1);
+  assert.ok(score.metrics.requestMiss < 1e-8);
+  assert.ok(score.metrics.openingVelocity > 0.5);
+  for (const p of history[0].players) {
+    const expected = incoming.players.find((r) => r.id === p.id);
+    assert.ok(Math.hypot(p.vx - expected.vx, p.vy - expected.vy) < 1e-8);
+    assert.ok(Math.hypot(p.x - expected.x, p.y - expected.y) < 1e-8);
+  }
   assert.equal(score.rows.length, 13 * 14);
 });
 
 test("different flights cannot change a blind cutter's decisions until a visible difference arrives", async () => {
-  const a = await readPass(openPass(frames[0], forehand), { duration: 0.25 });
-  const b = await readPass(openPass(frames[0], backhand), { duration: 0.25 });
+  const a = await readPass(openPass(incoming, forehand), { duration: 0.25 });
+  const b = await readPass(openPass(incoming, backhand), { duration: 0.25 });
   const log = (r, id) => r.decisions.filter((d) => d.id === id);
   assert.ok(log(a, 10).length > 1 && log(a, 10).every((d) => !d.visual.disc));
   assert.deepEqual(log(a, 10), log(b, 10));
@@ -85,7 +96,7 @@ test("different flights cannot change a blind cutter's decisions until a visible
 });
 
 test("D9 enters on the same stride and waits for a resolved approach at either rate", async () => {
-  const opening = openPass(frames[0], forehand);
+  const opening = openPass(incoming, forehand);
   opening.start.players = opening.start.players.filter((p) => p.id === 9);
   const runs = [];
   for (const hz of [120, 240]) {
@@ -103,6 +114,7 @@ test("D9 enters on the same stride and waits for a resolved approach at either r
     });
   }
   assert.deepEqual(runs[0].initial, runs[1].initial);
+  assert.equal(runs[0].first, 0.55);
   assert.equal(runs[0].first, runs[1].first);
   for (const [i, f] of runs[0].path.entries()) {
     const p = f.players[0],
@@ -112,8 +124,8 @@ test("D9 enters on the same stride and waits for a resolved approach at either r
 });
 
 test("a player in the path stops the flight for review without granting control", async () => {
-  const p = frames[0].players.find((p) => p.id === 10);
-  const opening = openPass(frames[0], {
+  const p = incoming.players.find((p) => p.id === 10);
+  const opening = openPass(incoming, {
     ...forehand,
     position: [p.x, 1.3, p.y],
   });
@@ -125,7 +137,7 @@ test("a player in the path stops the flight for review without granting control"
 });
 
 test("a low pass stops at ground contact before a late response", async () => {
-  const opening = openPass(frames[0], {
+  const opening = openPass(incoming, {
     ...forehand,
     position: [80, 0.08, 32],
     velocity: [4, -4, 0],

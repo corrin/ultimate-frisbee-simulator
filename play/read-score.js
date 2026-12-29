@@ -28,6 +28,7 @@ function pairGap(players) {
 export function scoreRead(
   { history, decisions, contact, ground, touch, shift },
   recording,
+  request,
 ) {
   const rows = [];
   for (const f of history) {
@@ -88,6 +89,12 @@ export function scoreRead(
         rows.filter((r) => r.t === 0),
         (r) => r.velocityError,
       ),
+      requestMiss:
+        request &&
+        mean(history[0].players, (p) => {
+          const target = request.players.find((q) => q.id === p.id);
+          return Math.hypot(p.vx - target.vx, p.vy - target.vy);
+        }),
       path: mean(scored, (r) => r.positionError),
       p95: quantile(scored, 0.95, (r) => r.positionError),
       endPosition: mean(final, (r) => r.positionError),

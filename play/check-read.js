@@ -2,11 +2,12 @@ import { writeFileSync } from "node:fs";
 import { csvFormat } from "d3";
 import openings from "../examples/clip5-airborne.json" with { type: "json" };
 import { passage } from "./recording.js";
+import { positionFrame } from "./approach-vector.js";
 import { openPass, readPass } from "./read-pass.js";
 import { reads, scoreRead } from "./read-score.js";
 
 const source = "2_5";
-const opening = passage({ source, start: 25, end: 25, velocities: true })[0];
+const opening = positionFrame(passage({ source, start: 23, end: 25 }), 2);
 const results = [];
 for (const [type, disc] of Object.entries(openings)) {
   for (const [strategy, { policy, variation }] of Object.entries(reads)) {
@@ -19,6 +20,7 @@ for (const [type, disc] of Object.entries(openings)) {
       const { metrics } = scoreRead(
         result,
         passage({ source, start: 25, end: 37, velocities: true }),
+        opening,
       );
       console.log(
         type,

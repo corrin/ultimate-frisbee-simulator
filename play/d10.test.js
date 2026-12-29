@@ -120,3 +120,39 @@ test("the frame 65 velocity fits cannot grant D10 the requested speed or hide a 
   const alternative = motionReplay(raw, { ...trial, first: 65 });
   assert.equal(alternative.contact, undefined);
 });
+
+test("the cap and the other thirteen positions are sufficient without exported velocities", () => {
+  const request = { ...trial, start: "cameraHistory" };
+  const before = motionReplay(raw, request);
+  const alternative = structuredClone(raw);
+  for (const [i, f] of alternative.entries())
+    for (const p of f.players) {
+      p.vx = 0;
+      p.vy = 0;
+      if (i > 61) {
+        p.x -= 8;
+        p.y += 4;
+      }
+    }
+  const after = motionReplay(
+    alternative,
+    request,
+    marks.filter((p) => p.frame <= 61),
+  );
+  assert.deepEqual(after.plan, before.plan);
+  assert.deepEqual(path(after), path(before));
+  for (const p of before.states.slice(0, 14)) {
+    assert.equal(p.latestInputFrame, 61);
+    assert.equal(p.requestSource, p.id === 10 ? "cap" : "position");
+    assert.equal(p.approachSamples, p.id === 10 ? 5 : 3);
+  }
+  assert.ok(runner(before)[0].simVy > 4);
+  const clip = { ...trial, first: 63, last: 73 };
+  const fromTrack = motionReplay(raw, { ...clip, start: "positions" });
+  assert.deepEqual(fromTrack.contact.ids, [9, 10]);
+  assert.ok(runner(fromTrack)[0].requestMiss > 3.9);
+  assert.equal(
+    motionReplay(raw, { ...clip, start: "cameraHistory" }).contact,
+    undefined,
+  );
+});

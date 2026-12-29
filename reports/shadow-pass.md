@@ -105,59 +105,69 @@ frame. [Four starts](../examples/clip5-airborne.json) contain only
 disc position, velocity, orientation and body angular velocity.
 The viewer scores the 28 remaining estimates from frame 297 after
 the play. The last available pair precedes the tag by about 0.30 s.
-Each motor prepares for 1.5 s at 120 Hz in isolation. Run the same
-upstream animator over that preparation to take the opening view
-at the end of the stride. The gaze, shoulders and feet are synthetic.
+The [three-position opening](player-history.md) fits each runner's
+positions at frames 23–25, without exported velocities. The initial
+request comes from the slope at frame 25. Each motor prepares for
+1.5 seconds at 120 Hz in isolation. Runners 8, 9, 11 and 14 require
+3 seconds. Advance the same upstream animator throughout that approach
+to take the first view at the end of a stride. All 14 achieve their
+requests within 10⁻⁸ m/s. The mean difference from the retrospective
+velocity column is 0.572 m/s. The gaze, shoulders and feet are synthetic.
 
-**Rejected comparison.** Take just D9 with rig seed 349, the paired
-forehand, a left check and the [frame 25 start](../data/2_5.csv).
-An unprepared head and a test for any increase in width yielded
-135 → 135 versus 135 → 137 mrad on the first two deliveries.
-At 0.15 s only the 240 Hz player pursued. With all 14, mean D9–O10
-gap error was 0.677 m versus 2.072 m. Even after preparing the head,
-a 141 → 143 versus 141 → 140 difference triggered the same failure
-in isolation. Discard the dependent comparisons.
+**Rejected comparisons.** The [earlier runs](https://github.com/corrin/ultimate-frisbee-simulator/blob/2d81f903/reports/shadow-pass.md)
+use velocities consistent with positions through frame 27. Do not
+interpret them as predictions from frame 25. Take just D9 with rig
+seed 349, the paired forehand, a left check and the position start.
+At 0.55 s, the last three apparent disc widths at 120 Hz are 138,
+141 and 148 mrad. At 240 Hz they are 138, 141 and 146. Testing
+for resolved growth from either of the two prior sightings gives
+first reaches at 0.55 and 0.65 s. The [48 short-memory controls](short-read.csv)
+use the [two-interval policy](https://github.com/corrin/ultimate-frisbee-simulator/blob/2d81f903/play/read-player.js)
+with these same position starts. Using any single resolved rise
+since first sight gives 0.50 s at both rates but the paths separate
+by up to 0.139 m, beyond the 0.1 m comparison limit.
 
-At 1280 × 720 and 90° vertical field of view, focal length is 360 px.
-Two ends in each of two images can each be off by half a pixel
-on both axes. Allow 4 × 1000 × √0.5 / 360 mrad plus one for rounding
-the two spans. [The player](../play/read-player.js) requires at least
-9 mrad growth over one or two consecutive intervals with uninterrupted
-sight. The width cutoffs are 32 mrad to pursue and 100 to try reaching.
-These are decision hypotheses. The motor uses the earlier eye pose and
-pixel to aim. A continue decision carries the present run forward
-without steering back to an expired sighting. No decision knows
-the camera fit, player names, team, score, true distance or later motion.
-A reach request does not establish contact.
+At 1280 × 720 and 90° vertical field of view, the focal length is
+360 px. Each end in each of two images can be off by half a pixel
+on both axes. Allow 4 × 1000 × √0.5 / 360 mrad plus one for rounding.
+Require two consecutive sightings at least 9 mrad wider than the
+narrowest one in an uninterrupted look. A resolved decrease from peak
+width or losing sight ends the cue. A resolved decrease while waiting
+for confirmation restarts the comparison. Pursue at a width of 32
+mrad or more and try reaching at 100. These are [decision hypotheses](../play/read-player.js)
+developed on this case. The motor uses the earlier eye pose and pixel
+to aim. Continuing an approach carries the current run forward.
+No decision knows the fit, identities, team, score, actual range or
+future motion. A request to reach cannot establish control.
 
 ### Paired results
 
 All [48 runs](paired-read.csv) reach 1.20 s without a contact flag,
-ground strike or possible touch. Each run has 322 independent
-decisions with a two-sample delay. The audio channels are empty.
-At 120 Hz the averages cover 12 non-opening tracking frames. Gap
-error is mean absolute separation error between D9 and O10. The
-recorded final gap is 0.708 m.
+ground strike or possible touch. Each run has 322 decisions with
+a two-sample delay. The audio channels are empty. At 120 Hz the
+averages cover 12 non-opening tracking frames. Gap error is mean
+absolute separation error between D9 and O10. The recorded final
+gap is 0.708 m.
 
 | Flight and response | D9 / O10 views | D9 / O10 pursuits | Mean player error (m) | Final gap (m) | Gap error (m) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Forehand with shadow, coast | 12 / 0 | 0 / 0 | 1.074 | 2.201 | 0.629 |
-| Forehand with shadow, check left | 21 / 0 | 5 / 0 | 1.060 | 2.139 | 0.601 |
-| Forehand from disc only, check left | 21 / 0 | 0 / 0 | 1.074 | 2.201 | 0.629 |
-| Backhand with shadow, check left | 23 / 5 | 0 / 0 | 1.074 | 2.201 | 0.629 |
-| Backhand from disc only, check left | 21 / 0 | 5 / 0 | 1.084 | 3.191 | 0.781 |
+| Forehand with shadow, coast | 15 / 0 | 0 / 0 | 1.163 | 2.066 | 0.509 |
+| Forehand with shadow, check left | 21 / 0 | 10 / 0 | 1.143 | 2.323 | 0.502 |
+| Forehand from disc only, check left | 22 / 0 | 0 / 0 | 1.163 | 2.066 | 0.509 |
+| Backhand with shadow, check left | 17 / 6 | 9 / 0 | 1.113 | 2.296 | 0.447 |
+| Backhand from disc only, check left | 21 / 0 | 12 / 0 | 1.206 | 4.591 | 1.182 |
 
-D9 first tries to reach at 0.75 s in both paired forehand runs with
-a left check. D9 finishes 4.00 m from the recorded position and O10
-3.53 m away at 120 Hz. The player path errors exceed the differences
-between those runs. Both spin signs with shadows retain their pursuit
-counts at 240 Hz. The mean absolute gap error changes by at most
-0.002 m. Single sightings remain sensitive to pose and sampling,
-with up to 30 different counts across all players. For the disc-only
-backhand, D9's first pursuit shifts by 0.10 s and the final gap by
-as much as 0.421 m. Exclude those responses from any ranking. This
-comparison does not resolve gaze, reach, running mechanics or who
-could control the disc.
+D9 first requests a reach at 0.55 s in both paired forehand runs
+with a left check. The two isolated paths stay within 0.013 m.
+With the team at 120 Hz D9 finishes 3.27 m from the recorded
+position and O10 2.49 m away. The final gap is worse than coasting.
+On the paired backhand the first pursuit differs by 0.05 s between
+rates and the final gap by 0.603 m. On the disc-only backhand the
+differences grow to 0.15 s and 0.662 m. The short-memory rule also
+fails to reproduce a consistent paired backhand response, although
+the disc-only backhand is less sensitive with that rule. The
+[regression](../play/read-pass.test.js) covers the forehand. No
+response qualifies for a tactical ranking or an inferred reception.
 
 ## Reproduce
 

@@ -10,6 +10,7 @@ import { launchPass } from "./handoff.js";
 import { scriptSlice } from "./motion.js";
 import { greatest, max } from "d3";
 import { executeSlice } from "./execute-slice.js";
+import { approachLength, approachFrame } from "./approach-vector.js";
 
 // Isolate O6's pass around D5. Continue through the mark for a geometry
 // check only. No reception or downstream flight is credited.
@@ -20,8 +21,9 @@ export function releaseMark(
   origin = 0,
   warm = false,
   pair = false,
+  opening = "stride",
 ) {
-  const plan = scriptSlice(frames, origin, 37, script, [release], "stride");
+  const plan = scriptSlice(frames, origin, 37, script, [release], opening);
   if (pair) {
     const atMark = ({ id }) => id === 5 || id === 6;
     plan.start.players = plan.start.players.filter(atMark);
@@ -46,6 +48,10 @@ export function releaseMark(
   const shots = [];
   const rows = [];
   const start = { origin, script, release, warm, pair };
+  const samples = approachLength(opening);
+  const request = samples
+    ? approachFrame(frames, origin, samples)
+    : frames[origin];
   const { dt } = standing;
   const { attempts, contact, shifts } = executeSlice(
     { ...plan, end: release + 2 },
@@ -74,6 +80,13 @@ export function releaseMark(
           start.sourceVy = worst.vy;
           start.motorVx = worst.simVx;
           start.motorVy = worst.simVy;
+          if (opening !== "stride") {
+            start.opening = opening;
+            start.worstRequest = max(players, (p) => {
+              const q = request.players.find((q) => q.id === p.id);
+              return Math.hypot(p.simVx - q.vx, p.simVy - q.vy);
+            });
+          }
         }
         for (const [id, name] of [
           [5, "mark"],

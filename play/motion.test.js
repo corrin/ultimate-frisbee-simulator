@@ -79,7 +79,7 @@ test("a changed observation only alters the same player's stride request", () =>
     if (p.id === 10) assert.notEqual(p.vx, q.vx);
     else assert.deepEqual(p, q);
   }
-  assert.throws(() => approachFrame(frames, 25, 3), /Invalid stride/);
+  assert.throws(() => approachFrame(frames, 25, 4), /Invalid stride/);
 });
 
 test("all 14 strides are prepared from the first sample alone, including the tagged holder", () => {

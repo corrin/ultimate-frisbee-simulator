@@ -1,6 +1,7 @@
 import { csvFormat, extent, line, mean, range, select, timer } from "d3";
 import { motionReplay, passWindow } from "./motion-replay.js";
 import { cameraStart, d10Approach } from "./d10.js";
+import { positionStart } from "./approach-vector.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toFixed(2);
@@ -321,8 +322,17 @@ export function motionPanel() {
     $("sliceName").textContent =
       label(selected) + " · " + fmt(runner.positionError) + " m apart";
     $("sliceVectors").textContent =
-      (runner.approachSamples
-        ? "Requested " + pair(runner.requestVx, runner.requestVy) + " m/s. "
+      (runner.requestMiss != null
+        ? "Requested " +
+          pair(runner.requestVx, runner.requestVy) +
+          " m/s. " +
+          (runner.startSeconds
+            ? "Approach " +
+              runner.startSeconds +
+              " s · miss " +
+              fmt(runner.requestMiss) +
+              " m/s. "
+            : "")
         : "") +
       "Speed · track " +
       fmt(Math.hypot(runner.vx, runner.vy)) +
@@ -351,12 +361,21 @@ export function motionPanel() {
       .select("button")
       .text((p) => label(p.id))
       .style("color", (p) => teams[side(p.id)]);
-    rows.select("td:nth-child(2)").text((p) => pair(p.vx, p.vy));
+    const available = current.every((p) => p.requestMiss != null);
+    $("sliceBasisLabel").hidden = !available;
+    const requested = available && $("sliceBasis").value === "request";
+    const error = (p) => (requested ? p.requestMiss : p.velocityError);
+    $("sliceReference").textContent = requested ? "Request x, y" : "Track x, y";
+    rows
+      .select("td:nth-child(2)")
+      .text((p) =>
+        requested ? pair(p.requestVx, p.requestVy) : pair(p.vx, p.vy),
+      );
     rows.select("td:nth-child(3)").text((p) => pair(p.simVx, p.simVy));
     rows
       .select("td:nth-child(4)")
-      .text((p) => fmt(p.velocityError))
-      .style("color", (p) => (p.velocityError > 0.5 ? "#ffcf8e" : null));
+      .text((p) => fmt(error(p)))
+      .style("color", (p) => (error(p) > 0.5 ? "#ffcf8e" : null));
     const pass = plot(layer, result, i, selected, side, focus, mark);
     const note = $("slicePivotNote");
     note.hidden = !holder;
@@ -455,19 +474,36 @@ export function motionPanel() {
       " · 10 Hz · " +
       {
         history:
-          "Keep movement, support and contact history from a prepared opening.",
+          "Retain the simulated strides and contact history from a frame-zero export start.",
         restart:
-          "Prepare each stride independently from the selected velocity. Prior contact and support are unknown.",
-        five: "Estimate all 14 opening vectors from the last five samples, including the selected frame.",
-        seven:
-          "Estimate all 14 opening vectors from the last seven samples, including the selected frame.",
+          "Prepare each player separately for 1.5 seconds using the exported velocity.",
+        positions:
+          "Use each player’s last three positions through the first frame. At frame 1 use the single available interval.",
+        lastStep:
+          "Use displacement over the last 0.1 seconds for every runner.",
+        stride3:
+          "Allow a 3 second approach for runners who miss the exported velocity after 1.5 seconds.",
+        stride45:
+          "Allow a 4.5 second approach for runners who miss the exported velocity after 1.5 seconds.",
+        five: "Fit five exported velocities through the first frame.",
+        seven: "Fit seven exported velocities through the first frame.",
         camera:
           "Estimate D10’s location and velocity from the cap and its shadow. Keep the other 13 track starts.",
+        cameraHistory:
+          "Estimate D10’s location and velocity from five cap and shadow pairs. Use three positions through the start for the other 13.",
         cameraVelocity:
           "Fit D10’s incoming velocity to five cap positions. Keep all track positions.",
         cameraPosition: "Start D10 below the cap. Keep all track velocities.",
         rest: "Start every runner stationary to expose the effect of missing motion.",
       }[start.value] +
+      (positionStart(start.value) || start.value === "cameraHistory"
+        ? " The motor has up to 3 seconds to prepare each stride in isolation."
+        : start.value !== "rest"
+          ? " Retrospective replay. Exported velocities can include later positions."
+          : "") +
+      (orders.value === "coast"
+        ? " No later targets."
+        : " Movement orders use later targets.") +
       (cameraStart(start.value)
         ? " Change Start state to compare the same free run."
         : canThrow
@@ -495,6 +531,11 @@ export function motionPanel() {
         "D10 needs five visible pairs. Start at 58–65 or 73–74 in sequence 4, or choose a track start.";
       return;
     }
+    if (positionStart(start.value) && +first.value === 0) {
+      $("sliceProblem").textContent =
+        "Frame 0 has no earlier position. Start at frame 1 or later, or choose an export for retrospective replay.";
+      return;
+    }
     const request = {
       clip: +clip.value,
       first: +first.value,
@@ -515,13 +556,18 @@ export function motionPanel() {
     $("sliceOpening").textContent = fmt(mean(opening, velocity)) + " m/s";
     const length = opening[0].approachSamples;
     $("sliceCrosscheck").textContent = [
-      length === 1
+      length === 1 && !cameraStart(start.value)
         ? "Too little history for the fit. Using each recorded vector."
         : "",
-      length
+      opening.every((p) => p.requestMiss != null)
         ? "Motor vs requested start " +
           fmt(mean(opening, (p) => p.requestMiss)) +
           " m/s."
+        : "",
+      opening[0].startSeconds
+        ? "Longer approaches for " +
+          opening.filter((p) => p.startSeconds > 1.5).length +
+          " of 14. Prior contact and support are unknown."
         : "",
       opening[0].motionError != null
         ? "Against adjacent positions at the opening, track and motor errors are " +
@@ -598,15 +644,22 @@ export function motionPanel() {
         if (step) stance.value = "early";
         $("sliceZoom").value = step ? "follow" : "shape";
         selected = step ? 6 : 10;
+      } else if (inspect === "sprint") {
+        first.value = 11;
+        last.value = 16;
+        start.value = "stride3";
+        orders.value = "coast";
+        $("sliceZoom").value = "follow";
+        selected = 9;
       } else if (inspect === "cap") {
         first.value = 61;
         last.value = 71;
-        start.value = "camera";
+        start.value = "cameraHistory";
         $("sliceZoom").value = "follow";
         selected = 10;
       } else if (source !== undefined) {
         if (cameraStart(start.value)) start.value = "restart";
-        first.value = 0;
+        first.value = positionStart(start.value) ? 2 : 0;
         last.value = Math.min(40, frames.length - 1);
       }
       source = requested;
@@ -629,6 +682,11 @@ export function motionPanel() {
     .text((n) => "Q2 · " + n);
   clip.value = 5;
   clip.onchange = () => load();
+  $("sliceFast").onclick = () => {
+    clip.value = 5;
+    load("sprint");
+  };
+  $("sliceBasis").onchange = () => draw();
   $("sliceD10").onclick = () => {
     clip.value = 4;
     load("cap");

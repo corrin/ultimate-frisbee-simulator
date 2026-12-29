@@ -15,7 +15,8 @@ export function passage({ source, start, end, velocities = false }) {
   );
 }
 
-export function lineups(data, start, end, velocities = false) {
+export function lineups(data, start, end, velocities = false, hz = 10) {
+  if (![10, 15].includes(hz)) throw Error("Unknown tracking clock");
   const frames = [];
   for (let f = start; f <= end; f++) {
     const rows = data.filter((r) => r.frame === f && r.class !== "disc");
@@ -40,14 +41,14 @@ export function lineups(data, start, end, velocities = false) {
     );
     if (holders.length > 1) throw Error("Multiple holders at " + f);
     frames.push({
-      t: (f - start) / 10,
+      t: (f - start) / hz,
       holder: holders[0]?.id,
-      players: rows.map(({ id, x, y, vx, vy, class: side }) => ({
-        id,
-        x,
-        y,
-        ...(velocities ? { vx, vy } : {}),
-        team: Number(side === "defense"),
+      players: rows.map((r) => ({
+        id: r.id,
+        x: r.x,
+        y: r.y,
+        ...(velocities ? { vx: r.vx, vy: r.vy } : {}),
+        team: Number(r.class === "defense"),
       })),
     });
   }

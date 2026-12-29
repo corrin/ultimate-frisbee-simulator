@@ -2,8 +2,8 @@
 
 **The reversal in clip 4 is doubtful.** In [Choose a slice](../Play.html#motion),
 choose **Inspect D10 at 6.1 s**. The blue diamond follows a white cap
-and its shadow. Compare **Prepare all 14 at first frame** with **D10 ·
-camera start**, keeping the same free run. At frame 61 the source says
+and its shadow. Compare **Positions through start** with **D10 ·
+cap and positions**, keeping the same free run. At frame 61 the source says
 (3.69, −2.91) m/s. The [adjacent positions](stride-clock.md) imply
 (4.00, −8.80), the largest discrepancy among 79,632 interior player
 samples. Five cap positions through frame 61 give (2.90, +4.20).
@@ -17,15 +17,19 @@ distance the evidence cannot distinguish a tag, body contact or a
 defensive mistake. Withhold rankings and training targets that rely on
 the reversal, close approach to O9 or precise initial pose.
 
-## Test on unseen frames of the run
+## Compare later frames of the run
 
 A free run prepares each player independently through 1.5 seconds of
-native movement and carries each runner's own motion forward. The motor
+native movement. The position starts allow a second attempt from rest
+over 3 seconds for a missed velocity. The motor
 updates its intent at 20 Hz and resolves encounters at 120 Hz.
 No disc, tags, subsequent decisions or later targets enter the run.
-This tests the starting state under one continuation. Spacing after
-an unseen decision could differ. Altering future positions, observations
-and tags leaves every simulated path unchanged in the [test](../play/d10.test.js).
+The first six controls use [exported velocities](player-history.md)
+for some or all runners. These vectors typically contain two later
+positions. Only the final three entries avoid that input. In the
+[cap and positions test](../play/d10.test.js) replacing all exported
+velocities and withholding later camera pairs leaves every simulated
+path unchanged.
 
 The table averages over starts at frames 58–65 and 73. Each start has
 five consecutive visible pairs including its own frame, plus at least
@@ -43,10 +47,15 @@ no later pair for scoring.
 | Camera velocity only | 1.938 | 0.325 | 2.192 | 0.656 |
 | Camera location only | 0.857 | 0.857 | 1.698 | 1.698 |
 | Camera location and velocity | 0.326 | 0.326 | 0.657 | 0.657 |
+| Last interval | 2.402 | 1.172 | 3.326 | 2.318 |
+| Three positions | 2.472 | 1.429 | 3.420 | 2.933 |
+| Cap and positions | 0.326 | 0.326 | 0.657 | 0.657 |
 
 Gap compares horizontal positions. Displacement error removes each
-opening offset. Track fits change all runners. Camera trials change D10
-alone and leave the original comparison rows untouched. The fit is an
+opening offset. Track fits change all runners. The cap and positions
+choice replaces only D10 in the three-position start. Starting at
+frame 63 with three positions misses D10’s request by 3.935 m/s and
+flags O9 and D10 at 0.700 s. The cap start removes this flag. The fit is an
 ordinary line against time over the last 0.4 s. The motor may fail to
 reach its slope. At frame 65 both fits to exported velocities miss their
 requests by over 6 m/s and flag O9 and D10 at 0.533 s and 0.500 s.

@@ -2,7 +2,7 @@
 
 Open [Play](../Play.html#motion) and select **Choose a slice**. Choose any
 of the 20 sequences and two inclusive frame numbers. A single frame
-shows the opening vectors. Use **Prepare all 14 at first frame** for an
+shows the opening vectors. Use **Positions through start** for an
 independent start or **Continue from frame zero** to retain the earlier
 run. The latter includes contact before the visible interval. In clips
 2 and 5 the continuous option can show five conditional throws from the
@@ -10,9 +10,10 @@ run. The latter includes contact before the visible interval. In clips
 tag. A later throw assumes a new mock possession. It cannot certify the
 preceding catch.
 
-The [velocity timing comparison](stride-clock.md) tests the five-
-and seven-sample starts against all 20 clips. Each uses only that
-player's incoming observations. Compare the request with the actual
+[Position starts](player-history.md) require one earlier frame. The
+[five- and seven-sample comparison](stride-clock.md) and the export
+starts below are retrospective. Their input velocities generally
+include two later positions. Compare the request with the actual
 motor velocity and the separate check from neighbouring positions.
 
 `node play/slice.js 2_3 247 269` prints the continuous version. Append
@@ -89,7 +90,7 @@ at the native camera times. Compare constant velocity projected through
 the fixed and radial cameras at assumed heights of 1.4, 1.7 and 2.0 m.
 Compare the source vector, adjacent positions and a seven-sample linear
 [SciPy Savitzky–Golay derivative](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_filter.html).
-At the opening, position-based estimates use later samples offline.
+At frame zero all three estimates use later samples offline.
 
 | Frame interval | Cap (px/s) | Source | Adjacent positions | Seven samples |
 |---|---:|---:|---:|---:|

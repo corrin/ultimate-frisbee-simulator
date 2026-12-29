@@ -22,7 +22,7 @@
 #motionPanel tr:hover,#motionPanel tr[aria-current=true]{background:#314855}
 #motionPanel #sliceReview,#motionPanel #sliceProblem{color:#ffcf8e}
 #motionPanel #sliceCamera{color:#9ddaff;margin:6px 0}
-#motionPanel #sliceD10,#motionPanel #slicePass,#motionPanel #sliceStep{background:#173d50;color:#b8e3ff}
+#motionPanel #sliceD10,#motionPanel #slicePass,#motionPanel #sliceStep,#motionPanel #sliceFast{background:#173d50;color:#b8e3ff}
 #sliceStance{max-width:100%}
 #slicePivotNote{color:#ffdf93}
 #motionPanel #sliceFlightSite{color:#9ddaff;margin:6px 0}
@@ -46,10 +46,15 @@
 <label>First frame<input id="sliceFirst" type="number" min="0" step="1" value="14"></label>
 <label>Last frame<input id="sliceLast" type="number" min="0" step="1" value="37"></label>
 <label>Start state<select id="sliceStart">
-<option value="restart">Prepare all 14 at first frame</option>
-<option value="five">Fit last 5 velocity samples</option>
-<option value="seven">Fit last 7 velocity samples</option>
-<option value="camera" disabled>D10 · camera start</option>
+<option value="positions">Positions through start · 3</option>
+<option value="lastStep">Last interval · 2 positions</option>
+<option value="restart">Export · 1.5 s approach</option>
+<option value="stride3">Export · up to 3 s</option>
+<option value="stride45">Export · up to 4.5 s</option>
+<option value="five">Export · fit 5 velocities</option>
+<option value="seven">Export · fit 7 velocities</option>
+<option value="cameraHistory" disabled>D10 · cap and positions</option>
+<option value="camera" disabled>D10 · cap and export</option>
 <option value="cameraVelocity" disabled>D10 · camera velocity</option>
 <option value="cameraPosition" disabled>D10 · camera position</option>
 <option value="history">Continue from frame zero</option>
@@ -73,6 +78,7 @@
 <option value="full">Full pace and return</option>
 </select></label>
 <button id="sliceRun" disabled>Run slice</button>
+<button id="sliceFast">Inspect D9’s sprint</button>
 <button id="sliceD10">Inspect D10 at 6.1 s</button>
 <button id="slicePass">Inspect O6’s pass</button>
 <button id="sliceStep">Compare O6’s pivot</button>
@@ -99,13 +105,14 @@
 <p id="sliceFlightSite" hidden></p>
 <p id="slicePivotNote" hidden></p>
 <p id="sliceDisc"></p>
-<p>Errors are means over all 14 players. The 5 and 7 sample fits assume each velocity covers the preceding 0.1 s. The adjacent position check uses a later frame and never drives the start. Free runs continue the incoming movement. Other orders use later positions to reconstruct the play.</p>
+<p>Errors are means over all 14 players. The track arrows use exported velocities, which typically include two later positions. The adjacent check also looks ahead. To test a start using only positions through the first frame, choose a position estimate and <b>Keep running freely</b>. Other movement orders use later positions to reconstruct the play.</p>
 </section>
 <section>
 <small>Velocity components · m/s</small>
 <h2 id="sliceName"></h2>
 <p id="sliceVectors"></p>
-<div class="motionTable"><table aria-label="Source and simulated velocities"><thead><tr><th>Player</th><th>Track x, y</th><th>Motor x, y</th><th>Error</th></tr></thead><tbody id="sliceRows"></tbody></table></div>
+<label id="sliceBasisLabel" hidden>Compare motor with <select id="sliceBasis"><option value="request">Requested velocity</option><option value="track">Exported velocity</option></select></label>
+<div class="motionTable"><table aria-label="Reference and simulated velocities"><thead><tr><th>Player</th><th id="sliceReference">Track x, y</th><th>Motor x, y</th><th>Error</th></tr></thead><tbody id="sliceRows"></tbody></table></div>
 <p>Select a player to follow their trails. A velocity difference over 0.5 m/s is highlighted for inspection. This is a display threshold.</p>
 </section>
 </article>
