@@ -21,6 +21,55 @@ Across the two [five-pass sequences](possession-windows.md), the [commands](poss
 
 The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flight.md) with bank removed from the fit because the hand supplies the plate. Twenty-eight remain airborne through the last measured pixel. All eight O10 reaches occur by 0.892 s after the throw, well ahead of the tag at 2.3 s. One whole-arc fit (swing, backhand, frame 265, fixed lens) has 6.96 px late RMS and D9 in reach after 0.325 s. That fit sees the late measurements. A single projection cannot certify depth or possession.
 
+## During the swing
+
+**Keep the disc attached to one side of the hand.** In the upstream
+[grip calculation](https://github.com/gsiener/disc/blob/f514a47a996b1b49c5244d908ab157a2890c1673/src/entities/anim/Upper.ts)
+the thumb axis can reverse as the hand moves across the body. The disc
+centre shifts by twice the 14 mm offset. [Seat the disc](../play/grip.js)
+in that grip once per possession and let Three.js carry it with the
+throwing hand. This changes neither the skeleton nor the motor.
+
+The [smallest case](../play/throw-motion.test.js) isolates O7 at the
+sequence 10 opening. Ask the motor to face the inferred target, charge
+for GameSystem's 100 ms and hold through the rig's 75 ms release key.
+The mock order starts the swing at 1.2 s. These timings are assumptions.
+The [52 trials](throw-motion.csv) cover both hands and both throws at
+120, 240 and 480 Hz, then the ten central pass hypotheses on clips 2
+and 5 at 120 and 240 Hz. For the latter, place each stationary thrower
+at the estimated release frame and use the rounded target at the
+recipient's tag. Only the mock order enters the isolated trial.
+
+| Right-handed O7, largest rotation between samples | 120 Hz | 240 Hz | 480 Hz |
+|---|---:|---:|---:|
+| Backhand, reported anchor | 162.7° | 171.5° | 175.6° |
+| Backhand, attached plate | 52.5° | 26.6° | 13.6° |
+| Forehand, reported anchor | 172.0° | 176.0° | 178.0° |
+| Forehand, attached plate | 42.7° | 22.1° | 11.2° |
+
+At 120 Hz the 20 requests from the two five-pass sequences show
+160.9–177.1° peaks on the reported anchor and 38.7–54.4° on the
+attached plate. All 52 release points agree within a micrometre
+between methods. A final-frame comparison alone misses the fault.
+The launch velocities still differ from the final one-step grip
+velocities by 5.3–18.3 m/s in the 20 trials. In the O7 backhand case
+the hand speed drops from 2.63 to 0.79 m/s as sampling increases
+from 120 to 480 Hz. The animated key cannot establish the launch.
+Keep the possession and tactical conclusions blocked.
+
+Run `node play/check-throw-motion.js` with the disc checkout used for
+[Play](../play/README.md) and `node --test play/throw-motion.test.js`.
+The rig uses seed 340 plus the thrower number. The inputs, handedness,
+time step and failures are recorded in the CSV. The [swing test](../play/throw-motion.js)
+is separate from the passing lane's uncharged release and the camera
+experiment's 250 ms charge.
+
+Replaying the seven possession comparisons, hand and sight tests,
+the two five-pass sequences and both camera sweeps changed no recorded
+outcomes. Across the 96 free-angle camera fits the largest change in
+late RMS was 0.021 px. This comparison uses the same orders, draw
+seeds and clocks.
+
 ## Reproduction and decision
 
 Use the [engine checkouts](../play/README.md), `npm run possession -- handoff`, `node play/check-possession-windows.js` and `python camera_flight.py`. Reproduce the dependent tables with `npm run possession -- MODE` for each of legacy, grip, pace, lane, approach, lead and cutter, then `npm run recovery`, `npm run visible-flight` and `npm run sight`. Rebuild with `npm run build`. The catch sampler is a diagnostic. The possession review excludes each released trial, including body-centre launches. Raw catches are unsuitable for training, validation or tactical rankings.
