@@ -14,6 +14,7 @@ import { orderCheck } from "./order-check.js";
 import { defenses } from "./cover-order.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
+import { laneTurns } from "./lane-turns.js";
 import { csvFormat, mean, min } from "d3";
 import { writeFileSync } from "node:fs";
 
@@ -21,9 +22,23 @@ const ref = passage(play),
   start = ref[0],
   end = ref.at(-1);
 const mode = process.argv[2] ?? "lane";
-const approach = mode === "approach" || mode === "lead";
+const approach = ["approach", "lead", "cutter"].includes(mode);
 const checkRetries = mode === "lane" || approach;
 const comparisons = new Map([
+  [
+    "cutter",
+    {
+      file: "cutter-possession",
+      engines: {
+        champion: gripRelease,
+        cutterTurn: gripRelease,
+        pairTurn: gripRelease,
+        defensiveStops: gripStops,
+        movingTurn: gripStops,
+        movingPair: gripStops,
+      },
+    },
+  ],
   [
     "lead",
     {
@@ -95,17 +110,28 @@ if (earlier) {
 const seeds = catchSeeds(256);
 const moving = approach ? withLeadIn(play, prefix) : null;
 const inferred =
-  mode === "lead" ? withLeadIn(play, defensiveLead(earlier, prefix)) : null;
+  mode === "lead" || mode === "cutter"
+    ? withLeadIn(play, defensiveLead(earlier, prefix))
+    : null;
 const rows = [];
 for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
   for (const [model, engine] of Object.entries(engines)) {
-    const lead =
-      model === "defensiveLead" || model === "defensiveStops"
-        ? inferred
-        : model === "approach" || model === "movingStops"
-          ? moving
-          : null;
-    const input = lead ?? (model === "pace" ? paced : play);
+    const lead = [
+      "defensiveLead",
+      "defensiveStops",
+      "movingTurn",
+      "movingPair",
+    ].includes(model)
+      ? inferred
+      : model === "approach" || model === "movingStops"
+        ? moving
+        : null;
+    const base = lead ?? (model === "pace" ? paced : play);
+    const input = ["pairTurn", "movingPair"].includes(model)
+      ? laneTurns(base, true)
+      : ["cutterTurn", "movingTurn"].includes(model)
+        ? laneTurns(base, false)
+        : base;
     const initial = lead ? earlier[0] : start;
     const plan = cue === "base" ? input : cover(input, cue);
     const starts = [

@@ -9,6 +9,7 @@ import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
+import { defensiveLead } from "./pace-orders.js";
 
 const revision = "5a1853074076aaf2768f99a95d404efb41d3d00c";
 const git = (...args) =>
@@ -78,7 +79,8 @@ const receivers = results("receptions")
       reference: positions.slice(5),
     };
   });
-const initial = passage({ ...play, start: prefix.start, end: prefix.start })[0];
+const lead = passage({ ...play, start: prefix.start, end: play.start });
+const initial = lead[0];
 initial.t = (prefix.start - play.start) / 10;
 const bundle = await build({
   entryPoints: ["play/view.js"],
@@ -89,6 +91,8 @@ const bundle = await build({
   supported: { "template-literal": false },
   metafile: true,
   define: {
+    DEFENSIVE_LEAD: JSON.stringify(defensiveLead(lead, prefix)),
+    CUTTER_ROWS: JSON.stringify(results("cutter-possession")),
     APPROACH_ROWS: JSON.stringify(results("approach-possession")),
     LANE_ROWS: JSON.stringify(results("lane-possession")),
     GRIP_TRIALS: JSON.stringify(results("grip-contest")),

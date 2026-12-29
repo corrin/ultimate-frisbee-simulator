@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { min, minIndex } from "d3";
+import { max, min, minIndex, quantile } from "d3";
 import { passage } from "./recording.js";
 import { run, withLeadIn } from "./run.js";
 import { gripRelease, gripStops } from "./hands.js";
 import { lineup } from "./disc.js";
-import { defensiveLead } from "./pace-orders.js";
+import { cutterLead, defensiveLead } from "./pace-orders.js";
+import { laneTurns } from "./lane-turns.js";
 import { d10Approach, transfer } from "./check-lead.js";
 import { capturePass, contest, possessionReview } from "./contest.js";
 import play from "../examples/lane.json" with { type: "json" };
@@ -63,14 +64,14 @@ test("clip 3 frame 174 retains entry but loses spacing on the turn", () => {
 });
 
 // Replay only the two runners, without the thrower, disc or catch draws.
-function isolated(players, stops, dt, ticks) {
+function isolated(players, stops, dt, ticks, input = plan) {
   const team = lineup({ players }, true, undefined, stops);
   const path = [team.read()];
   const impacts = [];
   for (let i = 0; i < ticks; i++) {
     const t = start.t + i * dt;
     const orders = path[i].map(({ id }) => {
-      const [, , targetX, targetZ, mode] = plan.moves.findLast(
+      const [, , targetX, targetZ, mode] = input.moves.findLast(
         ([at, runner]) => runner === id && at <= t,
       );
       return { id, targetX, targetZ, mode };
@@ -81,6 +82,75 @@ function isolated(players, stops, dt, ticks) {
   }
   return { path, impacts };
 }
+
+test("O2 misses the direct route before traffic changes the path", () => {
+  assert.deepEqual(cutterLead(recording.slice(0, 11), prefix, 2), prefix);
+  const cutter = (players) => players.find((p) => p.id === 2);
+  const full = [];
+  run(start, plan, gripRelease, {
+    samplePlayers: (t, players) => full.push(cutter(players)),
+  });
+  const { path } = isolated(
+    [cutter(start.players)],
+    [2],
+    gripRelease.dt,
+    full.length - 1,
+  );
+  const changes = full.map((p, i) => gap([p, path[i][0]]));
+  assert.equal(
+    changes.findIndex((d) => d > 0),
+    201,
+  );
+  assert.ok(max(changes) < 0.002);
+  const errors = recording
+    .slice(10)
+    .map((f, i) => gap([cutter(f.players), path[(i + 10) * 12][0]]));
+  assert.equal(
+    errors.findIndex((d) => d > 0.5),
+    3,
+  );
+  assert.equal(quantile(errors, 0.95).toFixed(3), "1.150");
+});
+
+test("the O2 turn meets D1 in isolation and the recorded D1 bend clears it", () => {
+  const players = start.players.filter((p) => p.id === 1 || p.id === 2);
+  const moving = withLeadIn(
+    play,
+    defensiveLead(recording.slice(0, 11), prefix),
+  );
+  for (const both of [false, true]) {
+    const input = laneTurns(moving, both);
+    const { impacts } = isolated(players, [1, 2], gripStops.dt, 336, input);
+    const full = run(start, input, gripStops);
+    if (both) {
+      assert.deepEqual(impacts, []);
+      assert.equal(full.event.kind, "Offensive reach");
+      assert.deepEqual(full.event.ids, [2]);
+    } else {
+      assert.equal(impacts[0], 205);
+      assert.deepEqual(full.event.ids, [1, 2]);
+      assert.equal(
+        Math.round((full.event.t - start.t) / gripStops.dt),
+        impacts[0],
+      );
+    }
+  }
+});
+
+test("O7's inferred jog improves the path but crosses the target too early", () => {
+  const [direct, , gait] = transfer(
+    { clip: 3, frame: 174, variant: "direct", holder: 5, id: 7 },
+    [],
+    true,
+  );
+  assert.equal(gait.gait, "jog");
+  assert.ok(gait.cutterP95 < direct.cutterP95);
+  assert.deepEqual(
+    [direct.entry, gait.entry, gait.recordedEntry],
+    [1.5, 1.1, 1.4],
+  );
+  assert.equal(gait.contact, undefined);
+});
 
 test("O3 and D10 collide without traffic despite recorded clearance", () => {
   const observed = recording.map((f) => gap(pair(f.players)));

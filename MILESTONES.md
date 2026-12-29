@@ -16,7 +16,8 @@
 - [x] [Isolate the O3/D10 contact](reports/possession.md#o3-and-d10). Both the pair and the full team collide at tick 314. Exclude the disputed draws.
 - [x] Compare the solo routes. Both requests close the gap over 0.5 m too far by frame 131, before D10 plants.
 - [x] [Compare D10's approach speed and heading](reports/possession.md#defensive-approach-speed). A jog reduces speed error but still leaves contact on the reach tick. With team braking it improves defender paths across 38 other runs. Keep the champion on O2's path and spacing.
-- [ ] Isolate the remaining O2 moving-start error. Compare O2 alone and in traffic with the same lead-in, then test the inferred cutter gait on eligible receptions. Require retained entries and check spacing before promoting a change.
+- [x] [Separate O2's route from traffic](reports/possession.md#receiver-approach-and-turn). Turning O2 and D1 together improves their opening paths and keeps 239 matches. Inferred receiver gaits worsen entry timing across the other approaches.
+- [ ] Check the paired turn on the other receptions. Isolate the cutter and nearest defender from the other twelve orders. Require retained entries, spacing, timing and clearance before changing the default.
 
 ## Validation campaign
 

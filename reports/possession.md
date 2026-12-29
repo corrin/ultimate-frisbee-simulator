@@ -42,6 +42,40 @@ The recording shows 2.625 m at frame 146 and a minimum of 1.568 m across frames 
 
 For both solo comparisons the gap first undershoots the recording by more than 0.5 m at frame 131, by 0.823 m. At frame 146 the individual position errors are 0.472 m for O3 and 2.539 m for D10. Team stops avoid contact and reduce those errors to 0.412 m and 1.785 m. The early discrepancy predates D10's hard plant. The inferred orders, starting motion and motor remain possible causes. Tracking between samples is unknown.
 
+## Receiver approach and turn
+
+**Keep the original orders as the control.** In [Play](../Play.html), start with O7's hand release and compare **O2 turns** with **O2 and D1 turn**. O2 alone tracks the recording more closely but collides with D1. Turning both improves both paths over the original orders and preserves the opening catch count. The recorded gap is 2.746 m. Neither runner clears the 0.5 m path screen in the paired turn.
+
+The [solo replay](../play/moving-contact.test.js) starts O2 at frame 120 with the same jog as the moving start. The upstream classifier also selects jog. Position error exceeds 0.5 m at frame 133, before traffic changes O2's position at tick 201 (13.675 s). Removing all other players changes the direct path by less than 2 mm through frame 148. The solo p95 is 1.150 m. This isolates a mismatch in the requested route or its execution.
+
+Use the [existing inferred turns](../examples/bend-orders.json) for just O2 or both O2 and D1. Each switches to the original destination at +0.6 s. The moving comparison uses a one-second lead-in, D10's inferred jog and team braking. Each row holds the throw and 256 catch seeds constant within its start.
+
+| Opening orders | O2 p95 | D1 p95 | Final gap | First contact | O2 after checks |
+|---|---:|---:|---:|---:|---:|
+| Original | 0.951 m | 1.671 m | 2.769 m | None | 239 |
+| O2 turns | 0.487 m | 2.179 m | 2.518 m | +0.792 s | 0 |
+| Both turn | 0.797 m | 1.309 m | 2.770 m | None | 239 |
+| Moving, original | 1.147 m | 1.685 m | 2.874 m | None | 240 |
+| Moving, O2 turns | 0.563 m | 2.282 m | 2.392 m | +0.708 s | 0 |
+| Moving, both turn | 0.974 m | 1.411 m | 2.888 m | None | 240 |
+
+In the moving replay the isolated pair reproduces contact at tick 205. The recorded pair stays at least 1.513 m apart at 10 Hz. All 256 draws are disputed when only O2 turns. [All 114 scenarios](cutter-possession.csv) include reversed registration and retry checks. The 18 switches per model test sensitivity to D1's orders. Only the opening has a recorded outcome.
+
+### Receiver timing across clips
+
+[Cross the receiver gait and turn](cutter-lead.csv) on the same 19 receptions as the defensive lead-in comparison. Other players either run directly or follow their own inferred bends, giving 38 runs. Keep team braking and inferred defensive pace. Infer only the receiver's first second of gait offline. The gait changes in 26 runs and a bend is available in 24. Entry is the first 10 Hz sample within 0.82 m of the recorded reception point. Timing error covers entries only.
+
+| Receiver request | Mean receiver p95 | Mean gap error | Entries | Mean absolute timing error |
+|---|---:|---:|---:|---:|
+| Run then direct | 2.119 m | 0.416 m | 30 | 0.393 s |
+| Run then bend | 2.007 m | 0.553 m | 28 | 0.207 s |
+| Inferred gait then direct | 1.987 m | 0.409 m | 30 | 0.447 s |
+| Inferred gait then bend | 1.839 m | 0.551 m | 28 | 0.218 s |
+
+Each configuration has 28 contact warnings. Both lost entries are clip 1 frame 113 with initial contact. Only eight runs across five receptions clear all four contact, tracking and support screens. Each retains five entries. In that subset the gait change worsens mean timing error from 0.26 to 0.32 s. In clip 3 frame 174 with direct routes, O7's jog reduces p95 from 2.058 to 0.620 m but enters at 1.1 s against 1.4 s observed and 1.5 s under the run request.
+
+Reproduce with the [replay commands](../play/README.md) on disc 5a18530, Node 24.19.0 and Three.js 0.186.1. The motor seed is 0x10c05eed. The first catch seed is 394065380. Both sets of orders use these recordings for reconstruction. No tactical ranking follows.
+
 ## Defensive approach speed
 
 At frame 131, when the solo gap first falls more than 0.5 m short, D10 travels at 5.56 m/s against 3.34 m/s recorded. The direction of travel differs by 1.62°. [Twenty overlapping half-second windows](d10-approach.csv) end at frames 125–144 before the original plant. Speed is displacement divided by 0.5 s. Heading is the displacement angle from positive field x toward positive y, in degrees. These are measurements on one approach.
