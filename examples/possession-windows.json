@@ -1,0 +1,16 @@
+[
+  {"clip":5,"end":153,"passes":[
+    {"tag":37,"receiver":10,"release":[11,14,18]},
+    {"tag":71,"receiver":6,"release":[63,65,67]},
+    {"tag":90,"receiver":10,"release":[83,85,87]},
+    {"tag":127,"receiver":6,"release":[115,117,119]},
+    {"tag":137,"receiver":10,"release":[130,132,134]}
+  ]},
+  {"clip":2,"end":184,"passes":[
+    {"tag":25,"receiver":12,"release":[18,20,23]},
+    {"tag":86,"receiver":11,"release":[74,77,79]},
+    {"tag":125,"receiver":12,"release":[115,119,122]},
+    {"tag":150,"receiver":9,"release":[139,142,145]},
+    {"tag":184,"receiver":12,"release":[173,177,181]}
+  ]}
+]

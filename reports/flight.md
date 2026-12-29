@@ -18,6 +18,26 @@ Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. 
 
 **M16, unresolved.** No independent timed release and crossing was available in the project. The [synthetic importer fixture](../examples/throw.csv) checks timing, height and uncertainty handling. Use `python flight.py path.csv` with source measured-flat for an independent level, horizontal throw. Supply absolute times in seconds, vertical height and downrange plane in metres, speed in m/s, signed spin in rad/s and positive absolute uncertainty bounds for elapsed time and crossing height. Errors are prediction minus observation. Inputs are treated as exact. No inferred holder flight counts as a measurement. The inter-model discrepancy blocks physical validation and any ranking dependent on disc height.
 
+## What the engine checks establish
+
+Run `node upstream/disc/tools/test-disc.ts` on the [possession replay fork](possession-windows.md).
+All 116 upstream checks pass, including drag, wind response and mirrored
+backhands. The [replay integration check](possession-windows.md#flight-checks)
+also compares the runtime directly to the free-flight engine. These
+checks share the same aerodynamic model. The model includes calibrated
+coefficients and extrapolations described in the fork's
+`src/sim/aero/Coeffs.ts`. Keep the independent height discrepancy open.
+
+[Hummel's thesis, Table 3-3 and Figure 3-6](https://morleyfielddgc.wordpress.com/wp-content/uploads/2009/04/hummelthesis.pdf)
+provides an experimental trajectory for f2302 with fitted initial conditions.
+The reported roll and pitch rates are nonzero. The fork's standard
+`throwDisc` initialises angular velocity about the spin axis only.
+Using that throw as a level zero-wobble fixture would confound starting
+state and aerodynamic error. The [UC Davis project](https://research.engineering.ucdavis.edu/biosport/sample-page/test-page-1/frisbee-flight-simulation-and-throw-biomechanics/)
+describes fitting coefficients from observed flights. A fitted example
+can help reproduce the original study. Independent validation needs a
+separate measured trajectory and a compatible launch state.
+
 ## Hand release
 
 [Run the comparison](../Play.html) or use `npm run possession -- grip` with the [lane orders](../examples/lane.json) and disc eddbffef. The [paired report](grip-possession.csv) keeps the historical champion label for the rejected body-centre launch. All results relying on that release, including earlier catch, sight and aim comparisons, are diagnostic only.

@@ -2,8 +2,60 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { passage, lineups } from "./recording.js";
 import { replaySlice } from "./slice.js";
+import windows from "../examples/possession-windows.json" with { type: "json" };
 
 const frames = passage({ source: "2_3", start: 0, velocities: true });
+
+for (const { clip, end, passes } of windows) {
+  test(
+    "clip " +
+      clip +
+      " preserves all 14 players across five consecutive releases",
+    () => {
+      const source = passage({
+        source: "2_" + clip,
+        start: 0,
+        velocities: true,
+      });
+      const schedule = passes.map((p) => p.release[1]);
+      const full = replaySlice(source, 0, end, 0, "history", schedule);
+      assert.equal(full.states.length, 14 * (end + 1));
+      assert.equal(full.shifts, 0);
+      assert.deepEqual(
+        full.attempts,
+        passes.map((p, i) => ({
+          frame: schedule[i],
+          thrower: i === 0 ? source[0].holder : passes[i - 1].receiver,
+          blocked: undefined,
+        })),
+      );
+      const start = passes[1].tag - 1,
+        last = passes[4].tag;
+      const part = replaySlice(source, start, last, 0, "history", schedule);
+      assert.deepEqual(
+        part.states,
+        full.states.slice(14 * start, 14 * (last + 1)),
+      );
+      assert.deepEqual(part.contact, full.contact);
+      assert.throws(
+        () =>
+          replaySlice(source, 0, end, 0, "history", [
+            schedule[0],
+            schedule[0] + 1,
+          ]),
+        /successive/,
+      );
+      if (clip === 5) {
+        assert.deepEqual(full.contact.ids, [6, 10]);
+        assert.ok(Math.abs(full.contact.t - 6.525) < 1e-8);
+        const first = full.states.find((p) => p.id === 10 && p.frame === 37);
+        assert.ok(first.positionError > 4.34 && first.positionError < 4.35);
+        const firstOnly = replaySlice(source, 0, 37, 0, "history", schedule[0]);
+        assert.deepEqual(firstOnly.states, full.states.slice(0, 38 * 14));
+      }
+    },
+  );
+}
 
 test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
   const clip = passage({ source: "2_5", start: 0, velocities: true });
