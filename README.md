@@ -30,6 +30,8 @@ Choose **Throwing motion** to [step through a swing](Play.html#swing) beside eit
 
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
 
+Change **O10’s moving start** to compare the camera and tracking estimates before the jump. The [receiver check](reports/receiver-shadow.md) keeps the other 13 runners and the flight the same. The overlapping shadows near the catch allow several interpretations.
+
 ## What the simulation can tell you
 
 The passing lane and recorded slices follow scripted decisions. In Read the pass all 14 players decide where to look and whether to pursue from private observations. This test starts in mid-flight and stops at possible contact. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).

@@ -43,6 +43,7 @@
 <div class="setup">
 <label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Disc + shadow · Forehand</option><option value="backhand">Disc + shadow · Backhand</option><option value="forehandImage">Disc alone · Forehand</option><option value="backhandImage">Disc alone · Backhand</option></select></label>
 <label>When the disc is hidden<select id="readPlan"></select></label>
+<label>O10’s moving start<select id="readStartO10"></select></label>
 <label>Physics rate<select id="readHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
 <button id="readRun">Run play</button>
 <span id="readStatus" role="status"></span>
@@ -59,6 +60,9 @@
 <button id="readNext" aria-label="Next sample" disabled>+</button><output id="readTime">0.40 s</output></div>
 <div id="readPulses" class="pulses"></div>
 <p>Each cell is one decision. Select a cell to inspect the <span class="off">sighting</span>, <span class="orderRisk">pursuit request</span> or missing cue.</p>
+<div class="filmTools"><b>O10’s approach</b><button id="seeTag" disabled>Inspect frame 333</button></div>
+<p id="receiverVelocity"></p><p id="receiverError"></p>
+<p id="receiverSite"></p>
 </section>
 <aside>
 <small id="readWho">Player view</small><h2 id="readIntent">Waiting for a sighting</h2>
@@ -72,7 +76,8 @@
 </aside>
 </article>
 <details class="notes"><summary>What each player can know</summary>
-<p>Each motor prepares a moving start from that player’s positions at frames 23–25. Try the same run in Choose a slice at frame 25 with Positions through start. The initial gaze follows the run. Each disc path uses 23 camera samples through video frame 294. Compare fitting the disc alone with adding its shadow on the turf. Later player and disc positions are for scoring only. The spin direction, first throw and clearance of the mark are unverified.</p>
+<p>Each motor prepares a moving start from that player’s positions at frames 23–25. O10 can also start from a line fitted to five positions through frame 25, or from the <a href="reports/receiver-shadow.md">head and shadow in the video</a>. A head can move relative to the body. At frame 333 three possible shadow tips give different estimates. None establishes a catch.</p>
+<p>The initial gaze follows the run. Each disc path uses 23 camera samples through video frame 294. Compare fitting the disc alone with adding its shadow on the turf. Later player and disc positions are for scoring only. The spin direction, first throw and clearance of the mark are unverified.</p>
 <p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player’s hand can hide it. If all three points are visible, the player receives the centre in pixels and apparent width in milliradians after 0.1 s. Two consecutive views at least 9 milliradians wider than the narrowest sighting suggest an approach. A drop of 9 from the peak or losing sight ends that cue. The player pursues at 32 and requests a reach at 100. These thresholds are assumptions.</p>
 <p>When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
 <p>Close-up shows the selected player, D9 and O10. Short lines indicate velocity. All 14 players affect sight and contact in every view. Mean path error covers all players every 0.1 s after the opening. A possible touch or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
