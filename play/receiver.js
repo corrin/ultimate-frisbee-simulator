@@ -22,6 +22,7 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
   if (!Number.isInteger(ticks) || ticks < 1)
     throw Error("Motor clock must divide a recording interval");
   const frames = [];
+  const approach = [];
   let contact, previous;
   const shifted = [];
   for (let i = incoming ? -ticks * leadFrames : 0; i <= 18 * ticks; i++) {
@@ -35,6 +36,7 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
       (hits.length ? { ids: [hits[0].a, hits[0].b], t } : undefined);
     previous = players;
     if (i < 0) {
+      if (i % ticks === 0) approach.push(players);
       runner.advance(incoming, dt);
       continue;
     }
@@ -60,6 +62,7 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
       );
   }
   return {
+    approach,
     frames,
     contact,
     shifted,

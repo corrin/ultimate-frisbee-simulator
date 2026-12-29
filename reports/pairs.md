@@ -36,6 +36,36 @@ Ten isolated pairs clear all four contact, support and full-lineup tracking scre
 
 **The two clear misses.** The [single-runner tests](../play/paired-turns.test.js) reproduce O6's paired path exactly without D1 on clip 3 frame 287 and without D9 on clip 5 frame 71. O6 comes within 2.413 and 2.883 m of the reception point on direct runs, and 3.246 and 3.080 m with turns. The recording enters the 0.82 m radius at +1.7 s in both cases. Removing the defender cannot explain these misses. The initial motion and intended pace remain uncertain.
 
+## O6 approach speed
+
+**Retain the control.** O6 can reach both reception points without a stop request, but the successful direct sprints enter at +1.8 s against +1.7 s observed. At the start of scoring the player is already metres away from the recording. Entry alone cannot establish a realistic approach or a catch.
+
+[Reproduce the comparison](../play/check-o6.js) with `node play/check-o6.js` and `node --test play/o6-approach.test.js` on disc 5a18530, Three.js 0.186.1 and Node 24.19.0. Use the default motor seed 0x10c05eed. [The CSV](o6-approach.csv) contains 1,308 runs and 11 excluded start windows. Lead is in 10 Hz frames. Clip 2 frame 25 lacks history for the three longest starts. Clip 3 frame 192 and clip 5 frame 90 lack a stable pivot during the lead-in.
+
+Every runner starts at rest. The approach requests the mean displacement velocity over the lead-in using the existing incoming order. The motor carries the resulting motion across the scoring boundary. No position or velocity reset occurs. Speed and heading below use each path's own displacement over the final half second before scoring. Angles are degrees from positive field x toward positive y. At a stationary start heading is undefined.
+
+| O6 at the scoring boundary | Recorded speed | Replay speed | Recorded heading | Replay heading | Position error |
+|---|---:|---:|---:|---:|---:|
+| Clip 3 frame 269, 0.5 s lead | 7.32 m/s | 1.98 m/s | 128.6° | 128.6° | 2.67 m |
+| Clip 3 frame 269, 1.5 s lead | 7.32 m/s | 6.69 m/s | 128.6° | 137.2° | 3.67 m |
+| Clip 5 frame 53, 0.5 s lead | 5.88 m/s | 1.98 m/s | 15.6° | 15.6° | 1.95 m |
+| Clip 5 frame 53, 1.5 s lead | 5.88 m/s | 5.47 m/s | 15.6° | 10.6° | 2.00 m |
+
+**Braking and traffic.** With 1.5 s of approach, a direct sprint and the stop request, O6 comes within 1.347 m and 0.979 m respectively. Arrival braking brings those distances down to 0.442 m and 0.310 m. Native intent also enters the 0.82 m radius. Adding the inferred bend loses clip 3 again. Neither the shorter half-second lead nor a stationary start gets O6 inside in either clip. The [solo and full-team regressions](../play/o6-approach.test.js) agree on the 1.5 s entries.
+
+Both 1.5 s full-team starts are disputed immediately. Players 5 and 13 start 0.529 m apart on clip 3 and players 8 and 14 start 0.6395 m apart on clip 5, inside the engine's 0.64 m floor. These are tracked coordinates with unknown uncertainty. Starting one and two frames later retains both direct sprint entries. Clip 5 starts with players 9 and 10 overlapping in both checks. Clip 3 clears contact at 1.3 s lead but still has 3.910 m receiver p95 and 1.640 m transfer gap error under arrival braking.
+
+**Same 19 receptions across all starts.** Other players keep their inferred bends, the pivot stays anchored and only the receiver changes the scored requests. Entry uses the first 10 Hz sample inside the radius. Path and gap errors include misses. Timing errors cover entries only, so the denominators differ.
+
+| Receiver request | Entries | Mean p95 | Mean gap error | Mean timing error |
+|---|---:|---:|---:|---:|
+| Stationary, run with inferred bend and stop | 13 | 1.823 m | 0.700 m | 0.300 s |
+| 1.5 s lead, direct sprint and stop | 15 | 1.910 m | 0.699 m | 0.407 s |
+| 1.5 s lead, direct sprint and arrival braking | 18 | 2.328 m | 1.057 m | 0.406 s |
+| 1.5 s lead, direct sprint and native intent | 18 | 2.504 m | 1.440 m | 0.406 s |
+
+Each row flags contact in 14 runs. Only one reception clears contact, tracking and support checks across all four rows. Treat the comparison as a diagnostic. The lead-in changes the starting lineup and its inferred commands, so comparisons across starts cannot isolate braking.
+
 ## What changed the gap
 
 Run `npm run receivers` with the pinned disc revision in play/build.js.
