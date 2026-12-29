@@ -1,5 +1,5 @@
 import * as T from "three";
-import { laneRig } from "./lane-rig.js";
+import { laneRig, playerPose } from "./lane-rig.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { run } from "./run.js";
 
@@ -12,7 +12,7 @@ await load();
 const stride = T.AnimationClip.parse(capture);
 const elbows = [B.foreArm_L, B.foreArm_R];
 const tracks = stride.tracks.map((track) => track.createInterpolant());
-function athlete(scene, p) {
+export function athlete(scene, p) {
   const rig = laneRig(p);
   rig.skinnedMesh.frustumCulled = false;
   rig.skinnedMesh.castShadow = true;
@@ -129,17 +129,7 @@ export function bakeLane(
         }
       }
       observe?.(t, p, rig);
-      const bones = rig.skeleton.bones;
-      const rotations = new Float32Array(bones.length * 4);
-      bones.forEach((bone, i) => bone.quaternion.toArray(rotations, i * 4));
-      people.set(p.id, {
-        pos: rig.root.position.clone(),
-        rotation: rig.root.quaternion.clone(),
-        hip: rig.bones.pelvis.position.clone(),
-        rotations,
-        speed: p.vel.length(),
-        foot: p.foot.contact ? p.foot.planted : null,
-      });
+      people.set(p.id, playerPose(rig, p));
     }
     frames.push({
       people,

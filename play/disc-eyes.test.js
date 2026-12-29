@@ -1,0 +1,139 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  BoxGeometry,
+  DoubleSide,
+  Mesh,
+  PerspectiveCamera,
+  Quaternion,
+  Raycaster,
+  Vector3,
+} from "three";
+import { Animator } from "../upstream/disc/src/entities/Animator.ts";
+import { lineup } from "./disc.js";
+import { laneRig } from "./lane-rig.js";
+import {
+  athleteSurface,
+  possibleTouch,
+  seePass,
+  sightedAim,
+} from "./disc-eyes.js";
+import { checkLeft, followPass } from "./read-player.js";
+
+const plate = (x, y, z) => ({
+  pos: new Vector3(x, y, z),
+  orient: new Quaternion(),
+});
+const eye = () => {
+  const camera = new PerspectiveCamera(90, 16 / 9, 0.055, 150);
+  camera.position.set(0, 1.6, 0);
+  camera.updateMatrixWorld();
+  return camera;
+};
+test("a disc in front, behind or masked by a defender yields only the visible pixels", () => {
+  const camera = eye();
+  const screen = new Mesh(new BoxGeometry(0.65, 1, 0.25));
+  const surface = athleteSurface(screen);
+  screen.position.set(0, 1.6, -2);
+  screen.updateMatrixWorld();
+  const hidden = [surface(0)];
+  const a = plate(0, 1.6, -4),
+    b = plate(0.18, 1.7, -7);
+  assert.deepEqual(seePass(camera, a, hidden), { disc: null });
+  assert.deepEqual(seePass(camera, b, hidden), { disc: null });
+  assert.deepEqual(seePass(camera, plate(0, 1.6, 3), []), { disc: null });
+  assert.deepEqual(seePass(camera, plate(12, 1.6, -3), []), { disc: null });
+  const close = seePass(camera, plate(0, 1.6, -1.5), hidden);
+  assert.deepEqual(Object.keys(close), ["disc"]);
+  assert.deepEqual(Object.keys(close.disc), ["x", "y", "span"]);
+  assert.ok(Object.values(close.disc).every(Number.isInteger));
+  screen.position.x = 1.5;
+  screen.updateMatrixWorld();
+  const open = [surface(1)];
+  assert.notDeepEqual(seePass(camera, a, open), seePass(camera, b, open));
+  assert.deepEqual(seePass(camera, a, open), seePass(camera, a, []));
+});
+
+test("a screen over one edge prevents a range estimate even if the centre is clear", () => {
+  const camera = eye();
+  const screen = new Mesh(new BoxGeometry(0.05, 0.8, 0.05));
+  screen.position.set(0.063, 1.6, -2);
+  screen.updateMatrixWorld();
+  const shot = plate(0, 1.6, -4);
+  assert.ok(seePass(camera, shot, []).disc);
+  assert.equal(seePass(camera, shot, [athleteSurface(screen)(0)]).disc, null);
+});
+
+test("the apparent angle of a sideline throw survives perspective near the edge", () => {
+  const camera = eye();
+  for (const x of [-8, 0, 8]) {
+    const shot = plate(x, 1.6, -5);
+    const view = seePass(camera, shot, []);
+    assert.ok(view.disc);
+    assert.ok(sightedAim(camera, view.disc).distanceTo(shot.pos) < 0.7);
+  }
+});
+
+test("a raised arm hides a pass without touching it on the animated player mesh", () => {
+  let p;
+  lineup(
+    { players: [{ id: 9, team: 1, x: 0, y: 0, facing: 0 }] },
+    true,
+    (_, bodies) => {
+      p = bodies[0];
+    },
+  ).present(0);
+  const rig = laneRig(p),
+    anim = new Animator({ detail: 0.65 });
+  anim.add(rig, p, { id: 9 });
+  const mesh = rig.skinnedMesh;
+  const surface = athleteSurface(mesh);
+  const camera = eye();
+  const goal = new Vector3(-0.5, 2.32, 0.27);
+  const shot = plate(-0.48, 2, -1.85);
+  camera.position.set(-0.48, 2, 3.15);
+  camera.updateMatrixWorld();
+  for (let i = 0; i <= 20; i++) {
+    if (i === 1) anim.get(9).reachFor(goal);
+    anim.update(1 / 120);
+    rig.root.updateMatrixWorld(true);
+    if (i % 10) continue;
+    const tree = surface(i);
+    const view = seePass(camera, shot, [tree]);
+    assert.equal(!!view.disc, i === 0);
+    assert.ok(!possibleTouch(tree, shot.pos, shot.pos));
+    mesh.computeBoundingSphere();
+    for (const hand of [rig.bones.hand_R, rig.bones.hand_L]) {
+      const pt = hand.getWorldPosition(new Vector3());
+      const ray = new Raycaster(
+        pt.clone().add(new Vector3(0, 0, 3)),
+        new Vector3(0, 0, -1),
+      );
+      const native = ray.intersectObject(mesh, false)[0];
+      const indexed = tree.raycastFirst(ray.ray, DoubleSide);
+      assert.ok(Math.abs(native.distance - indexed.distance) < 1e-5);
+      assert.ok(possibleTouch(tree, pt, pt));
+      assert.ok(
+        possibleTouch(
+          tree,
+          pt.clone().add(new Vector3(0, 0, 0.4)),
+          pt.clone().add(new Vector3(0, 0, -0.4)),
+        ),
+      );
+    }
+  }
+});
+
+test("two players cannot combine sightings and an intervening obstruction breaks a pursuit cue", () => {
+  const a = {},
+    b = {};
+  const exposure = (span) => ({ disc: { x: 410, y: 312, span } });
+  followPass(exposure(20), [], a);
+  assert.equal(followPass(exposure(35), [], b).move, "continue");
+  assert.equal(followPass(exposure(35), [], a).move, "pursue");
+  followPass({ disc: null }, [], b);
+  assert.equal(followPass(exposure(110), [], b).move, "continue");
+  assert.equal(followPass(exposure(110), [], a).reach, true);
+  assert.equal(checkLeft({ disc: null }, [], b).look, "hold");
+  assert.equal(checkLeft({ disc: null }, [], b).look, "left");
+});

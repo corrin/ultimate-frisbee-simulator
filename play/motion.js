@@ -70,7 +70,7 @@ export function sliceState(team, frames, frame) {
 
 // Before an unobserved approach, the motor starts at rest. A moving
 // receiver enters pivot grace at the boundary, not during the run-up.
-function openingLineup(frame, opening) {
+export function openingLineup(frame, opening) {
   const moving = ["entry", "short", "stride"].includes(opening);
   const holder = moving ? undefined : frame.holder;
   const players = frame.players
