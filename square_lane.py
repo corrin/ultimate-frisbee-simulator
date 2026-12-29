@@ -1,7 +1,8 @@
 """Grade U9's two locked aims after the independent lane motor run."""
+
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,12 +11,23 @@ import pandas as pd
 from grade_d5 import cut_metrics, recorded_cut, save_plot
 
 
-def grade(name="lane", champion=None):
-    result = json.loads(subprocess.check_output(["node", "play/check-square.js", name]))
+def grade(name="lane", champion=None, tracked=False):
+    cmd = ["node", "play/check-square.js", name]
+    if tracked:
+        cmd.append("tracked")
+        name += "-tracked"
+    result = json.loads(subprocess.check_output(cmd))
     play = json.loads(Path("examples/square.json").read_text())
     if result["play"] != play or result["dt"] != 1 / 120:
         raise ValueError("Unexpected U9 trial")
     frames, observed = recorded_cut("square", play)
+    if tracked:
+        source = result["source"]
+        assert (source["clip"], source["frame"], source["id"]) == (1, 118, 9)
+        record = pd.read_csv("data/2_1.csv").query("frame==118 and id==9")
+        np.testing.assert_array_equal(
+            record[["vx", "vy"]].to_numpy()[0], source["velocity_m_s"]
+        )
     target = cut_metrics("square", observed)
     scores, paths, support = [], [], []
     for run in result["trials"]:
@@ -27,6 +39,8 @@ def grade(name="lane", champion=None):
             raise ValueError("Invalid U9 position")
         np.testing.assert_allclose(xy[0], observed[0], rtol=0, atol=1e-8)
         v = samples[["vx", "vy"]].to_numpy()[0]
+        if tracked:
+            np.testing.assert_allclose(v, source["velocity_m_s"], rtol=0, atol=1e-8)
         start_error = np.linalg.norm(v - play["players"]["U9"]["velocity_m_s"])
         error = np.linalg.norm(xy - observed, axis=1)
         metrics = cut_metrics("square", xy)
@@ -34,23 +48,47 @@ def grade(name="lane", champion=None):
         median, p95 = np.percentile(error, [50, 95])
         peak = frames[xy[:, 0].argmax()]
         passed = (
-            samples.contact[0] and start_error <= .1
-            and all(abs(metrics[k] - target[k]) <= .5 for k in ("approach_m_s", "exit_m_s"))
-            and delta <= 15 and abs(peak - 131) <= 2
-            and median <= .75 and p95 <= 1.5
+            samples.contact[0]
+            and start_error <= 0.1
+            and all(
+                abs(metrics[k] - target[k]) <= 0.5 for k in ("approach_m_s", "exit_m_s")
+            )
+            and delta <= 15
+            and abs(peak - 131) <= 2
+            and median <= 0.75
+            and p95 <= 1.5
         )
-        support.append(dict(engine=name, entry=run["entry"], plants=len(run["plants"]),
-                            hard=sum(p["hard"] for p in run["plants"]),
-                            max_shift_m=run["maxShift"],
-                            max_no_contact_delta_m_s=run["maxUnsupportedChange"]))
+        support.append(
+            {
+                "engine": name,
+                "entry": run["entry"],
+                "plants": len(run["plants"]),
+                "hard": sum(p["hard"] for p in run["plants"]),
+                "max_shift_m": run["maxShift"],
+                "max_no_contact_delta_m_s": run["maxUnsupportedChange"],
+            }
+        )
         plant = run["entryPlant"]
-        scores.append(dict(entry=run["entry"], foot=samples.foot[0], support=samples.contact[0],
-                           next_foot=plant["foot"], hard_plant=plant["hard"],
-                           next_support=plant["contact"], same_foot_shift_m=plant["displacement"],
-                           phase=samples.phase[0], velocity_error=start_error, **metrics,
-                           peak_frame=peak, median_m=median, p95_m=p95,
-                           worst_m=error.max(), worst_frame=frames[error.argmax()],
-                           trajectory_pass=passed))
+        scores.append(
+            dict(
+                entry=run["entry"],
+                foot=samples.foot[0],
+                support=samples.contact[0],
+                next_foot=plant["foot"],
+                hard_plant=plant["hard"],
+                next_support=plant["contact"],
+                same_foot_shift_m=plant["displacement"],
+                phase=samples.phase[0],
+                velocity_error=start_error,
+                **metrics,
+                peak_frame=peak,
+                median_m=median,
+                p95_m=p95,
+                worst_m=error.max(),
+                worst_frame=frames[error.argmax()],
+                trajectory_pass=passed,
+            )
+        )
         paths.append(xy)
     out = Path("reports/m03")
     scores = pd.DataFrame(scores)
@@ -67,37 +105,75 @@ def grade(name="lane", champion=None):
 
 def draw(frames, observed, paths, out, name, champion):
     fig, (route, timing) = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
-    fig.suptitle("Q2 · Player 9     /     Two orders from a moving start", fontweight="bold")
+    fig.suptitle(
+        "Q2 · Player 9     /     Two orders from a moving start", fontweight="bold"
+    )
     lines = [(observed, "Recorded", "#153656")]
     if champion is not None:
         lines.append((champion, "Lane motor", "#087b72"))
-        timing.plot(frames / 10, np.linalg.norm(champion - observed, axis=1),
-                    color="#087b72", lw=2, label="Lane motor")
-    candidate = {"lane": "Lane motor", "combined": "Combined braking", "heading": "Combined heading"}[name]
+        timing.plot(
+            frames / 10,
+            np.linalg.norm(champion - observed, axis=1),
+            color="#087b72",
+            lw=2,
+            label="Lane motor",
+        )
+    candidate = {
+        "lane": "Lane motor",
+        "combined": "Combined braking",
+        "heading": "Combined heading",
+        "jog": "Jog",
+        "lane-tracked": "Run, source start",
+        "jog-tracked": "Jog, source start",
+    }[name]
     lines.append((paths[0], candidate, "#b14419"))
     for xy, label, color in lines:
         route.plot(*xy.T, marker="o", markevery=5, color=color, lw=2, label=label)
         route.scatter(*xy[12], marker="D", s=70, color=color, zorder=3)
-    route.set(xlabel="Field x (m)", ylabel="Field y (m)", aspect="equal",
-              title="Diamonds mark the second order at 13.0 s")
+    route.set(
+        xlabel="Field x (m)",
+        ylabel="Field y (m)",
+        aspect="equal",
+        title="Diamonds mark the second order at 13.0 s",
+    )
     route.legend()
     errors = np.linalg.norm(np.asarray(paths) - observed, axis=2)
-    timing.fill_between(frames / 10, errors.min(axis=0), errors.max(axis=0),
-                        color="#e9a478", label="Range across entry ticks")
-    timing.plot(frames / 10, errors[0], color="#b14419", lw=2, label="First supported entry" if champion is None else candidate)
+    timing.fill_between(
+        frames / 10,
+        errors.min(axis=0),
+        errors.max(axis=0),
+        color="#e9a478",
+        label="Range across entry ticks",
+    )
+    timing.plot(
+        frames / 10,
+        errors[0],
+        color="#b14419",
+        lw=2,
+        label="First supported entry" if champion is None else candidate,
+    )
     timing.axvline(13, color="#153656", ls="--")
-    timing.set(xlabel="Match time (s)", ylabel="Position error (m)", ylim=(0, None),
-               title="Distance from the recorded player")
+    timing.set(
+        xlabel="Match time (s)",
+        ylabel="Position error (m)",
+        ylim=(0, None),
+        title="Distance from the recorded player",
+    )
     timing.legend()
     for ax in (route, timing):
-        ax.grid(alpha=.2)
+        ax.grid(alpha=0.2)
     save_plot(fig, out / f"{name}-square.svg")
     plt.close(fig)
 
 
 if __name__ == "__main__":
     baseline, support = grade()
-    for motor in ("combined", "heading"):
+    for motor in ("combined", "heading", "jog"):
         _, rows = grade(motor, baseline)
         support.extend(rows)
-    pd.DataFrame(support).to_csv("reports/m03/support.csv", index=False, float_format="%.9g")
+    for motor in ("lane", "jog"):
+        _, rows = grade(motor, baseline, tracked=True)
+        support.extend(rows)
+    pd.DataFrame(support).to_csv(
+        "reports/m03/support.csv", index=False, float_format="%.9g"
+    )
