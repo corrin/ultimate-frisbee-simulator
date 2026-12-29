@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { referenceContacts } from "./contact-order.js";
 import { matchup } from "./spacing.js";
 import { passage, canLead } from "./recording.js";
+import { scrimmages } from "./ultimate-track.js";
 import { positionFrame } from "./approach-vector.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
@@ -92,6 +93,12 @@ const motion = Array.from({ length: 20 }, (_, i) =>
     ),
   ).toString("base64"),
 );
+const nagoya = Object.fromEntries(
+  Array.from(scrimmages(), ({ clip, frames, ...metadata }) => [
+    clip,
+    { ...metadata, data: gzipSync(JSON.stringify(frames)).toString("base64") },
+  ]),
+);
 const bundle = await build({
   entryPoints: ["play/view.js"],
   bundle: true,
@@ -110,6 +117,7 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
+    SCRIMMAGES: JSON.stringify(nagoya),
     SWINGS: JSON.stringify(
       gzipSync(readFileSync("reports/swing-poses.json")).toString("base64"),
     ),
@@ -183,6 +191,8 @@ for (const [file, info] of Object.entries(
 const read = (path) => readFileSync(path, "utf8");
 const credits =
   read("LICENSE") +
+  "\n\nUltimateTrack · Nagoya University scrimmage · https://github.com/shunsuke-iwashita/VTCS\n" +
+  read("upstream/VTCS/LICENSE.md").replace(/[ \t]+$/gm, "") +
   "\n\n" +
   [...licenses].map((dir) => dir + "\n" + read(dir + "/LICENSE")).join("\n");
 writeFileSync(

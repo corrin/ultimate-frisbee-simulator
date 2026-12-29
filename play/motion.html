@@ -22,7 +22,7 @@
 #motionPanel tr:hover,#motionPanel tr[aria-current=true]{background:#314855}
 #motionPanel #sliceReview,#motionPanel #sliceProblem{color:#ffcf8e}
 #motionPanel #sliceCamera{color:#9ddaff;margin:6px 0}
-#motionPanel #sliceD10,#motionPanel #slicePass,#motionPanel #sliceStep,#motionPanel #sliceFast{background:#173d50;color:#b8e3ff}
+#motionPanel #sliceD10,#motionPanel #slicePass,#motionPanel #sliceStep,#motionPanel #sliceFast,#motionPanel #sliceNagoya{background:#173d50;color:#b8e3ff}
 #sliceStance{max-width:100%}
 #slicePivotNote{color:#ffdf93}
 #motionPanel #sliceFlightSite{color:#9ddaff;margin:6px 0}
@@ -38,7 +38,7 @@
 @media(max-width:530px){#motionPanel .settings label{flex:1}#motionPanel select{max-width:calc(100vw - 56px)}#motionPanel .settings label:nth-child(n+4){min-width:100%}#motionPanel td,#motionPanel th{font-size:12px}}
 </style>
 <div id="motionPanel" hidden>
-<header><div><small>Ultimate &nbsp; / &nbsp; 7 v 7 &nbsp; / &nbsp; Q2</small><h1>Replay a moving start</h1></div>
+<header><div><small id="sliceHeading">Ultimate &nbsp; / &nbsp; 7 v 7 &nbsp; / &nbsp; Q2</small><h1>Replay a moving start</h1></div>
 <button id="sliceSave" disabled>Save slice CSV</button></header>
 <section>
 <div class="settings">
@@ -78,6 +78,7 @@
 <option value="full">Full pace and return</option>
 </select></label>
 <button id="sliceRun" disabled>Run slice</button>
+<button id="sliceNagoya">Inspect Nagoya at 15 Hz</button>
 <button id="sliceFast">Inspect D9’s sprint</button>
 <button id="sliceD10">Inspect D10 at 6.1 s</button>
 <button id="slicePass">Inspect O6’s pass</button>

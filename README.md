@@ -8,7 +8,9 @@ Can a defender close the throwing lane by starting a cut half a second earlier? 
 
 Open the local [Play.html](Play.html) in a modern browser. If browsing GitHub, [download the file](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html) first. The simulation runs offline. Select **D1 covers lane**, move the timing slider, then switch between **Bodycam** and **Overhead**.
 
-Select **Choose a slice** to run any interval from the 20 recordings. **Positions through start** estimates all 14 velocities using only positions up to that frame. Choose **Keep running freely** to withhold later orders too. The [exported velocities](reports/player-history.md) usually include two later positions. Use them for retrospective replay, including frame zero, which lacks an earlier position.
+Select **Choose a slice** to run an interval from 20 Q2 clips or 64 Nagoya possessions. **Positions through start** estimates all 14 velocities using only positions up to that frame. Choose **Keep running freely** to withhold later orders too. The [exported velocities](reports/player-history.md) usually include two later positions. Use them for retrospective replay where available.
+
+Try **Inspect Nagoya at 15 Hz** to [start from frames 1 and 2](reports/player-history.md#nagoya-in-the-player). The raw export mixes pixels and metres at this boundary. The table compares the motor with a request based only on valid field positions. The CSV keeps unavailable reference velocities blank.
 
 Try **Inspect D9’s sprint** and switch between 1.5 and 3 seconds of preparation. For a [disputed change of direction](reports/d10-camera.md), choose **Inspect D10 at 6.1 s** and compare the cap and shadow estimate with the track. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the reference vectors, opening requests and actual motor motion.
 

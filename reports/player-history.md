@@ -200,3 +200,43 @@ They compare every motor step at the two recording rates and cover both
 contaminated edges. The [D10 test](../play/d10.test.js) also changes
 future positions while holding the ambiguous camera evidence through
 the opening constant.
+
+## Nagoya in the player
+
+[Choose a slice](../Play.html#motion) includes all 64 possessions from
+the [VTCS inputs](https://github.com/shunsuke-iwashita/VTCS/tree/0ce5552a757ec12eab2a7dfdc58b2a47d5a6e121/data/input/UltimateTrack).
+The [authors’ plot](https://github.com/shunsuke-iwashita/VTCS/blob/0ce5552a757ec12eab2a7dfdc58b2a47d5a6e121/VTCS_visualize.py)
+uses positive y down the image and goal lines 18 m from each end on a
+94 × 37 m field. The embedded data contain only the player and holder
+records for the reviewed intervals. The viewer keeps the native
+one-based frame numbers. The display clock starts at frame 1. CSV
+`elapsed_s` starts at the first frame of the chosen slice. Frame 2
+through 8 covers six intervals, 0.4 s, 48 physics steps and seven
+samples per runner.
+
+**Inspect Nagoya at 15 Hz** starts at frame 2 of 2_1_2. O1 moved from
+(18.14, 10.83) m to (18.15, 10.82) m. The request is (0.15, −0.15) m/s
+and the motor reaches it within 0.001 m/s. The export at frame 2 reads
+(−1568.04, −941.71) m/s. That vector includes the pixel-scale opening.
+The centred displacement of (0.30, −0.15) m/s uses frame 3, so it can
+score movement only. None of the three identifies the player's exact
+velocity at this time.
+
+Use the controls to change the first frame. The position request needs
+at least one earlier interval. The first frame can only use an available
+retrospective export or the stationary control. At 3_1_14 frame 161,
+there are two earlier intervals for the request but no trusted export
+and no later position for a centred check. Keep these cases distinct.
+Of 18,036 player frames, 93 lack all 14 reference vectors. In the table
+and CSV their reference and reference error are empty. Request error
+and observed position error remain available. View [the tests](../play/scrimmage.test.js)
+with `node --test play/scrimmage.test.js play/position-start.test.js`.
+The opening and last frame of every possession are checked. In 2_1_2
+altering the later track and holder tags changes scoring but leaves the
+simulated paths of all 14 players unchanged.
+
+These free runs have no disc or subsequent instructions. A tag is a
+recorded annotation only. The marker for a runner stays at the sampled
+position. [D3](https://d3js.org/d3-force/collide) spaces the jersey
+labels independently. Narrow screens show the selected label in the
+team view. Select any player in the table for the corresponding trace.
