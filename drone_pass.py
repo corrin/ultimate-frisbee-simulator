@@ -27,6 +27,20 @@ SCALE = CLIP["trackHz"] // HZ
 OFFSET = 240
 
 
+def source_ticks(frames, offset=OFFSET):
+    # The MP4 has constant presentation intervals. Six players reveal three
+    # changes in the number of original 60 Hz ticks between pictures.
+    frames = np.asarray(frames)
+    ticks = frames * SCALE + offset
+    for frame, extra in CLIP["cadence"].items():
+        ticks = ticks + extra * (frames >= int(frame))
+    return ticks
+
+
+def seconds(frames, start):
+    return (source_ticks(frames) - source_ticks(start)) / CLIP["trackHz"]
+
+
 def warp(points, h):
     return cv2.perspectiveTransform(
         np.asarray(points, dtype=float).reshape(-1, 1, 2), h
@@ -157,7 +171,7 @@ def measurements(hs, group):
     )
 
 
-def pitch_camera(layout, center):
+def pitch_camera(layout, center, *, from_rays=False):
     # Rectified screen coordinates depend on the crop. Use the pitch marks
     # to project the ground in the same space as the matched disc shadows.
     anchors = np.array(FIELD[layout])
@@ -173,6 +187,8 @@ def pitch_camera(layout, center):
         )[0][:, 0]
 
     h, _ = cv2.findHomography(rays(turf), anchors[:, 2:])
+    if from_rays:
+        return h
 
     def project(xyh):
         return warp(rays(xyh), h)
@@ -199,7 +215,7 @@ def calibrate(hs, layout="penalty", height=1.6, group="all"):
     head_fraction = sites(view, sun, players)[:, 2] / -ref[2]
     stance = checks[::2]
     fraction = sites(view, sun, stance)[:, 2:3] / -ref[2]
-    # Approximate verticals through six standing players. The alternating
+    # Approximate verticals through six players. The alternating
     # foot marks stay out of the estimate of camera position.
     top = warp(stance[:, 1:3], ground)
     sole = warp(stance[:, 5:7], ground)
@@ -289,7 +305,7 @@ def extract(path, numbers):
     save(
         ROOT / "reports/drone-clock.csv",
         ["offset", "count", "rms", "u0", "ux", "v0", "vy"],
-        checks,
+        ([int(offset), int(count), *rest] for offset, count, *rest in checks),
     )
     save(
         PAIRS,
@@ -327,6 +343,8 @@ def status(row):
         return "missing shadow" if not row[8] else "multiple shadows"
     if not 65 <= row[11] <= 145:
         return "shadow area"
+    if str(int(n)) in CLIP["occlusions"]:
+        return CLIP["occlusions"][str(int(n))]
     if not np.isfinite(row).all():
         raise ValueError("Missing centroid in a complete pair")
     return "pair"
@@ -340,14 +358,17 @@ def sightings(number):
     return rows
 
 
-def paired_frames(number, offset=OFFSET):
+def paired_frames(number, offset=OFFSET, nominal=False):
     raw = sightings(number)
-    lower, upper = window(number, offset)
+    lower, upper = CLIP["events"][number - 1]
     split = lower + CLIP["primarySplit"] * (upper - lower)
-    selected = np.array([status(r) == "pair" and lower < r[1] < upper for r in raw])
+    ticks = raw[:, 1] * SCALE + offset if nominal else source_ticks(raw[:, 1], offset)
+    selected = (
+        np.array([status(r) == "pair" for r in raw]) & (ticks > lower) & (ticks < upper)
+    )
     pairs = raw[selected][:, [1, 6, 7, 12, 13]]
-    return pairs[pairs[:, 0] <= split], pairs[pairs[:, 0] > split]
+    return pairs[ticks[selected] <= split], pairs[ticks[selected] > split]
 
 
 if __name__ == "__main__":
-    extract(sys.argv[1], [2] if "--development" in sys.argv else range(1, 7))
+    extract(sys.argv[1], range(1, 7))

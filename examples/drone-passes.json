@@ -7,6 +7,12 @@
   "heldOut": [1, 3, 4, 5, 6],
   "events": [[296,338],[530,674],[914,950],[1054,1122],[1552,1586],[1906,1944]],
   "trackHz": 60,
+  "cadence": {"382": -1, "436": 1, "437": -1},
+  "occlusions": {
+    "343": "shadow touches shoe",
+    "344": "shadow touches shoe",
+    "664": "player mistaken for disc shadow"
+  },
   "primarySplit": 0.5,
   "minEarly": 6,
   "minLater": 4

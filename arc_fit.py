@@ -180,17 +180,19 @@ def evaluate(settings, fly, marks, radial, group, style, spin, method):
     result = fly(style, spin, fit.x, [*times, TAG])
     fine = fly(style, spin, fit.x, [*times, TAG], True)
     path = np.array(result["path"])
-    xyz = path[:-1]
+    xyz = path[: len(marks)]
+    if len(xyz) < early.sum():
+        raise ValueError("Landing before the last early exposure")
+    visible = marks[: len(xyz)]
+    fitted = early[: len(xyz)]
     pixels = pass_pixels(project, sun, xyz)
-    residuals = sites(project, sun, marks)[:, :3] - xyz
+    residuals = sites(project, sun, visible)[:, :3] - xyz
     observed = np.linalg.norm(residuals, axis=1)
-    image = np.linalg.norm(pixels[:, :2] - marks[:, 1:3], axis=1)
-    shade = np.linalg.norm(pixels[:, 2:] - marks[:, 3:5], axis=1)
-    ground = result.get("ground", np.inf)
-    early_ok = times[early][-1] < ground
-    late_ok = times[-1] < ground
-    matched = np.r_[times, TAG] < min(ground, fine.get("ground", np.inf))
-    start_distance = np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
+    image = np.linalg.norm(pixels[:, :2] - visible[:, 1:3], axis=1)
+    shade = np.linalg.norm(pixels[:, 2:] - visible[:, 3:5], axis=1)
+    late_ok = len(xyz) == len(marks)
+    matched = min(len(path), len(fine["path"]))
+    at_tag = len(path) == len(marks) + 1
 
     def rms(values):
         return np.sqrt(np.mean(values**2))
@@ -215,17 +217,21 @@ def evaluate(settings, fly, marks, radial, group, style, spin, method):
         "omega": result["opening"]["omega"][2],
         "ground": result.get("ground"),
         "fineGround": fine.get("ground"),
-        "earlyRMS": rms(observed[early]) if early_ok else None,
+        "earlyRMS": rms(observed[fitted]),
         "lateRMS": rms(observed[~early]) if late_ok else None,
         "lateP95": np.percentile(observed[~early], 95) if late_ok else None,
         "lateWorst": max(observed[~early]) if late_ok else None,
         "latePixelRMS": rms(image[~early]) if late_ok else None,
         "lateShadowRMS": rms(shade[~early]) if late_ok else None,
-        "heightAtTag": path[-1, 2] if TAG < ground else None,
-        "siteAtTag": start_distance if TAG < ground else None,
+        "heightAtTag": path[-1, 2] if at_tag else None,
+        "siteAtTag": np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
+        if at_tag
+        else None,
         "stepMiss": np.linalg.norm(
-            path[matched] - np.array(fine["path"])[matched], axis=1
-        ).max(),
+            path[:matched] - np.array(fine["path"])[:matched], axis=1
+        ).max()
+        if matched
+        else None,
     }
     return record, start["end"] if "ground" not in start and fit.success else None
 

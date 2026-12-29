@@ -1,7 +1,6 @@
 """Forecast the second half of USO passes from early disc-shadow pairs."""
 
 import csv
-import sys
 from itertools import product
 
 import numpy as np
@@ -19,6 +18,7 @@ from drone_pass import (
     measurements,
     paired_frames,
     save,
+    seconds,
     sightings,
     status,
     transforms,
@@ -121,13 +121,13 @@ def field_reports(numbers):
 def motion(marks, xyh):
     # Same six measured pairs for the incoming velocity across all passes.
     take = marks[-6:, 0]
-    t = (take - take[-1]) / HZ
+    t = seconds(take, take[-1])
     models = [Polynomial.fit(t, v, 1) for v in xyh[-6:, :3].T]
     return np.array([f(0) for f in models]), np.array([f.deriv()(0) for f in models])
 
 
 def estimate(run, settings, style, spin, early, p, s):
-    t = (early[:, 0] - early[0, 0]) / HZ
+    t = seconds(early[:, 0], early[0, 0])
     seed = sites(p, s, early[[0, 5]])[:, :3]
     speed = norm(seed[1] - seed[0]) / t[5]
     return fit_observed_flight(
@@ -168,9 +168,11 @@ def compare(number, setting, settings, trial, unwarp):
     info.update(start=int(early[0, 0]), cut=int(early[-1, 0]), end=int(late[-1, 0]))
     observed_early = sites(p, s, early)
     observed_late = sites(p, s, late)
-    t = (late[:, 0] - early[0, 0]) / HZ
+    t = seconds(late[:, 0], early[0, 0])
+    nominal = (late[:, 0] - early[0, 0]) / HZ
+    compare_time = setting == "main" and not np.array_equal(t, nominal)
     start, v = motion(early, observed_early)
-    predicted = start + np.outer((late[:, 0] - early[-1, 0]) / HZ, v)
+    predicted = start + np.outer(seconds(late[:, 0], early[-1, 0]), v)
     # A straight continuation is a diagnostic of camera motion only.
     yield {
         **info,
@@ -179,6 +181,16 @@ def compare(number, setting, settings, trial, unwarp):
         "speed": norm(v),
         **grade(predicted, late, observed_late, p, s, unwarp),
     }
+    if compare_time:
+        line = start + np.outer((late[:, 0] - early[-1, 0]) / HZ, v)
+        yield {
+            **info,
+            "setting": "presentation",
+            "fit": "line",
+            "model": "line",
+            "speed": norm(v),
+            **grade(line, late, observed_late, p, s, unwarp),
+        }
     spin = SPINS.get(setting, settings["spin"])
     for fit, style in product(
         ["disc120", "TDisc"] if setting == "main" else ["disc120"], STYLES
@@ -204,18 +216,22 @@ def compare(number, setting, settings, trial, unwarp):
         if not outcome.success:
             yield {**test, "status": "fit failed"}
             continue
-        for model in ["disc120", "TDisc", "disc240"]:
+        clocks = [(setting, t)]
+        if compare_time:
+            clocks.append(("presentation", nominal))
+        for model, (label, times) in product(["disc120", "TDisc", "disc240"], clocks):
             if model == "disc240":
-                result = trial("disc120")(style, spin, outcome.x, t, True)
+                result = trial("disc120")(style, spin, outcome.x, times, True)
             else:
-                result = trial(model)(style, spin, outcome.x, t)
+                result = trial(model)(style, spin, outcome.x, times)
             pos = np.array(result["path"])
-            row = grade(pos, late, observed_late, p, s, unwarp)
             touchdown = result.get("ground", np.inf)
-            if not np.isfinite(touchdown) and row["status"] == "landed":
-                raise ValueError("Incomplete observations without ground contact")
+            if np.isfinite(touchdown) != (len(pos) < len(times)):
+                raise ValueError("Inconsistent airborne window and ground time")
+            row = grade(pos, late, observed_late, p, s, unwarp)
             yield {
                 **test,
+                "setting": label,
                 "model": model,
                 "ground": touchdown if np.isfinite(touchdown) else None,
                 **row,
@@ -251,4 +267,4 @@ def main(numbers):
 
 
 if __name__ == "__main__":
-    main([2] if "--development" in sys.argv else list(range(1, 7)))
+    main(range(1, 7))

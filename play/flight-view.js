@@ -1,10 +1,12 @@
 import {
   axisBottom,
   axisLeft,
+  bisectRight,
   bisector,
   csvFormat,
   extent,
   format,
+  least,
   line,
   pointer,
   scaleLinear,
@@ -13,13 +15,19 @@ import {
 } from "d3";
 import { Vector3 } from "three";
 import take from "../examples/observed-throw.json" with { type: "json" };
-import matches from "../examples/game-flights.json" with { type: "json" };
+import games from "../examples/game-flights.json" with { type: "json" };
+import drone from "../examples/drone-flights.json" with { type: "json" };
 import { predictThrow, scoreThrow, models } from "./flight-lab.js";
 import { predictGame, scoreGame } from "./game-flight.js";
 
 const $ = (id) => document.getElementById(id);
 const cm = (n) => (!Number.isFinite(n) ? "—" : (n * 100).toFixed(1) + " cm");
 const angle = (n) => (Number.isFinite(n) ? n.toFixed(1) + "°" : "—");
+const px = (n) => (Number.isFinite(n) ? n.toFixed(2) + " px" : "—");
+const matches = [...games, ...drone];
+const imageAxis = (k) => k === "u" || k === "v";
+const sampleValue = (s, k) =>
+  imageAxis(k) ? s?.pixel?.[k === "u" ? "x" : "y"] : s?.pos?.[k];
 const predicted = "#8cead0",
   measured = "#ffd68d";
 
@@ -39,14 +47,16 @@ export function flightPanel() {
   for (const m of matches)
     recording.add(
       new Option(
-        "Clip " +
-          m.clip +
-          " · Pass " +
-          m.pass +
-          " · O" +
-          m.thrower +
-          " → O" +
-          m.receiver,
+        m.plate
+          ? "Drone · 3 on 3 · Pass " + m.pass
+          : "Clip " +
+              m.clip +
+              " · Pass " +
+              m.pass +
+              " · O" +
+              m.thrower +
+              " → O" +
+              m.receiver,
         m.clip + "-" + m.pass,
       ),
     );
@@ -69,22 +79,31 @@ export function flightPanel() {
   function sample(i) {
     const s = comparison[model].rows[i];
     const k = axis.value;
-    const delta = s.pos && s.obs ? s.pos[k] - s.obs.pos[k] : undefined;
+    const value = sampleValue(s, k),
+      ref = sampleValue(s.obs, k);
+    const delta = s.pos && s.obs ? value - ref : undefined;
+    const unit = imageAxis(k) ? px : cm;
     seek.value = i;
     if (!animation) stop();
-    const t = i * dt;
+    const t = match?.clock?.[i] ?? i * dt;
     $("flightTime").textContent = "+" + t.toFixed(2) + " s";
     seek.setAttribute(
       "aria-valuetext",
       "Frame " + s.frame + ", " + t.toFixed(2) + " seconds after start",
     );
-    $("flightHeight").textContent = s.pos ? s.pos[k].toFixed(3) + " m" : "—";
+    $("flightHeight").textContent = s.pos
+      ? imageAxis(k)
+        ? px(value)
+        : value.toFixed(3) + " m"
+      : "—";
     $("flightObserved").textContent = s.obs
-      ? s.obs.pos[k].toFixed(3) + " m"
+      ? imageAxis(k)
+        ? px(ref)
+        : ref.toFixed(3) + " m"
       : "—";
     $("flightMiss").textContent = s.obs ? cm(s.miss) : "—";
     $("flightAngle").textContent = match
-      ? cm(Math.abs(delta ?? NaN))
+      ? unit(Math.abs(delta ?? NaN))
       : s.obs
         ? angle(s.tilt)
         : "—";
@@ -103,7 +122,7 @@ export function flightPanel() {
             : s.obs
               ? k !== "y"
                 ? "Prediction minus camera estimate along this axis is " +
-                  cm(delta) +
+                  unit(delta) +
                   "."
                 : "Prediction is " +
                   cm(Math.abs(s.vertical)) +
@@ -115,13 +134,32 @@ export function flightPanel() {
                   ? "Scoring starts at frame 171."
                   : "Tracking gap. Only the model position is available.";
     $("flightNote").textContent = "Frame " + s.frame + " · " + note;
+    $("pixelNote").hidden = !match?.plate;
+    if (match?.plate)
+      $("pixelNote").textContent =
+        "Disc centre in original frame · " +
+        px(s.pixelMiss) +
+        " error" +
+        (s.frame === 436 ? " · Uneven steps on camera frames 435–437." : "");
     mark(s);
   }
   function draw() {
     if (!comparison || $("flightPanel").hidden) return;
     const k = axis.value;
-    const quantity = { x: "field x", y: "height", z: "field y" }[k];
-    const label = { x: "Field x", y: "Height", z: "Field y" }[k];
+    const quantity = {
+      x: "field x",
+      y: "height",
+      z: "field y",
+      u: "image x",
+      v: "image y",
+    }[k];
+    const label = {
+      x: "Field x",
+      y: "Height",
+      z: "Field y",
+      u: "Image x",
+      v: "Image y",
+    }[k];
     $("flightPrediction").textContent = "Predicted " + quantity;
     $("flightHeightLabel").textContent =
       (match ? "Camera " : "Measured ") + quantity;
@@ -140,12 +178,19 @@ export function flightPanel() {
       right = width - 22,
       top = 46,
       base = height - 42;
-    const x = scaleLinear().domain([head, tail]).range([left, right]);
+    const timeScale = scaleLinear()
+      .domain([0, match?.clock?.at(-1) ?? (tail - head) * dt])
+      .range([left, right]);
+    const x = match?.clock
+      ? scaleLinear()
+          .domain(match.clock.map((_, i) => head + i))
+          .range(match.clock.map(timeScale))
+      : scaleLinear().domain([head, tail]).range([left, right]);
     const y = scaleLinear()
       .domain(
         extent(
           Object.values(comparison).flatMap((d) =>
-            d.rows.flatMap((s) => [s.pos?.[k], s.obs?.pos[k]]),
+            d.rows.flatMap((s) => [sampleValue(s, k), sampleValue(s.obs, k)]),
           ),
         ),
       )
@@ -162,7 +207,7 @@ export function flightPanel() {
         .attr("fill", "#c3d4dd")
         .attr("font-size", 12)
         .text(text);
-    caption(13, 21, label + " (m)");
+    caption(13, 21, label + (imageAxis(k) ? " (px)" : " (m)"));
     caption(right, height - 9, "Elapsed time (s)", "end");
     const grid = svg
       .append("g")
@@ -170,7 +215,7 @@ export function flightPanel() {
       .call(
         axisLeft(y)
           .ticks(5)
-          .tickFormat(format(".2f"))
+          .tickFormat(format(imageAxis(k) ? ".0f" : ".2f"))
           .tickSize(left - right)
           .tickPadding(8),
       );
@@ -181,7 +226,7 @@ export function flightPanel() {
       .append("g")
       .attr("transform", `translate(0,${base})`)
       .call(
-        axisBottom(x.copy().domain([0, (tail - head) * dt]))
+        axisBottom(timeScale)
           .ticks(compact ? 4 : 8)
           .tickFormat(format(".2f")),
       );
@@ -222,7 +267,7 @@ export function flightPanel() {
         line()
           .defined((s) => !!s.pos)
           .x((s) => x(s.frame))
-          .y((s) => y(s.pos[k]))(rows),
+          .y((s) => y(sampleValue(s, k)))(rows),
       )
       .attr("fill", "none")
       .attr("stroke", predicted)
@@ -233,7 +278,7 @@ export function flightPanel() {
       .join("circle")
       .attr("class", "measured")
       .attr("cx", (s) => x(s.frame))
-      .attr("cy", (s) => y(s.obs.pos[k]))
+      .attr("cy", (s) => y(sampleValue(s.obs, k)))
       .attr("r", compact ? 2.5 : 3.4)
       .attr("fill", measured);
     const cursor = svg.append("g");
@@ -257,10 +302,10 @@ export function flightPanel() {
       cursor.attr("transform", `translate(${x(s.frame)},0)`);
       dot
         .attr("display", s.pos ? null : "none")
-        .attr("cy", s.pos ? y(s.pos[k]) : 0);
+        .attr("cy", s.pos ? y(sampleValue(s, k)) : 0);
       ref
         .attr("display", s.obs ? null : "none")
-        .attr("cy", s.obs ? y(s.obs.pos[k]) : 0);
+        .attr("cy", s.obs ? y(sampleValue(s.obs, k)) : 0);
     };
     svg.on("click", (event) => {
       stop();
@@ -279,6 +324,14 @@ export function flightPanel() {
       .select("button")
       .attr("aria-pressed", (d) => d === name);
     const last = comparison[model].rows.at(-1);
+    $("plateRms").hidden = !match?.plate;
+    if (match?.plate)
+      $("plateRms").textContent =
+        "Disc centre in the drone video · " +
+        px(comparison[model].pixelRms) +
+        " RMS. Last pair · " +
+        px(last.pixelMiss) +
+        ".";
     $("flightVerdict").textContent = !last.pos
       ? models[model] +
         " lands before the last scoring frame. The full-window score is unavailable."
@@ -295,6 +348,16 @@ export function flightPanel() {
     const later = match && motion.value !== "first";
     const source = match?.free && speed.value === "free" ? match.free : match;
     launch.parentElement.hidden = !match || later;
+    $("earlyDrone").hidden = !match?.plate || later;
+    if (match?.plate) {
+      const usable = later
+        ? source.slices.filter((r) => r.motion === motion.value)
+        : source.runs.filter((r) => r.fit === launch.value);
+      for (const item of style.options)
+        item.disabled = !usable.some((r) => r.type === item.value);
+      if (!usable.some((r) => r.type === style.value))
+        style.value = least(usable, (r) => r.fitPixels).type;
+    }
     run = match
       ? later
         ? source.slices.find(
@@ -329,7 +392,10 @@ export function flightPanel() {
       Object.keys(models).map((name) => [
         name,
         match
-          ? scoreGame(predictGame(run, name, head, tail, dt), match)
+          ? scoreGame(
+              predictGame(run, name, head, tail, dt, match.clock),
+              match,
+            )
           : scoreThrow(predictThrow(run, name), take),
       ]),
     );
@@ -363,7 +429,9 @@ export function flightPanel() {
     play.textContent = "Pause";
     const ms = 1000 * dt * (match ? 3 : 10);
     animation = timer((t) => {
-      const next = Math.min(from + Math.floor(t / ms), +seek.max);
+      const next = match?.clock
+        ? bisectRight(match.clock, match.clock[from] + t / 3000) - 1
+        : Math.min(from + Math.floor(t / ms), +seek.max);
       sample(next);
       if (next === +seek.max) stop();
     });
@@ -384,8 +452,24 @@ export function flightPanel() {
     motion.onchange =
       load;
   axis.onchange = draw;
+  $("earlyDrone").onclick = () => {
+    style.value = least(
+      match.runs.filter((r) => r.fit === launch.value),
+      (r) => r.fitPixels,
+    ).type;
+    load();
+  };
   recording.onchange = () => {
     match = matches.find((d) => d.clip + "-" + d.pass === recording.value);
+    const overhead = !!match?.plate;
+    if (!overhead && imageAxis(axis.value)) axis.value = "y";
+    for (const opt of [...axis.options]) if (imageAxis(opt.value)) opt.remove();
+    if (overhead) {
+      axis.add(new Option("Image x · px", "u"));
+      axis.add(new Option("Image y · px", "v"));
+    }
+    $("droneNotes").hidden = !overhead;
+    $("speedNotes").hidden = overhead;
     speed.parentElement.hidden = !match?.free;
     start.parentElement.hidden =
       fit.parentElement.hidden =
@@ -397,14 +481,18 @@ export function flightPanel() {
       $("passNotes").hidden =
         !match;
     $("flightHeading").textContent = match
-      ? "Throw lab  /  UFA · right camera"
+      ? overhead
+        ? "Throw lab  /  3 on 3 · Drone · 30 Hz"
+        : "Throw lab  /  UFA · right camera"
       : "Throw lab  /  100 Hz motion capture";
     $("flightReference").textContent = match ? "Disc + shadow" : "Measured";
     if (!match) axis.value = "y";
     $("flightColumn").textContent = match ? "Height RMS" : "Tilt RMS";
-    $("flightExplanation").textContent = match
-      ? "Only the later dots count. RMS averages squared errors and takes their square root. A dash means the flight ended early. Camera height is inferred. Disc tilt and spin were not measured."
-      : explanation;
+    $("flightExplanation").textContent = overhead
+      ? "Score only the later pairs. Pixel error compares the disc to the original frames. The 3D figures depend on a 1.6 m median head height assumption. Passes 3 and 5 lack enough clear shadows."
+      : match
+        ? "Only the later dots count. RMS averages squared errors and takes their square root. A dash means the flight ended early. Camera height is inferred. Disc tilt and spin were not measured."
+        : explanation;
     if (match) {
       const current = style.value;
       const estimate = motion.value;
@@ -429,15 +517,31 @@ export function flightPanel() {
           new Option(t[0].toUpperCase() + t.slice(1), t, false, t === current),
         );
       $("passVideo").href = match.camera;
+      $("passVideo").textContent = overhead
+        ? "Original drone video"
+        : "Original UFA video";
+      $("passMethod").href = overhead
+        ? "reports/drone-passes.md"
+        : "reports/pass-predictions.md";
     }
     load();
   };
   $("flightSave").onclick = () => {
     const rows = comparison[model].rows.map((s) => ({
-      source: match ? "UFA quarter 2 clip " + match.clip : "HyvaHeitto.csv",
+      source: match?.plate
+        ? "USO 3on3_1_1_00"
+        : match
+          ? "UFA quarter 2 clip " + match.clip
+          : "HyvaHeitto.csv",
       pass: match?.pass,
       fit_model: run.fit,
-      first_speed: match ? (match.free ? speed.value : "preset") : undefined,
+      first_speed: match?.plate
+        ? "free"
+        : match
+          ? match.free
+            ? speed.value
+            : "preset"
+          : undefined,
       motion: match ? motion.value : undefined,
       prediction_from: run.cutAt ?? head,
       throw: run.type,
@@ -447,7 +551,7 @@ export function flightPanel() {
       degree: run.degree,
       model,
       frame: s.frame,
-      elapsed_s: (s.frame - head) * dt,
+      elapsed_s: match?.clock?.[s.frame - head] ?? (s.frame - head) * dt,
       phase: !s.obs ? "gap" : s.fit ? "fit" : "score",
       airborne: s.pending ? undefined : !!s.pos,
       x_m: s.pos?.x,
@@ -459,6 +563,15 @@ export function flightPanel() {
       error_m: s.miss,
       height_error_m: s.vertical,
       angle_error_deg: s.tilt,
+      ...(match?.plate
+        ? {
+            predicted_x_px: s.pixel?.x,
+            predicted_y_px: s.pixel?.y,
+            observed_x_px: s.obs?.pixel.x,
+            observed_y_px: s.obs?.pixel.y,
+            plate_error_px: s.pixelMiss,
+          }
+        : {}),
     }));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
