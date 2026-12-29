@@ -11,15 +11,14 @@ import { csvParse, csvFormat, autoType, groups, mean } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-const git = (...args) =>
-  execFileSync("git", ["-C", "upstream/ultimate-sim", ...args], {
-    encoding: "utf8",
-  }).trim();
-if (
-  git("rev-parse", "HEAD") !== "f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e" ||
-  git("status", "--porcelain", "--", "src")
-)
-  throw Error("Expected pinned Ultimate cutting lab sources");
+execFileSync("git", [
+  "diff",
+  "--exit-code",
+  "--ignore-submodules=none",
+  "HEAD",
+  "--",
+  "upstream/ultimate-sim",
+]);
 
 function cutter(route) {
   const attrs = defaultAttrs("cutter");

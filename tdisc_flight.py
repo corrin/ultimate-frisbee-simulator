@@ -10,7 +10,12 @@ from scipy.spatial.transform import Rotation
 
 from plate_contact import clearance, disc_volume
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "upstream/tdisc"))
+SOURCE = Path(__file__).resolve().parent / "upstream/tdisc"
+sys.path.insert(0, str(SOURCE))
+import frispy
+
+if Path(frispy.__file__).resolve() != (SOURCE / "frispy/__init__.py").resolve():
+    raise ImportError("The UltraStar comparison requires upstream/tdisc")
 from frispy.disc import Disc
 from frispy.discs import Discs
 from frispy.environment import Environment

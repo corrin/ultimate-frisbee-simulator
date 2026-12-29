@@ -14,7 +14,7 @@ Times here use frame index from the first decoded frame, excluding container off
 
 ## Development screen
 
-Run `.venv/load/Scripts/python.exe ufa_check.py` from the repository root. It checks development clips 1–5 plus the existing lane diagnostic in clip 10. No held-out cut scores enter this calculation.
+Run `.venvs/load/Scripts/python.exe ufa_check.py` from the repository root. It checks development clips 1–5 plus the existing lane diagnostic in clip 10. No held-out cut scores enter this calculation.
 
 * [Flagged windows](ufa-flags.csv) use 0.5 s displacement over five tracking intervals. A fast flag means above the [combined soccer sprint reference](sprints.csv) 90th percentile for the last 10 m, 9.14 m/s. This is a review aid across different distances and populations, not a human speed limit. An edge flag means at least one of the six positions falls outside the nominal rectangle. Players can cross a sideline.
 * The five development clips have 31 fast and 202 edge flags among 18,704 overlapping windows. Clip 10 has 16 fast and 73 edge flags among 4,816 windows. O9's five consecutive fast windows end at frames 136–140.

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parent
-PYTHON = ROOT / ".venv/cut/Scripts/python.exe"
+PYTHON = ROOT / ".venvs/cut/Scripts/python.exe"
 
 
 @pytest.mark.skipif(not PYTHON.exists(), reason="Run setup_d5.ps1 for the D5 grader")

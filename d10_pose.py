@@ -19,7 +19,7 @@ def estimates(kind, model, video):
 
 
 def checkpoints():
-    folder = ROOT / ".venv/weights"
+    folder = ROOT / "data/weights"
     soccer = folder / "d_full_rtmpose-x.pth"
     body7 = next((folder / "20230831").rglob("end2end.onnx"))
     for path, digest in [

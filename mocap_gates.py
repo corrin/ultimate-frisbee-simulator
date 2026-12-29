@@ -67,7 +67,7 @@ def main():
     torch.set_num_threads(2)
     for bundle in ("locomotion", "general", "no"):
         weights = (
-            Path(".venv/weights/transfer/velocity_control") / f"{bundle}_low_level"
+            Path("data/weights/transfer/velocity_control") / f"{bundle}_low_level"
         )
         env = DmControlWrapper(
             VelocityControl,
