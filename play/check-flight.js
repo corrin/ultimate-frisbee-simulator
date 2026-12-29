@@ -1,4 +1,5 @@
 import { capturePass, catchSeeds, contest } from "./contest.js";
+import { touchesGrass } from "./disc-volume.js";
 import {
   AERO,
   THROW_SPECS,
@@ -46,10 +47,11 @@ function flight(power, pitch, dt, plane) {
     lift,
     drag,
   };
+  if (touchesGrass(s)) return { ...release, result: "ground" };
   for (let i = 0; i < 10 / dt; i++) {
     const before = s.pos.clone();
     simulate(s, dt);
-    if (s.touchedGround) return { ...release, result: "ground" };
+    if (touchesGrass(s)) return { ...release, result: "ground" };
     if (s.pos.x >= plane) {
       const at = (a, b) => scaleLinear([before.x, s.pos.x], [a, b])(plane);
       const t = at(i * dt, (i + 1) * dt),

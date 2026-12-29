@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { touchesGrass } from "./disc-volume.js";
 import { csvFormat, mean } from "d3";
 import { Vector3 } from "three";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
@@ -82,10 +83,10 @@ function check(choice, frame, script, type, warm, swing) {
   let event;
   for (let i = tick; i < trace.samples.length; i++) {
     if (i > tick) disc.step(standing.dt);
-    const { pos, touchedGround } = disc.state;
+    const { pos } = disc.state;
     const touch = standing.firstReach(
       trace.samples[i],
-      { x: pos.x, y: pos.z, height: pos.y, ground: touchedGround },
+      { x: pos.x, y: pos.z, height: pos.y, ground: touchesGrass(disc.state) },
       { id: holder, team: 0 },
       disc.sinceRelease,
     );

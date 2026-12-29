@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { touchesGrass } from "./disc-volume.js";
 import {
   csvFormat,
   csvParse,
@@ -88,7 +89,7 @@ function flight(
     assert.ok(disc.state.pos.equals(direct.pos));
     assert.ok(disc.state.vel.equals(direct.vel));
     stepError = Math.max(stepError, fine.state.pos.distanceTo(direct.pos));
-    const { pos, touchedGround } = disc.state;
+    const { pos } = disc.state;
     if (i % ticks === 0 && i > frame * ticks) {
       const ref = frames[i / ticks].players.find((p) => p.id === target.id);
       const runner = trace.samples[i].find((p) => p.id === target.id);
@@ -102,7 +103,7 @@ function flight(
     }
     const touch = standing.firstReach(
       trace.samples[i],
-      { x: pos.x, y: pos.z, height: pos.y, ground: touchedGround },
+      { x: pos.x, y: pos.z, height: pos.y, ground: touchesGrass(disc.state) },
       handler,
       disc.sinceRelease,
     );

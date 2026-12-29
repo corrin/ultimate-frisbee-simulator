@@ -56,20 +56,23 @@ data or a quantified measurement uncertainty.
 
 | Engine | 0.15 s error | 1.40 s error | 1.40 s with appendix launch |
 | --- | ---: | ---: | ---: |
-| disc at 120 Hz | ~0.05 m | ~1.55 m | ~1.58 m |
+| disc at 120 Hz | ~0.05 m | Rim on grass | ~1.58 m |
 | TDisc | ~0.04 m | ~0.66 m | ~0.62 m |
 
 [Replay](../f2302.py) uses Table 3-3 and repeats with the MATLAB listing's
 rounding. FrisPy supplies the phase-free frame and body angular velocity.
 The [disc adapter](../play/measured-flight.js) loads the full state directly for
-free flight. Halving its step changes the late position by about 1.2 mm.
+free flight. The table launch reaches the turf at 1.400 s at 120 Hz
+and 1.396 s at 240 Hz. The appendix launch stays airborne at the
+last measurement. Halving its step changes that position by about 1.2 mm.
 [The TDisc adapter](../tdisc_flight.py) calls its equations through SciPy
 in a separate process because both Python packages import as frispy.
-A terminal centre-height event censors both Python predictions at ground.
+Each trajectory ends on contact between the [disc and grass](rim.md).
 
-TDisc merits another test. Even allowing a hypothetical 0.2 m reading
-error on each axis, the late distance ordering holds for both launches
-(the distance can change by at most 0.35 m). This sensitivity check
+TDisc reaches the second camera for both launch estimates. Even allowing
+a hypothetical 0.2 m reading error on each axis, its late distance is
+smaller for the appendix launch (each distance can change by at most
+0.35 m). The table launch has no paired late score. This sensitivity check
 does not address errors in the launch itself. The fitted launch and
 study coefficients depend on the same experiment. Keep the live model
 pending independent throws, with measured spin, attitude, wobble, air

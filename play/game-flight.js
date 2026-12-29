@@ -69,11 +69,19 @@ export function predictGame(
 
 export function scoreGame(
   predicted,
-  { frames, measured, start, cut, end, plate, center, image },
+  { frames, measured, start, cut, end, plate, center, image, mask, partial },
 ) {
+  const projection = mask === "first" || mask === "none";
+  if (mask !== undefined && !projection)
+    throw Error("Unknown drone shadow selection");
   if (
     !frames.length ||
-    measured.length !== frames.length ||
+    (projection
+      ? !plate ||
+        measured !== undefined ||
+        !Array.isArray(partial) ||
+        !partial.every((n) => n > cut && frames.includes(n))
+      : measured?.length !== frames.length) ||
     !frames.every(
       (n, i) =>
         Number.isInteger(n) &&
@@ -102,7 +110,7 @@ export function scoreGame(
     frames.map((n, i) => [
       n,
       {
-        pos: point(measured[i]),
+        pos: projection ? undefined : point(measured[i]),
         pixel: plate ? new Vector2().fromArray(plate[i]) : undefined,
       },
     ]),
@@ -133,12 +141,15 @@ export function scoreGame(
       pixel,
       pixelMiss: pixel && obs ? pixel.distanceTo(obs.pixel) : undefined,
       fit: frame <= cut,
-      miss: pos && obs ? pos.distanceTo(obs.pos) : undefined,
-      vertical: pos && obs ? pos.y - obs.pos.y : undefined,
+      miss: pos && obs?.pos ? pos.distanceTo(obs.pos) : undefined,
+      vertical: pos && obs?.pos ? pos.y - obs.pos.y : undefined,
     };
   });
   const scored = rows.filter((r) => r.obs && !r.fit);
   const complete = scored.every((r) => r.pos);
+  const clear = projection
+    ? scored.filter((s) => !partial.includes(s.frame))
+    : scored;
   return {
     rows,
     scored: scored.length,
@@ -146,10 +157,19 @@ export function scoreGame(
       complete && plate
         ? Math.sqrt(mean(scored, (s) => s.pixelMiss ** 2))
         : undefined,
-    rms: complete ? Math.sqrt(mean(scored, (s) => s.miss ** 2)) : undefined,
-    heightRMS: complete
-      ? Math.sqrt(mean(scored, (s) => s.vertical ** 2))
-      : undefined,
-    worst: complete ? max(scored, (s) => s.miss) : undefined,
+    clearRms:
+      complete && projection && clear.length
+        ? Math.sqrt(mean(clear, (s) => s.pixelMiss ** 2))
+        : undefined,
+    worstPixel: complete && plate ? max(scored, (s) => s.pixelMiss) : undefined,
+    rms:
+      complete && !projection
+        ? Math.sqrt(mean(scored, (s) => s.miss ** 2))
+        : undefined,
+    heightRMS:
+      complete && !projection
+        ? Math.sqrt(mean(scored, (s) => s.vertical ** 2))
+        : undefined,
+    worst: complete && !projection ? max(scored, (s) => s.miss) : undefined,
   };
 }
