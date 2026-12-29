@@ -49,7 +49,9 @@
 - [x] [Check the mark after an interrupted step](reports/release-mark.md). A 44 cm snap in D5's animation invalidates body contact on the opening run. The isolated pair changes verdict with the slice boundary.
 - [x] [Compare O6 and O7 with recorded throws](reports/swings.md). O6's square backhand wrist drops from 15.18 m/s to 0.01 m/s at the cue. O7's elbow stops extending before release at both powers and all three sample rates. Keep throw execution open.
 - [x] [Compare 14 U9 and eight D5 trials](Play.html#cut). [Motion matching](reports/m03/matching.md) misses U9's path before the change of aim. [HumEnv](reports/m03/motivo.md) stays upright but misses the turn. Keep M03 open.
-- [x] [Predict the second half of four drone passes](reports/drone-passes.md). TDisc has the lowest plate error with its own launch. On the long pass, changing the launch reverses the comparison. Two passes lack enough paired shadows.
+- [x] [Predict the second half of four drone passes](reports/drone-passes.md). TDisc gives smaller plate errors on the three short transfer passes with its own launches. Its selected long pass hits the ground before the last exposure.
+- [x] [Stop a pass when the rim reaches grass](reports/rim.md). Reject seven openings through the ground, incomplete camera fits and catches on the touchdown tick.
+- [x] [Forecast all six drone passes from the plate with one shadow or none](reports/drone-plates.md). On pass 2 the two image-only heights differ by over 20 m. Withhold 3D conclusions from those estimates.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign

@@ -34,8 +34,10 @@ One view cannot identify depth, spin or legal control.
 
 **The recorded pass remains unresolved.** The receiver reaches overhead.
 None of the 96 diagnostics identifies O10 as the first player with
-standing reach. Thirteen early fits hit ground before the last disc
-observation. D5 requires [release review](release-mark.md) in 20 runs,
+standing reach. Eleven early fits hit ground before the last disc
+observation. Two early and one full-window attempt lose all usable
+starting guesses to [rim contact](rim.md) during fitting.
+D5 requires [release review](release-mark.md) in 20 runs,
 and is in reach later in five others. Projections continue through
 potential touches solely to diagnose free flight.
 
@@ -105,9 +107,10 @@ The reports contain observations only. No camera files are redistributed.
 * SciPy least squares starts at heading pi/8 from +x toward +y,
   elevation offset 0.1 rad, zero bank and powers 0.3 and 0.6. If both
   hit ground in the fit window, try the engine's upper elevation bound.
-  Exclude grounded starts and choose the lower pixel cost. Each
-  finite-difference probe that hits ground incurs a full image diagonal
-  per coordinate. No accepted fit can hit the turf in its fit window.
+  Exclude grounded starts and choose the lower pixel cost. A
+  finite-difference probe that hits grass leaves the slope undefined.
+  Reject that start and try the next one. No accepted fit can hit the
+  turf in its fit window.
   [Sample each exposure](../play/observed-flight.js) from the preceding
   physics tick on a copy of the state. Scores exclude ground and all
   later frames. Incomplete windows have blank RMS.

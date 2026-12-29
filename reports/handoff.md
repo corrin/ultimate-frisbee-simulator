@@ -9,7 +9,7 @@ Run `node --test play/handoff.test.js play/athlete.test.js`. Use [the lane](../e
 | Launch | Plate change at release | First event | Raw O2 by tag, 256 draws |
 |---|---:|---|---:|
 | Command angle | 64.41° | O2 reach at 14.692 s | 239 |
-| Grip angle | 0° | Ground at 14.883 s | 0 |
+| Grip angle | 0° | Ground at 14.858 s | 0 |
 
 The [adapter](../play/handoff.js) uses the public DiscRuntime hold orientation to initialise the body frame. DiscPhysics integrates the throw freely from there. Both launches use 12.75 m/s and −50 rad/s about body +Z. The animated disc centre moves at 0.012 m/s over the last 1/120 s. Its velocity differs from the exit vector by 12.739 m/s. This finite difference describes an animation. It cannot identify a wrist impulse, spin or even a real release velocity.
 
@@ -19,7 +19,7 @@ Across the [opening and 18 D1 alternatives](handoff.csv), each with 256 paired s
 
 Across the two [five-pass sequences](possession-windows.md) the [interrupted steps](interrupted-steps.csv) block 32 of 144 requests in each comparison. Among the 112 remaining trials the [commands](possession-flights.csv) rotate the plate by 52.5° to 63.4°. Twenty-two reach the intended player, all outside 0.1 s of the tag. Keeping [the held angle](possession-handoff.csv) with identical launch vectors and spin gives three intended reaches. They are early by 0.525, 0.467 and 0.425 s. Halving the step changes sampled positions by at most 3.1 mm through each check. These are repeated conditions on ten passes. Only mock pivot changes let the sequence continue after misses.
 
-The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flight.md) with bank removed because the hand supplies the plate. Twelve whole-arc tests have no airborne starting guess within the search. Of the other 84, 36 remain airborne through the final pixel. D5 requires [release review](release-mark.md) in 16. Only one reaches O10 first, at 0.892 s after the throw, well ahead of the tag at 2.3 s. Discard the eight apparent O10 reaches from the calculation that allowed post-ground fits and skipped obstructions in the first 100 ms.
+The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flight.md) with bank removed because the hand supplies the plate. Twelve whole-arc tests have no airborne starting guess. In four more cases a [rim contact](rim.md) leaves no usable slope for the fit. Of the 80 remaining runs, 32 remain airborne through the final pixel. D5 requires [release review](release-mark.md) in 16. Only one reaches O10 first, at 0.892 s after the throw, well ahead of the tag at 2.3 s. Exclude fits that continue through the ground or skip obstructions in the first 100 ms.
 
 ## During the swing
 
