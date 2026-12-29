@@ -15,6 +15,27 @@ Report missed and extra entries separately. No flight or catch is implied.
 Keep every case, with a separate paired comparison excluding any contact,
 shifted plant or tracking warning in either run.
 
+## Paired turns in traffic
+
+**Keep the original orders.** The [opening result](possession.md#receiver-approach-and-turn) does not generalise. Run `node play/check-paired-turns.js` with disc 5a18530, Node 24.19.0 and the default motor seed 0x10c05eed. [All 264 rows](paired-turns.csv) cross four requests (neither turns, cutter only, defender only, both) with three lineups. Replay the pair alone and then the full roster with the other runners going directly or taking their inferred turns. The pivot stays anchored. All start from rest. The defender nearest at recorded transfer is a retrospective comparison choice.
+
+Only 13 of 22 receptions supply both bends. The table compares direct orders with both turns on those same 13. Path columns average player p95 error. Transfer measures mean absolute error in the distance between players at the final sample. Closest compares their minimum distances over the whole window at 10 Hz. Distances are metres. Contact flags cover the entire lineup at 120 Hz.
+
+| Other players | Pair orders | Cutter | Defender | Transfer | Closest | Entries | Contact flags |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Absent | Direct | 2.162 | 2.297 | 0.440 | 0.573 | 9 | 0 |
+| Absent | Both turn | 1.916 | 2.046 | 0.548 | 0.486 | 9 | 1 |
+| Direct | Direct | 2.162 | 2.289 | 0.443 | 0.576 | 9 | 10 |
+| Direct | Both turn | 1.894 | 2.012 | 0.553 | 0.489 | 9 | 10 |
+| Inferred turns | Direct | 2.162 | 2.289 | 0.443 | 0.576 | 9 | 9 |
+| Inferred turns | Both turn | 1.939 | 1.990 | 0.560 | 0.490 | 8 | 10 |
+
+Ten isolated pairs clear all four contact, support and full-lineup tracking screens. Both orders retain seven entries. Mean absolute entry timing error falls from 0.300 to 0.171 s while transfer error rises from 0.496 to 0.677 m. The defender turn alone gives 0.674 m. With the full team only two of the 13 receptions clear the screens across all configurations. Neither produces an entry, so there is no clean full-team timing comparison.
+
+**Clip 1 frame 113.** D12's turn alone triggers contact with O6 at +0.467 s. Both turns trigger it at tick 71 (+0.592 s) with or without traffic. O6 enters at +1.5 s alone with D12 or with the other runners going directly. The entry disappears when the others take their bends. All three outcomes remain disputed.
+
+**The two clear misses.** The [single-runner tests](../play/paired-turns.test.js) reproduce O6's paired path exactly without D1 on clip 3 frame 287 and without D9 on clip 5 frame 71. O6 comes within 2.413 and 2.883 m of the reception point on direct runs, and 3.246 and 3.080 m with turns. The recording enters the 0.82 m radius at +1.7 s in both cases. Removing the defender cannot explain these misses. The initial motion and intended pace remain uncertain.
+
 ## What changed the gap
 
 Run `npm run receivers` with the pinned disc revision in play/build.js.

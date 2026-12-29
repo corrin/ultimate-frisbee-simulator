@@ -17,7 +17,8 @@
 - [x] Compare the solo routes. Both requests close the gap over 0.5 m too far by frame 131, before D10 plants.
 - [x] [Compare D10's approach speed and heading](reports/possession.md#defensive-approach-speed). A jog reduces speed error but still leaves contact on the reach tick. With team braking it improves defender paths across 38 other runs. Keep the champion on O2's path and spacing.
 - [x] [Separate O2's route from traffic](reports/possession.md#receiver-approach-and-turn). Turning O2 and D1 together improves their opening paths and keeps 239 matches. Inferred receiver gaits worsen entry timing across the other approaches.
-- [ ] Check the paired turn on the other receptions. Isolate the cutter and nearest defender from the other twelve orders. Require retained entries, spacing, timing and clearance before changing the default.
+- [x] [Test the paired turn across 22 receptions](reports/pairs.md#paired-turns-in-traffic). Isolated entry timing improves but transfer spacing worsens. O6 misses two clear receptions even alone. Keep the original orders.
+- [ ] Compare O6's recorded entry speeds and headings with the existing run, sprint and lead-in trials on clip 3 frame 287 and clip 5 frame 71. Check whether the missed entries persist without a stop request.
 
 ## Validation campaign
 
