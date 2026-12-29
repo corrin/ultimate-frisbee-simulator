@@ -23,6 +23,8 @@ import {
 import {
   checkLeft,
   checkRight,
+  firstLeft,
+  firstRight,
   followPass,
   keepRunning,
 } from "./read-player.js";
@@ -31,6 +33,8 @@ const policies = {
   follow: followPass,
   left: checkLeft,
   right: checkRight,
+  firstLeft,
+  firstRight,
   coast: keepRunning,
 };
 
