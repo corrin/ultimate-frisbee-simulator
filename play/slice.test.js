@@ -5,6 +5,35 @@ import { replaySlice } from "./slice.js";
 
 const frames = passage({ source: "2_3", start: 0, velocities: true });
 
+test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
+  const clip = passage({ source: "2_5", start: 0, velocities: true });
+  const run = (release) => replaySlice(clip, 10, 38, 0, "history", release);
+  const control = run();
+  const o6 = (r) => r.states.find((p) => p.frame === 37 && p.id === 6);
+  assert.equal(o6(control).simVx, 0);
+  for (let f = 11; f <= 18; f++) {
+    const candidate = run(f);
+    assert.deepEqual(
+      candidate.states.filter((p) => p.frame <= f || p.id !== 6),
+      control.states.filter((p) => p.frame <= f || p.id !== 6),
+    );
+    assert.ok(o6(candidate).velocityError < 0.46);
+    assert.ok(o6(candidate).positionError < 0.66);
+    assert.equal(candidate.shifts, 0);
+    assert.equal(candidate.contact, undefined);
+    assert.equal(
+      candidate.team.releaseBlock(6, candidate.team.pivot(6)),
+      "Unavailable thrower",
+    );
+    assert.notEqual(
+      candidate.team.releaseBlock(10, candidate.team.pivot(10)),
+      "Unavailable thrower",
+    );
+  }
+  for (const invalid of [0, 1.5, 37, 38])
+    assert.throws(() => run(invalid), /initial possession/);
+});
+
 test("selecting a later slice preserves every player's motion through a pivot change", () => {
   const full = replaySlice(frames, 240, 250, 192, "split").states;
   const part = replaySlice(frames, 247, 249, 192, "split").states;

@@ -24,7 +24,8 @@
 - [x] [Measure acceleration against 39 near-rest departures](reports/acceleration.md). O6 is moving before the pivot. O10 has no earlier frames. Both lose over 2 m in the first half-second. Keep the motor unchanged.
 - [x] [Carry all 14 players through a change of thrower](reports/slices.md). Splitting the approach reduces mean velocity error but worsens position and spacing across 16 receptions. Neither continuous reconstruction passes.
 - [x] [Check slice velocity against position history](reports/slices.md#checking-movement-against-positions). Half-second orders improve velocity and position on all five development clips. Keep the reception experiment separate.
-- [ ] Resolve the previous thrower's movement during flight. Check release timing and pivot constraints against the clip 5 O6 regression before relying on slice starts.
+- [x] [Test the clip 5 release against footage](reports/slices.md#clip-5-release). All eight release hypotheses restore the return entry, 0.1 s early. Exact timing remains uncertain.
+- [ ] Check release intervals on other recorded passes and test multiple releases in one continuous replay. Keep unsupported intervals separate.
 
 ## Validation campaign
 
