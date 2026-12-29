@@ -32,6 +32,7 @@
 - [x] [Test moving openings and pass power](reports/possession-windows.md#opening-motion). O10 starts within 0.001 m/s. The first reception and return remain unresolved.
 - [x] [Project a free throw onto the visible camera arc](reports/camera-flight.md). A position match at release hides a discontinuous plate angle. Reject the handoff for tactical evaluation.
 - [x] [Test an independent 100 Hz disc recording](reports/optitrack.md). The live engine ends 16–29 cm high. No candidate wins on position and pose.
+- [x] [Test the measured disc centre and spin phase](reports/marker-origin.md). A 15 mm offset changes the opening velocity by up to 0.51 m/s. Two rankings reverse and every model still misses the position limit.
 - [x] [Carry the grip angle into flight](reports/handoff.md). The apparent O2 completion becomes a ground hit. Withhold all dependent possession results until the exit state is supported.
 - [x] [Compare moving starts at 1,336 boundaries](reports/slices.md). Inspect and export all 14 vectors in any recorded window. Keep prior contact and source-velocity uncertainty visible.
 - [x] [Check the timing of each player's velocity across 5,508 windows](reports/stride-clock.md). Five exported samples reduce half-second errors on every clip. Treat all three starts as retrospective.
@@ -40,6 +41,7 @@
 - [x] [Check D10's apparent reversal against the camera](reports/d10-camera.md). Free runs take no future targets. Changing both start position and velocity reduces the later cap gap on one disputed run. Withhold contact conclusions.
 - [x] [Let all 14 players react to a flying disc](reports/read-pass.md) through their own delayed views. Discard the initial comparisons because the opening pose and one-pixel changes affect pursuit.
 - [x] [Measure O6's airborne pass against its shadow](reports/shadow-pass.md). Over 30 unused frames the forehand's position RMS is 0.42 m versus 4.39 m from the disc alone. Its 3.28 m miss at the reception still blocks possession.
+- [x] [Compare O10’s start and apparent reach across nine calibrations](reports/receiver-shadow.md). The camera velocity increases the displacement error in all 144 matched trials. The three candidate shadows cannot establish a legal catch.
 - [x] [Check for a block during release](reports/release-mark.md). At 1.442 s the first forehand enters D5's reach. Continuing it through the defender invalidates the pass.
 - [x] [Align ten passes to the two camera clocks](reports/pass-clock.md). Keep ambiguous releases and disputed positions out of possession labels.
 - [x] [Check the release presets against observed throws](reports/release-limits.md). Both skilled groups' mean forehand spin exceeds the command range.
@@ -195,6 +197,7 @@ Stop and review the verdict before funding more scope. A robust failure can rule
 - [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
 - [Check U9 against earlier cap images and shadows](reports/m03/cap-entry.md). Three positions give the smallest image velocity error in all 102 comparisons. A large mismatch precedes the cut and leaves its true starting state unresolved.
+- [Reconstruct U9’s turn and the pass to O14 in two cameras](reports/m03/stereo.md). The cap and track turn at the same x. The first usable depth measurement arrives after the slice starts.
 - [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
 - [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
 - [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.

@@ -17,6 +17,8 @@ An inclined disc can reach the grass with its edge while the centre is higher th
 
 ## Checks on the game
 
+The [660 clip 5 forecasts](clip5-predictions.csv) exclude six continued forehands at zero spin that would reach the last scored image with flat contact alone. All six use the [excluded FrisPy model](flight-heading.md). The game and TDisc retain the same complete-window RMS scores for this pass. Their contact times can still change outside that window. The [pass slices](pass-slices.csv), [free-speed controls](pass-slices-free.csv) and [return passes](return-speeds.csv) include the exposure count through the last airborne sample.
+
 Across [144 attempts to throw from a held grip](possession-handoff.csv), 32 are interrupted during the step, 75 hit the field, 30 have no reach by the tag, four reach a defender first and three reach the intended player early. Six of the ground calls are clip 2 frame 19 backhands that would appear unresolved at the tag using just the flat skid condition. [Pivot](pivot.csv), [power](pass-power.csv) and [grip recovery](grip-recovery.csv) trials include changes to contact time. The [held handoff](handoff.md) and the [independent recorded throw](flight.md) still fail their acceptance checks. Do not use these throws to rank tactics.
 
 Run `node --test play/disc-volume.test.js play/contest.test.js` and `python -m pytest -q test_plate_contact.py test_drone_partial.py test_drone_pass.py test_f2302.py` with the [flight environment](pass-predictions.md). Use the linked comparisons to regenerate measurements.

@@ -38,6 +38,7 @@ const predicted = "#8cead0",
 export function flightPanel() {
   const play = $("flightPlay"),
     recording = $("flightRecording"),
+    centre = $("flightCentre"),
     shadows = $("flightShadows"),
     axis = $("flightAxis"),
     style = $("flightStyle"),
@@ -363,6 +364,18 @@ export function flightPanel() {
     draw();
   }
   function load() {
+    const capture = centre.value === "reported" ? take : take[centre.value];
+    const shift = take.offsetMetres * 1000;
+    $("centreNote").textContent =
+      centre.value === "reported"
+        ? "The camera follows the marker average. Try Marker ring to test a " +
+          shift.toFixed(1) +
+          " mm offset."
+        : "Assumed centre · " +
+          shift.toFixed(1) +
+          " mm " +
+          (centre.value === "ring" ? "toward" : "away from") +
+          " the marker ring centre. The true centre is unknown.";
     const later = match && motion.value !== "first";
     const source = match?.free && speed.value === "free" ? match.free : match;
     launch.parentElement.hidden = !match || later;
@@ -388,7 +401,7 @@ export function flightPanel() {
         : source.runs.find(
             (s) => s.type === style.value && s.fit === launch.value,
           )
-      : take.runs.find(
+      : capture.runs.find(
           (s) => s.start === +start.value && s.degree === +fit.value,
         );
     dt = match?.dt ?? 0.01;
@@ -425,7 +438,7 @@ export function flightPanel() {
               predictGame(run, name, head, tail, dt, match.clock),
               match,
             )
-          : scoreThrow(predictThrow(run, name), take),
+          : scoreThrow(predictThrow(run, name), capture),
       ]),
     );
     seek.max = tail - head;
@@ -482,6 +495,7 @@ export function flightPanel() {
     sample(+seek.max);
   };
   start.onchange =
+    centre.onchange =
     fit.onchange =
     style.onchange =
     speed.onchange =
@@ -532,6 +546,8 @@ export function flightPanel() {
     $("speedNotes").hidden = overhead;
     speed.parentElement.hidden = !match?.free;
     start.parentElement.hidden =
+      centre.parentElement.hidden =
+      $("centreNote").hidden =
       fit.parentElement.hidden =
       $("indoorNotes").hidden =
         !!match;
@@ -619,6 +635,17 @@ export function flightPanel() {
           ? "UFA quarter 2 clip " + match.clip
           : "HyvaHeitto.csv",
       pass: match?.pass,
+      ...(!match
+        ? {
+            assumed_centre: centre.value,
+            offset_toward_ring_m:
+              centre.value === "reported"
+                ? 0
+                : centre.value === "ring"
+                  ? take.offsetMetres
+                  : -take.offsetMetres,
+          }
+        : {}),
       fit_model: run.fit,
       first_speed: match?.plate
         ? "free"
@@ -673,7 +700,7 @@ export function flightPanel() {
     );
     link.download = match
       ? `flight-${recording.value}-${match.mask ? match.mask + "-" : ""}${run.type}-${run.fit}-${rows[0].first_speed}-${motion.value}-${model}.csv`
-      : `flight-${model}-${run.start}-fit${run.degree}.csv`;
+      : `flight-${model}-${run.start}-fit${run.degree}-${centre.value}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };

@@ -16,7 +16,11 @@ Try **Inspect D9’s sprint** and switch between 1.5 and 3 seconds of preparatio
 
 Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md), [four UFA passes](reports/pass-predictions.md) or [six drone passes](reports/drone-plates.md). On drone pass 2, use **Choose by early fit** for each launch model. Under **Shadows used to launch**, compare **First shadow** with **None**. Even a close fit to the early images can put the disc metres above its true height. Choose **Every pair** to [try starting later in flight](reports/drone-passes.md) using velocity estimated from the last few disc and shadow pairs.
 
+On the lab recording, change **Assumed disc centre** to see how [the marker placement](reports/marker-origin.md) affects the launch velocity. The original capture reports the average of the three markers.
+
 In **[Compare cuts](Play.html#cut)**, try **Database · entry pace** on U9, then **Largest miss**. The gap opens before the second command. Compare the [different starting velocities](M03.md) and use the same playhead to inspect all 14 running trials. D5 offers a second cut with three aims.
+
+Use **First pair** on U9 to see [where the two cameras place the cap](reports/m03/stereo.md). Try a one-frame offset. The estimated depth changes for both U9 and the flying disc.
 
 Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). Play stops when the disc enters D5’s reach. An interrupted step makes the apparent body intersection unreliable. The camera estimates show where the disc went in the recording.
 
@@ -25,6 +29,8 @@ Use **Compare O6’s pivot** for a [close-up of the step around the mark](report
 Choose **Throwing motion** to [step through a swing](Play.html#swing) beside either of two motion captures. Select **Last wrist step** and jump between **Wrist peak** and **O6 cue**. The [measured releases](reports/swings.md) show where the simulation needs more work.
 
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
+
+Change **O10’s moving start** to compare the camera and tracking estimates before the jump. The [receiver check](reports/receiver-shadow.md) keeps the other 13 runners and the flight the same. The overlapping shadows near the catch allow several interpretations.
 
 ## What the simulation can tell you
 

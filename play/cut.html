@@ -16,6 +16,11 @@
 #cutPanel .cutStats span{display:grid;color:#b7cbd9;font-size:13px}
 #cutPanel .cutStats b{font-size:20px;color:#fff}
 #cutPanel #cutSignal{color:#ffda93}
+#cutPanel #cutCameras{border-left:3px solid #9acaff;padding-left:12px;margin:10px 0}
+#cutPanel #cutCameras p{margin:6px 0}
+#cutPanel #cutCameras label{display:grid;gap:4px;font-size:13px;color:#b7cbd9}
+#cutPanel #cutCameras .row{align-items:end;flex-wrap:wrap}
+#cutPanel #cutCap{color:#a3d2ff}
 #cutPanel #cutCue{margin-left:auto;color:#eab6fc}
 #cutPanel th{font-weight:500;color:#bdd0dc}
 #cutPanel td:first-child,#cutPanel th:first-child{text-align:left}
@@ -61,6 +66,17 @@
 </div>
 <svg id="cutMiss" role="img" aria-label="Position error in metres against seconds since entry"></svg>
 <p id="cutSignal"></p>
+<div id="cutCameras" hidden>
+<h2>Did the track follow U9?</h2>
+<div class="row">
+<label>Two-camera check<select id="cutView"><option value="">Off</option><option value="field">Field marks</option><option value="feet">Field marks + shoes</option></select></label>
+<label>Left camera offset<select id="cutOffset" disabled><option value="-2">−2 frames</option><option value="-1">−1 frame</option><option value="0" selected>Same clock</option><option value="1">+1 frame</option><option value="2">+2 frames</option></select></label>
+<button id="cutFirst">First pair</button>
+</div>
+<p id="cutCap">Choose First pair to see U9’s cap in both cameras. Each dot is a separate exposure.</p>
+<p id="cutDisc"></p>
+<p>The cap can move relative to the body. A frame is 16.7 ms. The cameras cannot measure the start of the run together. The check leaves the runner and scores unchanged.</p>
+</div>
 <h2>Velocity at the start</h2>
 <table><thead><tr><th>Source</th><th>x (m/s)</th><th>y (m/s)</th><th>Speed</th></tr></thead><tbody id="cutVectors"></tbody></table>
 <p id="cutEntry"></p>
