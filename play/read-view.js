@@ -10,6 +10,7 @@ import {
 } from "d3";
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead, reads } from "./read-score.js";
+import { approaches, o10Start, throughApproach } from "./receiver-start.js";
 import { pitch } from "./motion-view.js";
 import { passEyes } from "./bodycam.js";
 import { pixels } from "./pass-camera.js";
@@ -20,6 +21,10 @@ const distance = (d) => d.toFixed(2) + " m";
 const kit = ["#78edd5", "#ffac86"];
 const gold = "#ffd68d";
 const estimates = ARC_SITES;
+const receiverSites = O10_CHECK;
+const runup = receiverSites.filter((d) => d.clear);
+const atTag = receiverSites.filter((d) => d.video === 333);
+const headInk = "#dfb5ff";
 const label = (p) => (p.team ? "D" : "O") + p.id;
 const move = (action) =>
   action.reach
@@ -51,6 +56,9 @@ function fieldFrame(
   const past = trail.map((f) => f.players.find((p) => p.id === active));
   const measured = track.map((f) => f.players.find((p) => p.id === active));
   const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
+  const compare = active === 10 && zoom;
+  const showTag = compare && history[current].t >= 1.2 - 1e-9;
+  const tagged = { x: atTag[0].discX, y: atTag[0].discY };
   const points = zoom
     ? [
         ...history.flatMap((f) =>
@@ -59,6 +67,8 @@ function fieldFrame(
         ...history.map((f) => ({ x: f.disc[0], y: f.disc[2] })),
         ...measured,
         ...estimates,
+        ...receiverSites,
+        tagged,
       ]
     : [...players, ...measured, ...discTrail, ...estimates];
   const [l, r] = extent(points, (p) => p.x),
@@ -133,8 +143,8 @@ function fieldFrame(
     g.append("text")
       .attr("text-anchor", "middle")
       .attr("fill", color)
-      .attr("y", p.team ? 2.7 : -1.2)
-      .attr("font-size", narrow ? 1.65 : 1.32)
+      .attr("y", p.team ? 3.2 : showTag ? -3.4 : -2)
+      .attr("font-size", narrow ? 1.8 : 1.32)
       .attr("font-weight", "700")
       .attr("paint-order", "stroke")
       .attr("stroke", "#103d39")
@@ -150,12 +160,44 @@ function fieldFrame(
     .attr("r", 0.57 * scale)
     .attr("stroke", "#103d39")
     .attr("stroke-width", 0.1 * scale);
+  if (compare) {
+    layer
+      .selectAll("circle.head-site")
+      .data(runup)
+      .join("circle")
+      .attr("class", "head-site")
+      .attr("cx", (r) => r.x)
+      .attr("cy", (r) => r.y)
+      .attr("r", 0.22 * scale)
+      .attr("stroke", "#352042")
+      .attr("stroke-width", 0.07 * scale)
+      .attr("fill", headInk)
+      .attr("pointer-events", "none");
+  }
+  if (showTag) {
+    for (const [p, colour, size] of [
+      [measured.at(-1), "white", 0.55],
+      [tagged, gold, 0.56],
+      ...atTag.map((p) => [p, headInk, 0.3]),
+    ])
+      layer
+        .append("circle")
+        .attr("class", "tag-site")
+        .attr("cx", p.x)
+        .attr("cy", p.y)
+        .attr("r", size * scale)
+        .attr("fill", "none")
+        .attr("stroke", colour)
+        .attr("stroke-width", 0.15 * scale)
+        .attr("pointer-events", "none");
+  }
 }
 
 export function readPanel() {
   const pitches = ARC_STARTS,
     track = ARC_TRACK;
   const plan = $("readPlan"),
+    approach = $("readStartO10"),
     flight = $("readFlight"),
     speed = $("readHz"),
     choice = $("readPlayer"),
@@ -164,6 +206,8 @@ export function readPanel() {
     toggle = $("readToggle");
   const layer = pitch("#readPitch");
   for (const [id, r] of Object.entries(reads)) plan.add(new Option(r.name, id));
+  for (const [id, name] of Object.entries(approaches))
+    approach.add(new Option(name, id));
   plan.value = "left";
   const players = track[0].players;
   for (const p of players) choice.add(new Option(label(p), p.id));
@@ -179,7 +223,8 @@ export function readPanel() {
     eye = false,
     zoom = true,
     runKey;
-  const key = () => [flight.value, plan.value, speed.value].join("-");
+  const key = () =>
+    [flight.value, plan.value, speed.value, approach.value].join("-");
   const who = () => players.find((p) => p.id === +choice.value);
   function stop() {
     animation?.stop();
@@ -188,7 +233,10 @@ export function readPanel() {
   }
   function setBusy(busy) {
     working = busy;
-    for (const el of [plan, speed, flight, $("readRun")]) el.disabled = busy;
+    for (const el of [plan, speed, flight, approach, $("readRun")])
+      el.disabled = busy;
+    $("seeTag").disabled =
+      busy || !result || result.history.at(-1).t < 1.2 - 1e-9;
     for (const id of [
       "readClock",
       "readToggle",
@@ -307,7 +355,12 @@ export function readPanel() {
         ? "Overhead until the first observation arrives."
         : "Disc height " +
           distance(result.history[index].disc[1]) +
-          ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight.";
+          ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight." +
+          (id === 10 && zoom
+            ? t >= 1.2 - 1e-9
+              ? " At frame 333 the rings mark the tracked player in white, the disc in gold and possible head positions in violet."
+              : " Violet dots show O10’s estimated head positions before the jump."
+            : "");
   }
   async function run() {
     stop();
@@ -319,7 +372,8 @@ export function readPanel() {
     scores.textContent = "Preparing 14 moving starts…";
     try {
       await new Promise(requestAnimationFrame);
-      const trial = await readPass(openPass(ARC_OPENING, pitches[type]), {
+      const request = o10Start(ARC_PREFIX, approach.value);
+      const trial = await readPass(openPass(request, pitches[type]), {
         ...config,
         dt: 1 / rate,
         bake: true,
@@ -334,7 +388,34 @@ export function readPanel() {
       hz = rate;
       runKey = key();
       logs = group(result.decisions, (d) => d.id);
-      metrics = scoreRead(result, track, ARC_OPENING).metrics;
+      metrics = scoreRead(result, track, request).metrics;
+      const vector = (frame) => {
+        const { vx, vy } = frame.players.find((p) => p.id === 10);
+        return "(" + vx.toFixed(2) + ", " + vy.toFixed(2) + ")";
+      };
+      $("receiverVelocity").textContent =
+        "Opening velocity in m/s · requested " +
+        vector(request) +
+        " · achieved " +
+        vector(result.history[0]) +
+        ".";
+      const early = throughApproach(result.history, runup).slice(1);
+      $("receiverError").textContent = early.length
+        ? "Over the next 0.8 s, O10 averages " +
+          distance(mean(early, (d) => d.trackGap)) +
+          " from the track and " +
+          distance(mean(early, (d) => d.headGap)) +
+          " from the camera estimate."
+        : "Play stopped before the full approach could be compared.";
+      const [low, high] = extent(atTag, (r) => r.toHeadXY);
+      $("receiverSite").textContent =
+        "At frame 333, the filmed disc is " +
+        distance(atTag[0].toTrackXY) +
+        " from the tracked position horizontally. The head and shadow suggest " +
+        low.toFixed(2) +
+        "–" +
+        distance(high) +
+        ". The overlapping shadows leave the catch unresolved.";
       clock.max = result.history.length - 1;
       const firstMove = logs
         .get(+choice.value)
@@ -426,7 +507,14 @@ export function readPanel() {
     });
   };
   $("readRun").onclick = run;
-  for (const input of [plan, speed, flight])
+  $("seeTag").onclick = () => {
+    stop();
+    eye = false;
+    zoom = true;
+    clock.value = clock.max;
+    choose(10);
+  };
+  for (const input of [plan, speed, flight, approach])
     input.onchange = () => {
       stop();
       scores.textContent =
