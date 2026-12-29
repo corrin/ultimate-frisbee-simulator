@@ -18,6 +18,8 @@ Select **Measured throw** to [compare four predictions](Play.html#flight) agains
 
 In **[Compare cuts](Play.html#cut)**, try **Database · entry pace** on U9, then **Largest miss**. The gap opens before the second command. Compare the [different starting velocities](M03.md) and use the same playhead to inspect all 14 running trials. D5 offers a second cut with three aims.
 
+Use **First pair** on U9 to see [where the two cameras place the cap](reports/m03/stereo.md). Try a one-frame offset. The estimated depth changes for both U9 and the flying disc.
+
 Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). Play stops when the disc enters D5’s reach. An interrupted step makes the apparent body intersection unreliable. The camera estimates show where the disc went in the recording.
 
 Use **Compare O6’s pivot** for a [close-up of the step around the mark](reports/pivot.md). Change the reversal time and watch the violet pivot and gold grip. An earlier turn keeps the motor pivot in place, but the animated foot still moves.

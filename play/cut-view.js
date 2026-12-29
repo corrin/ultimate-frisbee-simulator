@@ -7,6 +7,7 @@ import {
   group,
   line,
   max,
+  least,
   pointer,
   scaleLinear,
   select,
@@ -23,14 +24,30 @@ export function cutPanel() {
   const cases = CUT_CASES,
     seek = $("cutTime"),
     choose = $("cutMotor"),
+    view = $("cutView"),
+    offset = $("cutOffset"),
     play = $("cutPlay");
-  let sport, trial, animation, targets, frameAt;
+  let sport, trial, animation, targets, frameAt, selected;
+  function sightings() {
+    if (sport.runner !== "U9" || !view.value) return [];
+    return CUT_OVERLAP.filter(
+      (p) => p.registration === view.value && p.shift === +offset.value,
+    );
+  }
+  function cameraSample(caps, frame) {
+    const available = caps.filter((p) => Math.round(p.s * 10) === frame);
+    return (
+      available.find((p) => p.right === selected) ??
+      least(available, (p) => Math.abs(p.s - frame / 10))
+    );
+  }
   function stop() {
     animation?.stop();
     animation = null;
     play.textContent = "Play";
   }
-  function slide(i) {
+  function slide(i, right) {
+    selected = right;
     seek.value = String(i);
     draw();
   }
@@ -66,7 +83,17 @@ export function cutPanel() {
     const scene = select(pitch).attr("viewBox", [0, 0, width, height]);
     scene.selectAll("*").remove();
     const { track, aims } = sport;
-    const all = [...track, ...trial.path, ...aims];
+    const marks = sightings();
+    const caps = marks.filter((p) => p.subject === "cap");
+    const plate = marks.find((p) => p.subject === "disc" && p.right === 390);
+    $("cutDisc").textContent = plate
+      ? "O6’s pass at right frame 390 · " +
+        metres(plate.h) +
+        " high, y = " +
+        metres(plate.y) +
+        ". Change the offset to compare depth."
+      : "";
+    const all = [...track, ...trial.path, ...aims, ...caps];
     const [x1, x2] = extent(all, (p) => p.x),
       [y1, y2] = extent(all, (p) => p.y);
     const size = Math.min(
@@ -116,6 +143,29 @@ export function cutPanel() {
     const route = line()
       .x((p) => x(p.x))
       .y((p) => y(p.y));
+    const evidence = scene.append("g").attr("fill", "#a3d2ff");
+    const cameraGap = evidence
+      .append("path")
+      .attr("stroke", "#a3d2ff")
+      .attr("stroke-width", 2)
+      .attr("stroke-dasharray", "4 3");
+    const spots = evidence
+      .selectAll("circle")
+      .data(caps)
+      .join("circle")
+      .attr("class", "cutSight")
+      .attr("cx", (p) => x(p.x))
+      .attr("cy", (p) => y(p.y))
+      .attr("r", 3)
+      .attr("opacity", 0.55)
+      .style("cursor", "pointer")
+      .on("click", (_, p) => {
+        stop();
+        slide(Math.round(p.s * 10) - track[0].frame, p.right);
+      });
+    spots
+      .append("title")
+      .text((p) => "U9 cap at " + p.s.toFixed(3) + " s · right " + p.right);
     const paths = [
       [track, gold],
       [trial.path, green],
@@ -217,6 +267,29 @@ export function cutPanel() {
     frameAt = (i, aim) => {
       const a = track[i],
         b = trial.path[i];
+      const cap = cameraSample(caps, a.frame);
+      cameraGap.attr(
+        "d",
+        cap ? route([cap, { x: cap.trackX, y: cap.trackY }]) : null,
+      );
+      spots
+        .attr("r", (p) => (p === cap ? 6 : 3))
+        .attr("opacity", (p) => (p === cap ? 1 : 0.55));
+      $("cutCap").textContent = cap
+        ? "● Cap at " +
+          cap.s.toFixed(3) +
+          " s · left " +
+          cap.left +
+          ", right " +
+          cap.right +
+          ". " +
+          metres(cap.distance) +
+          " from the track at that instant, " +
+          metres(cap.h) +
+          " above ground."
+        : caps.length
+          ? "● Blue dots mark U9’s cap. No camera pair within this tracking interval."
+          : "Choose First pair to see U9’s cap in both cameras. Each dot is a separate exposure.";
       goal.attr("d", route([b, aim]));
       marker.attr("transform", "translate(" + x(aim.x) + "," + y(aim.y) + ")");
       gap.attr("d", route([a, b]));
@@ -279,6 +352,8 @@ export function cutPanel() {
   }
   function load() {
     sport = cases[+$("cutRecording").value];
+    $("cutCameras").hidden = sport.runner !== "U9";
+    selected = undefined;
     targets = sport.aims.map((d) => d.frame);
     seek.value = 0;
     $("cutHeading").textContent =
@@ -320,9 +395,27 @@ export function cutPanel() {
     change();
   }
   choose.onchange = change;
+  function showCameras(first) {
+    stop();
+    offset.disabled = !view.value;
+    const points = sightings().filter((p) => p.subject === "cap");
+    const sample = first ? points[0] : points.find((p) => p.right === selected);
+    if (sample) {
+      selected = sample.right;
+      seek.value = String(Math.round(sample.s * 10) - sport.track[0].frame);
+    } else selected = undefined;
+    chart();
+  }
+  $("cutFirst").onclick = () => {
+    if (!view.value) view.value = "field";
+    showCameras(true);
+  };
+  view.onchange = () => showCameras(view.value && selected == null);
+  offset.onchange = () => showCameras(false);
   $("cutRecording").onchange = load;
   seek.oninput = () => {
     stop();
+    selected = undefined;
     draw();
   };
   $("cutPrev").onclick = () => {

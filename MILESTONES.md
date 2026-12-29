@@ -195,6 +195,7 @@ Stop and review the verdict before funding more scope. A robust failure can rule
 - [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
 - [Check U9 against earlier cap images and shadows](reports/m03/cap-entry.md). Three positions give the smallest image velocity error in all 102 comparisons. A large mismatch precedes the cut and leaves its true starting state unresolved.
+- [Reconstruct U9’s turn and the pass to O14 in two cameras](reports/m03/stereo.md). The cap and track turn at the same x. The first usable depth measurement arrives after the slice starts.
 - [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
 - [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
 - [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.
