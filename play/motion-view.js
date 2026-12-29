@@ -153,7 +153,7 @@ function plot(layer, result, i, selected, side, focus) {
   return pass;
 }
 
-export function motionPanel(pauseLane) {
+export function motionPanel() {
   const tracks = TRACKS;
   const clip = $("sliceClip"),
     first = $("sliceFirst"),
@@ -442,16 +442,10 @@ export function motionPanel(pauseLane) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  function switchTo(motion) {
-    pauseLane();
-    stop();
-    $("motionPanel").hidden = !motion;
-    $("lanePanel").hidden = motion;
-    $("motionMode").setAttribute("aria-pressed", motion);
-    $("laneMode").setAttribute("aria-pressed", !motion);
-    if (motion && !frames) load();
-  }
-  $("motionMode").onclick = () => switchTo(true);
-  $("laneMode").onclick = () => switchTo(false);
-  if (location.hash === "#motion") switchTo(true);
+  return {
+    stop,
+    show() {
+      if (!frames) load();
+    },
+  };
 }
