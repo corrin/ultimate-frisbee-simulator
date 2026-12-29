@@ -2,6 +2,7 @@ import {
   csvFormat,
   extent,
   group,
+  least,
   line,
   select,
   timer,
@@ -12,16 +13,24 @@ import { openPass, readPass } from "./read-pass.js";
 import { scoreRead, reads } from "./read-score.js";
 import { approaches, o10Start, throughApproach } from "./receiver-start.js";
 import { positionFrame } from "./approach-vector.js";
+import {
+  airborneRequest,
+  airPlans,
+  airReview,
+  laterMarks,
+} from "./airborne.js";
+import slices from "../examples/airborne-openings.json" with { type: "json" };
+import comparisons from "../examples/airborne-checks.json" with { type: "json" };
 import { lookOptions } from "./early-look.js";
 import { jumpOptions, reviewJump } from "./receiver-jump.js";
 import early from "../examples/early-openings.json" with { type: "json" };
-import { pitch } from "./motion-view.js";
+import { pitch, recordedFrames } from "./motion-view.js";
 import { passEyes } from "./bodycam.js";
 import { pixels } from "./pass-camera.js";
 
 const $ = (id) => document.getElementById(id);
 const time = (t) => t.toFixed(2) + " s";
-const distance = (d) => d.toFixed(2) + " m";
+const distance = (d) => (Number.isFinite(d) ? d.toFixed(2) + " m" : "—");
 const kit = ["#78edd5", "#ffac86"];
 const gold = "#ffd68d";
 const sites = ARC_SITES;
@@ -53,6 +62,7 @@ function fieldFrame(
   estimates,
   selectPlayer,
   zoom,
+  focus,
 ) {
   const pitch = $("readPitch");
   const trail = history.slice(0, current + 1);
@@ -61,19 +71,17 @@ function fieldFrame(
   const past = trail.map((f) => f.players.find((p) => p.id === active));
   const measured = track.map((f) => f.players.find((p) => p.id === active));
   const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
-  const compare = active === 10 && zoom;
+  const compare = !focus && active === 10 && zoom;
+  const close = (p) => p.id === active || (focus ?? [9, 10]).includes(p.id);
   const showTag = compare && history[current].t >= track.at(-1).t - 1e-9;
   const tagged = { x: atTag[0].discX, y: atTag[0].discY };
   const points = zoom
     ? [
-        ...history.flatMap((f) =>
-          f.players.filter((p) => p.id === active || p.id === 9 || p.id === 10),
-        ),
+        ...history.flatMap((f) => f.players.filter(close)),
         ...history.map((f) => ({ x: f.disc[0], y: f.disc[2] })),
         ...measured,
         ...estimates,
-        ...receiverSites,
-        tagged,
+        ...(focus ? [] : [...receiverSites, tagged]),
       ]
     : [...players, ...measured, ...discTrail, ...estimates];
   const [l, r] = extent(points, (p) => p.x),
@@ -118,7 +126,7 @@ function fieldFrame(
     .attr("stroke-width", 0.065 * scale)
     .attr("fill", gold);
   for (const p of players) {
-    if (zoom && p.id !== active && p.id !== 9 && p.id !== 10) continue;
+    if (zoom && !close(p)) continue;
     const g = layer
       .append("g")
       .attr("class", "player")
@@ -207,6 +215,8 @@ export function readPanel() {
     jump;
   const plan = $("readPlan"),
     mode = $("readModeChoice"),
+    sequence = $("readPassChoice"),
+    boundary = $("readAirFrame"),
     opening = $("readOpening"),
     shoulder = $("readShoulder"),
     at = $("readJumpAt"),
@@ -222,10 +232,26 @@ export function readPanel() {
   for (const [id, name] of Object.entries(approaches))
     approach.add(new Option(name, id));
   plan.value = "left";
-  const players = track[0].players;
+  let players = track[0].players;
   for (const p of players) choice.add(new Option(label(p), p.id));
   choice.value = "9";
-  let result,
+  const passKey = (s) => s.clip + "-" + s.pass;
+  for (const c of comparisons)
+    sequence.add(
+      new Option(
+        "Clip " + c.clip + " · Pass " + c.pass + " to O" + c.receiver,
+        passKey(c),
+      ),
+    );
+  const selectedPass = () =>
+    comparisons.find((c) => passKey(c) === sequence.value);
+  const selectedSlice = () =>
+    slices.find(
+      (s) => passKey(s) === sequence.value && s.frame === +boundary.value,
+    );
+  let focus,
+    openings,
+    result,
     logs,
     metrics,
     hz,
@@ -236,32 +262,77 @@ export function readPanel() {
     eye = false,
     zoom = true,
     runKey;
-  const controls = [mode, plan, speed, flight, approach, opening, shoulder, at];
-  const startFrame = () => (mode.value === "look" ? +opening.value : 25);
+  const controls = [
+    mode,
+    plan,
+    speed,
+    flight,
+    approach,
+    opening,
+    shoulder,
+    at,
+    sequence,
+    boundary,
+  ];
+  const startFrame = () =>
+    mode.value === "airborne"
+      ? +boundary.value
+      : mode.value === "look"
+        ? +opening.value
+        : 25;
   const key = () =>
-    mode.value === "regular"
-      ? [flight.value, plan.value, speed.value, approach.value].join("-")
-      : [
+    mode.value === "airborne"
+      ? [
+          "air",
+          sequence.value,
+          boundary.value,
           flight.value,
-          mode.value,
-          startFrame(),
-          shoulder.value,
+          plan.value,
           speed.value,
-          ...(mode.value === "jump" ? [at.value || "none"] : []),
-        ].join("-");
+        ].join("-")
+      : mode.value === "regular"
+        ? [flight.value, plan.value, speed.value, approach.value].join("-")
+        : [
+            flight.value,
+            mode.value,
+            startFrame(),
+            shoulder.value,
+            speed.value,
+            ...(mode.value === "jump" ? [at.value || "none"] : []),
+          ].join("-");
   function settings() {
     const regular = mode.value === "regular",
+      airborne = mode.value === "airborne",
       bidding = mode.value === "jump";
-    plan.parentElement.hidden = approach.parentElement.hidden = !regular;
+    sequence.parentElement.hidden = boundary.parentElement.hidden = !airborne;
+    if (airborne && boundary.dataset.pass !== sequence.value) {
+      boundary.replaceChildren();
+      for (const s of slices.filter((s) => passKey(s) === sequence.value))
+        boundary.add(
+          new Option(
+            (s.frame / 10).toFixed(1) + " s · Frame " + s.frame,
+            s.frame,
+          ),
+        );
+      boundary.dataset.pass = sequence.value;
+    }
+    for (const option of plan.options)
+      option.disabled = airborne && !airPlans.includes(option.value);
+    if (plan.selectedOptions[0].disabled) plan.value = "left";
+    plan.parentElement.hidden = !regular && !airborne;
+    approach.parentElement.hidden = !regular;
     opening.parentElement.hidden = mode.value !== "look";
-    shoulder.parentElement.hidden = regular;
+    shoulder.parentElement.hidden = regular || airborne;
     at.parentElement.hidden = !bidding;
     for (const option of flight.options)
-      option.disabled = !regular && !Object.hasOwn(early[25], option.value);
+      option.disabled = airborne
+        ? !selectedSlice().fits[option.value]?.disc
+        : !regular && !Object.hasOwn(early[25], option.value);
     for (const option of shoulder.options)
       option.disabled =
         bidding && !["firstRight", "left"].includes(option.value);
-    if (flight.selectedOptions[0].disabled) flight.value = "forehand";
+    if (flight.selectedOptions[0].disabled)
+      flight.value = [...flight.options].find((o) => !o.disabled)?.value ?? "";
     if (shoulder.selectedOptions[0].disabled) shoulder.value = "firstRight";
   }
   const who = () => players.find((p) => p.id === +choice.value);
@@ -285,12 +356,20 @@ export function readPanel() {
       "readPrev",
       "readNext",
       "readSave",
+      "readStartSave",
       "readPlayer",
       "readField",
       "readZoom",
       "readEye",
     ])
       $(id).disabled = busy || !result;
+    if (!result?.decisions.length) {
+      $("readSave").disabled = $("readEye").disabled = true;
+    }
+    if (!(result?.history.length > 1)) {
+      for (const id of ["readClock", "readToggle", "readPrev", "readNext"])
+        $(id).disabled = true;
+    }
   }
   function renderLog() {
     const events = logs.get(+choice.value) ?? [];
@@ -338,6 +417,19 @@ export function readPanel() {
     const { t } = result.history[index],
       id = +choice.value;
     const event = logs.get(id)?.findLast((e) => e.delivered <= t + 1e-9);
+    if (focus) {
+      const r = openings.runners.find((p) => p.id === id);
+      const vector = (x, y) => "(" + x.toFixed(2) + ", " + y.toFixed(2) + ")";
+      $("receiverVelocity").textContent =
+        label(r) +
+        " in m/s · requested " +
+        vector(r.requestedVx, r.requestedVy) +
+        " · achieved " +
+        vector(r.vx, r.vy) +
+        " · tracker " +
+        vector(r.trackVx, r.trackVy) +
+        ". The tracker includes later movement.";
+    }
     const cue = event?.visual.disc;
     $("readTime").textContent = time(t);
     if (jump) {
@@ -376,7 +468,7 @@ export function readPanel() {
       .attr("aria-pressed", (d) => d === event);
     if (eye && event) {
       try {
-        viewer ??= passEyes($("readScreen"), result.lineup);
+        viewer ??= passEyes($("readScreen"));
         viewer(result, Math.round(event.captured * hz), id);
       } catch (e) {
         eye = false;
@@ -406,6 +498,7 @@ export function readPanel() {
         estimates,
         choose,
         zoom,
+        focus,
       );
     $("readKey").textContent = showEye
       ? "Image from " +
@@ -419,7 +512,7 @@ export function readPanel() {
         : "Disc height " +
           distance(result.history[index].disc[1]) +
           ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight." +
-          (id === 10 && zoom
+          (!focus && id === 10 && zoom
             ? t >= track.at(-1).t - 1e-9
               ? " At frame 333 the rings mark the tracked player in white, the disc in gold and possible head positions in violet."
               : " Violet dots show O10’s estimated head positions before the jump."
@@ -432,12 +525,16 @@ export function readPanel() {
       type = flight.value;
     const rate = +speed.value;
     const regular = mode.value === "regular",
+      slice = mode.value === "airborne" ? selectedSlice() : undefined,
+      check = slice ? selectedPass() : undefined,
       bidding = mode.value === "jump";
-    const duration = (37 - frame) / 10;
+    const duration = ((check?.tag ?? 37) - frame) / 10;
     const config = bidding
       ? jumpOptions(shoulder.value, at.value ? +at.value : null, rate)
       : {
-          ...(regular ? reads[plan.value] : lookOptions(shoulder.value)),
+          ...(regular || slice
+            ? reads[plan.value]
+            : lookOptions(shoulder.value)),
           duration,
           dt: 1 / rate,
         };
@@ -445,29 +542,45 @@ export function readPanel() {
     scores.textContent = "Preparing 14 moving starts…";
     try {
       await new Promise(requestAnimationFrame);
-      const request = regular
-        ? o10Start(approachFrames.slice(-5), approach.value)
-        : positionFrame(approachFrames.slice(frame - 18, frame - 15), 2);
-      const trial = await readPass(
-        openPass(request, regular ? pitches[type] : early[frame][type]),
-        {
-          ...config,
-          bake: true,
-          progress: async (t) => {
-            if (stamp !== serial) throw Error("Cancelled");
-            scores.textContent =
-              t > duration
-                ? "Checking the landing…"
-                : "Simulating " + time(t) + " of " + time(duration);
-            await new Promise(requestAnimationFrame);
-          },
-        },
-      );
+      const sequenceFrames = slice
+        ? await recordedFrames(slice.clip)
+        : undefined;
       if (stamp !== serial) return;
-      track = reference.slice(frame - 18).map((f, i) => ({ ...f, t: i / 10 }));
-      estimates = sites
-        .filter((s) => regular || s.video >= 298)
-        .map((s) => ({ ...s, t: s.t + (25 - frame) / 10 }));
+      const request = slice
+        ? airborneRequest(sequenceFrames.slice(frame - 2, frame + 1))
+        : regular
+          ? o10Start(approachFrames.slice(-5), approach.value)
+          : positionFrame(approachFrames.slice(frame - 18, frame - 15), 2);
+      const disc = slice
+        ? slice.fits[type].disc
+        : regular
+          ? pitches[type]
+          : early[frame][type];
+      const trial = await readPass(openPass(request, disc), {
+        ...config,
+        bake: true,
+        progress: async (t) => {
+          if (stamp !== serial) throw Error("Cancelled");
+          scores.textContent =
+            t > duration
+              ? "Checking the landing…"
+              : "Simulating " + time(t) + " of " + time(duration);
+          await new Promise(requestAnimationFrame);
+        },
+      });
+      if (stamp !== serial) return;
+      const measured = slice
+        ? sequenceFrames.slice(frame, check.tag + 1)
+        : reference.slice(frame - 18);
+      track = measured.map((f, i) => ({ ...f, t: i / 10 }));
+      players = track[0].players;
+      for (const option of choice.options)
+        option.textContent = label(players.find((p) => p.id === +option.value));
+      estimates = slice
+        ? laterMarks(slice, check)
+        : sites
+            .filter((s) => regular || s.video >= 298)
+            .map((s) => ({ ...s, t: s.t + (25 - frame) / 10 }));
       jump = bidding ? reviewJump(trial, request, track) : undefined;
       result = bidding
         ? {
@@ -482,68 +595,126 @@ export function readPanel() {
             touch: trial.touch?.t <= duration ? trial.touch : undefined,
           }
         : trial;
-      $("readSpan").textContent = (frame / 10).toFixed(1) + "–3.7 s";
-      if (!regular) choice.value = "10";
+      $("readSource").textContent =
+        "Q2 · Clip " + (slice?.clip ?? 5) + " · Pass " + (slice?.pass ?? 1);
+      $("readSpan").textContent =
+        (frame / 10).toFixed(1) +
+        "–" +
+        ((check?.tag ?? 37) / 10).toFixed(1) +
+        " s";
+      if (!regular) choice.value = String(check?.receiver ?? 10);
+      focus = undefined;
+      $("seeTag").hidden = !!slice;
+      $("readApproach").textContent = slice
+        ? "Opening motion"
+        : "O10’s approach";
+      $("readGapLabel").textContent = slice
+        ? "Final O" + check.receiver + " gap"
+        : "Final D9–O10 gap";
       $("readJumpCurrent").hidden = !bidding;
       $("readTestNote").hidden = regular;
-      $("readTestNote").textContent = jump
-        ? (jump.takeoff != null
-            ? "Takeoff " +
-              time(jump.takeoff) +
-              (jump.land != null
-                ? " · Landing " + time(jump.land)
-                : " · Landing unresolved")
-            : at.value
-              ? "Jump requested. Takeoff unresolved."
-              : "No jump requested.") +
-          " · Closest wrist " +
-          distance(jump.minWrist) +
-          " at " +
-          time(jump.closest) +
-          "." +
-          (jump.contact != null
-            ? " Contact under review at " + time(jump.contact) + "."
-            : "")
-        : "O10 uses the selected glance. The other 13 players check left after two misses. Compare the same flight and opening at both rates.";
+      $("readTestNote").textContent = slice
+        ? slice.pairs +
+          " pairs through video frame " +
+          slice.through +
+          " supply the launch. " +
+          estimates.length +
+          " later pairs from frame " +
+          estimates[0].video +
+          " check the flight." +
+          (slice.fits[type].bound ? " The opening fit reached a limit." : "")
+        : jump
+          ? (jump.takeoff != null
+              ? "Takeoff " +
+                time(jump.takeoff) +
+                (jump.land != null
+                  ? " · Landing " + time(jump.land)
+                  : " · Landing unresolved")
+              : at.value
+                ? "Jump requested. Takeoff unresolved."
+                : "No jump requested.") +
+            " · Closest wrist " +
+            distance(jump.minWrist) +
+            " at " +
+            time(jump.closest) +
+            "." +
+            (jump.contact != null
+              ? " Contact under review at " + time(jump.contact) + "."
+              : "")
+          : "O10 uses the selected glance. The other 13 players check left after two misses. Compare the same flight and opening at both rates.";
       hz = rate;
+      if (!result.decisions.length) eye = false;
       runKey = key();
       logs = group(result.decisions, (d) => d.id);
-      metrics = scoreRead(result, track, request).metrics;
-      const vector = (frame) => {
-        const { vx, vy } = frame.players.find((p) => p.id === 10);
-        return "(" + vx.toFixed(2) + ", " + vy.toFixed(2) + ")";
+      const audit = airReview(result, track, request, check?.receiver ?? 10);
+      openings = {
+        runners: audit.runners,
+        disc,
+        clip: slice?.clip ?? 5,
+        pass: slice?.pass ?? 1,
+        frame,
       };
-      $("receiverVelocity").textContent =
-        "Opening velocity in m/s · requested " +
-        vector(request) +
-        " · achieved " +
-        vector(result.history[0]) +
-        ".";
-      const clear = throughApproach(
-        result.history
-          .filter(
-            (f) => f.t < (result.contact?.t ?? result.shift?.t ?? Infinity),
-          )
-          .slice(Math.round(((25 - frame) * rate) / 10))
-          .map((f, i) => ({ ...f, t: i / rate })),
-        runup,
-      ).slice(1);
-      $("receiverError").textContent = clear.length
-        ? "Over 0.8 s from 2.5 s, O10 averages " +
-          distance(mean(clear, (d) => d.trackGap)) +
-          " from the track and " +
-          distance(mean(clear, (d) => d.headGap)) +
-          " from the camera estimate."
-        : "Play stopped before the full approach could be compared.";
-      const [low, high] = extent(atTag, (r) => r.toHeadXY);
-      $("receiverSite").textContent =
-        "At frame 333, the filmed disc is " +
-        distance(atTag[0].toTrackXY) +
-        " from the tracked position horizontally. The head and shadow suggest " +
-        low.toFixed(2) +
-        "–" +
-        distance(high) +
-        ". The overlapping shadows leave the catch unresolved.";
+      metrics = slice
+        ? audit.metrics
+        : scoreRead(result, track, request).metrics;
+      if (slice) {
+        const cutter = players.find((p) => p.id === check.receiver);
+        const defender = least(
+          players.filter((p) => p.team !== cutter.team),
+          (p) => Math.hypot(cutter.x - p.x, cutter.y - p.y),
+        );
+        focus = [cutter.id, defender.id];
+        $("receiverError").textContent =
+          "Largest opening velocity error across 14 runners · " +
+          metrics.maxMiss.toFixed(3) +
+          " m/s. " +
+          (metrics.cleanStart ? "" : "Opening needs review. ") +
+          (metrics.nextStep == null
+            ? "No later track sample."
+            : "Mean miss after 0.1 s · " + distance(metrics.nextStep) + ".");
+        $("receiverSite").textContent =
+          "The disc starts " +
+          distance(disc.position[1]) +
+          " above the turf at " +
+          Math.hypot(...disc.velocity).toFixed(2) +
+          " m/s. Spin and throw type are estimates.";
+      } else {
+        const vector = (frame) => {
+          const { vx, vy } = frame.players.find((p) => p.id === 10);
+          return "(" + vx.toFixed(2) + ", " + vy.toFixed(2) + ")";
+        };
+        $("receiverVelocity").textContent =
+          "Opening velocity in m/s · requested " +
+          vector(request) +
+          " · achieved " +
+          vector(result.history[0]) +
+          ".";
+        const clear = throughApproach(
+          result.history
+            .filter(
+              (f) => f.t < (result.contact?.t ?? result.shift?.t ?? Infinity),
+            )
+            .slice(Math.round(((25 - frame) * rate) / 10))
+            .map((f, i) => ({ ...f, t: i / rate })),
+          runup,
+        ).slice(1);
+        $("receiverError").textContent = clear.length
+          ? "Over 0.8 s from 2.5 s, O10 averages " +
+            distance(mean(clear, (d) => d.trackGap)) +
+            " from the track and " +
+            distance(mean(clear, (d) => d.headGap)) +
+            " from the camera estimate."
+          : "Play stopped before the full approach could be compared.";
+        const [low, high] = extent(atTag, (r) => r.toHeadXY);
+        $("receiverSite").textContent =
+          "At frame 333, the filmed disc is " +
+          distance(atTag[0].toTrackXY) +
+          " from the tracked position horizontally. The head and shadow suggest " +
+          low.toFixed(2) +
+          "–" +
+          distance(high) +
+          ". The overlapping shadows leave the catch unresolved.";
+      }
       clock.max = result.history.length - 1;
       const firstMove = logs
         .get(+choice.value)
@@ -581,22 +752,45 @@ export function readPanel() {
           distance(mean(misses)) +
           " on average. "
         : "";
-      $("readVerdict").textContent =
-        mismatch +
-        "At +" +
-        time(metrics.through) +
-        " the recorded gap was " +
-        distance(metrics.observedGap) +
-        ". O10 is " +
-        distance(metrics.o10Position) +
-        " from the recorded position.";
-      $("readEnd").textContent = result.touch
-        ? "Possible touch. Play stopped."
-        : result.ground != null
-          ? "Disc grounded. Play stopped."
-          : result.contact || result.shift
-            ? "Contact or support requires review."
-            : "No confirmed catch. Flight and starting gaze are estimates.";
+      $("readVerdict").textContent = slice
+        ? mismatch +
+          (metrics.gap === undefined
+            ? "Play stopped before a later track sample could be scored."
+            : "At +" +
+              time(metrics.through) +
+              " the recorded gap to the nearest opponent was " +
+              distance(metrics.observedGap) +
+              ". O" +
+              check.receiver +
+              " is " +
+              distance(metrics.receiverEnd) +
+              " from the recorded position.")
+        : mismatch +
+          "At +" +
+          time(metrics.through) +
+          " the recorded gap was " +
+          distance(metrics.observedGap) +
+          ". O10 is " +
+          distance(metrics.o10Position) +
+          " from the recorded position.";
+      const stopped = "Stopped at +" + time(result.history.at(-1).t) + ". ";
+      const names = (ids) =>
+        ids.map((id) => label(players.find((p) => p.id === id))).join(" and ");
+      $("readEnd").textContent = result.contact
+        ? stopped +
+          "Player contact requires review for " +
+          names(result.contact.ids) +
+          "."
+        : result.shift
+          ? stopped +
+            "Review foot support for " +
+            names([result.shift.id]) +
+            "."
+          : result.touch
+            ? stopped + "Possible touch by " + names(result.touch.ids) + "."
+            : result.ground != null
+              ? stopped + "Disc grounded."
+              : "No confirmed catch. Flight and starting gaze are estimates.";
       renderLog();
       draw();
     } catch (e) {
@@ -663,6 +857,33 @@ export function readPanel() {
       scores.textContent =
         runKey === key() ? "Showing this run" : "Run play to apply changes";
     };
+  $("readStartSave").onclick = () => {
+    const { runners, disc, clip, pass, frame } = openings;
+    const slice = { run: runKey, clip, pass, frame };
+    const data = runners.map((p) => ({ ...slice, player: label(p), ...p }));
+    const [x, height, y] = disc.position;
+    const [vx, vertical, vy] = disc.velocity;
+    const [qx, qy, qz, qw] = disc.orient;
+    const [wx, wy, wz] = disc.omega;
+    data.push({
+      ...slice,
+      player: "disc",
+      x,
+      y,
+      height,
+      vx,
+      vy,
+      vertical,
+      qx,
+      qy,
+      qz,
+      qw,
+      wx,
+      wy,
+      wz,
+    });
+    save(data, "opening-");
+  };
   $("readSave").onclick = () => {
     const data = result.decisions.map(
       ({ id, captured, delivered, visual, action }) => ({
@@ -678,14 +899,17 @@ export function readPanel() {
         reach: !!action.reach,
       }),
     );
+    save(data, "pass-");
+  };
+  function save(data, prefix) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([csvFormat(data) + "\n"], { type: "text/csv" }),
     );
-    link.download = "pass-" + runKey + ".csv";
+    link.download = prefix + runKey + ".csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  };
+  }
   setBusy(false);
   matchMedia("(max-width:560px)").addEventListener("change", () => {
     if (!$("readPanel").hidden) draw();

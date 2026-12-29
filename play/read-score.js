@@ -25,11 +25,7 @@ function pairGap(players) {
 
 // The comparison uses recorded positions on their original 10 Hz clock.
 // There is no interpolation beyond a stop, even for a possible touch.
-export function scoreRead(
-  { history, decisions, contact, ground, touch, shift },
-  recording,
-  request,
-) {
+export function trackRead({ history, contact, shift }, recording, spacing) {
   const rows = [];
   const disputed = contact?.t ?? shift?.t ?? Infinity;
   let last;
@@ -41,8 +37,6 @@ export function scoreRead(
     const reference = recording[i]?.players;
     if (reference?.length !== 14 || f.players.length !== 14)
       throw Error("Missing observation at " + i);
-    const gap = pairGap(f.players),
-      referenceGap = pairGap(reference);
     for (const p of f.players) {
       const r = reference.find((q) => q.id === p.id);
       if (!r || ![r.x, r.y, r.vx, r.vy].every(Number.isFinite))
@@ -56,12 +50,18 @@ export function scoreRead(
         refVy: r.vy,
         positionError: Math.hypot(p.x - r.x, p.y - r.y),
         velocityError: Math.hypot(p.vx - r.vx, p.vy - r.vy),
-        gap,
-        referenceGap,
+        gap: spacing(f.players, p),
+        referenceGap: spacing(reference, r),
         discDistance: Math.hypot(p.x - f.disc[0], p.y - f.disc[2]),
       });
     }
   }
+  return { rows, last };
+}
+
+export function scoreRead(result, recording, request) {
+  const { history, decisions, contact, ground, touch, shift } = result;
+  const { rows, last } = trackRead(result, recording, pairGap);
   if (!rows.length) throw Error("Disputed contact in the starting lineup");
   const end = rows.at(-1).t;
   const final = rows.filter((r) => r.t === end);

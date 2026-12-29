@@ -98,18 +98,30 @@ function poseRunner(rig, f, g = f, mix = 0) {
   );
 }
 
-export function passEyes(canvas, lineup) {
+export function passEyes(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(pixels.width, pixels.height, false);
   const scene = new T.Scene();
   stadium(scene);
-  const players = new Map(lineup.map((p) => [p.id, athlete(scene, p).rig]));
+  // UFATrack numbers can switch teams and heights between clips.
+  const rosters = new Map();
   const plate = new T.Mesh(
     plateGeometry,
     new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 }),
   );
   scene.add(plate);
   return (result, tick, id) => {
+    const key = JSON.stringify(result.lineup);
+    if (!rosters.has(key)) {
+      const group = new T.Group();
+      const players = new Map(
+        result.lineup.map((p) => [p.id, athlete(group, p).rig]),
+      );
+      scene.add(group);
+      rosters.set(key, { group, players });
+    }
+    for (const [k, team] of rosters) team.group.visible = k === key;
+    const { players } = rosters.get(key);
     for (const [key, rig] of players)
       poseRunner(rig, result.poses[tick].get(key));
     const frame = result.history[tick];
