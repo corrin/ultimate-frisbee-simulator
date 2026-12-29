@@ -1,0 +1,78 @@
+<style>
+#swingPanel{font-variant-numeric:tabular-nums}
+#swingPanel .row{gap:10px}
+#swingPanel label{display:grid;gap:4px;color:#c0d1db;font-size:13px}
+#swingPanel select{font-size:15px}
+#swingPanel .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#swingPanel figure{margin:0;min-width:0}
+#swingPanel figcaption{font-weight:650}
+#swingPanel svg{background:#10222d;margin:8px 0}
+#swingPanel .gauge{font-size:14px;color:#ccdae2}
+#swingPanel .gauge b{font-size:19px;color:#f1f4ef}
+#swingPanel button{font-size:15px;padding:8px 12px}
+#swingPanel input{min-width:40px}
+#swingPanel output{min-width:67px;text-align:right}
+#swingPanel #swingPlay{background:#8cead0;color:#10242b;font-weight:650}
+#swingPanel .cue{color:#ffd68d}
+#swingPanel #swingGraph{touch-action:pan-y;cursor:crosshair}
+#swingPanel a{color:#a8efe7}
+#swingPanel .rule{height:1px;padding:0;border:none;background:#3d515c;margin:14px 0}
+#swingPanel header{margin-bottom:12px}
+#swingPanel .gauge span{margin-left:6px}
+@media(max-width:550px){#swingPanel .gauge span{margin-left:0}}
+#swingPanel article{grid-template-columns:minmax(0,2.4fr) minmax(270px,1fr)}
+@media(max-width:865px){#swingPanel article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){#swingPanel .row{gap:6px}#swingPanel button{padding:8px;font-size:13px}#swingPanel .pair{gap:6px}#swingPanel figcaption{font-size:14px}#swingPanel .gauge{font-size:12px}#swingPanel .gauge b{font-size:15px}#swingPanel .gauge span{display:block}#swingPanel output{font-size:13px;min-width:57px}}
+</style>
+<div id="swingPanel" hidden>
+<header><div><small>Throw comparison &nbsp; / &nbsp; 120 Hz</small><h1>When does the wrist slow down?</h1></div><button id="swingSave" disabled>Save comparison CSV</button></header>
+<div class="row">
+<label>Motion capture<select id="swingClip"><option value="79_92">CMU 79_92</option><option value="124_09">CMU 124_09</option></select></label>
+<label>O6’s throw<select id="swingType"><option value="forehand">Forehand</option><option value="backhand">Backhand</option></select></label>
+<label>Pivot request<select id="swingStep"></select></label>
+<label>View<select id="swingView"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="180">180°</option><option value="top">Overhead</option></select></label>
+<span id="swingLoad" role="status"></span>
+</div>
+<article id="swingReady" hidden>
+<section>
+<div class="pair">
+<figure><figcaption class="off" id="swingLab"></figcaption>
+<svg id="swingRecord" viewBox="0 0 350 290" role="img" aria-label="Captured throw with right wrist path"></svg>
+<div class="gauge" id="swingHuman"></div></figure>
+<figure><figcaption class="def" id="swingRig"></figcaption>
+<svg id="swingSim" viewBox="0 0 350 290" role="img" aria-label="Simulated throw with right wrist path"></svg>
+<div class="gauge" id="swingPlayer"></div></figure>
+</div>
+<div class="rule"></div>
+<div class="row">
+<button id="swingPlay">Play ¼×</button><button id="swingPrev" aria-label="Previous swing sample">−</button>
+<input type="range" id="swingTime" min="0" max="60" step="1" value="30" aria-label="Time relative to right wrist peak">
+<button id="swingNext" aria-label="Next swing sample">+</button>
+<output id="swingDelta" for="swingTime"></output></div>
+<div class="row" style="margin-top:10px;justify-content:space-between">
+<label>Compare<select id="swingMeasure"><option value="right">Right wrist · m/s</option><option value="relative">Wrist vs shoulder · m/s</option><option value="incoming">Last wrist step · m/s</option><option value="left">Left wrist · m/s</option><option value="flexion">Right elbow bend · °</option></select></label>
+<div class="row"><button id="swingPeak">Wrist peak</button><button class="cue" id="swingCue">O6 cue</button></div>
+</div>
+<svg id="swingGraph" role="img" aria-label="Two traces aligned by peak right wrist speed, time in milliseconds"></svg>
+<p id="swingLegend"></p>
+</section>
+<aside>
+<small>O6 · Simulated release cue</small>
+<h2 id="swingHeadline"></h2>
+<p id="swingResult"></p>
+<p class="cue" id="swingStatus"></p>
+<div class="rule"></div>
+<small>Measured releases</small>
+<p id="swingStudy"></p>
+<div class="rule"></div>
+<small>How to read this</small>
+<p>The dots show joints. The coloured arc traces the right wrist over half a second. Both views share a scale. Each keeps its original orientation.</p>
+<p>The two CMU clips are labelled as Frisbee motions. They lack a tracked disc, throw type and verified release time. The comparison lines up peaks in right wrist speed. A peak alone cannot date release or establish exit speed.</p>
+<p><a href="reports/swings.md">Methods and sources</a></p>
+</aside>
+</article>
+<details><summary>Recording credits and scale</summary>
+<p>The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p>
+<p>MotionBuilder conversion by Bruce Hahne. Metric estimates assume the source length scale of 0.0254/0.45 metres per unit. The comparison uses joint centres and omits the fingers. Do not resell the motion data.</p>
+</details>
+</div>

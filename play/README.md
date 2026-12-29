@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+[Throwing motion](../Play.html#swing) compares O6's simulated swing to two CMU recordings. To refresh the sample data follow the [input instructions](../reports/swings.md#repeat-the-comparison) and run `python swings.py`, `node --test play/swing-poses.test.js`, `python -m pytest -q test_swings.py` and `npm run build`. The wrist peaks are retrospective measurements. Keep these samples out of player decisions and throw execution.
+
 Use **Compare O6’s pivot** in [Choose a slice](../Play.html#motion) to compare the opening steps. The [pivot tests](pivot.test.js) cover the first slide, the arm clock, order timing and unsupported throws. Run `node play/check-pivot.js` and `node --test play/pivot.test.js` for [the comparison](../reports/pivot.md).
 
 For [Measured throw](../Play.html#flight), regenerate the [marker comparison](../reports/optitrack.md) and [game forecasts](../reports/pass-predictions.md) with `python flight_lab.py` and `python game_flights.py`. Run `node --test play/flight-lab.test.js play/game-flight.test.js` before `npm run build`. The [heading check](../reports/flight-heading.md) excludes original FrisPy aerodynamic fits, forecasts and tilt. Inferred airborne states are for comparisons only.

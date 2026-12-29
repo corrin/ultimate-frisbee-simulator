@@ -11,7 +11,7 @@ const whip = 0.075;
 export function throwMotion(
   player,
   pass,
-  { side = -1, dt = standing.dt } = {},
+  { side = -1, dt = standing.dt, measure } = {},
 ) {
   const { id } = player;
   if (pass.id !== id || ![-1, 1].includes(side))
@@ -71,6 +71,7 @@ export function throwMotion(
     team.present(tick * dt);
     pivot ??= team.pivot(id);
     if (tick < ready) continue;
+    measure?.((tick - fire - flick) * dt, actor.rig.bones);
     const pos = new Vector3(),
       normal = new Vector3();
     if (!anim.discAnchor(id, pos, normal)) throw Error("Missing hand");
