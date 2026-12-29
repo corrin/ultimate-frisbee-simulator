@@ -23,6 +23,7 @@
 - [x] [Test the approach speed cap](reports/pairs.md#run-and-sprint-limits). Sprint lets O6 reach 6.943 m/s on clip 3 but leaves a 3.49 m starting error. The matched 20-reception comparison keeps 18 entries and worsens spacing. Retain run.
 - [x] [Measure acceleration against 39 near-rest departures](reports/acceleration.md). O6 is moving before the pivot. O10 has no earlier frames. Both lose over 2 m in the first half-second. Keep the motor unchanged.
 - [x] [Carry all 14 players through a change of thrower](reports/slices.md). Splitting the approach reduces mean velocity error but worsens position and spacing across 16 receptions. Neither continuous reconstruction passes.
+- [x] [Check slice velocity against position history](reports/slices.md#checking-movement-against-positions). Half-second orders improve velocity and position on all five development clips. Keep the reception experiment separate.
 - [ ] Resolve the previous thrower's movement during flight. Check release timing and pivot constraints against the clip 5 O6 regression before relying on slice starts.
 
 ## Validation campaign

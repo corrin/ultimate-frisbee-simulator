@@ -23,10 +23,39 @@ The recorded and simulated vectors can differ substantially. A slice
 with a mismatch cannot establish what would happen from the recorded
 state. Tracking data stay outside player policies.
 
+## Checking movement against positions
+
+The default slice script, `history`, divides each interval between holder
+tags into half-second orders, with any shorter remainder first. Each
+order uses the existing approach request from the recorded displacement.
+The motor receives only that active order. This is offline reconstruction.
+An order can span the chosen slice boundary and use positions beyond it.
+Append `continuous` or `split` to the command for the longer orders.
+
+At each interior frame, positionVx and positionVy give displacement from
+the preceding sample to the following one divided by 0.2 seconds.
+sourceDifference compares that estimate to UFATrack velocity. motionError
+compares it to the motor. These checks stay blank at clip edges. The two
+recorded estimates share the same tracking source and differ by 0.295 m/s
+on average. Neither independently establishes instantaneous velocity.
+
+Across [five development clips](slice-windows.csv), each of the 18,914
+interior player samples gets equal weight, including flagged tracks.
+
+| Script | Error vs vx, vy (m/s) | Error vs displacement (m/s) | Position error (m) |
+|---|---:|---:|---:|
+| Continuous | 1.854 | 1.945 | 2.764 |
+| Split | 1.378 | 1.490 | 1.817 |
+| History | 0.661 | 0.833 | 1.026 |
+
+History improves all three measures on each clip. Use it to inspect
+motion. Clips 1–3 still flag contact and the denser script supplies more
+information. These results cannot establish autonomous performance.
+
 ## Previous possession experiment
 
-Run `node play/check-slices.js` to reproduce [all 728 player vectors](slice-vectors.csv)
-and [52 reception trials](slices.csv) with Node 24.19.0 and disc fork
+Run `node play/check-slices.js` to reproduce [all 1,176 player vectors](slice-vectors.csv)
+and [84 reception trials](slices.csv) with Node 24.19.0 and disc fork
 `5a1853074076aaf2768f99a95d404efb41d3d00c`, default seed `0x10c05eed`.
 Use the [speed comparison](lead-speed.csv) with the longest stable pivot,
 full-window run order and direct sprint with arrival braking. All 20
@@ -35,8 +64,8 @@ and spacing. Four begin at frame zero and have no preceding possession.
 
 For the other 16, start the challenger at the preceding holder change
 and keep the same motor through the next change. This limits drift to one
-prior possession. The CLI uses the entire preceding clip. Both use an
-offline mock run order along each player's displacement to the next
+prior possession. The CLI uses the entire preceding clip. Continuous uses
+one offline mock run order along each player's displacement to the next
 holder change or clip end. Split adds a separate order for the final
 1.5 s of intervals at least 2 s long. The comparison uses identical
 commands after the handover. A holder tag sets the pivot constraint.
@@ -60,15 +89,25 @@ occur. Only three split runs clear both screens. **Reject both challengers**
 on position, spacing and entries. The stationary control remains a
 baseline only. Withhold tactical conclusions.
 
+History over the preceding possession reduces team velocity error at
+handover to 1.001 m/s and position error to 1.112 m. Restricting history
+to the last 1.5 s (recent) gives 0.991 m/s and 1.116 m. Both retain
+15 entries. Mean path p95 is 3.055 m and 2.663 m respectively, and gap
+error is 1.017 m and 0.972 m. Neither beats the restart on those outcomes.
+Four history runs and two recent runs clear both screens.
+
 ## Regression cases
 
 * Clip 3 O6, frames 192–287. At frame 247 the source gives
   (−4.35, 4.13) m/s. Split gives (−3.30, 1.64) m/s and cuts boundary
   error from 3.64 to 2.07 m. Entry moves from 1.8 to 1.6 s against
   1.7 s recorded. Gap error rises from 1.47 to 1.85 m. The single
-  order reaches at 1.7 s but flags contact.
+  order reaches at 1.7 s but flags contact. History gives (−4.38, 3.21)
+  m/s and reduces boundary error to 1.16 m. Entry is 0.2 s early.
 * Clip 5 O6, frames 0–71. The preceding holder is O6. At frame 37
-  both challengers leave O6 stationary, 4.75 m off, while the tracked
-  vector has magnitude 4.80 m/s. Both lose the entry. A timestamp for
+  history leaves O6 stationary, 4.75 m off, while the tracked
+  vector has magnitude 4.80 m/s. The source disc coordinates coincide
+  with O6 through frame 36 and are 18.05 m from O6 at frame 37.
+  All moving variants lose the entry. A timestamp for
   the next holder does not establish when the thrower released the disc.
   Resolve that interval before using this pivot assumption again.

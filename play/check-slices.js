@@ -20,8 +20,29 @@ const trials = read("lead-speed").filter(
 );
 const rows = [],
   vectors = [];
+const windows = [];
 for (const clip of [1, 2, 3, 4, 5]) {
   const frames = passage({ source: "2_" + clip, start: 0, velocities: true });
+  for (const script of ["continuous", "split", "history"]) {
+    const { states, contact, shifts } = replaySlice(
+      frames,
+      1,
+      frames.length - 2,
+      0,
+      script,
+    );
+    windows.push({
+      clip,
+      script,
+      samples: states.length,
+      velocityError: mean(states, (p) => p.velocityError),
+      motionError: mean(states, (p) => p.motionError),
+      sourceDifference: mean(states, (p) => p.sourceDifference),
+      positionError: mean(states, (p) => p.positionError),
+      contact: !!contact,
+      shifts,
+    });
+  }
   for (const {
     frame,
     id,
@@ -49,16 +70,25 @@ for (const clip of [1, 2, 3, 4, 5]) {
     const incoming = approachOrders(frames[start], frames[boundary], lead);
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     for (const variant of start
-      ? ["restart", "continuous", "split"]
+      ? ["restart", "continuous", "split", "history", "recent"]
       : ["restart"]) {
-      const origin = variant === "restart" ? start : prior;
+      const origin =
+        variant === "restart"
+          ? start
+          : variant === "recent"
+            ? Math.max(prior, start - 15)
+            : prior;
       const key = { clip, frame, id, start, origin, variant };
       const { team, states, contact, shifts } = replaySlice(
         frames,
         start,
         start,
         origin,
-        variant === "split",
+        variant === "restart"
+          ? "continuous"
+          : variant === "recent"
+            ? "history"
+            : variant,
       );
       vectors.push(
         ...states.map((s) => ({ clip, transfer: frame, variant, ...s })),
@@ -77,6 +107,8 @@ for (const clip of [1, 2, 3, 4, 5]) {
         velocityError: receiver.velocityError,
         positionError: receiver.positionError,
         teamVelocity: mean(states, (p) => p.velocityError),
+        sourceDifference: mean(states, (p) => p.sourceDifference),
+        teamMotion: mean(states, (p) => p.motionError),
         teamPosition: mean(states, (p) => p.positionError),
         initialError: distance(track[0], ref[0]),
         p95: quantile(track, 0.95, (p, i) => distance(p, ref[i])),
@@ -103,6 +135,7 @@ for (const clip of [1, 2, 3, 4, 5]) {
     }
   }
 }
-if (rows.length !== 52) throw Error("Expected 16 triples and four clip starts");
+if (rows.length !== 84) throw Error("Expected 16 groups and four clip starts");
 writeFileSync("reports/slices.csv", csvFormat(rows) + "\n");
 writeFileSync("reports/slice-vectors.csv", csvFormat(vectors) + "\n");
+writeFileSync("reports/slice-windows.csv", csvFormat(windows) + "\n");
