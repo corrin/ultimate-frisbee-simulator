@@ -70,6 +70,41 @@ test("independent O6 and D5 starts retain the measured speeds and expose uncerta
   }
 });
 
+test("reaching the frame 11 sprint request cannot clear the mark or explain the replay", () => {
+  const frames = passage({ source: "2_5", start: 0, velocities: true });
+  for (const method of ["stride3", "lastStep", "positions"]) {
+    const { start, rows } = releaseMark(
+      frames,
+      "sprint",
+      14,
+      11,
+      true,
+      false,
+      method,
+    );
+    if (method === "lastStep") {
+      assert.ok(Math.abs(start.interruptedAt - 1.15) < 1e-10);
+      continue;
+    }
+    assert.equal(start.interruptedAt, undefined);
+    assert.equal(start.contact, undefined);
+    assert.equal(start.blocked, undefined);
+    if (method === "stride3") assert.ok(start.worstRequest < 1e-9);
+    else assert.ok(start.worstRequest > 0.42);
+    assert.ok(start.handlerPositionError > 0.74);
+    for (const hz of [120, 240]) {
+      const held = rows.filter(
+        (r) => r.hz === hz && r.type === "forehand" && r.plane === "held",
+      );
+      assert.equal(held.find((r) => r.reach).tick, 12);
+      assert.equal(
+        held.find((r) => r.mesh).tick,
+        method === "positions" ? 14 : 15,
+      );
+    }
+  }
+});
+
 test("the mark can obstruct a low release even when ineligible to catch", () => {
   const mark = { id: 5, team: 1, x: 0, y: 0, available: false, reach: 1 };
   const thrower = { ...mark, id: 6, team: 0, available: true };

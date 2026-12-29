@@ -46,7 +46,7 @@ export function openPass({ players }, flight) {
     players.filter((p) => p.team === 1).length !== 7
   )
     throw Error("Incomplete 7-on-7 opening");
-  const { start } = openingLineup({ players }, "stride");
+  const { start } = openingLineup({ players }, "stride3");
   const { position, velocity, orient, omega } = flight;
   if (
     ![position, velocity, orient, omega].every(

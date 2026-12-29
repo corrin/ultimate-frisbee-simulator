@@ -319,7 +319,7 @@ export function readPanel() {
     scores.textContent = "Preparing 14 moving starts…";
     try {
       await new Promise(requestAnimationFrame);
-      const trial = await readPass(openPass(track[0], pitches[type]), {
+      const trial = await readPass(openPass(ARC_OPENING, pitches[type]), {
         ...config,
         dt: 1 / rate,
         bake: true,
@@ -334,7 +334,7 @@ export function readPanel() {
       hz = rate;
       runKey = key();
       logs = group(result.decisions, (d) => d.id);
-      metrics = scoreRead(result, track).metrics;
+      metrics = scoreRead(result, track, ARC_OPENING).metrics;
       clock.max = result.history.length - 1;
       const firstMove = logs
         .get(+choice.value)

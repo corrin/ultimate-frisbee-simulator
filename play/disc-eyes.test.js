@@ -130,7 +130,9 @@ test("two players cannot combine sightings and an intervening obstruction breaks
   const exposure = (span) => ({ disc: { x: 410, y: 312, span } });
   followPass(exposure(20), [], a);
   assert.equal(followPass(exposure(35), [], b).move, "continue");
+  assert.equal(followPass(exposure(35), [], a).move, "continue");
   assert.equal(followPass(exposure(35), [], a).move, "pursue");
+  assert.equal(followPass(exposure(35), [], b).move, "continue");
   followPass({ disc: null }, [], b);
   assert.equal(followPass(exposure(110), [], b).move, "continue");
   assert.equal(followPass(exposure(110), [], a).reach, true);
@@ -147,6 +149,43 @@ test("a one-pixel fluctuation cannot trigger a bid for the disc", () => {
       look: "disc",
       move: "continue",
     });
+    assert.equal(followPass(observation(151), [], memory).move, "continue");
     assert.equal(followPass(observation(151), [], memory).reach, true);
   }
+});
+
+test("D9 needs sustained expansion across either set of forehand images", () => {
+  const exposure = (span) => ({ disc: { x: 559, y: 503, span } });
+  const views = [
+    [131, 131, 130, 135, 136, 132, 133, 138, 141, 148],
+    [131, 131, 130, 132, 136, 132, 134, 138, 141, 146],
+  ];
+  for (const widths of views) {
+    const memory = {};
+    const actions = widths.map((span) => checkLeft(exposure(span), [], memory));
+    assert.ok(actions.slice(0, -1).every((d) => d.move === "continue"));
+    assert.equal(actions.at(-1).reach, true);
+    assert.equal(checkLeft(exposure(145), [], memory).reach, true);
+    assert.equal(checkLeft(exposure(133), [], memory).move, "continue");
+    assert.equal(checkLeft(exposure(145), [], memory).move, "continue");
+    assert.equal(checkLeft(exposure(146), [], memory).reach, true);
+    checkLeft({ disc: null }, [], memory);
+    assert.equal(checkLeft(exposure(166), [], memory).move, "continue");
+  }
+});
+
+test("a visible retreat breaks an approach even at the confirmation image", () => {
+  const memory = {};
+  const look = (span) =>
+    followPass({ disc: { x: 300, y: 221, span } }, [], memory).move;
+  assert.deepEqual([100, 180, 154, 151, 162, 163, 156, 153].map(look), [
+    "continue",
+    "continue",
+    "continue",
+    "continue",
+    "continue",
+    "pursue",
+    "pursue",
+    "continue",
+  ]);
 });

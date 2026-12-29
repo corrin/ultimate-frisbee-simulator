@@ -5,16 +5,35 @@ import { growthMargin } from "./pass-camera.js";
 function read(visual, audible, memory, shoulder) {
   const disc = visual.disc;
   if (!disc) {
-    memory.widths = [];
+    delete memory.narrowest;
+    delete memory.widest;
+    delete memory.last;
+    memory.closing = false;
     memory.missed = (memory.missed ?? 0) + 1;
     return { look: memory.missed >= 2 ? shoulder : "hold", move: "continue" };
   }
   memory.missed = 0;
-  const widths = (memory.widths ??= []);
-  const closing = disc.span - Math.min(...widths) > growthMargin;
-  widths.push(disc.span);
-  if (widths.length > 2) widths.shift();
-  if (!closing || disc.span < 32) return { look: "disc", move: "continue" };
+  // Require two distinct sightings wider than the narrowest in this
+  // continuous look. A resolved reversal ends the approach immediately.
+  const peak = memory.closing ? memory.widest : memory.last;
+  if (peak != null && peak - disc.span > growthMargin) {
+    memory.closing = false;
+    memory.narrowest = disc.span;
+  } else if (memory.closing) {
+    memory.widest = Math.max(peak, disc.span);
+  } else {
+    memory.narrowest = Math.min(memory.narrowest ?? disc.span, disc.span);
+    if (
+      Math.min(disc.span, memory.last ?? disc.span) - memory.narrowest >
+      growthMargin
+    ) {
+      memory.closing = true;
+      memory.widest = Math.max(memory.last, disc.span);
+    }
+  }
+  memory.last = disc.span;
+  if (!memory.closing || disc.span < 32)
+    return { look: "disc", move: "continue" };
   return { look: "disc", move: "pursue", reach: disc.span >= 100 };
 }
 

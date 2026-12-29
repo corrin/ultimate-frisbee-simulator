@@ -5,7 +5,7 @@ import numpy as np
 from track_clock import ROOT, check_clock, incoming, runners
 
 
-def test_start_uses_only_current_and_prior_samples_and_preserves_the_raw_track():
+def test_retrospective_fits_are_stable_for_a_prefix_of_exported_velocities():
     q = runners(5)
     starts = dict(incoming(q))
     short = dict(incoming(q[:26]))

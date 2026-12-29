@@ -1,8 +1,10 @@
 # Which velocity belongs at a slice boundary?
 
-**Five samples give the closest half-second path. Seven give the
-closest initial motion. Both increase failed speed requests.** Keep
-the source as the reference. [Choose a slice](../Play.html#motion),
+**All three methods use retrospective velocity estimates.** Five
+samples give the closest half-second path here. Seven give the
+closest initial motion. Both increase failed speed requests.
+See [position starts](player-history.md) to exclude later rows.
+[Choose a slice](../Play.html#motion),
 select clip 5 and start at frame 25. Try both fits against the original
 start. The simulator reports the velocity the motor actually reaches.
 
@@ -10,8 +12,8 @@ start. The simulator reports the velocity the motor actually reaches.
 
 A cutter is already turning at a possession change. Does an estimate
 from the approach improve the direction at that instant and the
-subsequent run? Require the opening position to stay put, no steering
-from later samples, the same subsequent decisions and no new physical
+subsequent run? Require the opening position to stay put,
+the same subsequent decisions and no new physical
 dispute for a clean comparison. Distinguish a bad request from a motor
 that cannot attain it. A fit to nearby positions cannot alone identify
 the actual speed at an instant.
@@ -31,9 +33,10 @@ interpreted in degrees. It is 0.322 m/s for the components. Acceleration
 agrees with the backward difference of the components to within
 0.135 m/s². In an exploratory comparison the mean discrepancy of
 the components was 0.325 m/s against the preceding displacement
-and 0.522 m/s against the following one. This motivates checking
-whether a component refers to the interval ending at the row.
-The exact preprocessing time convention is unknown.
+and 0.522 m/s against the following one. A [direct check](velocity-support.csv)
+finds every component compatible with the mean of five incoming
+intervals centred on the row, with truncated edges. The effective
+midpoint in the interior is half a sample earlier than the row.
 
 ## A moving opening
 
@@ -41,7 +44,7 @@ Treat the five or seven most recent vectors, up to and including the
 start, as interval averages at the midpoints. Fit a quadratic to each
 component separately with [ML.js](https://github.com/mljs/regression-polynomial)
 and evaluate it at the slice boundary, half a sample past the last
-midpoint. The incoming half-second or 0.7 s is all the fit can see.
+midpoint. The final vector can include positions 0.2 s beyond the start.
 [The offline comparison](../track_clock.py) uses SciPy
 [Savitzky–Golay coefficients](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_coeffs.html)
 at the same evaluation point. Use the source if the clip has too few
@@ -52,7 +55,7 @@ are unchanged.
 request. The upstream motor controls velocity, foot contact and
 acceleration. All three openings receive identical half-second
 mock orders, including pivot requests at holder changes. The orders
-use later positions offline. The opening vector cannot use them.
+use later positions offline. The initial velocity can share some of them.
 The scorer checks motion across the 0.2 s centred on each start.
 The next-sample column extrapolates the achieved opening vector over
 0.1 s for comparison only. Half-second error comes from executing
@@ -90,7 +93,7 @@ clip 5 frame 25 the five-sample request for O10 is (5.97, 3.61)
 m/s. The achieved velocity differs by 0.029 m/s from the neighbouring
 positions, versus 0.641 for the source request. D9's discrepancy
 falls from 0.485 to 0.262 m/s. This is an opening check. The
-[autonomous pass](shadow-pass.md) uses the original source and
+[autonomous pass](shadow-pass.md) uses three positions and
 remains unresolved.
 
 The 0.5 m/s threshold flags any runner whose opening speed vector

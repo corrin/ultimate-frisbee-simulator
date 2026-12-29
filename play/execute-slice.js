@@ -20,11 +20,16 @@ function pivotOrder(id, stance) {
 
 // The replay reads sparse mock decisions. Only due orders cross into the motor.
 export function executeSlice(
-  { start, runUp, origin, end, events, keepRunning },
+  { start, runUp, origin, end, events, keepRunning, hz = 10 },
   { observe, record, releaseSupport } = {},
 ) {
-  const ticks = 0.1 / standing.dt;
-  if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
+  const ticks = 1 / hz / standing.dt;
+  const refresh = 0.05 / standing.dt;
+  if (
+    (hz !== 10 && !(hz === 15 && keepRunning)) ||
+    ![ticks, refresh].every(Number.isInteger)
+  )
+    throw Error("Incompatible motor clock");
   if (keepRunning && (events.length || start.holder || runUp))
     throw Error("A continuation requires free runners without a script");
   // A release trial needs a foot history even when no camera is recording it.
@@ -101,11 +106,11 @@ export function executeSlice(
     record?.(team, i);
     for (let step = 0; step < (i === end ? 1 : ticks); step++) {
       const players = team.read();
-      const t = (i - origin) / 10 + step * standing.dt;
+      const t = (i - origin) / hz + step * standing.dt;
       team.present?.(t, players, step === 0 ? fired : undefined);
       inspect(players, t);
       if (i < end) {
-        if (keepRunning && step % (ticks / 2) === 0)
+        if (keepRunning && ((i - origin) * ticks + step) % refresh === 0)
           orders = team.catchBodies().map(coast);
         team.advance(orders, standing.dt);
       }

@@ -17,6 +17,9 @@ const methods = [
   "cameraVelocity",
   "cameraPosition",
   "camera",
+  "lastStep",
+  "positions",
+  "cameraHistory",
 ];
 const results = [];
 for (const [calibration, sites] of group(rows, (r) => r.calibration)) {

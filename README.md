@@ -8,9 +8,9 @@ Can a defender close the throwing lane by starting a cut half a second earlier? 
 
 Open the local [Play.html](Play.html) in a modern browser. If browsing GitHub, [download the file](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html) first. The simulation runs offline. Select **D1 covers lane**, move the timing slider, then switch between **Bodycam** and **Overhead**.
 
-Select **Choose a slice** to run any interval from the 20 recordings. The [moving start](reports/slices.md) prepares all 14 players through the motor. Try **Fit last 5 velocity samples** to [check a turn](reports/stride-clock.md) or **Continue from frame zero** to retain the preceding simulation. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the recorded vectors, fitted requests and actual movement.
+Select **Choose a slice** to run any interval from the 20 recordings. **Positions through start** estimates all 14 velocities using only positions up to that frame. Choose **Keep running freely** to withhold later orders too. The [exported velocities](reports/player-history.md) usually include two later positions. Use them for retrospective replay, including frame zero, which lacks an earlier position.
 
-Choose **Inspect D10 at 6.1 s** for a [disputed change of direction](reports/d10-camera.md). Compare the cap and shadow estimate with **Prepare all 14 at first frame**. **Keep running freely** works on any fresh slice and withholds later targets and holder tags.
+Try **Inspect D9’s sprint** and switch between 1.5 and 3 seconds of preparation. For a [disputed change of direction](reports/d10-camera.md), choose **Inspect D10 at 6.1 s** and compare the cap and shadow estimate with the track. Select a player and **Follow player** for a closer view. **Save slice CSV** exports the reference vectors, opening requests and actual motor motion.
 
 Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md) or [four passes from games](reports/pass-predictions.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. For a short pass, compare the speed estimated from video with the game's release range.
 

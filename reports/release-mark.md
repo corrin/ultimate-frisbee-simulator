@@ -99,6 +99,40 @@ Run `node --test play/pivot-step.test.js play/release-mark.test.js`,
 Use Node 24.19.0, Three.js 0.186.1, the [local fork](../play/README.md)
 at 5a18530, rig seeds 345 and 346, and the default motor seed 0x10c05eed.
 
+## Separate a sprint limit from uncertainty in the incoming stride
+
+The [tracking audit](player-history.md) makes the export starts above
+retrospective. Repeat frames 1 through the last possible start with
+three approaches. Allow a second preparation from rest over 3 seconds
+if a runner misses the velocity requested after 1.5 seconds. Keep the
+same mock throw, pivot and movement scripts, which use later positions.
+Only the last interval and three-position approaches exclude later rows
+from initialisation. Frame 0 has no earlier positions.
+
+Across [936 starts](mark-approach.csv), exclude interrupted marker steps,
+unsupported releases, player contact and support shifts from the
+[geometry checks](release-approach.csv) below. These are full-team
+trials with the same 8 combinations per start as above. The velocity
+column is the largest difference between requested and achieved
+vectors at the start in m/s. Keep these differences visible even
+when there is no other warning.
+
+| Request | Start | Trials | Reach in 100 ms | Mesh overlap | Max miss |
+|---|---:|---:|---:|---:|---:|
+| Export | 11 | 96 | 64 | 56 | <10⁻⁹ |
+| Export | 12 | 64 | 32 | 32 | 0.178 |
+| Last interval | 12 | 32 | 32 | 16 | 0.242 |
+| Three positions | 11 | 96 | 64 | 56 | 0.428 |
+| Three positions | 12 | 32 | 32 | 24 | 0.299 |
+
+At frame 11 with a sprint request and prepared handler, all 14 can
+reach their exported vectors but the held forehand at 1.4 s still
+enters D5's envelope at tick 12 and mesh at 15. Three positions put
+the first overlap at tick 14 and leave O6's body 0.745 m from the
+record. The last interval produces an interrupted D5 step at 1.15 s.
+None of these results can identify the actual point of release or
+a block. Reproduce with `node play/check-release-mark.js --starts`.
+
 ## Why the camera matters
 
 In the [half-second approach](possession-windows.md#opening-motion)

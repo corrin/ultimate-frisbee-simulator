@@ -98,7 +98,8 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     // Each runner can enter with a motor-generated stride. Preparation
     // precedes the shared world, including its contact and pivot clock.
     if (start.preparation) {
-      const { orders, ticks, onStride } = start.preparation;
+      const { orders, playerTicks, onStride } = start.preparation;
+      const ticks = playerTicks?.[id] ?? start.preparation.ticks;
       const order = orders.find((o) => o.id === id);
       if (!order || !Number.isInteger(ticks) || ticks <= 0)
         throw Error("Missing stride preparation");

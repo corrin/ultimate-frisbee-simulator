@@ -1,12 +1,14 @@
 import { group } from "d3";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { standing } from "./disc.js";
-import { openingLineup, scriptSlice, sliceState } from "./motion.js";
 import {
-  approachFrame,
-  approachLength,
-  compareOpening,
-} from "./approach-vector.js";
+  continuation,
+  openingLineup,
+  scriptSlice,
+  sliceState,
+  reviewStart,
+} from "./motion.js";
+import { approachLength, positionFrame } from "./approach-vector.js";
 import { cameraStart, cameraFrame, compareD10, d10Approach } from "./d10.js";
 import { executeSlice } from "./execute-slice.js";
 import { launchPass } from "./handoff.js";
@@ -56,7 +58,7 @@ export function motionReplay(
   cameraSites,
 ) {
   if (
-    (!["history", "restart", "rest"].includes(start) &&
+    (!["history", "restart", "stride3", "stride45", "rest"].includes(start) &&
       !cameraStart(start) &&
       !approachLength(start)) ||
     (cameraStart(start) && script !== "coast") ||
@@ -69,7 +71,7 @@ export function motionReplay(
   )
     throw Error("Invalid motion window");
   const origin = start === "history" ? 0 : first;
-  const opening = start === "rest" || approachLength(start) ? start : "stride";
+  const opening = ["history", "restart"].includes(start) ? "stride" : start;
   const fixture = passWindow(clip);
   const orders = [];
   if (throws !== "tags") {
@@ -90,25 +92,24 @@ export function motionReplay(
       });
     }
   }
+  const capFromHistory = start === "cameraHistory";
   const request = cameraStart(start)
-    ? cameraFrame(frames[first], start, d10Approach(clip, first, cameraSites))
+    ? cameraFrame(
+        capFromHistory ? positionFrame(frames, first) : frames[first],
+        start,
+        d10Approach(clip, first, cameraSites),
+      )
     : undefined;
-  const length = approachLength(opening);
-  const plan =
-    script === "coast"
-      ? {
-          ...openingLineup(
-            request ??
-              (length
-                ? approachFrame(frames, first, length)
-                : { players: frames[first].players }),
-            opening === "rest" ? "rest" : "stride",
-          ),
-          origin,
-          end: last,
-          events: [],
-          keepRunning: true,
-        }
+  const plan = request
+    ? {
+        ...openingLineup(request, capFromHistory ? "stride3" : "stride"),
+        origin,
+        end: last,
+        events: [],
+        keepRunning: true,
+      }
+    : script === "coast"
+      ? continuation(frames, origin, last, opening)
       : scriptSlice(
           frames,
           origin,
@@ -147,11 +148,15 @@ export function motionReplay(
       if (state.id === 6 && state.frame <= fixture.passes[0].release[1])
         Object.assign(state, pivotReview(trace, state.frame));
   }
-  compareOpening(states, frames, origin, opening);
+  reviewStart(states, frames, plan, capFromHistory ? "positions" : opening);
   compareD10(
     states,
     clip,
-    request && { ...request, samples: start === "cameraPosition" ? 1 : 5 },
+    request && {
+      ...request,
+      samples: start === "cameraPosition" ? 1 : 5,
+      capFromHistory,
+    },
     cameraSites,
   );
   const passes = attempts.map((attempt, i) =>

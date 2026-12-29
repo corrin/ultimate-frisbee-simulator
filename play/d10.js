@@ -2,7 +2,7 @@ import { PolynomialRegression } from "ml-regression-polynomial";
 import marks from "../examples/clip4-sites.json" with { type: "json" };
 
 export const cameraStart = (s) =>
-  ["camera", "cameraVelocity", "cameraPosition"].includes(s);
+  ["camera", "cameraVelocity", "cameraPosition", "cameraHistory"].includes(s);
 
 export function d10Approach(clip, at, sites = marks) {
   if (clip !== 4) return;
@@ -31,7 +31,7 @@ export function cameraFrame(frame, start, estimate) {
     throw Error("D10 needs five uninterrupted camera pairs in clip 4");
   const { x, y, vx, vy } = estimate;
   const request =
-    start === "camera"
+    start === "camera" || start === "cameraHistory"
       ? estimate
       : start === "cameraVelocity"
         ? { vx, vy }
@@ -60,6 +60,7 @@ export function compareD10(states, clip, request, sites = marks) {
       row.requestVx = p.vx;
       row.requestVy = p.vy;
       row.approachSamples = request.samples;
+      if (request.capFromHistory) row.requestSource = "cap";
       row.requestMiss = Math.hypot(row.simVx - p.vx, row.simVy - p.vy);
     }
   }
