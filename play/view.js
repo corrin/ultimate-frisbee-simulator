@@ -12,6 +12,7 @@ import { score } from "./score.js";
 import { sprintStart } from "./o9.js";
 import { bodycam } from "./bodycam.js";
 import bendOrders from "../examples/bend-orders.json" with { type: "json" };
+import { laneTurns } from "./lane-turns.js";
 import { route, bend } from "./bends.js";
 
 import {
@@ -78,7 +79,12 @@ let sweep,
   wide = false,
   timer;
 function compare() {
-  scenario = structuredClone(play);
+  const routeChoice = $("route").value;
+  scenario = structuredClone(
+    ["cutterTurn", "pairTurn"].includes(routeChoice)
+      ? laneTurns(play, routeChoice === "pairTurn")
+      : play,
+  );
   if ($("route").value === "bend") scenario.moves = structuredClone(bendOrders);
   for (const m of scenario.moves) if (m[1] === 2) m[4] = $("pace").value;
   const model = $("model").value;
@@ -91,13 +97,18 @@ function compare() {
     settled,
     early: gripRelease,
     movingStops: gripStops,
+    defensiveStops: gripStops,
     stops: gripStops,
     isolated: standing,
     shared: standing,
   }[model];
-  const leading = model === "early" || model === "movingStops";
+  const leading = ["early", "movingStops", "defensiveStops"].includes(model);
   initial = leading ? EARLY : reference[0];
-  if (leading) scenario = withLeadIn(scenario, prefix);
+  if (leading)
+    scenario = withLeadIn(
+      scenario,
+      model === "defensiveStops" ? DEFENSIVE_LEAD : prefix,
+    );
   if (model === "isolated" || model === "shared") {
     ({ initial, scenario } = sprintStart(
       scenario,
@@ -112,10 +123,10 @@ function compare() {
   grade = score(reference, base);
   $("runner").textContent =
     "Path error (95th percentile) · " +
-    [2, 9]
+    [2, 1, 9]
       .map(
         (id) =>
-          "O" +
+          (id === 1 ? "D" : "O") +
           id +
           " " +
           grade.rows.find((p) => p.id === id).p95.toFixed(2) +
@@ -139,7 +150,9 @@ function compare() {
       " The first second uses inferred orders before scoring starts at 13 s.";
   if (engine === gripStops)
     $("setup").textContent += " All runners request a stop at their targets.";
-  if (!["flightCue", "grip", "early", "movingStops", "stops"].includes(model))
+  if (model === "defensiveStops")
+    $("setup").textContent += " D10 jogs during the lead-in.";
+  if (!leading && !["flightCue", "grip", "stops"].includes(model))
     $("setup").textContent +=
       " Invalid release from inside O7. Diagnostic only.";
   if (model === "settled")
@@ -594,6 +607,18 @@ function matchingTrials() {
 function showContest(result) {
   const trials = matchingTrials();
   const grip = $("model").value === "grip";
+  const routeChoice = $("route").value;
+  const cutterModel = grip
+    ? { cutterTurn: "cutterTurn", pairTurn: "pairTurn" }[routeChoice]
+    : $("model").value === "defensiveStops"
+      ? {
+          direct: "defensiveStops",
+          cutterTurn: "movingTurn",
+          pairTurn: "movingPair",
+        }[routeChoice]
+      : null;
+  const cutter =
+    cutterModel && $("pace").value === "run" && !result.orderCheck.unstable;
   const approachModel = {
     early: "approach",
     movingStops: "movingStops",
@@ -605,18 +630,28 @@ function showContest(result) {
     $("pace").value === "run" &&
     !result.orderCheck.unstable;
   const paired =
-    approach || (trials.length && (grip || $("model").value === "settled"));
+    cutter ||
+    approach ||
+    (trials.length && (grip || $("model").value === "settled"));
   $("paired").hidden = !paired;
   if (paired) {
     const key = active ? +$("delay").value : "base";
     const models = (
-      approach ? APPROACH_ROWS : grip ? LANE_ROWS : POSSESSION_ROWS
+      cutter
+        ? CUTTER_ROWS
+        : approach
+          ? APPROACH_ROWS
+          : grip
+            ? LANE_ROWS
+            : POSSESSION_ROWS
     ).filter((r) => r.cue === key);
     const referenceRun = models.find(
-      (r) => r.model === (approach ? approachModel : "champion"),
+      (r) =>
+        r.model ===
+        (cutter ? cutterModel : approach ? approachModel : "champion"),
     );
     if (
-      models.length !== (approach ? 4 : grip ? 3 : 2) ||
+      models.length !== (cutter ? 6 : approach ? 4 : grip ? 3 : 2) ||
       !referenceRun ||
       referenceRun.resolutionTime !== result.trial.t ||
       referenceRun.outcome !== result.trial.outcome ||
@@ -629,8 +664,13 @@ function showContest(result) {
       .join("tr")
       .selectAll("td")
       .data((r) => [
-        grip || approach
+        grip || approach || cutter
           ? {
+              cutterTurn: "O2 turns",
+              pairTurn: "O2 and D1 turn",
+              defensiveStops: "Moving · original routes",
+              movingTurn: "Moving · O2 turns",
+              movingPair: "Moving · O2 and D1 turn",
               approach: "Moving start",
               stops: "Team stops",
               movingStops: "Moving + team stops",
@@ -661,11 +701,13 @@ function showContest(result) {
   if (!trials.length) {
     $("diagnostic").textContent = result.orderCheck.unstable
       ? "Catch counts withheld because player order affects this run."
-      : approach
-        ? "The moving start adds one second before scoring. Team stops applies the same braking request to all runners."
-        : $("model").value === "flightCue"
-          ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
-          : "No trials for this setup. Choose original orders, O2 run and the hand release.";
+      : cutter
+        ? "Moving rows use inferred defensive pace and team stops. Contact through the catch excludes the draw."
+        : approach
+          ? "The moving start adds one second before scoring. Team stops applies the same braking request to all runners."
+          : $("model").value === "flightCue"
+            ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
+            : "No trials for this setup. Choose original orders, O2 run and the hand release.";
     return;
   }
   const first = trials[0];
@@ -932,6 +974,7 @@ $("save").onclick = () => {
       "early",
       "stops",
       "movingStops",
+      "defensiveStops",
     ].includes($("model").value)
       ? "animated grip"
       : "invalid body-centre release",

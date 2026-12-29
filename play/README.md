@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+In [Play](../Play.html), choose **O2 turns** or **O2 and D1 turn** under Routes. Keep O2 running and use the default hand release or **Inferred defensive pace + team stops** to see the six paired results. The [receiver comparison](../reports/possession.md#receiver-approach-and-turn) uses `node play/check-bends.js`, `node play/check-lead.js` and `npm run possession -- cutter` before `npm run build`.
+
 At the start of a movement comparison, check both upstream heads with `git -C upstream/disc ls-remote origin HEAD` and `git -C upstream/ultimate-sim ls-remote origin HEAD`. Check ancestry against the engine pins. If upstream has new commits, evaluate them in a separate checkout with any outstanding fork patches. Drop patches already included upstream. Keep the previous commit and reports available for replay.
 
 Test engine changes on a fork before opening an upstream PR. Keep a clean control checkout and pin each candidate by commit. Run the same failing play, seeds, roster permutations and recorded approaches against both. Include the upstream locomotion, move, AI and camera checks. Record any pre-existing failures separately from regressions. Test the combined fork as well as each candidate when patches interact. Keep the current default unless the recorded comparison supports promotion.

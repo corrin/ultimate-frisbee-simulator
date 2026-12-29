@@ -4,7 +4,7 @@ import { MathUtils } from "three";
 import { route } from "./bends.js";
 import { lineup } from "./disc.js";
 import { gripRelease, gripStops } from "./hands.js";
-import { defensiveLead } from "./pace-orders.js";
+import { cutterLead, defensiveLead } from "./pace-orders.js";
 import { incomingOrder, runApproach } from "./receiver.js";
 import { passage } from "./recording.js";
 import { run, withLeadIn } from "./run.js";
@@ -56,7 +56,11 @@ export function d10Approach() {
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 
-export function transfer({ clip, frame, variant, holder, id }, flags) {
+export function transfer(
+  { clip, frame, variant, holder, id },
+  flags,
+  cutter = false,
+) {
   const key = { clip, frame, variant, holder, id };
   if (frame < 28) return [{ ...key, excluded: "short" }];
   const source = passage({
@@ -85,6 +89,7 @@ export function transfer({ clip, frame, variant, holder, id }, flags) {
       return [-1, p.id, targetX, targetZ, "run"];
     });
   const candidate = defensiveLead(lead, { moves });
+  const team = moves.map((m) => m[1]);
   const tracking = flags.some(
     (f) => f.clip === clip && f.frame >= frame - 28 && f.frame <= frame,
   );
@@ -94,12 +99,21 @@ export function transfer({ clip, frame, variant, holder, id }, flags) {
     roster.slice(0, 2).map((r) => r.samples),
     point,
   );
-  return [
-    ["run", moves, id],
-    ["defensiveLead", candidate.moves, id],
-    ["movingStops", moves, moves.map((m) => m[1])],
-    ["defensiveStops", candidate.moves, moves.map((m) => m[1])],
-  ].map(([model, orders, stops]) => {
+  const inferred = cutter && cutterLead(lead, candidate, id);
+  const trials = cutter
+    ? [
+        ["direct", candidate.moves, team, null],
+        ["bend", candidate.moves, team, roster[0].cue],
+        ["gait", inferred.moves, team, null],
+        ["both", inferred.moves, team, roster[0].cue],
+      ]
+    : [
+        ["run", moves, id],
+        ["defensiveLead", candidate.moves, id],
+        ["movingStops", moves, team],
+        ["defensiveStops", candidate.moves, team],
+      ];
+  return trials.map(([model, orders, stops, cue]) => {
     const runner = lineup({ players, holder }, true, undefined, stops);
     const incoming = orders.map(([, id, targetX, targetZ, mode]) => ({
       id,
@@ -110,10 +124,13 @@ export function transfer({ clip, frame, variant, holder, id }, flags) {
     incoming.push({ id: holder, mode: "idle" });
     const result = runApproach(
       runner,
-      routes,
+      cutter
+        ? routes.map((r) => (r.order.id === id ? { ...r, cue } : r))
+        : routes,
       incoming.sort((a, b) => a.id - b.id),
       10,
     );
+    const cutterOrder = incoming.find((o) => o.id === id);
     const frames = result.frames.map((players) => ({ players }));
     const tracks = roster.map((r) => route(frames, r.order.id));
     const simulated = spacing(tracks, point);
@@ -124,6 +141,14 @@ export function transfer({ clip, frame, variant, holder, id }, flags) {
     return {
       ...key,
       model,
+      ...(cutter
+        ? {
+            gait: cutterOrder.mode,
+            cutterP95: errors[0],
+            bend: cue?.index,
+            recordedEntry: recorded.cutter,
+          }
+        : {}),
       tracking,
       contact: result.contact?.t,
       shifts: result.shifts,
@@ -139,7 +164,12 @@ export function transfer({ clip, frame, variant, holder, id }, flags) {
 
 if (import.meta.main) {
   const flags = read("ufa-flags");
-  const rows = read("roster").flatMap((r) => transfer(r, flags));
+  const roster = read("roster");
+  const rows = roster.flatMap((r) => transfer(r, flags));
+  writeFileSync(
+    "reports/cutter-lead.csv",
+    csvFormat(roster.flatMap((r) => transfer(r, flags, true))) + "\n",
+  );
   writeFileSync("reports/lead-roster.csv", csvFormat(rows) + "\n");
   writeFileSync("reports/d10-approach.csv", csvFormat(d10Approach()) + "\n");
 }

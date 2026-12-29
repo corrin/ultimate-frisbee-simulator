@@ -55,6 +55,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <option value="early">One-second lead-in + O7 hand release</option>
 <option value="stops">Team stops at targets</option>
 <option value="movingStops">One-second lead-in + team stops</option>
+<option value="defensiveStops">Inferred defensive pace + team stops</option>
 <optgroup label="Invalid release / diagnostics only">
 <option value="settled">O2 stops + body-centre release</option>
 <option value="standing">Arrival braking + passive defense</option>
@@ -63,7 +64,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <option value="arrival">Arrival braking · full reach</option>
 <option value="original">Original · full reach</option>
 </optgroup>
-</select></label> <label>Routes <select id="route"><option value="direct">Original orders</option><option value="bend">Extra bends · experiment</option></select></label></p>
+</select></label> <label>Routes <select id="route"><option value="direct">Original orders</option><option value="cutterTurn">O2 turns</option><option value="pairTurn">O2 and D1 turn</option><option value="bend">Extra bends · experiment</option></select></label></p>
 <article><section>
 <div class="row"><button id="eye" aria-pressed="true">Bodycam</button><button id="map" aria-pressed="false">Overhead</button><b class="off">● Offense</b><b class="def">● Defense</b></div>
 <div id="lens"><canvas id="camera" aria-label="Player perspective. Drag to look around."></canvas><output id="hud"></output><button id="expand" aria-label="Fullscreen player view">⛶</button></div>
