@@ -7,7 +7,9 @@ import {
   ringSamples,
 } from "../upstream/disc/src/world/stadium/Layout.ts";
 import { StadiumMaterials } from "../upstream/disc/src/world/stadium/Materials.ts";
-import { bakeLane } from "./athlete.js";
+import { athlete, bakeLane } from "./athlete.js";
+import { fieldOfView, pixels } from "./disc-eyes.js";
+import { DISC } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
 function stadium(scene) {
   const quality = { tier: "low", anisotropy: 4 };
@@ -83,6 +85,43 @@ function stadium(scene) {
   scene.fog = new T.FogExp2(0xd9edfa, 0.011);
 }
 
+function poseRunner(rig, f, g = f, mix = 0) {
+  const q = new T.Quaternion();
+  rig.root.position.lerpVectors(f.pos, g.pos, mix);
+  rig.root.quaternion.slerpQuaternions(f.rotation, g.rotation, mix);
+  rig.bones.pelvis.position.lerpVectors(f.hip, g.hip, mix);
+  rig.skeleton.bones.forEach((bone, i) =>
+    bone.quaternion
+      .fromArray(f.rotations, i * 4)
+      .slerp(q.fromArray(g.rotations, i * 4), mix),
+  );
+}
+
+export function passEyes(canvas, lineup) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(pixels.width, pixels.height, false);
+  const scene = new T.Scene();
+  stadium(scene);
+  const players = new Map(lineup.map((p) => [p.id, athlete(scene, p).rig]));
+  const plate = new T.Mesh(
+    new T.CylinderGeometry(DISC.radius, DISC.radius, DISC.halfHeight * 2, 64),
+    new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 }),
+  );
+  scene.add(plate);
+  return (result, tick, id) => {
+    for (const [key, rig] of players)
+      poseRunner(rig, result.poses[tick].get(key));
+    const frame = result.history[tick];
+    plate.position.fromArray(frame.disc);
+    plate.quaternion.setFromUnitVectors(
+      T.Object3D.DEFAULT_UP,
+      new T.Vector3().fromArray(frame.normal),
+    );
+    const camera = fieldOfView(players.get(id));
+    renderer.render(scene, camera);
+  };
+}
+
 export function bodycam(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -124,18 +163,10 @@ export function bodycam(canvas) {
     const a = frames[Math.floor(time)],
       b = frames[Math.ceil(time)],
       mix = time % 1;
-    const q = new T.Quaternion();
     for (const [key, { rig }] of actors) {
       const f = a.people.get(key),
         g = b.people.get(key);
-      rig.root.position.lerpVectors(f.pos, g.pos, mix);
-      rig.root.quaternion.slerpQuaternions(f.rotation, g.rotation, mix);
-      rig.bones.pelvis.position.lerpVectors(f.hip, g.hip, mix);
-      rig.skeleton.bones.forEach((bone, i) =>
-        bone.quaternion
-          .fromArray(f.rotations, i * 4)
-          .slerp(q.fromArray(g.rotations, i * 4), mix),
-      );
+      poseRunner(rig, f, g, mix);
       rig.root.visible = key !== id || feet || side;
     }
     disc.visible = a.visible;

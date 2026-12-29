@@ -1,0 +1,103 @@
+import { mean, quantile } from "d3";
+
+export const reads = {
+  coast: { policy: "coast", name: "Hold course" },
+  follow: { policy: "follow", name: "Watch ahead" },
+  left: { policy: "left", name: "Check left" },
+  right: { policy: "right", name: "Check right" },
+  defend: {
+    policy: "left",
+    variation: { id: 9, policy: "right" },
+    name: "Only D9 checks right",
+  },
+  receive: {
+    policy: "follow",
+    variation: { id: 10, policy: "left" },
+    name: "Only O10 checks left",
+  },
+};
+
+function pairGap(players) {
+  const defender = players.find((p) => p.id === 9),
+    cutter = players.find((p) => p.id === 10);
+  return Math.hypot(defender.x - cutter.x, defender.y - cutter.y);
+}
+
+// The comparison uses recorded positions on their original 10 Hz clock.
+// There is no interpolation beyond a stop, even for a possible touch.
+export function scoreRead(
+  { history, decisions, contact, ground, touch, shift },
+  recording,
+) {
+  const rows = [];
+  for (const f of history) {
+    const i = Math.round(10 * f.t);
+    if (Math.abs(i - 10 * f.t) > 1e-7) continue;
+    const reference = recording[i]?.players;
+    if (reference?.length !== 14 || f.players.length !== 14)
+      throw Error("Missing observation at " + i);
+    const gap = pairGap(f.players),
+      referenceGap = pairGap(reference);
+    for (const p of f.players) {
+      const r = reference.find((q) => q.id === p.id);
+      if (!r || ![r.x, r.y, r.vx, r.vy].every(Number.isFinite))
+        throw Error("Invalid tracking sample");
+      rows.push({
+        t: f.t,
+        ...p,
+        refX: r.x,
+        refY: r.y,
+        refVx: r.vx,
+        refVy: r.vy,
+        positionError: Math.hypot(p.x - r.x, p.y - r.y),
+        velocityError: Math.hypot(p.vx - r.vx, p.vy - r.vy),
+        gap,
+        referenceGap,
+        discDistance: Math.hypot(p.x - f.disc[0], p.y - f.disc[2]),
+      });
+    }
+  }
+  const end = rows.at(-1).t;
+  const final = rows.filter((r) => r.t === end);
+  const scored = rows.filter((r) => r.t > 0);
+  const looks = (id) => decisions.filter((d) => d.id === id && d.visual.disc);
+  const moves = (id) =>
+    decisions.filter((d) => d.id === id && d.action.move === "pursue");
+  const sites = final.find((r) => r.id === 10),
+    defense = final.find((r) => r.id === 9);
+  return {
+    rows,
+    metrics: {
+      through: end,
+      contact: contact?.t,
+      shift: shift?.t,
+      ground,
+      touch: touch?.t,
+      seen: decisions.filter((d) => d.visual.disc).length,
+      steer: decisions.filter((d) => d.action.move === "pursue").length,
+      reach: decisions.filter((d) => d.action.reach).length,
+      d9Sight: looks(9)[0]?.delivered,
+      d9Views: looks(9).length,
+      d9Pursue: moves(9).length,
+      o10Sight: looks(10)[0]?.delivered,
+      o10Views: looks(10).length,
+      o10Pursue: moves(10).length,
+      openingVelocity: mean(
+        rows.filter((r) => r.t === 0),
+        (r) => r.velocityError,
+      ),
+      path: mean(scored, (r) => r.positionError),
+      p95: quantile(scored, 0.95, (r) => r.positionError),
+      endPosition: mean(final, (r) => r.positionError),
+      endVelocity: mean(final, (r) => r.velocityError),
+      o10Position: sites.positionError,
+      d9Position: defense.positionError,
+      gap: sites.gap,
+      observedGap: sites.referenceGap,
+      gapError: mean(scored, (r) => Math.abs(r.gap - r.referenceGap)),
+      o10Disc: sites.discDistance,
+      d9Disc: defense.discDistance,
+      discHeight: history.at(-1).disc[1],
+    },
+  };
+}

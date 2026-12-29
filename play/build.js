@@ -11,6 +11,7 @@ import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
 import { defensiveLead } from "./pace-orders.js";
+import { inFlightStarts } from "./read-opening.js";
 
 const revision = "5a1853074076aaf2768f99a95d404efb41d3d00c";
 const git = (...args) =>
@@ -108,6 +109,10 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
+    ARC_STARTS: JSON.stringify(inFlightStarts()),
+    ARC_TRACK: JSON.stringify(
+      passage({ source: "2_5", start: 25, end: 37, velocities: true }),
+    ),
     CAP_CHECK: JSON.stringify(
       results("camera-entry").find(
         (r) =>
@@ -153,6 +158,7 @@ writeFileSync(
   read("play/index.html")
     .replace("MOTION_PANEL", () => read("play/motion.html"))
     .replace("FLIGHT_PANEL", () => read("play/flight.html"))
+    .replace("READ_PANEL", () => read("play/read.html"))
     .replace("CREDITS", () =>
       credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
     )

@@ -1,0 +1,80 @@
+<style>
+#readPanel{font-variant-numeric:tabular-nums}
+#readPanel .setup,#readPanel .playback,#readPanel .filmTools{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+#readPanel .setup{align-items:end}
+#readPanel label{display:grid;gap:5px;color:#c0d1db;font-size:13px}
+#readPanel select{appearance:auto;padding:9px 10px;color:#f6f9ed;background:#142630;border:1px solid #46626f;border-radius:7px;font:15px system-ui}
+#readPanel button:disabled{opacity:.52;cursor:default}
+#readPanel article{grid-template-columns:minmax(0,1fr) minmax(298px,340px)}
+#readPanel section,#readPanel aside{min-width:0}
+#readPanel .filmTools{justify-content:space-between;margin-bottom:12px}
+#readPanel .filmTools span{display:flex;gap:6px}
+#readPanel .filmTools button,#readPanel .playback button{padding:8px 11px}
+#readPanel .film{position:relative;background:#103d39;aspect-ratio:16 / 9;border-radius:9px;overflow:hidden}
+#readPanel .film svg,#readPanel .film canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#readPanel .film [hidden]{display:none}
+#readPanel .player{cursor:pointer}
+#readPanel .film text{pointer-events:none}
+#readPanel .filmLegend{font-size:13px;min-height:39px}
+#readPanel .playback{gap:8px}
+#readPanel #readClock{min-width:95px;flex:1}
+#readPanel .playback output{font-size:14px}
+#readPanel .pulses{display:grid;grid-template-columns:repeat(23,minmax(0,1fr));gap:3px;margin-top:16px}
+#readPanel .pulses button{padding:0;min-width:0;height:26px;background:#3b5261;border-radius:3px}
+#readPanel .pulses button.seen{background:#80dfc9}
+#readPanel .pulses button.close{background:#ffd68d}
+#readPanel .pulses [aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+#readPanel .numbers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-top:2px}
+#readPanel .numbers span{display:grid;font-size:13px;color:#bfd0d8}
+#readPanel .numbers b{font-size:19px;color:#ebf3f4}
+#readPanel .notes{font-size:14px}
+#readPanel .notes td,#readPanel .notes th{font-size:13px;text-align:left}
+#readPanel #readRun{background:#80dfc9;color:#112534;font-weight:650}
+#readPanel .scan{font-size:18px;font-weight:600;color:#f2f8f8}
+#readPanel #readStatus{color:#ffd68d;font-size:14px}
+#readPanel #readCursor{display:none;position:absolute;pointer-events:none;border:2px solid #ffdd91;border-radius:50%;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0004}
+@media(max-width:925px){#readPanel article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#readPanel .film:has(#readPitch:not([hidden])){aspect-ratio:1}}
+@media(max-width:480px){#readPanel .setup label{width:100%}#readPanel .filmTools button,#readPanel .playback button{font-size:14px;padding:6px 9px}#readPanel .playback{gap:5px}#readPanel #readClock{min-width:70px}#readPanel .pulses{gap:2px}}
+</style>
+<div id="readPanel" hidden>
+<header><div><small>7 on 7 &nbsp; / &nbsp; Q2 · Clip 5 &nbsp; / &nbsp; 2.5–3.7 s</small><h1>Who sees the pass?</h1></div>
+<button id="readSave" disabled>Save decisions CSV</button></header>
+<div class="setup">
+<label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Forehand path</option><option value="backhand">Backhand path</option></select></label>
+<label>When the disc is hidden<select id="readPlan"></select></label>
+<label>Physics rate<select id="readHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
+<button id="readRun">Run play</button>
+<span id="readStatus" role="status"></span>
+</div>
+<article>
+<section>
+<div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="true">Overhead</button><button id="readEye" aria-pressed="false">Through eyes</button></span></div>
+<div class="film"><svg id="readPitch" role="img" aria-label="Simulated disc and all 14 players with selected player's recorded path"></svg>
+<canvas id="readScreen" hidden aria-label="Eye-level image when the current observation was captured"></canvas>
+<span id="readCursor"></span></div>
+<p class="filmLegend" id="readKey">Preparing the opening strides and eye positions.</p>
+<div class="playback"><button id="readToggle" disabled>Play</button><button id="readPrev" aria-label="Previous sample" disabled>−</button>
+<input id="readClock" aria-label="Time in simulated play" type="range" min="0" max="144" step="1" value="48" disabled>
+<button id="readNext" aria-label="Next sample" disabled>+</button><output id="readTime">0.40 s</output></div>
+<div id="readPulses" class="pulses"></div>
+<p>Each cell is one decision. Select a cell to inspect the <span class="off">sighting</span>, <span class="orderRisk">pursuit request</span> or missing cue.</p>
+</section>
+<aside>
+<small id="readWho">Player view</small><h2 id="readIntent">Waiting for a sighting</h2>
+<div><p id="readPacket" class="scan"></p><p id="readDelay">Each player receives their own view after 0.10 s. There are no calls in this drill.</p></div>
+<div class="numbers">
+<span>First cue delivered<b id="readFirst">—</b></span><span>Pursuit requests<b id="readPursue">—</b></span>
+<span>Mean path error<b id="readPath">—</b></span><span>Final D9–O10 gap<b id="readGap">—</b></span></div>
+<small>Recorded comparison</small>
+<p id="readVerdict">The flight is a hypothesis. A reach alone cannot establish control.</p>
+<p id="readEnd" class="orderRisk"></p>
+</aside>
+</article>
+<details class="notes"><summary>What each player can know</summary>
+<p>All 14 start from the positions and estimated velocities at frame 25. Their motors continue the approach until a player requests a turn. The initial gaze follows the run. Both disc paths use a fit through camera frame 294. The source does not establish a legal release, the disc's depth or a clear passage past the mark.</p>
+<p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player's hand can hide it. The player sees the centre in pixels and apparent angle in milliradians when all three points are visible. Two consecutive views of an approaching disc can trigger pursuit. When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
+<p>Mean path error covers all 14 players every 0.1 s after the opening. A possible touch or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
+<table><thead><tr><th>Time</th><th>Player</th><th>View</th><th>Movement</th></tr></thead><tbody id="readLog"></tbody></table>
+</details>
+</div>

@@ -12,9 +12,11 @@ Select **Choose a slice** to run any interval from the 20 recordings. The [movin
 
 Select **Measured throw** to [compare a real flight](Play.html#flight) with five predictions. Try a different starting window and watch the height and angle errors. The [100 Hz capture](reports/optitrack.md) covers one short flight. It does not identify the instant of release.
 
+Select **Read the pass** for [a 7-on-7 response to a flying disc](Play.html#read). Choose O10 and **Through eyes** to see the image behind a decision. Compare **Watch ahead** with **Only O10 checks left**. The [24 comparisons](reports/read-pass.md) test how the players respond to the pass without access to future runs or a shared view.
+
 ## What the simulation can tell you
 
-The players follow scripted decisions. Movement, disc flight and catches are simulated. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).
+The passing lane and recorded slices follow scripted decisions. In Read the pass all 14 players decide where to look and whether to pursue from private observations. This test starts in mid-flight and stops at possible contact. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).
 
 ## Research opportunities
 

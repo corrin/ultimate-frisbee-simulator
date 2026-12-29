@@ -27,6 +27,7 @@
     "esbuild": "0.28.2",
     "mediabunny": "1.66.8",
     "papaparse": "5.7.2",
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "three-mesh-bvh": "^0.10.1"
   }
 }

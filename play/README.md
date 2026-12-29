@@ -52,6 +52,7 @@ npm run possession
 npm run possession -- approach
 node play/check-contest.js
 npm run control
+node play/check-read.js
 node play/judge.js
 npm run build
 ```

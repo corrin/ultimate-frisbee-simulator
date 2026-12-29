@@ -1,0 +1,404 @@
+import { csvFormat, extent, group, line, select, timer } from "d3";
+import { openPass, readPass } from "./read-pass.js";
+import { scoreRead, reads } from "./read-score.js";
+import { pitch } from "./motion-view.js";
+import { passEyes } from "./bodycam.js";
+import { pixels } from "./disc-eyes.js";
+
+const $ = (id) => document.getElementById(id);
+const time = (t) => t.toFixed(2) + " s";
+const distance = (d) => d.toFixed(2) + " m";
+const kit = ["#78edd5", "#ffac86"];
+const gold = "#ffd68d";
+const label = (p) => (p.team ? "D" : "O") + p.id;
+const move = (action) =>
+  action.reach
+    ? "Reach for the disc"
+    : action.move === "pursue"
+      ? "Pursue the pass"
+      : action.look === "disc"
+        ? "Track the disc"
+        : action.look === "hold"
+          ? "Hold course"
+          : "Check " + action.look;
+const path = line()
+  .x((p) => p.x)
+  .y((p) => p.y);
+
+function fieldFrame(layer, active, current, history, track, selectPlayer) {
+  const pitch = $("readPitch");
+  const trail = history.slice(0, current + 1);
+  const { players, disc } = history[current];
+  const runner = players.find((p) => p.id === active);
+  const past = trail.map((f) => f.players.find((p) => p.id === active));
+  const measured = track.map((f) => f.players.find((p) => p.id === active));
+  const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
+  const points = [...players, ...measured, ...discTrail];
+  const [l, r] = extent(points, (p) => p.x),
+    [a, b] = extent(points, (p) => p.y);
+  const narrow = matchMedia("(max-width:560px)").matches;
+  const aspect = narrow ? 1 : 16 / 9;
+  const w = Math.max(narrow ? 42 : 56, r - l + 9, (b - a + 7) * aspect),
+    h = w / aspect;
+  pitch.setAttribute(
+    "viewBox",
+    [(l + r - w) / 2, (a + b - h) / 2, w, h].join(" "),
+  );
+  layer.selectAll("*").remove();
+  for (const [route, color, dash] of [
+    [measured, "#fff", ".45 .46"],
+    [past, kit[runner.team], null],
+    [discTrail, gold, null],
+  ]) {
+    layer
+      .append("path")
+      .attr("d", path(route))
+      .attr("fill", "none")
+      .attr("stroke", color)
+      .attr("stroke-width", 0.3)
+      .attr("stroke-dasharray", dash);
+  }
+  for (const p of players) {
+    const g = layer
+      .append("g")
+      .attr("class", "player")
+      .attr("transform", "translate(" + p.x + "," + p.y + ")")
+      .on("click", () => selectPlayer(p.id));
+    const color = kit[p.team];
+    g.append("circle").attr("r", 1.4).attr("fill", "transparent");
+    g.append("line")
+      .attr("x2", p.vx * 0.33)
+      .attr("y2", p.vy * 0.33)
+      .attr("stroke", color)
+      .attr("stroke-width", 0.21);
+    if (p.id === active)
+      g.append("circle")
+        .attr("r", 1.6)
+        .attr("fill", "none")
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 0.17);
+    g.append("circle")
+      .attr("r", 0.7)
+      .attr("fill", color)
+      .attr("stroke", "#113234")
+      .attr("stroke-width", 0.12);
+    g.append("text")
+      .attr("text-anchor", "middle")
+      .attr("fill", color)
+      .attr("y", p.team ? 2.7 : -1.2)
+      .attr("font-size", narrow ? 1.65 : 1.32)
+      .attr("font-weight", "700")
+      .attr("paint-order", "stroke")
+      .attr("stroke", "#103d39")
+      .attr("stroke-width", 0.27)
+      .text(label(p));
+  }
+  const plate = layer
+    .append("g")
+    .attr("transform", "translate(" + disc[0] + "," + disc[2] + ")");
+  plate.append("circle").attr("fill", gold).attr("r", 0.57);
+  plate
+    .append("text")
+    .attr("x", disc[0] > (l + r) / 2 + w / 2 - 10 ? -1 : 1)
+    .attr("text-anchor", disc[0] > (l + r) / 2 + w / 2 - 10 ? "end" : "start")
+    .attr("y", -1)
+    .attr("fill", gold)
+    .attr("font-size", narrow ? 1.65 : 1.3)
+    .attr("font-weight", 650)
+    .attr("paint-order", "stroke")
+    .attr("stroke", "#103d39")
+    .attr("stroke-width", 0.32)
+    .text(distance(disc[1]) + " high");
+}
+
+export function readPanel() {
+  const pitches = ARC_STARTS,
+    track = ARC_TRACK;
+  const plan = $("readPlan"),
+    flight = $("readFlight"),
+    speed = $("readHz"),
+    choice = $("readPlayer"),
+    clock = $("readClock");
+  const scores = $("readStatus"),
+    toggle = $("readToggle");
+  const layer = pitch("#readPitch");
+  for (const [id, r] of Object.entries(reads)) plan.add(new Option(r.name, id));
+  plan.value = "left";
+  const players = track[0].players;
+  for (const p of players) choice.add(new Option(label(p), p.id));
+  choice.value = "10";
+  let result,
+    logs,
+    metrics,
+    hz,
+    viewer,
+    animation,
+    working = false,
+    serial = 0,
+    eye = false,
+    runKey;
+  const key = () => [flight.value, plan.value, speed.value].join("-");
+  const who = () => players.find((p) => p.id === +choice.value);
+  function stop() {
+    animation?.stop();
+    animation = undefined;
+    toggle.textContent = "Play";
+  }
+  function setBusy(busy) {
+    working = busy;
+    for (const el of [plan, speed, flight, $("readRun")]) el.disabled = busy;
+    for (const id of [
+      "readClock",
+      "readToggle",
+      "readPrev",
+      "readNext",
+      "readSave",
+      "readPlayer",
+      "readField",
+      "readEye",
+    ])
+      $(id).disabled = busy || !result;
+  }
+  function renderLog() {
+    const events = logs.get(+choice.value) ?? [];
+    const visible = events.filter((d) => d.visual.disc);
+    $("readFirst").textContent = visible.length
+      ? time(visible[0].delivered)
+      : "None";
+    $("readPursue").textContent = events.filter(
+      (d) => d.action.move === "pursue",
+    ).length;
+    select("#readPulses")
+      .selectAll("button")
+      .data(events)
+      .join("button")
+      .attr("aria-label", (d) => time(d.delivered) + " " + move(d.action))
+      .attr("title", (d) => time(d.delivered) + " · " + move(d.action))
+      .attr("class", (d) =>
+        d.action.move === "pursue" ? "close" : d.visual.disc ? "seen" : "",
+      )
+      .on("click", (_, d) => {
+        stop();
+        clock.value = Math.round(d.delivered * hz);
+        draw();
+      });
+    const rows = select("#readLog").selectAll("tr").data(events).join("tr");
+    rows
+      .selectAll("td")
+      .data((d) => [
+        time(d.delivered),
+        label(who()),
+        d.visual.disc ? d.visual.disc.span + " mrad" : "No cue",
+        move(d.action),
+      ])
+      .join("td")
+      .text(String);
+  }
+  function choose(id) {
+    choice.value = id;
+    renderLog();
+    draw();
+  }
+  function draw() {
+    if (!result) return;
+    const index = +clock.value;
+    const { t } = result.history[index],
+      id = +choice.value;
+    const event = logs.get(id)?.findLast((e) => e.delivered <= t + 1e-9);
+    const cue = event?.visual.disc;
+    $("readTime").textContent = time(t);
+    $("readWho").textContent =
+      label(who()) +
+      " · " +
+      (event
+        ? "decision at " + time(event.delivered)
+        : "before first delivery");
+    $("readIntent").textContent = event
+      ? move(event.action)
+      : "Continue the opening run";
+    $("readPacket").textContent = cue
+      ? "Disc at " + cue.x + ", " + cue.y + " px · " + cue.span + " mrad"
+      : event
+        ? "Disc unidentified"
+        : "View pending";
+    $("readDelay").textContent = event
+      ? "Captured at " +
+        time(event.captured) +
+        ", delivered 0.10 s later. No calls."
+      : "The first sample reaches the player after 0.10 s.";
+    select("#readPulses")
+      .selectAll("button")
+      .attr("aria-pressed", (d) => d === event);
+    if (eye && event) {
+      try {
+        viewer ??= passEyes($("readScreen"), result.lineup);
+        viewer(result, Math.round(event.captured * hz), id);
+      } catch (e) {
+        eye = false;
+        scores.textContent = "3D unavailable. Showing overhead.";
+        console.warn(e);
+      }
+    }
+    const showEye = !!(eye && event);
+    $("readField").setAttribute("aria-pressed", !eye);
+    $("readEye").setAttribute("aria-pressed", eye);
+    $("readPitch").toggleAttribute("hidden", showEye);
+    $("readScreen").hidden = !showEye;
+    const cursor = $("readCursor").style;
+    cursor.display = showEye && cue ? "block" : "none";
+    if (showEye && cue) {
+      cursor.left = ((cue.x + 0.5) * 100) / pixels.width + "%";
+      cursor.top = ((cue.y + 0.5) * 100) / pixels.height + "%";
+    }
+    if (!showEye) fieldFrame(layer, id, index, result.history, track, choose);
+    $("readKey").textContent = showEye
+      ? "Image from " +
+        time(event.captured) +
+        ". " +
+        (cue
+          ? "The ring marks the disc cue."
+          : "No complete disc cue in this image.")
+      : eye
+        ? "Overhead until the first observation arrives."
+        : "Select a player. White dashes show their recorded route. The gold line traces the simulated disc.";
+  }
+  async function run() {
+    stop();
+    const stamp = ++serial;
+    const config = reads[plan.value],
+      type = flight.value;
+    const rate = +speed.value;
+    setBusy(true);
+    scores.textContent = "Preparing 14 moving starts…";
+    try {
+      await new Promise(requestAnimationFrame);
+      const trial = await readPass(openPass(track[0], pitches[type]), {
+        ...config,
+        dt: 1 / rate,
+        bake: true,
+        progress: async (t) => {
+          if (stamp !== serial) throw Error("Cancelled");
+          scores.textContent = "Simulating " + time(t) + " of 1.20 s";
+          await new Promise(requestAnimationFrame);
+        },
+      });
+      if (stamp !== serial) return;
+      result = trial;
+      hz = rate;
+      runKey = key();
+      logs = group(result.decisions, (d) => d.id);
+      metrics = scoreRead(result, track).metrics;
+      clock.max = result.history.length - 1;
+      clock.value = Math.round(rate * 0.4);
+      scores.textContent =
+        "Simulated " + result.decisions.length + " decisions";
+      $("readPath").textContent = distance(metrics.path);
+      $("readGap").textContent = distance(metrics.gap);
+      $("readVerdict").textContent =
+        "The recorded gap was " +
+        distance(metrics.observedGap) +
+        ". O10 finishes " +
+        distance(metrics.o10Position) +
+        " from the recorded position and " +
+        distance(metrics.o10Disc) +
+        " horizontally from the simulated disc.";
+      $("readEnd").textContent = result.touch
+        ? "Possible touch. Play stopped."
+        : result.ground != null
+          ? "Disc grounded. Play stopped."
+          : result.contact || result.shift
+            ? "Contact or support requires review."
+            : "No confirmed catch. Flight and starting gaze are estimates.";
+      renderLog();
+      draw();
+    } catch (e) {
+      if (stamp === serial) {
+        scores.textContent = "Cannot run this play. " + e.message;
+        throw e;
+      }
+    } finally {
+      if (stamp === serial) setBusy(false);
+    }
+  }
+  choice.onchange = () => choose(choice.value);
+  $("readField").onclick = () => {
+    eye = false;
+    draw();
+  };
+  $("readEye").onclick = () => {
+    eye = true;
+    draw();
+  };
+  clock.oninput = () => {
+    stop();
+    draw();
+  };
+  for (const [id, step] of [
+    ["readPrev", -1],
+    ["readNext", 1],
+  ])
+    $(id).onclick = () => {
+      stop();
+      clock.value = +clock.value + (step * hz) / 20;
+      draw();
+    };
+  toggle.onclick = () => {
+    if (animation) return stop();
+    if (+clock.value === +clock.max) clock.value = 0;
+    const from = +clock.value;
+    toggle.textContent = "Pause";
+    animation = timer((ms) => {
+      clock.value = Math.min(+clock.max, from + Math.round((ms * hz) / 4000));
+      draw();
+      if (+clock.value === +clock.max) stop();
+    });
+  };
+  $("readRun").onclick = run;
+  for (const input of [plan, speed, flight])
+    input.onchange = () => {
+      stop();
+      scores.textContent =
+        runKey === key() ? "Showing this run" : "Run play to apply changes";
+    };
+  $("readSave").onclick = () => {
+    const data = result.decisions.map(
+      ({ id, captured, delivered, visual, action }) => ({
+        run: runKey,
+        player: label(players.find((p) => p.id === id)),
+        captured,
+        delivered,
+        x: visual.disc?.x,
+        y: visual.disc?.y,
+        spanMrad: visual.disc?.span,
+        look: action.look,
+        move: action.move,
+        reach: !!action.reach,
+      }),
+    );
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([csvFormat(data) + "\n"], { type: "text/csv" }),
+    );
+    link.download = "pass-" + runKey + ".csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  setBusy(false);
+  matchMedia("(max-width:560px)").addEventListener("change", () => {
+    if (!$("readPanel").hidden) draw();
+  });
+  return {
+    stop() {
+      stop();
+      if (working) {
+        serial++;
+        setBusy(false);
+        scores.textContent = "Run interrupted";
+      }
+    },
+    show() {
+      if (!result) run();
+      else draw();
+    },
+  };
+}

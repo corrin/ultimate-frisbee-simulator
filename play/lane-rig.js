@@ -8,3 +8,17 @@ export function laneRig(p) {
   body.height = p.attr.height;
   return buildRig(body, { charDetail: 0.6, levels: 1 });
 }
+
+export function playerPose(rig, p) {
+  const bones = rig.skeleton.bones;
+  const rotations = new Float32Array(bones.length * 4);
+  bones.forEach((bone, i) => bone.quaternion.toArray(rotations, i * 4));
+  return {
+    pos: rig.root.position.clone(),
+    rotation: rig.root.quaternion.clone(),
+    hip: rig.bones.pelvis.position.clone(),
+    rotations,
+    speed: p.vel.length(),
+    foot: p.foot.contact ? p.foot.planted : null,
+  };
+}

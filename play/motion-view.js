@@ -27,8 +27,8 @@ function fieldView(states, follow = false) {
   ].join(" ");
 }
 
-function pitch() {
-  const svg = select("#slicePitch");
+export function pitch(selector = "#slicePitch") {
+  const svg = select(selector);
   const field = svg
     .append("g")
     .attr("stroke", "#8bbab2")
@@ -47,6 +47,7 @@ function pitch() {
       .attr("d", "M" + (18.29 + 9.144 * x) + " 0 v48.77")
       .attr("opacity", 0.36);
   field.append("rect").attr("width", 109.73).attr("height", 48.77);
+  if (selector !== "#slicePitch") return svg.append("g");
   const defs = svg.append("defs");
   for (const [i, color] of [...teams, white].entries())
     defs
