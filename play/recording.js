@@ -7,7 +7,7 @@ export function passage({ source, start, end }) {
     { header: true, dynamicTyping: true, skipEmptyLines: true },
   );
   if (errors.length) throw Error(JSON.stringify(errors[0]));
-  return lineups(data, start, end);
+  return lineups(data, start, end ?? Math.max(...data.map((r) => r.frame)));
 }
 
 export function lineups(data, start, end) {
