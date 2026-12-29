@@ -99,7 +99,10 @@ def compare_launch(launch, include_tdisc=False):
     times = list(OBSERVED)
     runs = json.loads(
         subprocess.check_output(
-            ["node", "play/f2302.js"], input=json.dumps(request), text=True, cwd=ROOT
+            ["node", "play/measured-flight.js"],
+            input=json.dumps(request),
+            text=True,
+            cwd=ROOT,
         )
     )
     for run in runs:
@@ -131,7 +134,7 @@ def compare_launch(launch, include_tdisc=False):
         ]
         samples = json.loads(
             subprocess.check_output(
-                [sys.executable, "tdisc_f2302.py"],
+                [sys.executable, "tdisc_flight.py"],
                 input=json.dumps([state, times]),
                 text=True,
                 cwd=ROOT,
@@ -143,7 +146,7 @@ def compare_launch(launch, include_tdisc=False):
                 None,
                 t,
                 ground,
-                None if p is None else np.array(p) * [1, -1, -1],
+                None if p is None else np.array(p[:3]) * [1, -1, -1],
             )
 
 

@@ -21,7 +21,7 @@ This simulator could be a starting point for a sports science PhD. One question 
 | Question | Starting point | What to measure |
 |---|---|---|
 | Can an existing athlete controller reproduce a defender's cut? | [Open milestone M03](M03.md) and [team replays](reports/teams.md) | Turn timing, path error, separation and contact on the same orders |
-| Can a measured throw distinguish two flight models? | [Flight checks](reports/flight.md) | Time and height at a known distance with an independently measured release |
+| Can a measured throw distinguish two flight models? | [Measured flight](reports/optitrack.md) and [camera checks](reports/camera-flight.md) | Time and height at a known distance with an independently measured release |
 | Does a change survive a contested pass? | [Possession checks](reports/possession.md) | O2 possession, contact and sensitivity to player order with the same catch seeds |
 
 The [project rules](AGENTS.md) describe the boundary between recorded evidence, player observations and simulated execution. The [research direction](DIRECTION.md) covers the long-term goal of testing tactics.
