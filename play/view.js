@@ -1,5 +1,5 @@
 import { reactive } from "./sight.js";
-import { gripRelease, withGrip } from "./hands.js";
+import { gripRelease, gripStops, withGrip } from "./hands.js";
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
 import { playMatchup, crossing, holdWidth } from "./spacing.js";
@@ -89,12 +89,15 @@ function compare() {
     arrival,
     standing,
     settled,
-    early: arrival,
+    early: gripRelease,
+    movingStops: gripStops,
+    stops: gripStops,
     isolated: standing,
     shared: standing,
   }[model];
-  initial = model === "early" ? EARLY : reference[0];
-  if (model === "early") scenario = withLeadIn(scenario, prefix);
+  const leading = model === "early" || model === "movingStops";
+  initial = leading ? EARLY : reference[0];
+  if (leading) scenario = withLeadIn(scenario, prefix);
   if (model === "isolated" || model === "shared") {
     ({ initial, scenario } = sprintStart(
       scenario,
@@ -124,16 +127,19 @@ function compare() {
       ? "O9 starts at 12.5 s. The other 13 wait at their 13 s locations. This isolates the start and mixes recording times."
       : model === "shared"
         ? "Everyone starts at their 12.5 s locations. Only O9 moves before 13 s."
-        : "Players start at rest at " +
-          (model === "early" ? "12" : "13") +
-          " s.";
+        : "Players start at rest at " + (leading ? "12" : "13") + " s.";
   if (model === "grip")
     $("setup").textContent +=
       " O7 releases from the animated right hand. Grip and flight are unverified.";
   if (model === "flightCue")
     $("setup").textContent +=
       " O2 watches the disc grow relative to O7's jersey. Both must be visible in consecutive samples. The 0.2 s observation delay is assumed. This cue can trigger while the thrower still holds the disc.";
-  if (!["flightCue", "grip"].includes(model))
+  if (leading)
+    $("setup").textContent +=
+      " The first second uses inferred orders before scoring starts at 13 s.";
+  if (engine === gripStops)
+    $("setup").textContent += " All runners request a stop at their targets.";
+  if (!["flightCue", "grip", "early", "movingStops", "stops"].includes(model))
     $("setup").textContent +=
       " Invalid release from inside O7. Diagnostic only.";
   if (model === "settled")
@@ -588,16 +594,29 @@ function matchingTrials() {
 function showContest(result) {
   const trials = matchingTrials();
   const grip = $("model").value === "grip";
-  const paired = trials.length && (grip || $("model").value === "settled");
+  const approachModel = {
+    early: "approach",
+    movingStops: "movingStops",
+    stops: "stops",
+  }[$("model").value];
+  const approach =
+    approachModel &&
+    $("route").value === "direct" &&
+    $("pace").value === "run" &&
+    !result.orderCheck.unstable;
+  const paired =
+    approach || (trials.length && (grip || $("model").value === "settled"));
   $("paired").hidden = !paired;
   if (paired) {
     const key = active ? +$("delay").value : "base";
-    const models = (grip ? LANE_ROWS : POSSESSION_ROWS).filter(
-      (r) => r.cue === key,
+    const models = (
+      approach ? APPROACH_ROWS : grip ? LANE_ROWS : POSSESSION_ROWS
+    ).filter((r) => r.cue === key);
+    const referenceRun = models.find(
+      (r) => r.model === (approach ? approachModel : "champion"),
     );
-    const referenceRun = models.find((r) => r.model === "champion");
     if (
-      models.length !== (grip ? 3 : 2) ||
+      models.length !== (approach ? 4 : grip ? 3 : 2) ||
       !referenceRun ||
       referenceRun.resolutionTime !== result.trial.t ||
       referenceRun.outcome !== result.trial.outcome ||
@@ -610,8 +629,11 @@ function showContest(result) {
       .join("tr")
       .selectAll("td")
       .data((r) => [
-        grip
+        grip || approach
           ? {
+              approach: "Moving start",
+              stops: "Team stops",
+              movingStops: "Moving + team stops",
               champion: "Champion",
               heading: "Defender heading",
               pace: "Inferred pace",
@@ -639,9 +661,11 @@ function showContest(result) {
   if (!trials.length) {
     $("diagnostic").textContent = result.orderCheck.unstable
       ? "Catch counts withheld because player order affects this run."
-      : $("model").value === "flightCue"
-        ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
-        : "No trials for this setup. Choose original orders, O2 run and the hand release.";
+      : approach
+        ? "The moving start adds one second before scoring. Team stops applies the same braking request to all runners."
+        : $("model").value === "flightCue"
+          ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
+          : "No trials for this setup. Choose original orders, O2 run and the hand release.";
     return;
   }
   const first = trials[0];
@@ -902,7 +926,13 @@ $("save").onclick = () => {
     variant,
     grade,
     sweep,
-    releaseModel: ["grip", "flightCue"].includes($("model").value)
+    releaseModel: [
+      "grip",
+      "flightCue",
+      "early",
+      "stops",
+      "movingStops",
+    ].includes($("model").value)
       ? "animated grip"
       : "invalid body-centre release",
     catchTrials: matchingTrials(),

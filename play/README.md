@@ -33,6 +33,7 @@ git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf
 npm ci
 npm test
 npm run possession
+npm run possession -- approach
 node play/check-contest.js
 npm run control
 node play/judge.js

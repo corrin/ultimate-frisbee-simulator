@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { passage } from "./recording.js";
 import { matchup, playMatchup } from "./spacing.js";
 
+const teamStops = process.argv[2] === "stops";
+const braking = teamStops ? "team" : "stop";
 const rows = [];
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
@@ -18,8 +20,8 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
   const tracking = flags.some(
     (f) => f.clip === clip && f.frame >= frame - 18 && f.frame <= frame,
   );
-  const pair = playMatchup(roster.slice(0, 2), variant);
-  const full = playMatchup(roster, variant);
+  const pair = playMatchup(roster.slice(0, 2), variant, false, false, braking);
+  const full = playMatchup(roster, variant, false, false, braking);
   const delta = (a, b) =>
     max(a, (track, k) =>
       max(track, (p, i) => Math.hypot(p.x - b[k][i].x, p.y - b[k][i].y)),
@@ -57,7 +59,10 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     entry: full.simulated.cutter,
   });
 }
-writeFileSync("reports/roster.csv", csvFormat(rows) + "\n");
+writeFileSync(
+  teamStops ? "reports/stops-roster.csv" : "reports/roster.csv",
+  csvFormat(rows) + "\n",
+);
 for (const v of ["direct", "turn"]) {
   const group = rows.filter((r) => r.variant === v);
   for (const check of ["tracking", "review", "shifts", "change", "pairShifts"])

@@ -1,5 +1,26 @@
 # M24 | The Q2 transfer
 
+## Moving starts and stopping at targets
+
+In [Play](../Play.html), choose **Team stops at targets** to see all four comparisons. Team braking uses the upstream TeamAI stop request for every runner with the same receive preset as O2. The moving start uses the recorded 12.0 s lineup and [one extra order per runner](../examples/lead-in.json). O7 stays anchored. The motor produces the velocities at 13.0 s.
+
+The [opening and 18 alternatives](approach-possession.csv) share the 13.0 to 14.8 s scoring window, throw command, 256 catch seeds and roster reversal checks. Starting a second earlier moves O7's grip origin about 0.19 m because the pivot starts in a different recorded location.
+
+| Opening | Mean player p95 | O2 p95 | D1 p95 | Defender gap | O2 after checks |
+|---|---:|---:|---:|---:|---:|
+| Scripted champion | 2.181 m | 0.951 m | 1.671 m | 2.769 m | 239/256 |
+| Moving start | 2.002 m | 1.150 m | 1.757 m | 2.784 m | 0/256 |
+| Team stops | 2.156 m | 0.951 m | 1.571 m | 2.877 m | 239/256 |
+| Moving start and team stops | 1.965 m | 1.147 m | 1.685 m | 2.874 m | 240/256 |
+
+The moving start alone gives 240 raw O2 matches, all disputed. At +1.467 s D10's supporting right foot moves 0.407 m in one tick. O3 and D10 make contact at +1.617 s. A [solo run](../play/contest.test.js) reproduces the shift after 296 ticks with one unchanged target on disc eddbffef. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) reproduces it on main f514a47. The combination avoids shifted support in all 19 scenarios but contact still excludes ten. Registration reversal changes no native rulings.
+
+**Broader comparison.** For 22 additional approaches from rest, compare [receiver-only braking](roster.csv) with [team braking](stops-roster.csv). These motion-only trials use the same inferred targets. All 44 receiver entry times or misses agree. Mean absolute gap error at transfer falls from 0.640 to 0.574 m on direct routes and 0.728 to 0.659 m with turns. Runs with shifted support fall from 18 to zero and 21 to 13 respectively. Contact flags fall from 15 to 14 and 17 to 16. Each route group includes two flagged tracking windows.
+
+Keep team braking available for comparison. The recorded opening gap is 2.746 m, so the champion still matches separation more closely. The moving start worsens O2's path. The missed O6 entry on clip 1 frame 113 and the broader stopping-distance error remain unresolved. The stop preset applied to intermediate bends is a hypothesis about intent.
+
+Run `npm run possession -- approach`, `node play/check-roster.js`, `node play/check-roster.js stops`, `npm test` and `npm run build` with the [pinned dependencies](../play/README.md#run-or-rebuild).
+
 ## Hand-release comparison
 
 **Keep the hand-release champion.** All three variants miss the path target. On the recorded opening the inferred pace gains one match while its separation error rises from 0.023 m to 0.295 m. Defender heading improves neither measure. See the [57 comparisons](lane-possession.csv) and [replay](../Play.html).

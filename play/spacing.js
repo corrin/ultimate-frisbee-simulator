@@ -68,7 +68,7 @@ export function playMatchup(
 ) {
   if (!variants.includes(variant)) throw Error("Unknown route selection");
   const players = pair.map((r) => (leading ? r.lead : r.samples[0]));
-  if (!["stop", "arrival", "native"].includes(braking))
+  if (!["stop", "arrival", "native", "team"].includes(braking))
     throw Error("Invalid braking choice");
   const holder = pair.find((r) => r.order.mode === "idle")?.order.id;
   if (holder && leading)
@@ -80,7 +80,11 @@ export function playMatchup(
     { players: [...players].sort(byId), holder },
     arrival,
     undefined,
-    braking === "stop" ? players[0].id : undefined,
+    braking === "team"
+      ? players.filter((p) => p.id !== holder).map((p) => p.id)
+      : braking === "stop"
+        ? players[0].id
+        : undefined,
     braking === "native" ? players[0].id : undefined,
   );
   const { frames, contact, shifts, shifted } = runApproach(

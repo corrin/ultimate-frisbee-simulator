@@ -2,7 +2,7 @@ import { EventBus } from "../upstream/disc/src/core/Ctx.ts";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
-import { settled, release } from "./disc.js";
+import { lineup, settled, release } from "./disc.js";
 import { Vector3, Sphere, Ray } from "three";
 
 // A wrist point versus the disc's bounding sphere can only flag possible touches.
@@ -189,3 +189,14 @@ export function withGrip(movement) {
   };
 }
 export const gripRelease = withGrip(settled);
+
+// Ask each moving player to use TeamAI's stop request at the target.
+export const gripStops = withGrip({
+  ...settled,
+  lineup(start, present) {
+    const runners = start.players
+      .filter((p) => p.id !== start.holder)
+      .map((p) => p.id);
+    return lineup(start, true, present, runners);
+  },
+});
