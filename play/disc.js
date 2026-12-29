@@ -1,9 +1,6 @@
 import { Vector3 } from "three";
 import { watchCover, CATCH_REACH } from "./contact.js";
-import {
-  DEFAULT_RULES,
-  STANDING_CATCH_FLOOR,
-} from "../upstream/disc/src/sim/Rules.ts";
+import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
@@ -24,7 +21,12 @@ export function coast(p) {
   };
 }
 
+// Locomotion accepts poses such as pivot and mark. Only its five running
+// gaits have a modeCap in move/Attributes.ts.
+const gaits = new Set(["sprint", "run", "jog", "shuffle", "backpedal"]);
+
 export function arrivalOrder(p, order) {
+  if (!gaits.has(order.mode)) return order;
   // intentToDesired tapers only explicit speeds. Radii follow TeamAI.intent.
   return {
     ...order,
@@ -73,6 +75,24 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const steps = new Set();
   const plants = [];
   const support = new Map();
+  let holder = start.holder,
+    locked,
+    travel;
+  function changeHolder(id) {
+    if (id === holder) return;
+    holder = id;
+    locked = undefined;
+    travel = undefined;
+  }
+  // UFA 13.2.5 applies throughout the pivot. A foot dragged back to
+  // its original spot before the release still needs review.
+  function inspectPivot() {
+    if (holder == null || travel) return;
+    const pivot = motor.pivotOf(holder);
+    if (!locked) locked = pivot;
+    else if (!pivot || pivot.x !== locked.x || pivot.z !== locked.z)
+      travel = "Travel";
+  }
   for (const { id, x, y, team, facing } of start.players) {
     const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
     // Each runner can enter with a motor-generated stride. Preparation
@@ -121,9 +141,18 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       if (!established || !current || !p.foot.contact)
         return "No established pivot";
       if (
-        Math.hypot(current.x - established.x, current.z - established.z) >
-        DEFAULT_RULES.travelTolerance
+        ![
+          established.x,
+          established.z,
+          current.x,
+          current.z,
+          p.pos.lengthSq(),
+          p.vel.lengthSq(),
+          p.foot.pos.lengthSq(),
+        ].every(Number.isFinite)
       )
+        return "Invalid pivot";
+      if (travel || current.x !== established.x || current.z !== established.z)
         return "Travel";
     },
     catchBodies: () =>
@@ -168,12 +197,15 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : null,
         );
       }
-      if (!arrival) return motor.apply(orders, dt);
+      if (!arrival) {
+        motor.apply(orders, dt);
+        inspectPivot();
+        return;
+      }
       for (const order of orders) {
         const p = motor.get(order.id);
         if (
-          order.mode === "jump" ||
-          order.mode === "idle" ||
+          !gaits.has(order.mode) ||
           order.desiredSpeed !== undefined ||
           order.id === untaperedId
         ) {
@@ -194,11 +226,14 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         motor.stepIntent(p, intent ?? arrivalOrder(p, order), dt);
       }
       motor.resolveCollisions(dt);
+      inspectPivot();
     },
     release(id) {
       motor.get(id).anchored = false;
+      if (holder === id) changeHolder(undefined);
     },
     replayPivot(holder) {
+      changeHolder(holder);
       for (const p of motor.players) p.anchored = p.id === holder;
     },
     read: () =>

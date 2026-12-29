@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+Use **Compare O6’s pivot** in [Choose a slice](../Play.html#motion) to compare the opening steps. The [pivot tests](pivot.test.js) cover the first slide, the arm clock, order timing and unsupported throws. Run `node play/check-pivot.js` and `node --test play/pivot.test.js` for [the comparison](../reports/pivot.md).
+
 For [Measured throw](../Play.html#flight), regenerate the [marker comparison](../reports/optitrack.md) and [game forecasts](../reports/pass-predictions.md) with `python flight_lab.py` and `python game_flights.py`. Run `node --test play/flight-lab.test.js play/game-flight.test.js` before `npm run build`. The [heading check](../reports/flight-heading.md) excludes original FrisPy aerodynamic fits, forecasts and tilt. Inferred airborne states are for comparisons only.
 
 Use `node play/check-release-mark.js` to reproduce the [opening block check](../reports/release-mark.md). The comparison stops at a potential touch during the upstream catch delay. No catch or continuation can depend on an unchecked flight through a player.

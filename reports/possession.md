@@ -230,7 +230,7 @@ The replay withholds a disputed holder. In the table, pendingReview includes con
 
 ## M27 | Mock throw commitment
 
-Run `node --test play/contest.test.js` and `npm run possession -- legacy`. In this stationary-pivot drill the inferred throw at 14.20 s is attempted once. The lane requires upstream availability, a grounded locked pivot and displacement within the pinned Rules travel tolerance. At initialisation the same throw fails before the first supported pivot. O7 retains possession with zero flight samples and zero catch draws. Changing aim and delaying the request by 0.2 s leaves the 12 preceding frames identical.
+Run `node --test play/contest.test.js` and `npm run possession -- legacy`. In this stationary-pivot drill the inferred throw at 14.20 s is attempted once. The lane requires upstream availability and a [grounded pivot that stays at its established spot](pivot.md). At initialisation the same throw fails before the first supported pivot. O7 retains possession with zero flight samples and zero catch draws. Changing aim and delaying the request by 0.2 s leaves the 12 preceding frames identical.
 
 All 38 model and cue combinations reproduced M24. The first seed transfers to O2 about 0.058 s before the recorded tag on the original play. Eight draws per model miss that holder. Actual release time is unknown. The check covers stationary support only. It cannot establish arm range, wind-up time or legality under a mark. A travel here blocks the attempt without modelling a foul resolution.
 

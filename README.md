@@ -16,6 +16,8 @@ Select **Measured throw** to [compare four predictions](Play.html#flight) agains
 
 Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). The simulated disc would pass through D5. Play stops the flight for review and shows the camera estimates beyond the possible block.
 
+Use **Compare O6’s pivot** for a [close-up of the step around the mark](reports/pivot.md). Change the reversal time and watch the violet pivot and gold grip. An earlier turn keeps the motor pivot in place, but the animated foot still moves.
+
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
 
 ## What the simulation can tell you

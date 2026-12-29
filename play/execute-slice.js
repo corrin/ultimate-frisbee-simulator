@@ -1,10 +1,26 @@
 import { coast, lineup, standing } from "./disc.js";
 import { reviewContact } from "./run.js";
 
+function pivotOrder(id, stance) {
+  const { faceX, faceZ, targetX, targetZ, desiredSpeed } = stance ?? {};
+  const stepping = targetX !== undefined || targetZ !== undefined;
+  if (
+    ((faceX !== undefined || faceZ !== undefined) &&
+      ![faceX, faceZ].every(Number.isFinite)) ||
+    (stepping && ![targetX, targetZ].every(Number.isFinite)) ||
+    (desiredSpeed !== undefined &&
+      (!stepping || !Number.isFinite(desiredSpeed) || desiredSpeed < 0))
+  )
+    throw Error("Invalid pivot request");
+  return stepping
+    ? { id, mode: "pivot", faceX, faceZ, targetX, targetZ, desiredSpeed }
+    : { id, mode: "idle", faceX, faceZ };
+}
+
 // The replay reads sparse mock decisions. Only due orders cross into the motor.
 export function executeSlice(
   { start, runUp, origin, end, events, keepRunning },
-  { observe, record } = {},
+  { observe, record, releaseSupport } = {},
 ) {
   const ticks = 0.1 / standing.dt;
   if (!Number.isInteger(ticks)) throw Error("Incompatible motor clock");
@@ -32,6 +48,7 @@ export function executeSlice(
   let cursor = 0,
     holder = start.holder,
     established,
+    stance,
     released = false,
     orders;
   for (let i = origin; i <= end; i++) {
@@ -40,25 +57,24 @@ export function executeSlice(
       if (holder !== event.pivot.holder) {
         holder = event.pivot.holder;
         established = undefined;
+        stance = undefined;
         released = false;
       }
       team.replayPivot(released ? undefined : holder);
     }
-    if (event?.orders)
-      orders = event.orders.map((o) =>
-        o.id === holder && !released
-          ? {
-              id: holder,
-              mode: "idle",
-              faceX: event.stance?.faceX,
-              faceZ: event.stance?.faceZ,
-            }
-          : o,
+    if (event?.stance) {
+      if (!holder || released) throw Error("No holder for a pivot request");
+      stance = event.stance;
+    }
+    if (event?.orders || (event?.stance && i < end))
+      orders = (event.orders ?? orders).map((o) =>
+        o.id === holder && !released ? pivotOrder(holder, stance) : o,
       );
     let fired;
     if (event?.release) {
       const { thrower, strict, exit } = event.release;
-      const blocked = team.releaseBlock(thrower, established);
+      const blocked =
+        team.releaseBlock(thrower, established) ?? releaseSupport?.(thrower);
       attempts.push({ frame: i, thrower, blocked });
       if (blocked && strict) throw Error(blocked);
       if (!blocked) {
