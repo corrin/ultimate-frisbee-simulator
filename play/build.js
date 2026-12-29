@@ -10,7 +10,7 @@ import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
 
-const revision = "eddbffef66be01c21e28a91253151da7a19115e6";
+const revision = "5a1853074076aaf2768f99a95d404efb41d3d00c";
 const git = (...args) =>
   execFileSync("git", ["-C", "upstream/disc", ...args], {
     encoding: "utf8",

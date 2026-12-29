@@ -23,6 +23,9 @@ test("the U9 trial retains both locked commands across a complete native stride"
       samples.map((p) => Number(p.tick >= 144)),
     );
     assert.ok(Math.hypot(samples[0].vx - 2.88, samples[0].vy + 0.88) < 1e-8);
+    assert.ok(
+      entryPlant.displacement === null || entryPlant.displacement === 0,
+    );
     assert.equal(entryPlant.foot, "L");
     assert.ok(entryPlant.hard && entryPlant.contact);
     for (const [i, p] of samples.entries()) {
@@ -32,20 +35,20 @@ test("the U9 trial retains both locked commands across a complete native stride"
   }
 });
 
-test("O2's supported foot shift is retained even when the reach time matches", () => {
+test("O2 keeps support through the cut before the disputed reach", () => {
   const reference = passage(play);
   const result = run(reference[0], play, standing);
   const grade = score(reference, result);
   assert.ok(grade.consistent && grade.flagged);
-  assert.equal(grade.shiftedPlants.length, 1);
-  const [plant] = grade.shiftedPlants;
+  assert.equal(grade.shiftedPlants.length, 0);
+  const plant = result.plants.find((p) => p.id === 2 && p.foot === p.previous);
   assert.equal(plant.id, 2);
   assert.equal(plant.foot, plant.previous);
-  assert.ok(plant.shift > 0.19 && plant.shift < 0.2);
+  assert.equal(plant.shift, 0);
   assert.ok(plant.t < result.event.t);
 });
 
-test("combined U9 uses the same 92 starts and both orders without repairing support", () => {
+test("combined U9 uses the same 92 starts and both orders with continuous support", () => {
   const lane = squareTrials();
   const combined = squareTrials("combined");
   assert.deepEqual(combined.play, lane.play);
@@ -62,7 +65,7 @@ test("combined U9 uses the same 92 starts and both orders without repairing supp
     assert.notEqual(run.samples[12].x, control.samples[12].x);
   }
   assert.equal(
-    combined.trials.filter((t) => t.entryPlant.displacement > 0).length,
+    combined.trials.filter((t) => t.entryPlant.displacement === 0).length,
     24,
   );
   assert.throws(() => squareTrials("invalid"), /Unknown U9/);

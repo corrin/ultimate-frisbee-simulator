@@ -12,7 +12,10 @@
 - [x] [Test held-disc false reactions across 22 approaches](reports/possession.md#held-disc-controls). The combined cue still mistakes a held disc for a release on Q2 clip 5. Keep the scripted champion.
 - [x] [Compare moving starts and team braking](reports/possession.md#moving-starts-and-stopping-at-targets). Support improves across 44 approaches. Moving starts worsen O2's path. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) isolates D10.
 - [x] [Test stop requests only at final destinations](reports/possession.md#braking-at-bends). Reject the challenger. It loses O2's entry on clip 1 at frame 209 and still misses O6.
-- [ ] Recheck D10's solo cut and the full roster when [upstream #69](https://github.com/gsiener/disc/issues/69) has a candidate repair. Require stable support, retained entries and a repeat of the hand-release comparison.
+- [x] [Recheck D10 and the full roster](reports/possession.md#support-through-a-cut). The upstream candidate eliminates all 39 support shifts in 44 approaches with all 33 entries retained. Hand release still gives 239/256. M03 remains open.
+- [x] [Isolate the O3/D10 contact](reports/possession.md#o3-and-d10). Both the pair and the full team collide at tick 314. Exclude the disputed draws.
+- [x] Compare the solo routes. Both requests close the gap over 0.5 m too far by frame 131, before D10 plants.
+- [ ] Check D10's approach speed and heading against the recording before the cut. Test any alternative on the fork across the other approaches before proposing an upstream change.
 
 ## Validation campaign
 
@@ -133,25 +136,25 @@ Stop and review the verdict before funding more scope. A robust failure can rule
 - [Test repeated attempts](reports/contest.md#retry-timing) with identical paths and seeds. Changing only retry timing changes 34 of 256 outcomes at the 13.8 s switch.
 - [Compare a single attempt per player](reports/contest.md#single-attempt-comparison) with Cutting Lab on five passes. Its 20 Hz result depends on clock alignment. Neither model clears the strategy screen.
 - [Test U9 from a moving start](M03.md#lane-motor-result) across one full stride. All 92 paths miss the square cut. M03 remains open.
-- [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The original receiver shifts a supported foot by 19.6 cm in one step.
+- [Check hard plants on the original pass and 18 switches](reports/lane-hard-plants.csv). The fork eliminates O2's 19.6 cm shift.
 - [Test the upstream stop-at-target instruction for O2](reports/settle.csv). The original play has no same-foot shift, preserves reach timing and improves O2's p95 error and the defender gap. Eleven cover variants require contact review.
 - [Test braking on 23 more receptions](reports/lane.md#receiver-braking). Eleven paths improve, twelve tie. Clip 5 ties, so keep the stop assumption specific to O2.
 - [Compare a half-second approach on 22 eligible plays](reports/reception-starts.csv). Mean entry error is 1.02 m. Stopping runs improve on seven paths but aggregate error rises.
 - [Inspect the 23 solo receivers](Play.html) with both braking requests and all eligible starts.
 - [Test a single inferred turn](reports/lane.md#receiver-curves) on the same 23 starts. Both braking choices improve mean bend error and mean p95 without extra same-foot shifts.
 - [Audit all 23 approaches](reports/receiver-audit.csv). Clip 2 O5 is the only flagged receiver. On the other 22 paths the turn still improves mean p95 and bend error.
-- [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 17 pairs clear of warnings in both variants.
-- [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 16 shared pairs.
+- [Run 22 paired receptions](reports/pairs.md). Turning both players increases transfer gap error on the 20 pairs clear of warnings in both variants.
+- [Isolate each turn](reports/spacing.csv). The defender cue alone produces the largest mean error on the 20 shared pairs.
 - [Cross sprint and moving starts](reports/pairs.md#starting-motion-and-sprint). Five misses persist across all 16 settings.
 - [Test three braking requests](reports/pairs.md#braking). Sprint with arrival braking recovers clip 3 O5 but loses two other entries.
-- [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius with an invalid plant. Exclude lead-ins that overlap possession.
-- [Compare 44 team approaches](reports/pairs.md#team-spacing). Only one direct run and no turn runs clear the review checks.
+- [Test a longer approach](reports/cutter-entry.csv). Clip 5 O6 enters the radius without a support shift. Exclude lead-ins that overlap possession.
+- [Compare 44 team approaches](reports/pairs.md#team-spacing). Six direct runs and four turn runs clear the review checks.
 - [Isolate D5 in the O6 miss](play/spacing.test.js). Registration order changes the three-player gap by 0.76 m with identical commands.
 - [Compare the Cutting Lab challenger with disc](reports/contact.md). Both fail the three-player order check. The challenger wins 12 of 22 spacing comparisons but misses three more entries.
 - [Challenge with hard contact alone](reports/contact.md#hard-contact-only). Three registrations reach and three miss with the same commands. Reject the challenger.
 - [Transfer braking between engines](reports/contact.md#combined-arrival). Test native stop requests and Cutting Lab speed requests with the disc motor.
-- [Check combined defense on 44 team runs](reports/combined-roster.csv). Mean player p95 falls in 42 runs. All 22 turning trials still require review.
-- [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. No passes and 24 support shifts in both engines.
+- [Check combined defense on 44 team runs](reports/combined-roster.csv). Mean player p95 falls in 42 runs. 18 of 22 turning trials still require review.
+- [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. Neither engine passes. Both retain support in all 24 same-foot cases.
 - [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
 - [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.

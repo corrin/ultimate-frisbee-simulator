@@ -1,6 +1,8 @@
 # Passing lane experiment
 
-The temporary disc pin is the reviewed commit submitted in [upstream PR 67](https://github.com/gsiener/disc/pull/67). When upstream includes the repair, change the checkout and pins in `build.js` and `check-order.js` together. Rerun `npm run receivers`, `npm run contests`, `npm run contact-order`, `npm test` and `npm run build` before switching.
+Test engine changes on a fork before opening an upstream PR. Keep a clean control checkout and pin each candidate by commit. Run the same failing play, seeds, roster permutations and recorded approaches against both. Include the upstream locomotion, move, AI and camera checks. Record any pre-existing failures separately from regressions. Test the combined fork as well as each candidate when patches interact. Keep the current default unless the recorded comparison supports promotion.
+
+The temporary disc pin is a fork combining [roster separation](https://github.com/gsiener/disc/pull/67) and [cut support](https://github.com/gsiener/disc/pull/71). When upstream includes both repairs, change the checkout and pins in `build.js` and `check-order.js` together. Rerun `npm run receivers`, `npm run contests`, `npm run contact-order`, `npm run possession`, `npm run possession -- approach`, `npm test` and `npm run build` before switching.
 
 Run `npm run contact-order` with both pinned upstream sources before rebuilding the [engine comparison](../reports/contact.md). The offline replay embeds the measured scores. Compare engines selects the benchmark trio, stationary start, cutter stop and inferred turns. Changing those inputs hides the table.
 
@@ -26,8 +28,8 @@ Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch 
 
 ```sh
 git clone https://github.com/gsiener/disc.git upstream/disc
-git -C upstream/disc fetch https://github.com/corrin/disc.git eddbffef66be01c21e28a91253151da7a19115e6
-git -C upstream/disc checkout --detach eddbffef66be01c21e28a91253151da7a19115e6
+git -C upstream/disc fetch https://github.com/corrin/disc.git 5a1853074076aaf2768f99a95d404efb41d3d00c
+git -C upstream/disc checkout --detach 5a1853074076aaf2768f99a95d404efb41d3d00c
 git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
 git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
 npm ci
@@ -55,7 +57,7 @@ npm run build
 
 ## Evidence and limits
 
-The [upstream engine](https://github.com/corrin/disc/tree/eddbffef66be01c21e28a91253151da7a19115e6/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
+The [upstream engine](https://github.com/corrin/disc/tree/5a1853074076aaf2768f99a95d404efb41d3d00c/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
 
 | O2 order | Inferred D1 | D1 switches at 13.5 s |
 | --- | --- | --- |

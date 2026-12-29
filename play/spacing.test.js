@@ -83,13 +83,13 @@ test("scoring coordinates cannot steer the paired motor after orders are frozen"
   assert.deepEqual(run.tracks, changed.tracks);
   assert.notEqual(run.recorded.gap, changed.recorded.gap);
 });
-test("braking trials retain all eligible starts and report the shifted recovery", () => {
+test("braking trials retain all eligible starts and keep the recovery foot anchored", () => {
   const rows = csvParse(
     readFileSync("reports/cutter-entry.csv", "utf8"),
     autoType,
   );
   assert.equal(rows.length, 246);
-  assert.equal(rows.filter((r) => r.shared).length, 7 * 12);
+  assert.equal(rows.filter((r) => r.shared).length, 18 * 12);
   assert.ok(!rows.some((r) => r.clip === 5 && r.frame === 90));
   assert.ok(!rows.some((r) => r.frame === 25 && r.lead === 15));
   for (let i = 0; i < rows.length; i += 6) {
@@ -117,7 +117,7 @@ test("braking trials retain all eligible starts and report the shifted recovery"
       r.braking === "arrival",
   );
   assert.equal(recovery.entry, 1.8);
-  assert.equal(recovery.shifts, 1);
+  assert.equal(recovery.shifts, 0);
 });
 test("replay full teams with the original pair orders and a stationary pivot", () => {
   const rows = csvParse(readFileSync("reports/roster.csv", "utf8"), autoType);

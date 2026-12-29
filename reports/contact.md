@@ -6,6 +6,8 @@ spacing and entry without more misses, and support contact and foot
 review before replacing the champion. These development checks cannot
 establish legal possession, a block, or the quality of a strategy.
 
+The support counts below describe the comparison on eddbffef. See the [repeated checks](possession.md#support-through-a-cut) for the current motor and CSV files.
+
 ## Recorded clearance
 
 **Exact ground replay is blocked for two trios.** The [six conflicting

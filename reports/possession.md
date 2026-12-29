@@ -1,5 +1,47 @@
 # M24 | The Q2 transfer
 
+## Support through a cut
+
+**Keep the hand-release champion and use the repaired motor.** Compare [the previous reports](https://github.com/corrin/ultimate-frisbee-simulator/tree/62bb1cf/reports) against [the combined fork](https://github.com/corrin/disc/commit/5a1853074076aaf2768f99a95d404efb41d3d00c). [PR 71](https://github.com/gsiener/disc/pull/71) keeps an already loaded outside foot at its terrain point when a hard cut starts. The same point drives the hard-plant event. [PR 67](https://github.com/gsiener/disc/pull/67) supplies the same separation logic in both runs.
+
+| Same-foot shifts at cut onset | Before | Candidate |
+|---|---:|---:|
+| D10 solo at tick 296 | 0.407 m | 0 m |
+| [Receiver braking](roster.csv), direct / turning runs flagged out of 22 each | 18 / 21 | 0 / 0 |
+| [Team braking](stops-roster.csv), same routes | 0 / 13 | 0 / 0 |
+| [Moving start](approach-possession.csv), runs flagged out of 19 | 19 | 0 |
+| [U9](../M03.md), lane / combined starts flagged out of 92 each | 24 / 24 | 0 / 0 |
+
+Across the 44 receiver-braking runs all 33 entry times, 11 misses, gaps and contact flags agree with the previous engine. In the [hand-release replay](lane-possession.csv) all 57 raw match counts and path scores agree. For inferred pace the number of pending draws falls from 1,648 to 480 of 4,864 and matches after exclusions rise from 1,925 to 1,930. Only the opening is recorded. These extra comparisons measure sensitivity to the orders.
+
+This check covers the motor's hard-plant coordinates. Sliding during collision resolution, rendered shoe movement, force and reach remain separate questions. U9 still misses the path on all 92 starts. The strategy verdict remains withheld.
+
+### Engine checks
+
+Run `node tools/test-<suite>.ts` from each disc checkout with Node 24.19.0 and Three.js 0.186.1 on Windows x64. The control at 1fba482 differs from upstream f514a47 only in the Windows path handling of the separate import checker. The combined fork is 5a18530.
+
+| Suite | Control passed | Fork passed | Remaining failures on both |
+|---|---:|---:|---|
+| locomotion | 81/81 | 84/84 | None. The fork adds three checks. |
+| move | 36/37 | 36/37 | Minimum centre distance 0.558 m against a requirement above 0.60 m |
+| ai | 67/70 | 67/70 | Two unnecessary dive checks and 74.2% completions over 360 throws against a 75% lower bound |
+| camera | 69/71 | 69/71 | Attacking lead room 94.369% and marker framing 98.763% |
+
+The move check samples 300 seconds per seed (20260729, 11, 777) at 10 Hz. Its failure blocks relying on hard contact resolution. The AI check uses the engine's own policy. It does not validate the scripted lane.
+
+## O3 and D10
+
+[Replay the regression](../play/moving-contact.test.js) with `node --test play/moving-contact.test.js`. Use Q2 sequence 10, frame 120, the [lead-in](../examples/lead-in.json), [lane orders](../examples/lane.json), 120 Hz and the default motor seed `0x10c05eed`. Only the initial lineup supplies positions to the motor. The solo comparison measures the distance between two independent runs. The pair runs together with no disc or thrower.
+
+| Centre distance at frame 146 | Independent runs | Pair | Full team |
+|---|---:|---:|---:|
+| Moving start | 0.598 m | 0.697 m | 0.697 m |
+| Moving start and team stops | 1.245 m | 1.245 m | 1.245 m |
+
+The recording shows 2.625 m at frame 146 and a minimum of 1.568 m across frames 120–148 at 10 Hz. The pair and full team both report impact at tick 314 (14.617 s), with centres 0.6374 m apart inside the combined 0.64 m radius. The other twelve players are unnecessary for this failure. Keep all 256 opening draws under review.
+
+For both solo comparisons the gap first undershoots the recording by more than 0.5 m at frame 131, by 0.823 m. At frame 146 the individual position errors are 0.472 m for O3 and 2.539 m for D10. Team stops avoid contact and reduce those errors to 0.412 m and 1.785 m. The early discrepancy predates D10's hard plant. The inferred orders, starting motion and motor remain possible causes. Tracking between samples is unknown.
+
 ## Moving starts and stopping at targets
 
 In [Play](../Play.html), choose **Team stops at targets** to see all four comparisons. Team braking uses the upstream TeamAI stop request for every runner with the same receive preset as O2. The moving start uses the recorded 12.0 s lineup and [one extra order per runner](../examples/lead-in.json). O7 stays anchored. The motor produces the velocities at 13.0 s.
@@ -13,9 +55,9 @@ The [opening and 18 alternatives](approach-possession.csv) share the 13.0 to 14.
 | Team stops | 2.156 m | 0.951 m | 1.571 m | 2.877 m | 239/256 |
 | Moving start and team stops | 1.965 m | 1.147 m | 1.685 m | 2.874 m | 240/256 |
 
-The moving start alone gives 240 raw O2 matches, all disputed. At +1.467 s D10's supporting right foot moves 0.407 m in one tick. O3 and D10 make contact at +1.617 s. A [solo run](../play/contest.test.js) reproduces the shift after 296 ticks with one unchanged target on disc eddbffef. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) reproduces it on main f514a47. The combination avoids shifted support in all 19 scenarios but contact still excludes ten. Registration reversal changes no native rulings.
+The moving start alone gives 240 raw O2 matches, all disputed. At +1.467 s D10 cuts on the loaded right foot. O3 and D10 make contact at +1.617 s. A [solo run](../play/contest.test.js) reproduces the shift after 296 ticks with one unchanged target on disc eddbffef. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) reproduces it on main f514a47. The combination avoids shifted support in all 19 scenarios but contact still excludes ten. Registration reversal changes no native rulings.
 
-**Broader comparison.** For 22 additional approaches from rest, compare [receiver-only braking](roster.csv) with [team braking](stops-roster.csv). These motion-only trials use the same inferred targets. All 44 receiver entry times or misses agree. Mean absolute gap error at transfer falls from 0.640 to 0.574 m on direct routes and 0.728 to 0.659 m with turns. Runs with shifted support fall from 18 to zero and 21 to 13 respectively. Contact flags fall from 15 to 14 and 17 to 16. Each route group includes two flagged tracking windows.
+**Broader comparison.** For 22 additional approaches from rest, compare [receiver-only braking](roster.csv) with [team braking](stops-roster.csv). These motion-only trials use the same inferred targets. All 44 receiver entry times or misses agree. Mean absolute gap error at transfer falls from 0.640 to 0.574 m on direct routes and 0.728 to 0.659 m with turns. Neither approach shows a shifted support point. Contact flags fall from 15 to 14 and 17 to 16. Each route group includes two flagged tracking windows.
 
 Keep team braking available for comparison. The recorded opening gap is 2.746 m, so the champion still matches separation more closely. The moving start worsens O2's path. The missed O6 entry on clip 1 frame 113 and the broader stopping-distance error remain unresolved. The stop preset applied to intermediate bends is a hypothesis about intent.
 
@@ -23,7 +65,7 @@ Run `npm run possession -- approach`, `node play/check-roster.js`, `node play/ch
 
 ## Braking at bends
 
-**Reject the final-destination-only stop request.** [Team stops](stops-roster.csv) and [the challenger](finish-roster.csv) agree on all 22 direct approaches. On the 22 turning approaches the same inferred targets and turn times go to both motors. The challenger uses the native run intent for the first leg and TeamAI's stop request for the final one. The first aim is beyond the bend, so neither request guarantees a stop at the bend itself.
+**Archived on eddbffef.** Reject the final-destination-only stop request. [Team stops](stops-roster.csv) and [the challenger](finish-roster.csv) agree on all 22 direct approaches. On the 22 turning approaches the same inferred targets and turn times go to both motors. The challenger uses the native run intent for the first leg and TeamAI's stop request for the final one. The first aim is beyond the bend, so neither request guarantees a stop at the bend itself.
 
 | Turning routes | Stop requests throughout | Final destination only |
 |---|---:|---:|
