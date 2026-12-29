@@ -79,9 +79,9 @@ Use the [baseline data and environments](engine.md), the repository's Motivo set
 git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
 git -C upstream/ultimate-sim checkout f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
 node play/cutting-lab.js
-.venv/motivo/Scripts/python.exe motivo_gates.py
-.venv/cut/Scripts/python.exe mocap_gates.py
-.venv/load/Scripts/python.exe motor_report.py
+.venvs/motivo/Scripts/python.exe motivo_gates.py
+.venvs/cut/Scripts/python.exe mocap_gates.py
+.venvs/load/Scripts/python.exe motor_report.py
 ```
 
 ## MoCapAct protocol

@@ -15,16 +15,17 @@ import prefix from "../examples/lead-in.json" with { type: "json" };
 import { defensiveLead } from "./pace-orders.js";
 import airborne from "../examples/clip5-airborne.json" with { type: "json" };
 
-const revision = "5a1853074076aaf2768f99a95d404efb41d3d00c";
-const git = (...args) =>
-  execFileSync("git", ["-C", "upstream/disc", ...args], {
-    encoding: "utf8",
-  }).trim();
-if (
-  git("rev-parse", "HEAD") !== revision ||
-  git("status", "--porcelain", "--", "src")
-)
-  throw Error("Expected clean disc sources at " + revision);
+execFileSync("git", [
+  "diff",
+  "--exit-code",
+  "--ignore-submodules=none",
+  "HEAD",
+  "--",
+  "upstream/disc",
+]);
+const revision = execFileSync("git", ["rev-parse", "HEAD:upstream/disc"], {
+  encoding: "utf8",
+}).trim();
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);

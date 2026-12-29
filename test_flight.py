@@ -1,6 +1,26 @@
+import subprocess
+import sys
+
 import pytest
 
 from flight import ROOT, compare, crossing
+
+
+@pytest.mark.parametrize(
+    "first, second, required",
+    [("flight", "tdisc_flight", "tdisc"), ("tdisc_flight", "flight", "FrisPy")],
+)
+def test_flight_comparisons_reject_the_other_disc_model(first, second, required):
+    # Both libraries occupy the same Python package name.
+    run = subprocess.run(
+        [sys.executable, "-c", f"import {first}; import {second}"],
+        check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode != 0
+    assert f"requires upstream/{required}" in run.stderr
 
 
 def test_flat_release_and_ground():

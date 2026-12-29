@@ -24,11 +24,11 @@ In [Play](../Play.html) the default [grip angle](../reports/handoff.md) trial us
 
 Choose **O2 turns** or **O2 and D1 turn** under Routes. Keep O2 running and use **O2 stops + O7 command angle** or **Inferred defensive pace + team stops** to see the six paired results. The [receiver comparison](../reports/possession.md#receiver-approach-and-turn) uses `node play/check-bends.js`, `node play/check-lead.js` and `npm run possession -- cutter` before `npm run build`.
 
-At the start of a movement comparison, check both upstream heads with `git -C upstream/disc ls-remote origin HEAD` and `git -C upstream/ultimate-sim ls-remote origin HEAD`. Check ancestry against the engine pins. If upstream has new commits, evaluate them in a separate checkout with any outstanding fork patches. Drop patches already included upstream. Keep the previous commit and reports available for replay.
+Before a movement comparison, [fetch the authors' branches](../SETUP.md#checking-for-engine-updates) and check ancestry against the tested submodules. Evaluate incoming commits in a separate checkout with any outstanding fork patches. Drop patches already included upstream. Keep the control commit and reports available for replay.
 
 Test engine changes on a fork before opening an upstream PR. Keep a clean control checkout and pin each candidate by commit. Run the same failing play, seeds, roster permutations and recorded approaches against both. Include the upstream locomotion, move, AI and camera checks. Record any pre-existing failures separately from regressions. Test the combined fork as well as each candidate when patches interact. Keep the current default unless the recorded comparison supports promotion.
 
-The temporary disc pin is a fork combining [roster separation](https://github.com/gsiener/disc/pull/67) and [cut support](https://github.com/gsiener/disc/pull/71). When upstream includes both repairs, change the checkout and pins in `build.js` and `check-order.js` together. Rerun `npm run receivers`, `npm run contests`, `npm run contact-order`, `npm run possession`, `npm run possession -- approach`, `npm test` and `npm run build` before switching.
+The disc fork combines [roster separation](https://github.com/gsiener/disc/pull/67) and [cut support](https://github.com/gsiener/disc/pull/71). Commit the candidate submodule revision on a comparison branch. Rerun `npm run receivers`, `npm run contests`, `npm run contact-order`, `npm run possession`, `npm run possession -- approach`, `npm test` and `npm run build` before switching.
 
 Run `npm run contact-order` with both pinned upstream sources before rebuilding the [engine comparison](../reports/contact.md). The offline replay embeds the measured scores. Compare engines selects the benchmark trio, stationary start, cutter stop and inferred turns. Changing those inputs hides the table.
 
@@ -52,14 +52,10 @@ validate a strategy. Freeze the 14 movement orders plus one release in
 
 ## Run or rebuild
 
-Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24 from the repository root, clone the dependencies if absent and use a clean checkout at the revision below.
+Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24, start with the [tested forks](../SETUP.md). Clone VTCS only if absent.
 
 ```sh
-git clone https://github.com/gsiener/disc.git upstream/disc
-git -C upstream/disc fetch https://github.com/corrin/disc.git 5a1853074076aaf2768f99a95d404efb41d3d00c
-git -C upstream/disc checkout --detach 5a1853074076aaf2768f99a95d404efb41d3d00c
-git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
-git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
+git submodule update --init
 git clone --filter=blob:none --no-checkout https://github.com/shunsuke-iwashita/VTCS.git upstream/VTCS
 git -C upstream/VTCS sparse-checkout set --no-cone '/README*' '/LICENSE*' '/data/input/UltimateTrack/'
 git -C upstream/VTCS checkout

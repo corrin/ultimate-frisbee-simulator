@@ -20,7 +20,7 @@ from stable_baselines3.common.utils import obs_as_tensor
 
 from cut_starts import FIELD_AXES, STARTS
 
-ROOT = Path(".venv/weights/transfer/go_to_target")
+ROOT = Path("data/weights/transfer/go_to_target")
 DT = 0.03
 
 

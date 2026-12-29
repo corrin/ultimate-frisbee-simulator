@@ -1,6 +1,6 @@
 # M04 to M06 | Ground contact during a cut
 
-Use the M01 environment with both MoCapAct bundles, MuJoCo 2.2.2 and dm_control 1.0.7. Run `.venv/cut/Scripts/python.exe ground_cut.py` and `.venv/cut/Scripts/python.exe d5_phase.py`. Seed 0 and 30 ms control. The [square](../examples/square.json), [D5](../examples/cut.json) and [late D5](../examples/d5-turn.json) orders are external. Each trial imports one CMU 2020 state via DeepMind's reference pose tools and rotates the whole state to the initial direction. Only the scorer sees the full track.
+Use the M01 environment with both MoCapAct bundles, MuJoCo 2.2.2 and dm_control 1.0.7. Run `.venvs/cut/Scripts/python.exe ground_cut.py` and `.venvs/cut/Scripts/python.exe d5_phase.py`. Seed 0 and 30 ms control. The [square](../examples/square.json), [D5](../examples/cut.json) and [late D5](../examples/d5-turn.json) orders are external. Each trial imports one CMU 2020 state via DeepMind's reference pose tools and rotates the whole state to the initial direction. Only the scorer sees the full track.
 
 ## M04 | Shared ground forces
 

@@ -1,4 +1,7 @@
-.venv/
+/.venv/
+/.venvs/
+/artifacts/
+/data/weights/
 __pycache__/
 .pytest_cache/
 *.png
