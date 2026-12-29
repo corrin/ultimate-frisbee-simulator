@@ -10,6 +10,7 @@ import play from "../examples/lane.json" with { type: "json" };
 const ref = passage(play),
   start = ref[0];
 const rows = [];
+const grip = !process.argv.includes("--centre");
 for (const [name, plan] of Object.entries({
   opening: play,
   block: { ...play, moves: play.moves.filter((m) => m[1] !== 1) },
@@ -38,7 +39,7 @@ for (const [name, plan] of Object.entries({
       const trace = capturePass(
         initial,
         plan,
-        withGrip({ ...settled, dt }),
+        grip ? withGrip({ ...settled, dt }) : { ...settled, dt },
         space.sample,
       );
       const champion = contest(trace, catchSeeds(1)[0]);
@@ -71,4 +72,7 @@ for (const [name, plan] of Object.entries({
     }
   }
 }
-writeFileSync("reports/grip-control.csv", csvFormat(rows) + "\n");
+writeFileSync(
+  grip ? "reports/grip-control.csv" : "reports/control.csv",
+  csvFormat(rows) + "\n",
+);
