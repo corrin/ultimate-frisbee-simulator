@@ -174,6 +174,9 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     release(id) {
       motor.get(id).anchored = false;
     },
+    replayPivot(holder) {
+      for (const p of motor.players) p.anchored = p.id === holder;
+    },
     read: () =>
       motor.players.map((p) => ({
         id: p.id,
