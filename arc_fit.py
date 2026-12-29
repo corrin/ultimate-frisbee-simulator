@@ -76,6 +76,45 @@ def fit_flight(
     if not np.array_equal(early[:, 0], allowed) or not np.isfinite(early[:, :5]).all():
         raise ValueError(f"Expected the {len(allowed)} early observations")
     times = (early[:, 0] - allowed[0]) * RATE
+    return fit_observed_flight(
+        settings,
+        fly,
+        early,
+        times,
+        project,
+        sun,
+        style,
+        spin,
+        method,
+        field=(109.73, 48.77),
+        opening=sequence == (5, 1),
+    )
+
+
+def fit_observed_flight(
+    settings,
+    fly,
+    early,
+    times,
+    project,
+    sun,
+    style,
+    spin,
+    method="paired",
+    *,
+    field,
+    opening=False,
+    observed_speed=None,
+):
+    if (
+        len(early) != len(times)
+        or not len(times)
+        or times[0] != 0
+        or not np.all(np.diff(times) > 0)
+    ):
+        raise ValueError(
+            "Expected consecutive sighting times from the first observation"
+        )
     targets = sites(project, sun, early)[:, :3] if method == "field" else None
 
     def residual(shot):
@@ -97,10 +136,10 @@ def fit_flight(
     count = 4 if method == "preset" else 5
     bounds = (
         [0, 0, 0, *settings["low"][:count]],
-        [109.73, 48.77, np.inf, *settings["high"][:count]],
+        [*field, np.inf, *settings["high"][:count]],
     )
     seed = [68, 32, 1, np.pi / 8]
-    if sequence != (5, 1):
+    if not opening:
         if method != "paired":
             raise ValueError("Returns require the disc and shadow")
         start, end = sites(project, sun, early[[0, -1]])[:, :3]
@@ -116,11 +155,17 @@ def fit_flight(
     if settings["airspeed"]:
         # The speed of a disc in flight can fall below the release preset.
         bounds[1][4] = np.inf
-        drives = settings["speedSeeds"][style]
+        drives = list(settings["speedSeeds"][style])
+        if observed_speed is not None:
+            drives.append(observed_speed)
     for drive in drives:
         guess = [*seed, drive, 0.1, 0, 0][: 3 + count]
+        if observed_speed is not None and not np.all(np.isfinite(residual(guess))):
+            continue
         visit = least_squares(residual, guess, bounds=bounds, max_nfev=100)
         trial.append(visit)
+    if not trial:
+        raise ValueError("No airborne starting guess")
     return min(trial, key=lambda v: v.cost)
 
 
