@@ -14,6 +14,7 @@ def recorded_throw(take):
     plate = plate_frame(take, "markers")
     poses = Rotation.from_quat(take[CHECK, 2:6]) * plate
     observed = np.column_stack((take[CHECK, 6:9], poses.as_quat()))
+    isolated = Rotation.from_quat(take[197, 2:6]) * plate
     runs = []
     for start, degree in product((165, 169), (2, 1)):
         state = launch(take, start, degree, plate)
@@ -42,6 +43,7 @@ def recorded_throw(take):
     return {
         "frames": CHECK.tolist(),
         "measured": observed.tolist(),
+        "check197": [*take[197, 6:9], *isolated.as_quat()],
         "runs": runs,
     }
 

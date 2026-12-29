@@ -31,3 +31,5 @@ The RMS columns show medians over eight initial interpretations of one throw. Po
 For four starts from the [heading test](flight-heading.md) rotate only the body axes around the disc normal by 45°, 90° and 180°, expressing the same angular velocity in the rotated frame. Keep all other inputs the same. The [48 phase trials](marker-phase.csv) differ by less than 10⁻⁸ m in position and 10⁻⁶ degrees in normal, including the position-only gravity control. This checks the initial coordinate convention. It cannot establish whether the material markers are predicted at the correct angle.
 
 Use the [original environments and input](optitrack.md) and OpenCV 5.1.0. Run `python marker_origin.py`, `python flight_lab.py`, `python -m pytest -q test_marker_origin.py test_optitrack.py`, `node --test play/flight-lab.test.js` and `npm run build`.
+
+[Check the isolated pose on frame 197](marker-gaps.md) across the same centre assumptions. All eight missing poses stay unscored.

@@ -46,7 +46,11 @@ export function predictThrow({ start, opening, samples }, model) {
   }));
 }
 
-export function scoreThrow(predicted, { frames, measured }) {
+export function scoreThrow(
+  predicted,
+  { frames, measured, check197 },
+  include197 = false,
+) {
   if (
     frames.length !== 24 ||
     frames.length !== measured.length ||
@@ -54,6 +58,7 @@ export function scoreThrow(predicted, { frames, measured }) {
   )
     throw Error("Expected all 24 measured throw poses");
   const reference = new Map(frames.map((f, i) => [f, pose(measured[i])]));
+  if (include197) reference.set(197, pose(check197));
   const rows = predicted.map(({ frame, pos, normal }) => {
     const obs = reference.get(frame);
     if (!obs) return { frame, pos, normal };
@@ -68,9 +73,10 @@ export function scoreThrow(predicted, { frames, measured }) {
     };
   });
   const scored = rows.filter((s) => s.obs);
+  const expected = [...reference.keys()].sort((a, b) => a - b);
   if (
-    scored.length !== frames.length ||
-    !scored.every((s, i) => s.frame === frames[i])
+    scored.length !== expected.length ||
+    !scored.every((s, i) => s.frame === expected[i])
   )
     throw Error("Flight did not cover the measurement window");
   return {
