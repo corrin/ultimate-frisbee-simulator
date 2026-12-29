@@ -10,6 +10,7 @@ import {
 } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { laneRig } from "./lane-rig.js";
+import { seatDisc } from "./grip.js";
 import { standing } from "./disc.js";
 
 // Observe grips and standing reach independently of the scripted pivot timeline.
@@ -19,6 +20,7 @@ export function observeThrows(gesture) {
     grips = new Map(),
     normals = new Map(),
     held = [];
+  let plate, holder;
   function observe(t, bodies, players, fired) {
     for (const p of bodies) {
       if (!anim.get(p.id) && p.anchored)
@@ -28,22 +30,26 @@ export function observeThrows(gesture) {
     }
     gesture?.(t, anim);
     anim.update(t === 0 ? 0 : standing.dt);
-    if (gesture) {
-      const carrier = fired ?? bodies.find((p) => p.anchored)?.id;
-      if (carrier) {
-        const pos = new Vector3(),
-          normal = new Vector3();
-        if (!anim.discAnchor(carrier, pos, normal)) throw Error("Missing hand");
-        held.push({ t, pos, normal });
+    const carrier = fired ?? bodies.find((p) => p.anchored)?.id;
+    if (carrier !== holder) {
+      plate?.removeFromParent();
+      plate = undefined;
+      holder = carrier;
+    }
+    if (carrier != null) {
+      plate ??= seatDisc(anim, carrier);
+      const pos = plate.getWorldPosition(new Vector3()),
+        normal = plate.getWorldDirection(new Vector3());
+      if (gesture) held.push({ t, pos, normal });
+      if (fired) {
+        grips.set(Math.round(t * 10), pos);
+        normals.set(Math.round(t * 10), normal);
       }
     }
     if (fired) {
-      const from = new Vector3(),
-        normal = new Vector3();
-      if (!anim.discAnchor(fired, from, normal))
-        throw Error("Missing release hand");
-      grips.set(Math.round(t * 10), from);
-      normals.set(Math.round(t * 10), normal);
+      plate?.removeFromParent();
+      plate = undefined;
+      holder = undefined;
     }
     samples.push(players);
   }

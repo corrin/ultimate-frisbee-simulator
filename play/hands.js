@@ -2,6 +2,7 @@ import { EventBus } from "../upstream/disc/src/core/Ctx.ts";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
+import { seatDisc } from "./grip.js";
 import { lineup, settled, release } from "./disc.js";
 import { Vector3, Sphere, Ray } from "three";
 
@@ -34,7 +35,7 @@ export function markTrial({
   const events = new EventBus();
   anim.bindEvents(events);
   const hands = [];
-  let grip, previousGrip, span, charge;
+  let grip, previousGrip, span, charge, plate;
   const normal = new Vector3();
   const engine = {
     ...movement,
@@ -83,9 +84,9 @@ export function markTrial({
           hands.push(wrists);
         }
         previousGrip = grip;
-        grip = new Vector3();
-        if (!anim.discAnchor(handlerId, grip, normal))
-          throw Error("Missing throwing grip");
+        plate ??= seatDisc(anim, handlerId);
+        grip = plate.getWorldPosition(new Vector3());
+        plate.getWorldDirection(normal);
       });
 
       if (!trackMark) team.present(0);
