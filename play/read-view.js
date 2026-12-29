@@ -11,6 +11,10 @@ import {
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead, reads } from "./read-score.js";
 import { approaches, o10Start, throughApproach } from "./receiver-start.js";
+import { positionFrame } from "./approach-vector.js";
+import { lookOptions } from "./early-look.js";
+import { jumpOptions, reviewJump } from "./receiver-jump.js";
+import early from "../examples/early-openings.json" with { type: "json" };
 import { pitch } from "./motion-view.js";
 import { passEyes } from "./bodycam.js";
 import { pixels } from "./pass-camera.js";
@@ -20,7 +24,7 @@ const time = (t) => t.toFixed(2) + " s";
 const distance = (d) => d.toFixed(2) + " m";
 const kit = ["#78edd5", "#ffac86"];
 const gold = "#ffd68d";
-const estimates = ARC_SITES;
+const sites = ARC_SITES;
 const receiverSites = O10_CHECK;
 const runup = receiverSites.filter((d) => d.clear);
 const atTag = receiverSites.filter((d) => d.video === 333);
@@ -46,6 +50,7 @@ function fieldFrame(
   current,
   history,
   track,
+  estimates,
   selectPlayer,
   zoom,
 ) {
@@ -57,7 +62,7 @@ function fieldFrame(
   const measured = track.map((f) => f.players.find((p) => p.id === active));
   const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
   const compare = active === 10 && zoom;
-  const showTag = compare && history[current].t >= 1.2 - 1e-9;
+  const showTag = compare && history[current].t >= track.at(-1).t - 1e-9;
   const tagged = { x: atTag[0].discX, y: atTag[0].discY };
   const points = zoom
     ? [
@@ -195,8 +200,16 @@ function fieldFrame(
 
 export function readPanel() {
   const pitches = ARC_STARTS,
-    track = ARC_TRACK;
+    reference = ARC_TRACK,
+    approachFrames = ARC_PREFIX;
+  let track = reference.slice(7),
+    estimates,
+    jump;
   const plan = $("readPlan"),
+    mode = $("readModeChoice"),
+    opening = $("readOpening"),
+    shoulder = $("readShoulder"),
+    at = $("readJumpAt"),
     approach = $("readStartO10"),
     flight = $("readFlight"),
     speed = $("readHz"),
@@ -223,8 +236,34 @@ export function readPanel() {
     eye = false,
     zoom = true,
     runKey;
+  const controls = [mode, plan, speed, flight, approach, opening, shoulder, at];
+  const startFrame = () => (mode.value === "look" ? +opening.value : 25);
   const key = () =>
-    [flight.value, plan.value, speed.value, approach.value].join("-");
+    mode.value === "regular"
+      ? [flight.value, plan.value, speed.value, approach.value].join("-")
+      : [
+          flight.value,
+          mode.value,
+          startFrame(),
+          shoulder.value,
+          speed.value,
+          ...(mode.value === "jump" ? [at.value || "none"] : []),
+        ].join("-");
+  function settings() {
+    const regular = mode.value === "regular",
+      bidding = mode.value === "jump";
+    plan.parentElement.hidden = approach.parentElement.hidden = !regular;
+    opening.parentElement.hidden = mode.value !== "look";
+    shoulder.parentElement.hidden = regular;
+    at.parentElement.hidden = !bidding;
+    for (const option of flight.options)
+      option.disabled = !regular && !Object.hasOwn(early[25], option.value);
+    for (const option of shoulder.options)
+      option.disabled =
+        bidding && !["firstRight", "left"].includes(option.value);
+    if (flight.selectedOptions[0].disabled) flight.value = "forehand";
+    if (shoulder.selectedOptions[0].disabled) shoulder.value = "firstRight";
+  }
   const who = () => players.find((p) => p.id === +choice.value);
   function stop() {
     animation?.stop();
@@ -233,10 +272,13 @@ export function readPanel() {
   }
   function setBusy(busy) {
     working = busy;
-    for (const el of [plan, speed, flight, approach, $("readRun")])
-      el.disabled = busy;
+    for (const el of [...controls, $("readRun")]) el.disabled = busy;
     $("seeTag").disabled =
-      busy || !result || result.history.at(-1).t < 1.2 - 1e-9;
+      busy ||
+      !result ||
+      result.history.at(-1).t < track.at(-1).t - 1e-9 ||
+      !!result.contact ||
+      !!result.shift;
     for (const id of [
       "readClock",
       "readToggle",
@@ -298,6 +340,18 @@ export function readPanel() {
     const event = logs.get(id)?.findLast((e) => e.delivered <= t + 1e-9);
     const cue = event?.visual.disc;
     $("readTime").textContent = time(t);
+    if (jump) {
+      const runner = result.jumps[index].find((p) => p.id === 10);
+      $("readJumpCurrent").textContent =
+        t > jump.through + 1e-9
+          ? "Disputed frame. Distance withheld."
+          : "O10 · " +
+            (runner.airborne ? "airborne" : runner.state) +
+            " · Hip lift " +
+            distance(runner.lift) +
+            " · Wrist to disc centre " +
+            distance(runner.wristGap);
+    }
     $("readWho").textContent =
       label(who()) +
       " · " +
@@ -343,7 +397,16 @@ export function readPanel() {
       cursor.top = ((cue.y + 0.5) * 100) / pixels.height + "%";
     }
     if (!showEye)
-      fieldFrame(layer, id, index, result.history, track, choose, zoom);
+      fieldFrame(
+        layer,
+        id,
+        index,
+        result.history,
+        track,
+        estimates,
+        choose,
+        zoom,
+      );
     $("readKey").textContent = showEye
       ? "Image from " +
         time(event.captured) +
@@ -357,7 +420,7 @@ export function readPanel() {
           distance(result.history[index].disc[1]) +
           ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight." +
           (id === 10 && zoom
-            ? t >= 1.2 - 1e-9
+            ? t >= track.at(-1).t - 1e-9
               ? " At frame 333 the rings mark the tracked player in white, the disc in gold and possible head positions in violet."
               : " Violet dots show O10’s estimated head positions before the jump."
             : "");
@@ -365,26 +428,83 @@ export function readPanel() {
   async function run() {
     stop();
     const stamp = ++serial;
-    const config = reads[plan.value],
+    const frame = startFrame(),
       type = flight.value;
     const rate = +speed.value;
+    const regular = mode.value === "regular",
+      bidding = mode.value === "jump";
+    const duration = (37 - frame) / 10;
+    const config = bidding
+      ? jumpOptions(shoulder.value, at.value ? +at.value : null, rate)
+      : {
+          ...(regular ? reads[plan.value] : lookOptions(shoulder.value)),
+          duration,
+          dt: 1 / rate,
+        };
     setBusy(true);
     scores.textContent = "Preparing 14 moving starts…";
     try {
       await new Promise(requestAnimationFrame);
-      const request = o10Start(ARC_PREFIX, approach.value);
-      const trial = await readPass(openPass(request, pitches[type]), {
-        ...config,
-        dt: 1 / rate,
-        bake: true,
-        progress: async (t) => {
-          if (stamp !== serial) throw Error("Cancelled");
-          scores.textContent = "Simulating " + time(t) + " of 1.20 s";
-          await new Promise(requestAnimationFrame);
+      const request = regular
+        ? o10Start(approachFrames.slice(-5), approach.value)
+        : positionFrame(approachFrames.slice(frame - 18, frame - 15), 2);
+      const trial = await readPass(
+        openPass(request, regular ? pitches[type] : early[frame][type]),
+        {
+          ...config,
+          bake: true,
+          progress: async (t) => {
+            if (stamp !== serial) throw Error("Cancelled");
+            scores.textContent =
+              t > duration
+                ? "Checking the landing…"
+                : "Simulating " + time(t) + " of " + time(duration);
+            await new Promise(requestAnimationFrame);
+          },
         },
-      });
+      );
       if (stamp !== serial) return;
-      result = trial;
+      track = reference.slice(frame - 18).map((f, i) => ({ ...f, t: i / 10 }));
+      estimates = sites
+        .filter((s) => regular || s.video >= 298)
+        .map((s) => ({ ...s, t: s.t + (25 - frame) / 10 }));
+      jump = bidding ? reviewJump(trial, request, track) : undefined;
+      result = bidding
+        ? {
+            ...trial,
+            history: trial.history.slice(0, Math.round(duration * rate) + 1),
+            decisions: trial.decisions.filter(
+              (d) => d.delivered <= duration + 1e-9,
+            ),
+            ground: trial.ground <= duration ? trial.ground : undefined,
+            contact: trial.contact?.t <= duration ? trial.contact : undefined,
+            shift: trial.shift?.t <= duration ? trial.shift : undefined,
+            touch: trial.touch?.t <= duration ? trial.touch : undefined,
+          }
+        : trial;
+      $("readSpan").textContent = (frame / 10).toFixed(1) + "–3.7 s";
+      if (!regular) choice.value = "10";
+      $("readJumpCurrent").hidden = !bidding;
+      $("readTestNote").hidden = regular;
+      $("readTestNote").textContent = jump
+        ? (jump.takeoff != null
+            ? "Takeoff " +
+              time(jump.takeoff) +
+              (jump.land != null
+                ? " · Landing " + time(jump.land)
+                : " · Landing unresolved")
+            : at.value
+              ? "Jump requested. Takeoff unresolved."
+              : "No jump requested.") +
+          " · Closest wrist " +
+          distance(jump.minWrist) +
+          " at " +
+          time(jump.closest) +
+          "." +
+          (jump.contact != null
+            ? " Contact under review at " + time(jump.contact) + "."
+            : "")
+        : "O10 uses the selected glance. The other 13 players check left after two misses. Compare the same flight and opening at both rates.";
       hz = rate;
       runKey = key();
       logs = group(result.decisions, (d) => d.id);
@@ -399,12 +519,20 @@ export function readPanel() {
         " · achieved " +
         vector(result.history[0]) +
         ".";
-      const early = throughApproach(result.history, runup).slice(1);
-      $("receiverError").textContent = early.length
-        ? "Over the next 0.8 s, O10 averages " +
-          distance(mean(early, (d) => d.trackGap)) +
+      const clear = throughApproach(
+        result.history
+          .filter(
+            (f) => f.t < (result.contact?.t ?? result.shift?.t ?? Infinity),
+          )
+          .slice(Math.round(((25 - frame) * rate) / 10))
+          .map((f, i) => ({ ...f, t: i / rate })),
+        runup,
+      ).slice(1);
+      $("receiverError").textContent = clear.length
+        ? "Over 0.8 s from 2.5 s, O10 averages " +
+          distance(mean(clear, (d) => d.trackGap)) +
           " from the track and " +
-          distance(mean(early, (d) => d.headGap)) +
+          distance(mean(clear, (d) => d.headGap)) +
           " from the camera estimate."
         : "Play stopped before the full approach could be compared.";
       const [low, high] = extent(atTag, (r) => r.toHeadXY);
@@ -420,13 +548,24 @@ export function readPanel() {
       const firstMove = logs
         .get(+choice.value)
         ?.find((d) => d.action.move === "pursue");
-      clock.value = Math.round(rate * (firstMove?.delivered ?? 0.1));
+      clock.value = Math.round(
+        rate * (jump?.closest ?? firstMove?.delivered ?? 0.1),
+      );
       scores.textContent =
         "Simulated " + result.decisions.length + " decisions";
       $("readPath").textContent = distance(metrics.path);
       $("readGap").textContent = distance(metrics.gap);
       const misses = estimates
-        .filter((p) => p.t <= result.history.at(-1).t)
+        .filter(
+          (p) =>
+            p.t <= result.history.at(-1).t &&
+            p.t <
+              (result.contact?.t ??
+                result.shift?.t ??
+                result.ground ??
+                result.touch?.t ??
+                Infinity),
+        )
         .map((p) => {
           const tick = p.t * hz;
           const [x, h, y] = interpolateArray(
@@ -444,9 +583,11 @@ export function readPanel() {
         : "";
       $("readVerdict").textContent =
         mismatch +
-        "The recorded gap was " +
+        "At +" +
+        time(metrics.through) +
+        " the recorded gap was " +
         distance(metrics.observedGap) +
-        ". O10 finishes " +
+        ". O10 is " +
         distance(metrics.o10Position) +
         " from the recorded position.";
       $("readEnd").textContent = result.touch
@@ -514,9 +655,11 @@ export function readPanel() {
     clock.value = clock.max;
     choose(10);
   };
-  for (const input of [plan, speed, flight, approach])
+  settings();
+  for (const input of controls)
     input.onchange = () => {
       stop();
+      settings();
       scores.textContent =
         runKey === key() ? "Showing this run" : "Run play to apply changes";
     };

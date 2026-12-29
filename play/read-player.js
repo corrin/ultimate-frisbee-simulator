@@ -2,7 +2,7 @@ import { growthMargin } from "./pass-camera.js";
 
 // The same instruction applies to a cutter looking to receive and a
 // defender looking to bid. Span is the angle across the disc in mrad.
-function read(visual, audible, memory, shoulder) {
+function read(visual, audible, memory, shoulder, misses = 2) {
   const disc = visual.disc;
   if (!disc) {
     delete memory.narrowest;
@@ -10,7 +10,10 @@ function read(visual, audible, memory, shoulder) {
     delete memory.last;
     memory.closing = false;
     memory.missed = (memory.missed ?? 0) + 1;
-    return { look: memory.missed >= 2 ? shoulder : "hold", move: "continue" };
+    return {
+      look: memory.missed >= misses ? shoulder : "hold",
+      move: "continue",
+    };
   }
   memory.missed = 0;
   // Require two distinct sightings wider than the narrowest in this
@@ -43,6 +46,14 @@ export function checkLeft(visual, audible, memory) {
 
 export function checkRight(visual, audible, memory) {
   return read(visual, audible, memory, "right");
+}
+
+export function firstLeft(visual, audible, memory) {
+  return read(visual, audible, memory, "left", 1);
+}
+
+export function firstRight(visual, audible, memory) {
+  return read(visual, audible, memory, "right", 1);
 }
 
 export function followPass(visual, audible, memory) {

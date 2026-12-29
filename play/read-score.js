@@ -31,7 +31,11 @@ export function scoreRead(
   request,
 ) {
   const rows = [];
+  const disputed = contact?.t ?? shift?.t ?? Infinity;
+  let last;
   for (const f of history) {
+    if (f.t >= disputed) break;
+    last = f;
     const i = Math.round(10 * f.t);
     if (Math.abs(i - 10 * f.t) > 1e-7) continue;
     const reference = recording[i]?.players;
@@ -58,6 +62,7 @@ export function scoreRead(
       });
     }
   }
+  if (!rows.length) throw Error("Disputed contact in the starting lineup");
   const end = rows.at(-1).t;
   const final = rows.filter((r) => r.t === end);
   const scored = rows.filter((r) => r.t > 0);
@@ -106,7 +111,7 @@ export function scoreRead(
       gapError: mean(scored, (r) => Math.abs(r.gap - r.referenceGap)),
       o10Disc: sites.discDistance,
       d9Disc: defense.discDistance,
-      discHeight: history.at(-1).disc[1],
+      discHeight: last.disc[1],
     },
   };
 }
