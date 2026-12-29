@@ -139,7 +139,7 @@ const bundle = await build({
         })),
     ),
     ARC_STARTS: JSON.stringify(airborne),
-    ARC_PREFIX: JSON.stringify(passage({ source: "2_5", start: 21, end: 25 })),
+    ARC_PREFIX: JSON.stringify(passage({ source: "2_5", start: 16, end: 25 })),
     O10_CHECK: JSON.stringify(
       results("receiver-shadow")
         .filter(
@@ -185,6 +185,7 @@ const bundle = await build({
           (r) => r.lens === "fixed" && r.players === "both" && r.frame >= 297,
         )
         .map(({ x, y, height, frame }) => ({
+          video: frame,
           x,
           y,
           height,
@@ -192,7 +193,7 @@ const bundle = await build({
         })),
     ),
     ARC_TRACK: JSON.stringify(
-      passage({ source: "2_5", start: 25, end: 37, velocities: true }),
+      passage({ source: "2_5", start: 18, end: 37, velocities: true }),
     ),
     CAP_CHECK: JSON.stringify(
       results("camera-entry").find(

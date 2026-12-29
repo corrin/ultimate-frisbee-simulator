@@ -42,6 +42,8 @@
 - [x] [Let all 14 players react to a flying disc](reports/read-pass.md) through their own delayed views. Discard the initial comparisons because the opening pose and one-pixel changes affect pursuit.
 - [x] [Measure O6's airborne pass against its shadow](reports/shadow-pass.md). Over 30 unused frames the forehand's position RMS is 0.42 m versus 4.39 m from the disc alone. Its 3.28 m miss at the reception still blocks possession.
 - [x] [Compare O10’s start and apparent reach across nine calibrations](reports/receiver-shadow.md). The camera velocity increases the displacement error in all 144 matched trials. The three candidate shadows cannot establish a legal catch.
+- [x] [Start all 14 runners earlier and compare O10’s shoulder checks](reports/early-look.md). The first right glance creates a pursuit that depends on the simulation rate. No possible touch in 80 runs.
+- [x] [Request a jump without giving O10 the disc location](reports/receiver-jump.md). Eighteen jumps reach landing. Six stop for contact review. No jump establishes a catch.
 - [x] [Check for a block during release](reports/release-mark.md). At 1.442 s the first forehand enters D5's reach. Continuing it through the defender invalidates the pass.
 - [x] [Align ten passes to the two camera clocks](reports/pass-clock.md). Keep ambiguous releases and disputed positions out of possession labels.
 - [x] [Check the release presets against observed throws](reports/release-limits.md). Both skilled groups' mean forehand spin exceeds the command range.

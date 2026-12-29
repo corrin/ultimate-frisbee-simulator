@@ -41,4 +41,6 @@ The frame 21 backhand clears the last scored image but lands before the tag. Ear
 
 ## Repeat
 
+In [Read the pass](../Play.html#read) choose **O10’s first look**, a start at 2.1 s, a forehand and **Right on first miss**. Change the rate and rerun. Inspect the decision at +0.45 s through O10’s eyes. The [jump trials](receiver-jump.md) use the same sight requirement.
+
 Use the [flight environment](pass-predictions.md), Node 24.19.0 and disc 5a18530. Run `python early_read.py`, `node play/check-early-look.js`, `python -m pytest -q test_early_read.py` and `node --test play/early-look.test.js play/disc-eyes.test.js play/read-pass.test.js`. The [opening controller](../play/read-player.js) retains only its own recent views. The caller chooses the shoulder rule. No training or random search is involved.
