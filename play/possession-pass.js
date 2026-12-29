@@ -17,6 +17,7 @@ export function observeThrows(gesture) {
   const anim = new Animator({ detail: 0.65 }),
     samples = [],
     grips = new Map(),
+    normals = new Map(),
     held = [];
   function observe(t, bodies, players, fired) {
     for (const p of bodies) {
@@ -37,14 +38,16 @@ export function observeThrows(gesture) {
       }
     }
     if (fired) {
-      const from = new Vector3();
-      if (!anim.discAnchor(fired, from, new Vector3()))
+      const from = new Vector3(),
+        normal = new Vector3();
+      if (!anim.discAnchor(fired, from, normal))
         throw Error("Missing release hand");
       grips.set(Math.round(t * 10), from);
+      normals.set(Math.round(t * 10), normal);
     }
     samples.push(players);
   }
-  return { observe, grips, samples, held };
+  return { observe, grips, normals, samples, held };
 }
 
 export function aimedPass(from, target, type, power) {

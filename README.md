@@ -10,7 +10,7 @@ Download [Play.html](https://github.com/corrin/ultimate-frisbee-simulator/raw/re
 
 ## What the simulation can tell you
 
-The players follow scripted decisions. Movement, disc flight and catches are simulated. The [hand release](reports/flight.md#hand-release) keeps the disc in O7's hand through release, but errors in player paths and contested catches still prevent reliable strategy rankings. See the [milestone checklist](MILESTONES.md) and [possession comparison](reports/possession.md).
+The players follow scripted decisions. Movement, disc flight and catches are simulated. The [release comparison](reports/handoff.md) shows how an instant change in disc angle can create an apparent completion. Keep the grip angle and the same throw hits the ground. Exit speed and spin are still assumed. Player paths, throwing and possession need validation before ranking tactics. See the [milestone checklist](MILESTONES.md).
 
 ## Research opportunities
 

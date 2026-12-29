@@ -1,5 +1,6 @@
 import { reactive } from "./sight.js";
-import { gripRelease, gripStops, withGrip } from "./hands.js";
+import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
+import { releaseReview } from "./handoff.js";
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
 import { playMatchup, crossing, holdWidth } from "./spacing.js";
@@ -29,6 +30,8 @@ function trial(plan) {
   return {
     ...ruling,
     retryChanged: retrySensitive(trace, ruling),
+    attempt: trace.attempt,
+    releaseReview: releaseReview(trace.attempt),
     contact: trace.contact,
     firstShift: trace.firstShift,
   };
@@ -89,6 +92,7 @@ function compare() {
   for (const m of scenario.moves) if (m[1] === 2) m[4] = $("pace").value;
   const model = $("model").value;
   engine = {
+    heldPlane,
     grip: gripRelease,
     flightCue: withGrip(reactive("round", undefined, false, "size")),
     original: components,
@@ -139,9 +143,6 @@ function compare() {
       : model === "shared"
         ? "Everyone starts at their 12.5 s locations. Only O9 moves before 13 s."
         : "Players start at rest at " + (leading ? "12" : "13") + " s.";
-  if (model === "grip")
-    $("setup").textContent +=
-      " O7 releases from the animated right hand. Grip and flight are unverified.";
   if (model === "flightCue")
     $("setup").textContent +=
       " O2 watches the disc grow relative to O7's jersey. Both must be visible in consecutive samples. The 0.2 s observation delay is assumed. This cue can trigger while the thrower still holds the disc.";
@@ -152,9 +153,6 @@ function compare() {
     $("setup").textContent += " All runners request a stop at their targets.";
   if (model === "defensiveStops")
     $("setup").textContent += " D10 jogs during the lead-in.";
-  if (!leading && !["flightCue", "grip", "stops"].includes(model))
-    $("setup").textContent +=
-      " Invalid release from inside O7. Diagnostic only.";
   if (model === "settled")
     $("setup").textContent +=
       " O2 is asked to slow to a stop at the target. The recording does not tell us whether O2 intended to stop.";
@@ -163,7 +161,12 @@ function compare() {
     const plan = cover(scenario, at);
     const result = run(initial, plan, engine);
     const check = orderCheck(result, reversedRun(initial, plan, engine));
-    return { at, event: result.event, orderCheck: check };
+    return {
+      at,
+      event: result.event,
+      orderCheck: check,
+      releaseReview: releaseReview(result.attempt),
+    };
   });
   select("#sweep")
     .selectAll("button")
@@ -608,6 +611,11 @@ function showContest(result) {
   const trials = matchingTrials();
   const grip = $("model").value === "grip";
   const routeChoice = $("route").value;
+  const handoff =
+    $("model").value === "heldPlane" &&
+    routeChoice === "direct" &&
+    $("pace").value === "run" &&
+    !result.orderCheck.unstable;
   const cutterModel = grip
     ? { cutterTurn: "cutterTurn", pairTurn: "pairTurn" }[routeChoice]
     : $("model").value === "defensiveStops"
@@ -630,6 +638,7 @@ function showContest(result) {
     $("pace").value === "run" &&
     !result.orderCheck.unstable;
   const paired =
+    handoff ||
     cutter ||
     approach ||
     (trials.length && (grip || $("model").value === "settled"));
@@ -637,18 +646,26 @@ function showContest(result) {
   if (paired) {
     const key = active ? +$("delay").value : "base";
     const models = (
-      cutter
-        ? CUTTER_ROWS
-        : approach
-          ? APPROACH_ROWS
-          : grip
-            ? LANE_ROWS
-            : POSSESSION_ROWS
+      handoff
+        ? HANDOFF_ROWS
+        : cutter
+          ? CUTTER_ROWS
+          : approach
+            ? APPROACH_ROWS
+            : grip
+              ? LANE_ROWS
+              : POSSESSION_ROWS
     ).filter((r) => r.cue === key);
     const referenceRun = models.find(
       (r) =>
         r.model ===
-        (cutter ? cutterModel : approach ? approachModel : "champion"),
+        (handoff
+          ? "heldPlane"
+          : cutter
+            ? cutterModel
+            : approach
+              ? approachModel
+              : "champion"),
     );
     if (
       models.length !== (cutter ? 6 : approach ? 4 : grip ? 3 : 2) ||
@@ -664,8 +681,10 @@ function showContest(result) {
       .join("tr")
       .selectAll("td")
       .data((r) => [
-        grip || approach || cutter
+        handoff || grip || approach || cutter
           ? {
+              command: "Command angle",
+              heldPlane: "Grip angle",
               cutterTurn: "O2 turns",
               pairTurn: "O2 and D1 turn",
               defensiveStops: "Moving · original routes",
@@ -701,13 +720,15 @@ function showContest(result) {
   if (!trials.length) {
     $("diagnostic").textContent = result.orderCheck.unstable
       ? "Catch counts withheld because player order affects this run."
-      : cutter
-        ? "Moving rows use inferred defensive pace and team stops. Contact through the catch excludes the draw."
-        : approach
-          ? "The moving start adds one second before scoring. Team stops applies the same braking request to all runners."
-          : $("model").value === "flightCue"
-            ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
-            : "No trials for this setup. Choose original orders, O2 run and the hand release.";
+      : handoff
+        ? "Only the disc angle at release differs. Both launches assume the same exit speed and spin."
+        : cutter
+          ? "Moving rows use inferred defensive pace and team stops. Contact through the catch excludes the draw."
+          : approach
+            ? "The moving start adds one second before scoring. Team stops applies the same braking request to all runners."
+            : $("model").value === "flightCue"
+              ? "Experimental response. Compare the recorded gap and O2 path error with the scripted play."
+              : "For paired trials choose original orders, O2 run and the grip angle.";
     return;
   }
   const first = trials[0];
@@ -803,6 +824,21 @@ function show(alternative) {
   pause();
   active = alternative;
   const audit = (active ? variant : base).orderCheck;
+  const attempt = (active ? variant : base).attempt;
+  const h = attempt.handoff;
+  $("handoff").textContent = h
+    ? "O7 releases at " +
+      clock(attempt.t) +
+      " · angle change " +
+      h.normalChange.toFixed(1) +
+      "° · grip speed " +
+      h.handSpeed.toFixed(3) +
+      " m/s · commanded exit " +
+      h.exitSpeed.toFixed(2) +
+      " m/s. Possession unresolved — " +
+      releaseReview(attempt) +
+      "."
+    : (attempt.blocked ?? "Invalid body-centre release. Diagnostic only.");
   $("orderRisk").hidden = !audit.unstable;
   if (audit.unstable) {
     const when = (t) => (t == null ? "" : " at " + (13 + t).toFixed(3) + " s");
@@ -968,16 +1004,7 @@ $("save").onclick = () => {
     variant,
     grade,
     sweep,
-    releaseModel: [
-      "grip",
-      "flightCue",
-      "early",
-      "stops",
-      "movingStops",
-      "defensiveStops",
-    ].includes($("model").value)
-      ? "animated grip"
-      : "invalid body-centre release",
+    releaseModel: base.attempt.handoff?.plane ?? "invalid body-centre release",
     catchTrials: matchingTrials(),
   };
   const a = document.createElement("a");

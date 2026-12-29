@@ -2,6 +2,7 @@ import { GameSystem } from "../upstream/disc/src/sim/Game.ts";
 import { EventBus, Rng } from "../upstream/disc/src/core/Ctx.ts";
 import { standing } from "./disc.js";
 import { run } from "./run.js";
+import { releaseReview } from "./handoff.js";
 import { Vector3 } from "three";
 import { FIELD } from "../upstream/disc/src/sim/Rules.ts";
 
@@ -58,6 +59,7 @@ export function possessionReview(trace, r, at = Infinity) {
   if (trace.firstShift <= until) return "foot shift";
   if (r.t <= at && r.call) return "call";
   if (r.outcome === "unresolved" && at === Infinity) return "no ruling";
+  return releaseReview(trace.attempt, until);
 }
 
 function requireAction(result) {

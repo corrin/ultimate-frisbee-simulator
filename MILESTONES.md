@@ -31,7 +31,8 @@
 - [x] [Reproduce a measured wobbling flight](reports/flight.md#reproducing-f2302). TDisc is closest in the late window. The launch is fitted.
 - [x] [Test moving openings and pass power](reports/possession-windows.md#opening-motion). O10 starts within 0.001 m/s. The first reception and return remain unresolved.
 - [x] [Project a free throw onto the visible camera arc](reports/camera-flight.md). A position match at release hides a discontinuous plate angle. Reject the handoff for tactical evaluation.
-- [x] [Test an independent 100 Hz disc recording](reports/optitrack.md). The live engine ends 16?29 cm high. No candidate wins on position and pose.
+- [x] [Test an independent 100 Hz disc recording](reports/optitrack.md). The live engine ends 16–29 cm high. No candidate wins on position and pose.
+- [x] [Carry the grip angle into flight](reports/handoff.md). The apparent O2 completion becomes a ground hit. Withhold all dependent possession results until the exit state is supported.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign

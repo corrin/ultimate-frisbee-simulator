@@ -1,4 +1,5 @@
-import { gripRelease, gripStops, withGrip } from "./hands.js";
+import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
+import { releaseReview } from "./handoff.js";
 import { defensiveLead, pacedLane } from "./pace-orders.js";
 import {
   possessionReview,
@@ -23,8 +24,15 @@ const ref = passage(play),
   end = ref.at(-1);
 const mode = process.argv[2] ?? "lane";
 const approach = ["approach", "lead", "cutter"].includes(mode);
-const checkRetries = mode === "lane" || approach;
+const checkRetries = mode === "lane" || mode === "handoff" || approach;
 const comparisons = new Map([
+  [
+    "handoff",
+    {
+      file: "handoff",
+      engines: { command: gripRelease, heldPlane },
+    },
+  ],
   [
     "cutter",
     {
@@ -183,6 +191,8 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
     const firstMiss = min(g.rows, (r) => r.first);
     const origin = traces[0].samples[0]?.disc;
     rows.push({
+      releaseReview: releaseReview(runs[0].attempt),
+      ...(mode === "handoff" ? runs[0].attempt.handoff : {}),
       ...(mode === "grip" || checkRetries
         ? { fromX: origin?.x, fromY: origin?.y, height: origin?.height }
         : {}),

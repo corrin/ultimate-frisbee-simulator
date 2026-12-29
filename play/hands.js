@@ -27,13 +27,14 @@ export function markTrial({
   dt = movement.dt,
   requested,
   flat = true,
+  keepPlane = false,
   trackMark = true,
 } = {}) {
   const anim = new Animator({ detail: 0.65 });
   const events = new EventBus();
   anim.bindEvents(events);
   const hands = [];
-  let grip, span, charge;
+  let grip, previousGrip, span, charge;
   const normal = new Vector3();
   const engine = {
     ...movement,
@@ -81,6 +82,7 @@ export function markTrial({
             throw Error("Missing mark hand");
           hands.push(wrists);
         }
+        previousGrip = grip;
         grip = new Vector3();
         if (!anim.discAnchor(handlerId, grip, normal))
           throw Error("Missing throwing grip");
@@ -145,6 +147,14 @@ export function markTrial({
       });
       const spec = THROW_SPECS[pass.type];
       return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
+        grip: {
+          id: p.id,
+          pos: grip,
+          normal,
+          velocity:
+            previousGrip && grip.clone().sub(previousGrip).divideScalar(dt),
+        },
+        keepPlane,
         hand: side === 1 ? "L" : "R",
         angle: flat ? -spec.elevation : 0,
         nose: flat ? -spec.nose : 0,
@@ -176,11 +186,16 @@ export function sweep(trace, hands, dt) {
 }
 
 // Each replay owns the thrower's rig, including reverse-registration checks.
-export function withGrip(movement) {
+export function withGrip(movement, keepPlane = false) {
   return {
     ...movement,
     lineup(start, present) {
-      const { engine } = markTrial({ movement, trackMark: false, flat: false });
+      const { engine } = markTrial({
+        movement,
+        trackMark: false,
+        flat: false,
+        keepPlane,
+      });
       return {
         ...engine.lineup(start, present),
         releaseFlight: engine.release,
@@ -189,6 +204,7 @@ export function withGrip(movement) {
   };
 }
 export const gripRelease = withGrip(settled);
+export const heldPlane = withGrip(settled, true);
 
 // Ask each moving player to use TeamAI's stop request at the target.
 export const gripStops = withGrip({

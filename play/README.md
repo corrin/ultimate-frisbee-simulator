@@ -6,7 +6,9 @@ For an [opening with motion](../reports/possession-windows.md#opening-motion), u
 
 For [five successive releases](../reports/possession-windows.md) run `node play/slice.js 2_5 0 153 history 14,65,85,117,132`. The release list gives one absolute frame per successive possession from the start of the clip. Use `node play/check-possession-windows.js` to check the motion and flight evidence.
 
-In [Play](../Play.html), choose **O2 turns** or **O2 and D1 turn** under Routes. Keep O2 running and use the default hand release or **Inferred defensive pace + team stops** to see the six paired results. The [receiver comparison](../reports/possession.md#receiver-approach-and-turn) uses `node play/check-bends.js`, `node play/check-lead.js` and `npm run possession -- cutter` before `npm run build`.
+In [Play](../Play.html) the default [grip angle](../reports/handoff.md) trial uses the held disc plane with an assumed exit speed and spin. Use `npm run possession -- handoff` before `npm run build` for the paired release check. The command angle trials have a discontinuity at launch. All catch draws remain under review.
+
+Choose **O2 turns** or **O2 and D1 turn** under Routes. Keep O2 running and use **O2 stops + O7 command angle** or **Inferred defensive pace + team stops** to see the six paired results. The [receiver comparison](../reports/possession.md#receiver-approach-and-turn) uses `node play/check-bends.js`, `node play/check-lead.js` and `npm run possession -- cutter` before `npm run build`.
 
 At the start of a movement comparison, check both upstream heads with `git -C upstream/disc ls-remote origin HEAD` and `git -C upstream/ultimate-sim ls-remote origin HEAD`. Check ancestry against the engine pins. If upstream has new commits, evaluate them in a separate checkout with any outstanding fork patches. Drop patches already included upstream. Keep the previous commit and reports available for replay.
 

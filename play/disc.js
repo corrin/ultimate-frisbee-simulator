@@ -7,11 +7,9 @@ import {
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
-import {
-  FIXED_DT,
-  throwDisc,
-  simulate,
-} from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { FIXED_DT, simulate } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
+import { launchPass } from "./handoff.js";
 
 export function arrivalOrder(p, order) {
   // intentToDesired tapers only explicit speeds. Radii follow TeamAI.intent.
@@ -198,18 +196,32 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
 export function release(
   p,
   { type, aim, power, spin },
-  { angle = 0, bank = 0, nose = 0, hand } = {},
+  { angle = 0, bank = 0, nose = 0, hand, grip, keepPlane } = {},
 ) {
   const from = new Vector3(p.x, p.height, p.y);
   const direction = new Vector3(aim[0] - p.x, 0, aim[1] - p.y);
   if (!direction.lengthSq() || ![power, spin].every((v) => v >= 0 && v <= 1))
     throw Error("Invalid release");
-  const state = throwDisc(type, from, direction, power, angle, spin, {
-    bank,
-    nose,
-    hand,
-  });
+  const disc = new DiscRuntime();
+  const handoff = launchPass(
+    disc,
+    {
+      type,
+      from,
+      aim: direction,
+      power,
+      angle,
+      spin,
+      bank,
+      nose,
+      hand,
+    },
+    grip,
+    keepPlane,
+  );
+  const { state } = disc;
   return {
+    handoff,
     catchVelocity: () => state.vel.clone(),
     advance: (dt) => simulate(state, dt),
     read: () => ({
