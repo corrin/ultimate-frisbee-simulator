@@ -6,18 +6,13 @@ import {
   SOLVE_ELEV_HI,
   SOLVE_ELEV_LO,
 } from "../upstream/disc/src/sim/aero/ThrowSolver.ts";
-import { observeThrows, aimedPass } from "./possession-pass.js";
+import { observeThrows, aimedPass, armMotion } from "./possession-pass.js";
 import { launchPass } from "./handoff.js";
 import { passExposures } from "./observed-flight.js";
 import { standing } from "./disc.js";
 import { passage } from "./recording.js";
 import { scriptSlice } from "./slice.js";
 import { executeSlice } from "./execute-slice.js";
-import {
-  DEFAULT_TIMING,
-  chargePower,
-  releaseQuality,
-} from "../upstream/disc/src/input/Throw.ts";
 import windows from "../examples/possession-windows.json" with { type: "json" };
 
 const { receiver, release, tag } = windows.find((w) => w.clip === 5).passes[0];
@@ -28,39 +23,12 @@ function opening(pose, type) {
   const script = scriptSlice(frames, 0, tag, "sprint", [frame], "approach");
   const id = script.start.holder;
   if (pose === "face" || pose === "swing")
-    for (const event of script.events) {
-      if (event.pivot?.holder === id) event.stance = { faceX: 1, faceZ: 0 };
-    }
-  // Upper.poseThrow reaches the release key 75 ms after the swing starts.
-  const swing = Math.round((frame / 10 - 0.075) / standing.dt);
-  const load = swing - Math.round(0.25 / standing.dt);
+    script.events[0].stance = { faceX: 1, faceZ: 0 };
+  const gesture = armMotion(id, type, frame);
   const trace = observeThrows((t, anim) => {
-    if (pose !== "swing" && pose !== "arm") return;
-    const tick = Math.round(t / standing.dt);
-    if (tick < load || tick > swing) return;
-    const h = anim.get(id),
-      hold = (tick - load) * standing.dt;
-    const command = {
-      type,
-      power: chargePower(hold, DEFAULT_TIMING),
-      tilt: 0,
-      aimYaw: Math.PI / 2,
-    };
-    if (tick < swing)
-      h.setCharge({
-        ...command,
-        active: true,
-        hold,
-        targetHold: DEFAULT_TIMING.fullTime,
-        maxHold: DEFAULT_TIMING.maxHold,
-      });
-    else
-      h.release({
-        ...command,
-        fired: true,
-        quality: releaseQuality(hold, DEFAULT_TIMING),
-      });
+    if (pose === "swing" || pose === "arm") gesture(t, anim);
   });
+
   const { attempts, contact, shifts } = executeSlice(script, trace);
   const { thrower, blocked } = attempts[0];
   if (blocked || contact || shifts) throw Error("Opening pass requires review");

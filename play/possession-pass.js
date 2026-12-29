@@ -12,6 +12,46 @@ import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { laneRig } from "./lane-rig.js";
 import { seatDisc } from "./grip.js";
 import { standing } from "./disc.js";
+import {
+  DEFAULT_TIMING,
+  chargePower,
+  releaseQuality,
+} from "../upstream/disc/src/input/Throw.ts";
+
+// Upper.poseThrow reaches the release key 75 ms after the swing starts.
+// The script controls the charge and fire requests. Animator supplies the grip.
+export function armMotion(id, type, frame, aimYaw = Math.PI / 2) {
+  const swing = Math.round((frame / 10 - 0.075) / standing.dt);
+  const load = swing - Math.round(0.25 / standing.dt);
+  if (load < 0) throw Error("No time for the throwing motion");
+  return (t, anim) => {
+    const tick = Math.round(t / standing.dt);
+    // Animator.update advances the release clock before posing this tick.
+    if (tick <= load || tick > swing + 1) return;
+    const h = anim.get(id),
+      hold = (Math.min(tick, swing) - load) * standing.dt;
+    const command = {
+      type,
+      power: chargePower(hold, DEFAULT_TIMING),
+      tilt: 0,
+      aimYaw,
+    };
+    if (tick <= swing)
+      h.setCharge({
+        ...command,
+        active: true,
+        hold,
+        targetHold: DEFAULT_TIMING.fullTime,
+        maxHold: DEFAULT_TIMING.maxHold,
+      });
+    else
+      h.release({
+        ...command,
+        fired: true,
+        quality: releaseQuality(hold, DEFAULT_TIMING),
+      });
+  };
+}
 
 // Observe grips and standing reach independently of the scripted pivot timeline.
 export function observeThrows(gesture) {
@@ -21,10 +61,13 @@ export function observeThrows(gesture) {
     normals = new Map(),
     held = [];
   let plate, holder;
+  function prepareHandler(p) {
+    anim.add(laneRig(p), p, { id: p.id, handed: -1 });
+    return (dt) => anim.update(dt);
+  }
   function observe(t, bodies, players, fired) {
     for (const p of bodies) {
-      if (!anim.get(p.id) && p.anchored)
-        anim.add(laneRig(p), p, { id: p.id, handed: -1 });
+      if (!anim.get(p.id) && p.anchored) prepareHandler(p);
       const actor = anim.get(p.id);
       if (actor) actor.carrying = p.anchored || p.id === fired;
     }
@@ -53,7 +96,7 @@ export function observeThrows(gesture) {
     }
     samples.push(players);
   }
-  return { observe, grips, normals, samples, held };
+  return { observe, prepareHandler, grips, normals, samples, held };
 }
 
 export function aimedPass(from, target, type, power) {

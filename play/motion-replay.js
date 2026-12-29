@@ -11,6 +11,7 @@ import { cameraStart, cameraFrame, compareD10, d10Approach } from "./d10.js";
 import { executeSlice } from "./execute-slice.js";
 import { launchPass } from "./handoff.js";
 import { observeThrows, aimedPass } from "./possession-pass.js";
+import { requestPivot, observePivot, pivotReview } from "./handler-pivot.js";
 import windows from "../examples/possession-windows.json" with { type: "json" };
 
 export const passWindow = (clip) => windows.find((w) => w.clip === clip);
@@ -51,7 +52,7 @@ function passTrace(trace, attempt, target, type, end) {
 // Only the script goes to executeSlice. The camera clock is 10 Hz.
 export function motionReplay(
   frames,
-  { clip, first, last, start, script, throws },
+  { clip, first, last, start, script, throws, pivot },
   cameraSites,
 ) {
   if (
@@ -116,14 +117,36 @@ export function motionReplay(
           orders.map((o) => o.at),
           opening,
         );
-  const trace = orders.length ? observeThrows() : undefined;
+  if (pivot && (clip !== 5 || start !== "history" || throws === "tags"))
+    throw Error("The O6 pivot requires the clip 5 opening and a throw");
+  const trace = pivot
+    ? observePivot(throws)
+    : orders.length
+      ? observeThrows()
+      : undefined;
+  if (pivot) requestPivot(plan, pivot);
   const states = [];
-  const { attempts, contact, shifts } = executeSlice(plan, {
-    observe: trace?.observe,
-    record(team, i) {
-      if (i >= first) states.push(...sliceState(team, frames, i));
+  const startState = pivot
+    ? {
+        ...plan.start,
+        preparation: { ...plan.start.preparation, onStride: trace.onStride },
+      }
+    : plan.start;
+  const { attempts, contact, shifts } = executeSlice(
+    { ...plan, start: startState },
+    {
+      observe: trace?.observe,
+      releaseSupport: trace?.releaseSupport,
+      record(team, i) {
+        if (i >= first) states.push(...sliceState(team, frames, i));
+      },
     },
-  });
+  );
+  if (pivot) {
+    for (const state of states)
+      if (state.id === 6 && state.frame <= fixture.passes[0].release[1])
+        Object.assign(state, pivotReview(trace, state.frame));
+  }
   compareOpening(states, frames, origin, opening);
   compareD10(
     states,

@@ -65,9 +65,10 @@ export function pitch(selector = "#slicePitch") {
   return svg.append("g");
 }
 
-function plot(layer, result, i, selected, side, focus) {
+function plot(layer, result, i, selected, side, focus, mark) {
   layer.selectAll("*").remove();
   const close = $("sliceZoom").value === "follow";
+  const size = mark ? 0.26 : 1;
   const current = result.samples.get(i);
   const history = range(Math.max(i - 12, result.first), i + 1).map((t) =>
     result.samples.get(t).find((p) => p.id === selected),
@@ -78,7 +79,7 @@ function plot(layer, result, i, selected, side, focus) {
       .attr("x2", dx * 0.4)
       .attr("y2", dy * 0.4)
       .attr("stroke", color)
-      .attr("stroke-width", close ? 0.12 : 0.19)
+      .attr("stroke-width", (close ? 0.12 : 0.19) * size)
       .attr("marker-end", "url(#v" + k + ")");
   };
   for (const recorded of [true, false]) {
@@ -90,8 +91,8 @@ function plot(layer, result, i, selected, side, focus) {
       .attr("d", path(history))
       .attr("fill", "none")
       .attr("stroke", recorded ? white : teams[side(selected)])
-      .attr("stroke-width", 0.3)
-      .attr("stroke-dasharray", recorded ? ".5 .32" : null);
+      .attr("stroke-width", 0.3 * size)
+      .attr("stroke-dasharray", recorded ? (mark ? ".1 .1" : ".5 .32") : null);
     for (const p of current) {
       const active = p.id === selected;
       const tone = recorded ? 2 : side(p.id);
@@ -101,13 +102,15 @@ function plot(layer, result, i, selected, side, focus) {
         .attr("class", "player")
         .attr("transform", "translate(" + x(p) + "," + y(p) + ")")
         .on("click", () => focus(p.id));
-      g.append("circle").attr("r", 1.35).attr("fill", "transparent");
+      g.append("circle")
+        .attr("r", 1.35 * size)
+        .attr("fill", "transparent");
       if (active)
         g.append("circle")
-          .attr("r", close ? 0.9 : 1.55)
+          .attr("r", (close ? 0.9 : 1.55) * size)
           .attr("fill", "none")
           .attr("stroke", color)
-          .attr("stroke-width", 0.14);
+          .attr("stroke-width", 0.14 * size);
       arrow(
         g,
         recorded ? p.vx : p.simVx,
@@ -116,22 +119,55 @@ function plot(layer, result, i, selected, side, focus) {
         color,
       );
       g.append("circle")
-        .attr("r", close ? (recorded ? 0.55 : 0.36) : recorded ? 0.86 : 0.58)
+        .attr(
+          "r",
+          size * (close ? (recorded ? 0.55 : 0.36) : recorded ? 0.86 : 0.58),
+        )
         .attr("fill", recorded ? "none" : color)
         .attr("stroke", color)
-        .attr("stroke-width", 0.14);
+        .attr("stroke-width", 0.14 * size);
       if (!recorded)
         g.append("text")
-          .style("font-size", close ? "0.95px" : null)
-          .attr("x", close ? (tone ? 1.16 : -1.16) : 0)
-          .attr("y", close ? 0.34 : tone ? 2.2 : -1.12)
+          .style("font-size", close ? (mark ? "0.29px" : "0.95px") : null)
+          .attr("x", close ? size * (tone ? 1.16 : -1.16) : 0)
+          .attr("y", close ? 0.34 * size : tone ? 2.2 : -1.12)
           .attr("text-anchor", close ? (tone ? "start" : "end") : "middle")
           .attr("fill", color)
           .attr("stroke", "#0c3935")
           .attr("paint-order", "stroke")
-          .attr("stroke-width", 0.4)
+          .attr("stroke-width", 0.4 * size)
           .text((tone ? "D" : "O") + p.id);
     }
+  }
+  if (mark) {
+    const p = history.at(-1);
+    const overlay = layer.append("g").attr("pointer-events", "none");
+    overlay
+      .append("path")
+      .attr(
+        "d",
+        line()
+          .x((m) => m.gripX)
+          .y((m) => m.gripY)(history),
+      )
+      .attr("stroke", "#ffde78")
+      .attr("stroke-width", 0.035)
+      .attr("fill", "none");
+    if (p.drift != null)
+      overlay
+        .append("path")
+        .attr("d", "M-.11,0 H.11 M0,-.11 V.11")
+        .attr("transform", "translate(" + p.pivotX + "," + p.pivotY + ")")
+        .attr("stroke", "#b5beff")
+        .attr("stroke-width", 0.065);
+    overlay
+      .append("circle")
+      .attr("cx", p.gripX)
+      .attr("cy", p.gripY)
+      .attr("r", 0.135)
+      .attr("stroke", "#173d50")
+      .attr("stroke-width", 0.035)
+      .attr("fill", "#ffde78");
   }
   const cap = current.find((p) => p.capX != null);
   if (cap && selected === cap.id) {
@@ -203,7 +239,11 @@ function plot(layer, result, i, selected, side, focus) {
         : " No trial disc in flight here.")
     : "Blue dots show recent camera estimates. No clear pair on this frame.";
   const arc = pass?.path.filter((p) => p.t <= i / 10);
-  if (arc?.length && i / 10 <= Math.ceil(pass.path.at(-1).t * 10) / 10) {
+  if (
+    !mark &&
+    arc?.length &&
+    i / 10 <= Math.ceil(pass.path.at(-1).t * 10) / 10
+  ) {
     layer
       .append("path")
       .attr(
@@ -235,6 +275,7 @@ export function motionPanel() {
   const cursor = $("sliceTime"),
     play = $("slicePlay"),
     orders = $("sliceOrders"),
+    stance = $("sliceStance"),
     throws = $("sliceThrows");
   const layer = pitch();
   let frames,
@@ -257,12 +298,14 @@ export function motionPanel() {
     const i = +cursor.value;
     const current = result.samples.get(i),
       runner = current.find((p) => p.id === selected);
+    const holder = current.find((p) => p.id === 6 && p.gripX != null);
+    const mark = holder && selected === 6 && $("sliceZoom").value === "follow";
     $("slicePitch").setAttribute(
       "viewBox",
       {
         field: "-2 -2 113.73 52.77",
         shape: result.view,
-        follow: fieldView([runner], true),
+        follow: mark ? "63 28.9 8.6 3.99" : fieldView([runner], true),
       }[$("sliceZoom").value],
     );
     const tag = frames[i].holder;
@@ -314,7 +357,26 @@ export function motionPanel() {
       .select("td:nth-child(4)")
       .text((p) => fmt(p.velocityError))
       .style("color", (p) => (p.velocityError > 0.5 ? "#ffcf8e" : null));
-    const pass = plot(layer, result, i, selected, side, focus);
+    const pass = plot(layer, result, i, selected, side, focus, mark);
+    const note = $("slicePivotNote");
+    note.hidden = !holder;
+    if (holder)
+      note.textContent = [
+        mark
+          ? "Gold disc · animated grip. Violet cross · motor pivot."
+          : "Follow O6 for a close-up of the grip and pivot.",
+        "Grip height " + fmt(holder.gripHeight) + " m.",
+        holder.firstSlip != null
+          ? "Pivot moved at " + fmt(holder.firstSlip) + " s."
+          : holder.drift == null
+            ? "Pivot pending."
+            : "Motor pivot held.",
+        holder.firstRigLoss != null
+          ? "Animation lost the pivot at " + fmt(holder.firstRigLoss) + " s."
+          : holder.rigLocked
+            ? "Animation holds the foot."
+            : "Animation has no locked foot.",
+      ].join(" ");
     $("sliceCamera").hidden = !(
       selected === 10 &&
       result.clip === 4 &&
@@ -346,7 +408,10 @@ export function motionPanel() {
             : i / 10 > pass.path.at(-1).t
               ? "No reach by end of trial"
               : "Free flight")) +
-        ". Grip angle held, speed and spin assumed. A later mock release is conditional on possession."
+        (pass.blocked
+          ? ". No flight credited."
+          : ". Grip angle held, speed and spin assumed.") +
+        " A later mock release is conditional on possession."
       : result.script === "coast"
         ? "Free running ignores holder tags. No disc, future targets or new decisions."
         : "Tags supply mock pivot constraints. The replay awards no catches.";
@@ -370,6 +435,12 @@ export function motionPanel() {
     const canThrow = start.value === "history" && !!passWindow(+clip.value);
     throws.disabled = !canThrow;
     if (!canThrow) throws.value = "tags";
+    stance.parentElement.hidden = !(
+      canThrow &&
+      source === 5 &&
+      throws.value !== "tags"
+    );
+    if (stance.parentElement.hidden) stance.value = "";
     $("sliceSetup").textContent =
       "Frames 0–" +
       (frames.length - 1) +
@@ -423,6 +494,7 @@ export function motionPanel() {
       start: start.value,
       script: orders.value,
       throws: throws.value,
+      pivot: stance.value,
     };
     result = { ...request, ...motionReplay(frames, request) };
     result.sites = PASS_SITES.filter((s) => s.clip === result.clip);
@@ -507,14 +579,17 @@ export function motionPanel() {
       if (requested !== +clip.value) return;
       frames = decoded;
       first.max = last.max = frames.length - 1;
-      if (inspect === "pass") {
-        first.value = 14;
-        last.value = 71;
+      stance.value = "";
+      if (inspect === "pass" || inspect === "step") {
+        const step = inspect === "step";
+        first.value = step ? 0 : 14;
+        last.value = step ? 37 : 71;
         start.value = "history";
         orders.value = "sprint";
         throws.value = "forehand";
-        $("sliceZoom").value = "shape";
-        selected = 10;
+        if (step) stance.value = "early";
+        $("sliceZoom").value = step ? "follow" : "shape";
+        selected = step ? 6 : 10;
       } else if (inspect === "cap") {
         first.value = 61;
         last.value = 71;
@@ -529,8 +604,8 @@ export function motionPanel() {
       source = requested;
       $("sliceRun").disabled = false;
       run();
-      if (inspect === "pass") {
-        cursor.value = 25;
+      if (inspect === "pass" || inspect === "step") {
+        cursor.value = inspect === "step" ? 14 : 25;
         draw();
       }
     } catch (e) {
@@ -553,6 +628,18 @@ export function motionPanel() {
   $("slicePass").onclick = () => {
     clip.value = 5;
     load("pass");
+  };
+  $("sliceStep").onclick = () => {
+    clip.value = 5;
+    load("step");
+  };
+  stance.onchange = () => {
+    const at = cursor.value;
+    run();
+    if (!$("sliceResult").hidden) {
+      cursor.value = at;
+      draw();
+    }
   };
   $("sliceZoom").onchange = () => draw();
   first.oninput = last.oninput = setup;
@@ -601,6 +688,9 @@ export function motionPanel() {
       origin: result.plan.origin,
       script: result.script,
       disc: result.throws,
+      openingPivot: result.pivot,
+      pivotReview:
+        s.id === 6 && s.frame === 14 ? result.passes[0]?.blocked : undefined,
       cameraFrame: sites.get(s.frame)?.video,
       discEstimateX: sites.get(s.frame)?.x,
       discEstimateY: sites.get(s.frame)?.y,

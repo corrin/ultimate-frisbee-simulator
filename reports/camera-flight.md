@@ -35,7 +35,7 @@ One view cannot identify depth, spin or legal control.
 **The recorded pass remains unresolved.** The receiver reaches overhead.
 None of the 96 diagnostics identifies O10 as the first player with
 standing reach. Thirteen early fits hit ground before the last disc
-observation. D5 requires [release review](release-mark.md) in 21 runs,
+observation. D5 requires [release review](release-mark.md) in 20 runs,
 and is in reach later in five others. Projections continue through
 potential touches solely to diagnose free flight.
 
@@ -47,13 +47,13 @@ potential touches solely to diagnose free flight.
 | Forehand swing, default facing, AI | 28.0 | 71.3 | 205.8 | Ground |
 | Forehand swing facing downfield, AI | 8.7 | 81.1 | 212.3 | Ground |
 | Same pose, early fit | 12.3 | 10.3 | 29.1 | 5.77 |
-| Same pose, full fit | 13.3 | 13.1 | 7.7 | 1.12 |
+| Same pose, full fit | 13.3 | 13.0 | 7.7 | 1.12 |
 
 [Trials](camera-flight.csv) and [frame errors](camera-pixels.csv) use
 the fixed lens unless marked radial. In the early forehand fit D5 has
 a potential touch 0.067 s after release. Moving the assumed release to
-263 or 265 changes the late error to 45.6 or 43.3 px, and the free-flight
-miss at the tag to 14.82 or 22.22 m. Fitting radial distortion at 264
+263 or 265 changes the late error to 45.5 or 43.3 px, and the free-flight
+miss at the tag to 14.81 or 22.22 m. Fitting radial distortion at 264
 gives 29.7 px but 7.77 m at the tag. Small image errors can hide large
 errors in depth. Halving the flight step changes projected positions by
 less than 0.1 px at the shared airborne samples.
@@ -63,8 +63,8 @@ less than 0.1 px at the shared airborne samples.
 The smallest control is O6's held grip at 1.4 s and the AI backhand.
 The [animated hand](../play/possession-pass.js) and free disc agree
 on position, but their plate normals differ by 59.7 degrees at the same
-instant. Across the trials this difference spans 35.2 to 151.6 degrees.
-The requested velocity differs by 14 to 27 m/s from the last 1/120 s
+instant. Across the trials this difference spans 35.2 to 151.5 degrees.
+The requested velocity differs by 13.4 to 28.1 m/s from the last 1/120 s
 grip displacement divided by the step. The latter is a finite-window
 estimate, not an instantaneous speed measurement. The animator supplies
 a pose and DiscRuntime.release sets a separate attitude and speed.
@@ -100,6 +100,8 @@ The reports contain observations only. No camera files are redistributed.
   charge. The face order is +x. The swing uses the upstream 0.075 s
   whip key and an assumed 0.25 s charge. The visual charge and flight
   power are separate. Keep all 14 running on the original clock.
+  [Check the animator clock](../play/pivot.test.js) at release. Scores
+  from the 83.3 ms pose overshoot the key by one tick and are excluded.
 * SciPy least squares starts at heading pi/8 from +x toward +y,
   elevation offset 0.1 rad, zero bank and powers 0.3 and 0.6. If both
   hit ground in the fit window, try the engine's upper elevation bound.
