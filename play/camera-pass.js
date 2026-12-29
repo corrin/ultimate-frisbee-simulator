@@ -7,6 +7,7 @@ import {
   SOLVE_ELEV_LO,
 } from "../upstream/disc/src/sim/aero/ThrowSolver.ts";
 import { observeThrows, aimedPass } from "./possession-pass.js";
+import { launchPass } from "./handoff.js";
 import { standing } from "./disc.js";
 import { passage } from "./recording.js";
 import { scriptSlice } from "./slice.js";
@@ -91,13 +92,13 @@ console.log(
 // Free flight continues past a potential reach to test the visible arc.
 // The only inputs to the motor are the grip and one release request.
 for await (const line of createInterface({ input: process.stdin })) {
-  const { type, action, half, pose } = JSON.parse(line);
+  const { type, action, half, pose, keepPlane } = JSON.parse(line);
   const { trace, grip, handler, request, hand, velocity } = openings.get(
     pose + type,
   );
   let shot = request;
   if (action) {
-    const [heading, power, angle, bank] = action;
+    const [heading, power, angle, bank = 0] = action;
     shot = {
       from: grip.clone(),
       type,
@@ -110,14 +111,11 @@ for await (const line of createInterface({ input: process.stdin })) {
     };
   }
   const disc = new DiscRuntime();
-  const speed = disc.release(shot).length();
-  const normalChange =
-    (hand.normal.angleTo(
-      new Vector3(0, 0, 1).applyQuaternion(disc.state.orient),
-    ) *
-      180) /
-    Math.PI;
-  const velocityChange = velocity.distanceTo(disc.state.vel);
+  const {
+    exitSpeed: speed,
+    normalChange,
+    velocityChange,
+  } = launchPass(disc, shot, { ...hand, velocity, id: handler.id }, keepPlane);
   const path = [];
   let ground, reach;
   const stride = half ? 2 : 1;

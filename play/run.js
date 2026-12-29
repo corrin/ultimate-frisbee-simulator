@@ -89,6 +89,7 @@ export function run(
         thrower = pivot;
         releaseTime = t;
         flight = (team.releaseFlight ?? engine.release)(pivot, pass);
+        attempt.handoff = flight.handoff;
         team.release(pass.id);
       }
     }

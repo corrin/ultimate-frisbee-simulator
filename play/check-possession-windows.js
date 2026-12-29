@@ -14,17 +14,37 @@ import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { throwDisc, simulate } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { standing } from "./disc.js";
 import { observeThrows, aimedPass } from "./possession-pass.js";
+import { launchPass } from "./handoff.js";
 import { passage } from "./recording.js";
 import { replaySlice } from "./slice.js";
 import windows from "../examples/possession-windows.json" with { type: "json" };
 
-function flight(trace, attempt, tag, target, type, frames, power) {
+function flight(
+  trace,
+  attempt,
+  tag,
+  target,
+  type,
+  frames,
+  power,
+  keepPlane = false,
+) {
   const { frame, thrower, blocked } = attempt;
   if (blocked) return { result: blocked };
   const from = trace.grips.get(frame).clone();
   const request = aimedPass(from, target, type, power);
   const disc = new DiscRuntime();
-  const launch = disc.release(request).length();
+  const grip = {
+    id: thrower,
+    pos: trace.grips.get(frame),
+    normal: trace.normals.get(frame),
+  };
+  const { exitSpeed: launch, normalChange } = launchPass(
+    disc,
+    request,
+    grip,
+    keepPlane,
+  );
   const direct = throwDisc(
     type,
     from,
@@ -40,7 +60,13 @@ function flight(trace, attempt, tag, target, type, frames, power) {
     },
   );
   const fine = new DiscRuntime();
-  fine.release(request);
+  launchPass(fine, request, grip, keepPlane);
+  if (keepPlane) {
+    const held = new DiscRuntime();
+    held.hold(thrower, from, grip.normal);
+    direct.orient.copy(held.state.orient);
+    assert.equal(normalChange, 0);
+  }
   assert.ok(disc.state.pos.equals(trace.grips.get(frame)));
   assert.ok(disc.state.vel.equals(direct.vel));
   assert.ok(disc.state.omega.equals(direct.omega));
@@ -82,6 +108,7 @@ function flight(trace, attempt, tag, target, type, frames, power) {
     if (touch || i === tag * ticks)
       return {
         launch,
+        normalChange,
         spin,
         releaseHeight: from.y,
         stepError,
@@ -105,6 +132,7 @@ function flight(trace, attempt, tag, target, type, frames, power) {
 const runs = [],
   throws = [],
   powers = [],
+  handoffs = [],
   pairs = [];
 const flags = csvParse(readFileSync("reports/ufa-flags.csv", "utf8"), autoType);
 for (const { clip, end, passes } of windows) {
@@ -212,8 +240,8 @@ for (const { clip, end, passes } of windows) {
           }
         }
       }
-      for (const type of ["backhand", "forehand"])
-        throws.push({
+      for (const type of ["backhand", "forehand"]) {
+        const scenario = {
           clip,
           variant,
           release: attempt.frame,
@@ -224,12 +252,21 @@ for (const { clip, end, passes } of windows) {
           velocity: p.velocityError,
           gap: gaps[i],
           type,
+        };
+        throws.push({
+          ...scenario,
           ...flight(trace, attempt, p.frame, p, type, frames),
         });
+        handoffs.push({
+          ...scenario,
+          ...flight(trace, attempt, p.frame, p, type, frames, undefined, true),
+        });
+      }
     }
   }
 }
 assert.equal(throws.length, 144);
+assert.equal(handoffs.length, throws.length);
 assert.equal(pairs.filter((p) => p.contact !== undefined).length, 38);
 const firstPass = throws.find(
   (p) =>
@@ -243,6 +280,7 @@ assert.equal(firstPass.closestFrame, 21);
 assert.ok(firstPass.recordedGap < 0.51 && firstPass.simGap > 4.9);
 writeFileSync("reports/possession-windows.csv", csvFormat(runs) + "\n");
 writeFileSync("reports/possession-flights.csv", csvFormat(throws) + "\n");
+writeFileSync("reports/possession-handoff.csv", csvFormat(handoffs) + "\n");
 writeFileSync("reports/return-contact.csv", csvFormat(pairs) + "\n");
 assert.equal(powers.length, 80);
 writeFileSync("reports/pass-power.csv", csvFormat(powers) + "\n");

@@ -1,5 +1,7 @@
 # M13 to M16 | Does a better aim reproduce the transfer?
 
+**Release check.** The [held-plane experiment](handoff.md) finds a 64.4° discontinuity in the O7 lane. The positional controls below cannot establish that the grip produces the requested throw.
+
 Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. Use the pinned disc checkout in play/build.js and [FrisPy](https://github.com/tmcclintock/FrisPy/tree/4715eb9f7436f1580a63cbbbadccc38a3929583a) at 4715eb9f7436f1580a63cbbbadccc38a3929583a under upstream/FrisPy. Dependencies are in requirements.txt. Observations below use SI units.
 
 **M13, synthetic.** DiscPhysics in zero-density air integrates the O7 backhand with 3D position and gravity. D3 interpolates the crossing of the vertical plane 3 m from release. Check against the analytic height within 0.1 mm and landing before 7 m. The isolated command restores density before running the grid. FrisPy uses SciPy event roots for the 10 m/s vacuum control, crossing 3 m at 0.3 s and 0.55855 m height. It lands before 6 m.

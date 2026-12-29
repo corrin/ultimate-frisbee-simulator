@@ -1,5 +1,7 @@
 # M24 | The Q2 transfer
 
+**All release-dependent conclusions are withheld.** The [grip angle check](handoff.md) disqualifies the command-angle launch. The historical comparisons below describe the [earlier set of checks](https://github.com/corrin/ultimate-frisbee-simulator/tree/06b677f1a0e830cabdf1a6f330685064f5e3cce4/reports). Treat counts called undisputed there as raw diagnostics. Every released lane trial in the current possession tables is pending. Movement and visual comparisons before the throw remain useful.
+
 ## Support through a cut
 
 **Keep the hand-release champion and use the repaired motor.** Compare [the previous reports](https://github.com/corrin/ultimate-frisbee-simulator/tree/62bb1cf/reports) against [the combined fork](https://github.com/corrin/disc/commit/5a1853074076aaf2768f99a95d404efb41d3d00c). [PR 71](https://github.com/gsiener/disc/pull/71) keeps an already loaded outside foot at its terrain point when a hard cut starts. The same point drives the hard-plant event. [PR 67](https://github.com/gsiener/disc/pull/67) supplies the same separation logic in both runs.

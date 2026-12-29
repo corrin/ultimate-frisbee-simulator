@@ -95,6 +95,7 @@ const bundle = await build({
     CUTTER_ROWS: JSON.stringify(results("cutter-possession")),
     APPROACH_ROWS: JSON.stringify(results("approach-possession")),
     LANE_ROWS: JSON.stringify(results("lane-possession")),
+    HANDOFF_ROWS: JSON.stringify(results("handoff")),
     GRIP_TRIALS: JSON.stringify(results("grip-contest")),
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),

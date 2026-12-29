@@ -1,4 +1,4 @@
-import { gripRelease } from "./hands.js";
+import { gripRelease, heldPlane } from "./hands.js";
 import { readFileSync } from "node:fs";
 import { autoType, csvParse, mean } from "d3";
 import { test } from "node:test";
@@ -146,4 +146,19 @@ test("O7 launches from the visible disc in hand with the same 14 player paths", 
     run(start, play, engine).frames.map((f) => f.players);
   assert.deepEqual(paths(gripRelease), paths(settled));
   assert.deepEqual(run(start, play, gripRelease), lane);
+});
+
+test("the held plate follows O7's grip through the launch frame", () => {
+  const frames = bakeLane(
+    new Scene(),
+    new Map(),
+    passage(play)[0],
+    play,
+    heldPlane,
+  );
+  const i = frames.findIndex((f) => !f.held);
+  assert.equal(i, play.pass.at * 60);
+  assert.ok(frames[i].pos.distanceTo(frames[i - 1].pos) < 0.001);
+  assert.ok(frames[i].normal.angleTo(frames[i - 1].normal) < 0.01);
+  assert.ok(frames[i + 1].pos.distanceTo(frames[i].pos) > 0.1);
 });

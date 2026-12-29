@@ -38,6 +38,11 @@ def test_camera_extrapolation_and_release_discontinuity():
         settings = json.loads(motor.stdout.readline())
         try:
             baseline = next(compare(film, motor, settings, "carry"))[0]
+            held = next(compare(film, motor, settings, "carry", keep_plane=True))[0]
+            assert held["normalChange"] == 0
+            assert held["speed"] == baseline["speed"]
+            assert held["velocityChange"] == baseline["velocityChange"]
+            assert held["bank"] is None
             assert baseline["siteAtTag"] == pytest.approx(8.86052, abs=1e-4)
             assert baseline["normalChange"] > 59 and baseline["opening"] > 40
 

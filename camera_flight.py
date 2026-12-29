@@ -70,7 +70,15 @@ def checks(film, project):
             }
 
 
-def compare(film, motor, settings, pose, radial=False, scopes=("AI", "early", "all")):
+def compare(
+    film,
+    motor,
+    settings,
+    pose,
+    radial=False,
+    scopes=("AI", "early", "all"),
+    keep_plane=False,
+):
     project, _ = camera(film, radial)
     frames, u, v = np.array(film["disc"]).T
     measurements = np.column_stack((u, v))
@@ -83,6 +91,7 @@ def compare(film, motor, settings, pose, radial=False, scopes=("AI", "early", "a
             "pose": pose,
             "action": None if action is None else list(action),
             "half": half,
+            "keepPlane": keep_plane,
         }
         print(json.dumps(request), file=motor.stdin, flush=True)
         result = json.loads(motor.stdout.readline())
@@ -107,11 +116,15 @@ def compare(film, motor, settings, pose, radial=False, scopes=("AI", "early", "a
                         _, _, predicted = replay(shot)
                         return (predicted[use] - measurements[use]).ravel()
 
+                    dimensions = 3 if keep_plane else 4
                     fits = [
                         least_squares(
                             residual,
-                            [np.pi / 8, power, 0.1, 0],
-                            bounds=(settings["low"], settings["high"]),
+                            [np.pi / 8, power, 0.1, 0][:dimensions],
+                            bounds=(
+                                settings["low"][:dimensions],
+                                settings["high"][:dimensions],
+                            ),
                             max_nfev=100,
                         )
                         for power in [0.3, 0.6]
@@ -138,7 +151,7 @@ def compare(film, motor, settings, pose, radial=False, scopes=("AI", "early", "a
                     "heading": heading,
                     "power": power,
                     "angle": angle,
-                    "bank": bank,
+                    "bank": None if keep_plane else bank,
                     "spin": outcome["spin"],
                     "speed": outcome["speed"],
                     "gripX": outcome["grip"][0],
@@ -189,6 +202,7 @@ if __name__ == "__main__":
     runs = []
     points = []
     controls = []
+    held = []
     with subprocess.Popen(
         ["node", "play/camera-pass.js"],
         cwd=ROOT,
@@ -216,6 +230,12 @@ if __name__ == "__main__":
                     ):
                         runs.append(row)
                         points.extend(observations)
+                    held.extend(
+                        row
+                        for row, _ in compare(
+                            FILM, motor, settings, pose, radial, keep_plane=True
+                        )
+                    )
         finally:
             motor.stdin.close()
     if motor.returncode:
@@ -224,6 +244,7 @@ if __name__ == "__main__":
         ("camera-flight", runs),
         ("camera-pixels", points),
         ("camera-ground", controls),
+        ("camera-handoff", held),
     ]:
         with (ROOT / "reports" / (name + ".csv")).open("w", newline="") as stream:
             out = csv.DictWriter(stream, fieldnames=data[0].keys(), lineterminator="\n")

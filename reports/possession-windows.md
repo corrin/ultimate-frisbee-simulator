@@ -1,5 +1,7 @@
 # Can five passes be replayed without resetting the players?
 
+The [release check](handoff.md) repeats all 144 flight comparisons with the disc at the animated grip angle. All fail the combined receiver and time check.
+
 **Player continuity passes. Physical possession fails.** The same 14
 motor states run through the entire clip. Smaller slices reproduce the
 same positions and velocities exactly. Recorded tags supply the pivot

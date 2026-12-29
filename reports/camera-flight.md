@@ -1,5 +1,7 @@
 # Clip 5 opening pass in the right camera
 
+See the [grip angle comparison](handoff.md) for the same fits constrained to the animated plate angle.
+
 ## Comparison plan
 
 Keep the frame-14 pivot release and approach-sprint motor from

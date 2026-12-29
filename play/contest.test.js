@@ -151,7 +151,10 @@ test("the same D1 reach can become a block or O2 completion before any contact",
     assert.equal(slower.outcome, "completion");
     assert.equal(slower.holder, 2);
     assert.deepEqual(native.rolls[0], slower.rolls[0]);
-    assert.equal(possessionReview(trace, slower), undefined);
+    assert.equal(
+      possessionReview(trace, slower),
+      "disc angle jumps at release",
+    );
     assert.equal(retrySensitive(trace, native), true);
   }
 });
