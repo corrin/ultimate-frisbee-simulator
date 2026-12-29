@@ -1,4 +1,5 @@
 import { group } from "d3";
+import { touchesGrass } from "./disc-volume.js";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { standing } from "./disc.js";
 import {
@@ -35,8 +36,13 @@ function passTrace(trace, attempt, target, type, end) {
   let event;
   for (let i = launch; i <= end * ticks; i++) {
     if (i > launch) disc.step(standing.dt);
-    const { pos, touchedGround } = disc.state;
-    const point = { x: pos.x, y: pos.z, height: pos.y, ground: touchedGround };
+    const { pos } = disc.state;
+    const point = {
+      x: pos.x,
+      y: pos.z,
+      height: pos.y,
+      ground: touchesGrass(disc.state),
+    };
     const reach = standing.firstReach(
       trace.samples[i],
       point,

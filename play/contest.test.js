@@ -69,6 +69,13 @@ test("a catch or drop at midfield leaves the original first reach and contact hi
   assert.equal(catchTrial.holder, 2);
   assert.equal(catchTrial.outcome, "completion");
   assert.equal(catchTrial.t, run(start, play, standing).event.t);
+  const dead = structuredClone(trace);
+  dead.samples.find((s) => s.t === catchTrial.t).disc.ground = true;
+  const stopped = contest(dead, catchTrial.seed);
+  assert.equal(stopped.t, catchTrial.t);
+  assert.equal(stopped.holder, null);
+  assert.notEqual(stopped.outcome, "completion");
+  assert.ok(stopped.rolls.every((roll) => roll.t < stopped.t));
   assert.equal(contest(trace, 265429018).outcome, "drop");
   assert.equal(trace.impacts.length, 0);
   assert.ok(trace.samples.at(-1).disc.ground);

@@ -8,6 +8,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation
 
+from plate_contact import clearance, disc_volume
+
 sys.path.insert(0, str(Path(__file__).resolve().parent / "upstream/tdisc"))
 from frispy.disc import Disc
 from frispy.discs import Discs
@@ -15,7 +17,9 @@ from frispy.environment import Environment
 
 
 def landing(t, state):
-    return state[2]
+    if state[2] > disc_volume()[1]:
+        return state[2]
+    return clearance(state[2], Rotation.from_quat(state[6:10]))
 
 
 landing.terminal = True
@@ -54,6 +58,8 @@ def flat_crossing(speed, height, spin, plane, vacuum):
 
 
 def trajectory(state, times):
+    if landing(0, state) <= 0:
+        return [(0.0, None) for _ in times]
     disc = Disc(model=Discs.ultrastar)
     disc.initial_conditions.update(
         zip(disc.ordered_coordinate_names, state, strict=True)
@@ -69,11 +75,12 @@ def trajectory(state, times):
     )
     if not sol.success:
         raise ValueError(sol.message)
+    ground = sol.t_events[0][0] if len(sol.t_events[0]) else None
     return [
         (None, sol.y[[0, 1, 2, 6, 7, 8, 9], i].tolist())
-        if i < len(sol.t)
-        else (sol.t_events[0][0], None)
-        for i in range(len(times))
+        if ground is None or time < ground
+        else (ground, None)
+        for i, time in enumerate(times)
     ]
 
 

@@ -29,9 +29,13 @@ def test_f2302_camera_windows():
     early, late, _, fine, _, landed = runs
     assert early[2] == 0.15 and late[2] == fine[2] == landed[2] == 1.4
     assert np.linalg.norm(np.subtract(early[-1], OBSERVED[0.15])) < 0.1
-    np.testing.assert_allclose(late[-1], [13.400, -2.398, -0.058], atol=0.002)
-    assert np.linalg.norm(np.subtract(late[-1], fine[-1])) < 0.002
-    assert landed[-1] is None and landed[-2] == pytest.approx(0.563, abs=0.002)
+    assert late[-1] is fine[-1] is None
+    assert late[-2] == pytest.approx(168 / 120)
+    assert fine[-2] == pytest.approx(335 / 240)
+    assert landed[-1] is None and landed[-2] == pytest.approx(0.529, abs=0.002)
+    _, rounded, _, fine, *_ = compare_launch(LAUNCHES["appendix"])
+    np.testing.assert_allclose(rounded[-1], [13.366, -2.418, -0.064], atol=0.002)
+    assert np.linalg.norm(np.subtract(rounded[-1], fine[-1])) < 0.002
 
 
 @pytest.mark.skipif(
