@@ -1,4 +1,5 @@
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
+import { touchesGrass } from "./disc-volume.js";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { athleteSurface, intersectsPlate, possibleTouch } from "./disc-eyes.js";
 import { laneRig } from "./lane-rig.js";
@@ -136,7 +137,9 @@ export function releaseMark(
             }
         }
         for (const { disc, type, plane, steps, from } of shots) {
-          if (tick > 0) for (let k = 0; k < steps; k++) disc.step(dt / steps);
+          if (tick > 0)
+            for (let k = 0; k < steps && !touchesGrass(disc.state); k++)
+              disc.step(dt / steps);
           const pos = disc.state.pos;
           const gap = Math.hypot(pos.x - d5.x, pos.z - d5.y);
           const reach = standing.firstReach(
@@ -145,7 +148,7 @@ export function releaseMark(
               x: pos.x,
               y: pos.z,
               height: pos.y,
-              ground: disc.state.touchedGround,
+              ground: touchesGrass(disc.state),
             },
             handler,
             tick * dt,
