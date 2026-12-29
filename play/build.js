@@ -8,6 +8,7 @@ import { matchup } from "./spacing.js";
 import { passage, canLead } from "./recording.js";
 import { scrimmages } from "./ultimate-track.js";
 import { positionFrame } from "./approach-vector.js";
+import { cutCases } from "./cut-cases.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
@@ -117,6 +118,7 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
+    CUT_CASES: JSON.stringify(cutCases()),
     SCRIMMAGES: JSON.stringify(nagoya),
     SWINGS: JSON.stringify(
       gzipSync(readFileSync("reports/swing-poses.json")).toString("base64"),
@@ -199,6 +201,7 @@ writeFileSync(
   "Play.html",
   read("play/index.html")
     .replace("MOTION_PANEL", () => read("play/motion.html"))
+    .replace("CUT_PANEL", () => read("play/cut.html"))
     .replace("FLIGHT_PANEL", () => read("play/flight.html"))
     .replace("READ_PANEL", () => read("play/read.html"))
     .replace("SWING_PANEL", () => read("play/swing.html"))
