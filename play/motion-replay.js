@@ -51,13 +51,19 @@ function passTrace(trace, attempt, target, type, end) {
 }
 
 // The source supplies the mock script and the independent scoring rows.
-// Only the script goes to executeSlice. The camera clock is 10 Hz.
+// Only the script goes to executeSlice. The UFA pass tags run at 10 Hz.
 export function motionReplay(
   frames,
-  { clip, first, last, start, script, throws, pivot },
+  { clip, first, last, start, script, throws, pivot, hz = 10 },
   cameraSites,
 ) {
+  const scrimmage = typeof clip === "string" && /^\d+_\d+_\d+$/.test(clip);
   if (
+    hz !== (scrimmage ? 15 : 10) ||
+    (scrimmage &&
+      (script !== "coast" ||
+        cameraStart(start) ||
+        ["five", "seven"].includes(start))) ||
     (!["history", "restart", "stride3", "stride45", "rest"].includes(start) &&
       !cameraStart(start) &&
       !approachLength(start)) ||
@@ -109,7 +115,7 @@ export function motionReplay(
         keepRunning: true,
       }
     : script === "coast"
-      ? continuation(frames, origin, last, opening)
+      ? continuation(frames, origin, last, opening, hz)
       : scriptSlice(
           frames,
           origin,
@@ -139,7 +145,7 @@ export function motionReplay(
       observe: trace?.observe,
       releaseSupport: trace?.releaseSupport,
       record(team, i) {
-        if (i >= first) states.push(...sliceState(team, frames, i));
+        if (i >= first) states.push(...sliceState(team, frames, i, hz));
       },
     },
   );

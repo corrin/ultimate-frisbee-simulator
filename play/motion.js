@@ -43,9 +43,13 @@ export function sliceState(team, frames, frame, hz = 10) {
     throw Error("Incomplete slice roster");
   return reference.players.map(({ id, x, y, vx, vy }) => {
     const body = bodies.find((b) => b.id === id);
+    const excluded = hz === 15 && reference.excludedVelocity;
     if (
       !body ||
-      ![x, y, vx, vy, body.vel.x, body.vel.z, body.pos.x, body.pos.z].every(
+      (excluded
+        ? vx !== undefined || vy !== undefined
+        : ![vx, vy].every(Number.isFinite)) ||
+      ![x, y, body.vel.x, body.vel.z, body.pos.x, body.pos.z].every(
         Number.isFinite,
       )
     )
@@ -63,10 +67,13 @@ export function sliceState(team, frames, frame, hz = 10) {
       simVx: body.vel.x,
       simVy: body.vel.z,
       positionError: Math.hypot(x - body.pos.x, y - body.pos.z),
-      velocityError: Math.hypot(vx - body.vel.x, vy - body.vel.z),
+      velocityError: excluded
+        ? null
+        : Math.hypot(vx - body.vel.x, vy - body.vel.z),
       positionVx: check?.x ?? null,
       positionVy: check?.y ?? null,
-      sourceDifference: check ? Math.hypot(vx - check.x, vy - check.y) : null,
+      sourceDifference:
+        check && !excluded ? Math.hypot(vx - check.x, vy - check.y) : null,
       motionError: check
         ? Math.hypot(check.x - body.vel.x, check.y - body.vel.z)
         : null,
@@ -190,7 +197,11 @@ export function reviewStart(states, frames, plan, opening) {
     hz = 10,
   } = plan;
   compareOpening(states, frames, origin, opening, hz);
-  if (!positionStart(opening) && !["stride3", "stride45"].includes(opening))
+  if (
+    !positionStart(opening) &&
+    !["stride3", "stride45"].includes(opening) &&
+    !(plan.keepRunning && opening === "stride")
+  )
     return;
   for (const p of states.slice(0, 14)) {
     p.startSeconds =
