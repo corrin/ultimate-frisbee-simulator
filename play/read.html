@@ -8,7 +8,7 @@
 #readPanel article{grid-template-columns:minmax(0,1fr) minmax(298px,340px)}
 #readPanel section,#readPanel aside{min-width:0}
 #readPanel .filmTools{justify-content:space-between;margin-bottom:12px}
-#readPanel .filmTools span{display:flex;gap:6px}
+#readPanel .filmTools span{display:flex;gap:6px;flex-wrap:wrap}
 #readPanel .filmTools button,#readPanel .playback button{padding:8px 11px}
 #readPanel .film{position:relative;background:#103d39;aspect-ratio:16 / 9;border-radius:9px;overflow:hidden}
 #readPanel .film svg,#readPanel .film canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
@@ -41,7 +41,7 @@
 <header><div><small>7 on 7 &nbsp; / &nbsp; Q2 · Clip 5 &nbsp; / &nbsp; 2.5–3.7 s</small><h1>Who sees the pass?</h1></div>
 <button id="readSave" disabled>Save decisions CSV</button></header>
 <div class="setup">
-<label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Forehand path</option><option value="backhand">Backhand path</option></select></label>
+<label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Disc + shadow · Forehand</option><option value="backhand">Disc + shadow · Backhand</option><option value="forehandImage">Disc alone · Forehand</option><option value="backhandImage">Disc alone · Backhand</option></select></label>
 <label>When the disc is hidden<select id="readPlan"></select></label>
 <label>Physics rate<select id="readHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
 <button id="readRun">Run play</button>
@@ -49,7 +49,7 @@
 </div>
 <article>
 <section>
-<div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="true">Overhead</button><button id="readEye" aria-pressed="false">Through eyes</button></span></div>
+<div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="false">All 14</button><button id="readZoom" aria-pressed="true">Close-up</button><button id="readEye" aria-pressed="false">Through eyes</button></span></div>
 <div class="film"><svg id="readPitch" role="img" aria-label="Simulated disc and all 14 players with selected player's recorded path"></svg>
 <canvas id="readScreen" hidden aria-label="Eye-level image when the current observation was captured"></canvas>
 <span id="readCursor"></span></div>
@@ -72,9 +72,9 @@
 </aside>
 </article>
 <details class="notes"><summary>What each player can know</summary>
-<p>All 14 start from the positions and estimated velocities at frame 25. Their motors continue the approach until a player requests a turn. The initial gaze follows the run. Both disc paths use a fit through camera frame 294. The source does not establish a legal release, the disc's depth or a clear passage past the mark.</p>
-<p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player's hand can hide it. The player sees the centre in pixels and apparent angle in milliradians when all three points are visible. Two consecutive views of an approaching disc can trigger pursuit. When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
-<p>Mean path error covers all 14 players every 0.1 s after the opening. A possible touch or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
+<p>All 14 start from the positions and estimated velocities at frame 25. Their motors continue the approach until a player requests a turn. The initial gaze follows the run. Each disc path uses 23 early camera samples through frame 294. Compare fitting the disc alone with adding its shadow on the turf. The estimated positions after the start are for scoring only. The spin direction, first throw and clearance of the mark are unverified.</p>
+<p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player's hand can hide it. The player sees the centre in pixels and apparent angle in milliradians when all three points are visible. Pursuit requires growth of at least 9 milliradians over one or two samples without losing sight. When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
+<p>Close-up shows the selected player, D9 and O10. Short lines indicate velocity. All 14 players affect sight and contact in every view. Mean path error covers all players every 0.1 s after the opening. A possible touch or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
 <table><thead><tr><th>Time</th><th>Player</th><th>View</th><th>Movement</th></tr></thead><tbody id="readLog"></tbody></table>
 </details>
 </div>

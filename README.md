@@ -12,7 +12,7 @@ Select **Choose a slice** to run any interval from the 20 recordings. The [movin
 
 Select **Measured throw** to [compare a real flight](Play.html#flight) with five predictions. Try a different starting window and watch the height and angle errors. The [100 Hz capture](reports/optitrack.md) covers one short flight. It does not identify the instant of release.
 
-Select **Read the pass** for [a 7-on-7 response to a flying disc](Play.html#read). Choose O10 and **Through eyes** to see the image behind a decision. Compare **Watch ahead** with **Only O10 checks left**. The [24 comparisons](reports/read-pass.md) test how the players respond to the pass without access to future runs or a shared view.
+Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
 
 ## What the simulation can tell you
 

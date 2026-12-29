@@ -77,9 +77,11 @@ export function scoreRead(
       steer: decisions.filter((d) => d.action.move === "pursue").length,
       reach: decisions.filter((d) => d.action.reach).length,
       d9Sight: looks(9)[0]?.delivered,
+      d9FirstMove: moves(9)[0]?.delivered,
       d9Views: looks(9).length,
       d9Pursue: moves(9).length,
       o10Sight: looks(10)[0]?.delivered,
+      o10FirstMove: moves(10)[0]?.delivered,
       o10Views: looks(10).length,
       o10Pursue: moves(10).length,
       openingVelocity: mean(

@@ -8,7 +8,8 @@ import {
 } from "../upstream/disc/src/world/stadium/Layout.ts";
 import { StadiumMaterials } from "../upstream/disc/src/world/stadium/Materials.ts";
 import { athlete, bakeLane } from "./athlete.js";
-import { fieldOfView, pixels } from "./disc-eyes.js";
+import { fieldOfView } from "./disc-eyes.js";
+import { pixels } from "./pass-camera.js";
 import { DISC } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
 function stadium(scene) {

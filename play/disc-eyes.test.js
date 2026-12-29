@@ -137,3 +137,16 @@ test("two players cannot combine sightings and an intervening obstruction breaks
   assert.equal(checkLeft({ disc: null }, [], b).look, "hold");
   assert.equal(checkLeft({ disc: null }, [], b).look, "left");
 });
+
+test("a one-pixel fluctuation cannot trigger a bid for the disc", () => {
+  const observation = (span) => ({ disc: { x: 731, y: 95, span } });
+  for (const change of [-1, 2, 8]) {
+    const memory = {};
+    followPass(observation(141), [], memory);
+    assert.deepEqual(followPass(observation(141 + change), [], memory), {
+      look: "disc",
+      move: "continue",
+    });
+    assert.equal(followPass(observation(151), [], memory).reach, true);
+  }
+});
