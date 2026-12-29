@@ -69,11 +69,12 @@ def trajectory(state, times):
     )
     if not sol.success:
         raise ValueError(sol.message)
+    ground = sol.t_events[0][0] if len(sol.t_events[0]) else None
     return [
         (None, sol.y[[0, 1, 2, 6, 7, 8, 9], i].tolist())
-        if i < len(sol.t)
-        else (sol.t_events[0][0], None)
-        for i in range(len(times))
+        if ground is None or time < ground
+        else (ground, None)
+        for i, time in enumerate(times)
     ]
 
 

@@ -148,15 +148,25 @@ def frispy_air(state, times, vacuum=False):
     disc = frispy_state(*state)
     if vacuum:
         disc.air_density = 0
+    # FrisPy reads every solver channel even when the first camera exposure
+    # follows touchdown. Include the launch to keep that call well defined.
+    include_launch = int(times[0] > 0)
     _, sol = disc.compute_trajectory(
-        flight_time=times[-1], t_eval=times, rtol=1e-9, atol=1e-11, events=landing
+        flight_time=times[-1],
+        t_eval=np.r_[0, times] if include_launch else times,
+        rtol=1e-9,
+        atol=1e-11,
+        events=landing,
     )
-    if not sol.success or (sol.y[2] <= 0).any():
+    ground = sol.t_events[0][0] if len(sol.t_events[0]) else None
+    end = np.searchsorted(sol.t, ground) if ground is not None else len(sol.t)
+    samples = sol.y[:, include_launch:end]
+    if not sol.success or (samples[2] <= 0).any():
         raise ValueError("Incomplete FrisPy flight")
     return (
-        LAB.inv().apply(sol.y[:3].T),
-        LAB.inv() * Rotation.from_euler("XYZ", sol.y[6:9].T),
-        sol.t_events[0][0] if len(sol.t_events[0]) else None,
+        LAB.inv().apply(samples[:3].T),
+        LAB.inv() * Rotation.from_euler("XYZ", samples[6:9].T),
+        ground,
     )
 
 
@@ -199,7 +209,7 @@ def ultrastar_air(state, times, worker=None):
     else:
         print(request, file=worker.stdin, flush=True)
         samples = json.loads(worker.stdout.readline())
-    a = np.array([s for _, s in samples if s is not None])
+    a = np.array([s for _, s in samples if s is not None]).reshape(-1, 7)
     return (
         LAB.inv().apply(a[:, :3]),
         LAB.inv() * Rotation.from_quat(a[:, 3:]),

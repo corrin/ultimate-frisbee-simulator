@@ -10,11 +10,30 @@ from optitrack import (
     TAKE,
     capture,
     compare,
+    frispy_air,
     frispy_state,
     launch,
     plate_frame,
     predict,
+    ultrastar_air,
 )
+
+
+@pytest.mark.parametrize("fly", [frispy_air, ultrastar_air])
+def test_low_pass_lands_before_first_scoring_exposure(fly):
+    state = (
+        np.array([0.0, 0.25, 0.0]),
+        np.array([10.0, -2.0, 0.0]),
+        Rotation.from_euler("x", -90, degrees=True),
+        np.array([0.0, 0.0, -50.0]),
+    )
+    full, _, contact = fly(state, np.array([0.0, 0.05, 0.4, 0.5]))
+    assert len(full) == 2 and 0.05 < contact < 0.4
+    path, pose, ground = fly(state, np.array([0.4, 0.5]))
+    assert path.shape == (0, 3) and len(pose) == 0
+    assert ground == pytest.approx(contact, abs=1e-9)
+    later, _, _ = fly(state, np.array([0.05, 0.4, 0.5]))
+    np.testing.assert_allclose(later, full[1:], atol=1e-9)
 
 
 def test_wobbling_pose_across_engine_axes():
