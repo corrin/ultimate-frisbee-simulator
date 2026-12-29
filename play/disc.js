@@ -105,7 +105,8 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         throw Error("Missing stride preparation");
       const pose = onStride?.(p);
       for (let i = 0; i < ticks; i++) {
-        motor.stepIntent(p, order, FIXED_DT);
+        if (p.air.airborne) motor.step(p, {}, FIXED_DT);
+        else motor.stepIntent(p, order, FIXED_DT);
         pose?.(FIXED_DT);
       }
     }
@@ -189,6 +190,12 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
+      const current = new Map(orders.map((order) => [order.id, order]));
+      if (current.size !== orders.length)
+        throw Error("Multiple movement orders for the same player in one tick");
+      for (const id of current.keys())
+        if (!motor.get(id))
+          throw Error("Unknown player in the movement orders");
       steps.clear();
       for (const { id, foot } of motor.players) {
         support.set(
@@ -198,14 +205,16 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : null,
         );
       }
-      if (!arrival) {
-        motor.apply(orders, dt);
-        inspectPivot();
-        return;
-      }
-      for (const order of orders) {
-        const p = motor.get(order.id);
+      for (const p of motor.players) {
+        // Locomotion.stepAir adds horizontal thrust for any desired direction,
+        // even from an idle target. Only ground contact permits a new cut.
+        if (p.air.airborne) {
+          motor.step(p, {}, dt);
+          continue;
+        }
+        const order = current.get(p.id) ?? { id: p.id, mode: "idle" };
         if (
+          !arrival ||
           !gaits.has(order.mode) ||
           order.desiredSpeed !== undefined ||
           order.id === untaperedId
