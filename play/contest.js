@@ -1,6 +1,6 @@
 import { GameSystem } from "../upstream/disc/src/sim/Game.ts";
 import { EventBus, Rng } from "../upstream/disc/src/core/Ctx.ts";
-import { standing } from "./disc.js";
+import { RELEASE_REVIEW, releaseWindow, standing } from "./disc.js";
 import { run } from "./run.js";
 import { releaseReview } from "./handoff.js";
 import { Vector3 } from "three";
@@ -36,7 +36,10 @@ export function capturePass(start, scenario, engine = standing, samplePlayers) {
     scenario,
     {
       ...engine,
-      firstReach: (_, disc) => (disc.ground ? { kind: "Ground" } : undefined),
+      firstReach: (players, disc, thrower, elapsed) =>
+        disc.ground || releaseWindow(elapsed)
+          ? engine.firstReach(players, disc, thrower, elapsed)
+          : undefined,
     },
     { sampleFlight: (f) => samples.push(f), samplePlayers },
   );
@@ -44,6 +47,9 @@ export function capturePass(start, scenario, engine = standing, samplePlayers) {
     defense: result.defense,
     log: result.log,
     attempt: result.attempt,
+    obstruction: [result.event, result.diagnosticReach].find(
+      (e) => e?.kind === RELEASE_REVIEW,
+    ),
     samples,
     contact: result.review ? result.event : undefined,
     impacts: result.impacts,
@@ -57,6 +63,7 @@ export function possessionReview(trace, r, at = Infinity) {
   const until = Math.min(at, r.t ?? Infinity);
   if (trace.contact?.t <= until) return "contact";
   if (trace.firstShift <= until) return "foot shift";
+  if (r.reason === RELEASE_REVIEW && r.t <= at) return r.reason;
   if (r.t <= at && r.call) return "call";
   if (r.outcome === "unresolved" && at === Infinity) return "no ruling";
   return releaseReview(trace.attempt, until);
@@ -70,6 +77,14 @@ function requireAction(result) {
 // The pinned GameSystem exposes tryCatch at runtime. Isolate its private
 // match state so that a stoppage cannot reposition the simulated players.
 export function contest(trace, seed, { stride = 1 } = {}) {
+  if (trace.obstruction)
+    return {
+      seed,
+      t: trace.obstruction.t,
+      rolls: [],
+      outcome: "unresolved",
+      reason: RELEASE_REVIEW,
+    };
   if (trace.attempt?.blocked)
     return {
       seed,
@@ -129,7 +144,7 @@ export function contest(trace, seed, { stride = 1 } = {}) {
       });
     }
     gs.step(t - clockStart - gs.clock);
-    if (t - trace.releaseTime <= 0.1) continue;
+    if (releaseWindow(t - trace.releaseTime) && !disc.ground) continue;
     // Keep the first eligible sample aligned across polling rates.
     if (rolls.length && ++sinceAttempt % stride !== 0 && !disc.ground) continue;
     for (const body of bodies) {
@@ -151,7 +166,8 @@ export function contest(trace, seed, { stride = 1 } = {}) {
     discRuntime.state.pos.copy(pos);
     discRuntime.state.vel.copy(vector(velocity));
     currentTime = t;
-    const resolved = game.tryCatch(gs.phase);
+    const resolved =
+      !releaseWindow(t - trace.releaseTime) && game.tryCatch(gs.phase);
     if (!resolved && disc.ground)
       requireAction(gs.ground(discRuntime.state.pos));
     if (resolved || disc.ground) {

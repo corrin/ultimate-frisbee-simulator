@@ -39,39 +39,58 @@ def centres(image, window, shadow):
     )
 
 
-def measure_pass(path):
+def measure_pass(path, reception=False):
+    if reception:
+        pairs = np.array(MARKS["reception"])
+        checks = pairs[:, 0]
+        plate_boxes, shadow_boxes = pairs[:, :3], pairs[:, [0, 3, 4]]
+    else:
+        checks = range(265, 325)
+        plate_boxes, shadow_boxes = FILM["disc"], MARKS["shadowWindows"]
+    return np.array(
+        [
+            [n, *lit[:2], *dim[:2], lit[2], dim[2]]
+            for n, lit, dim in sightings(
+                path, MARKS["sha256"], checks, plate_boxes, shadow_boxes
+            )
+            if lit and dim
+        ]
+    )
+
+
+def sightings(path, digest, checks, plate_boxes, shadow_boxes):
     with Path(path).open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != MARKS["sha256"]:
-            raise ValueError("Expected the original right camera 4 file")
+        if hashlib.file_digest(f, "sha256").hexdigest() != digest:
+            raise ValueError("Expected the matching original right camera file")
     stream = cv2.VideoCapture(str(path))
-    stream.set(cv2.CAP_PROP_POS_FRAMES, 242)
+    first = int(checks[0]) - 18
+    stream.set(cv2.CAP_PROP_POS_FRAMES, first)
     recent = deque(maxlen=19)
-    rows = []
     try:
-        for n in range(242, 325):
+        for n in range(first, int(checks[-1]) + 1):
             ok, img = stream.read()
             if not ok or img.shape[:2] != (1080, 1920):
-                raise ValueError("Missing clip 5 frame")
+                raise ValueError("Missing UFA camera frame")
             recent.append(cv2.cvtColor(img[350:700, 400:1760], cv2.COLOR_BGR2GRAY))
-            if n < 265:
+            if n not in checks:
                 continue
             background = np.median(list(recent)[:-1:2], axis=0).astype(np.uint8)
             plate = cv2.subtract(recent[-1], background)
             shadow = cv2.subtract(background, recent[-1])
             measurements = []
             for points, pixels, dark in [
-                (FILM["disc"], plate, False),
-                (MARKS["shadowWindows"], shadow, True),
+                (plate_boxes, plate, False),
+                (shadow_boxes, shadow, True),
             ]:
+                if not len(points) or not points[0][0] <= n <= points[-1][0]:
+                    measurements.append(None)
+                    continue
                 times, u, v = np.asarray(points).T
                 location = [np.interp(n, times, a) for a in (u, v)]
                 measurements.append(centres(pixels, location, dark))
-            lit, dim = measurements
-            if lit and dim:
-                rows.append([n, *lit[:2], *dim[:2], lit[2], dim[2]])
+            yield n, *measurements
     finally:
         stream.release()
-    return np.array(rows)
 
 
 def raw_pairs():

@@ -1,16 +1,16 @@
 [
   {"clip":5,"end":153,"passes":[
-    {"tag":37,"receiver":10,"release":[11,14,18]},
-    {"tag":71,"receiver":6,"release":[63,65,67]},
-    {"tag":90,"receiver":10,"release":[83,85,87]},
-    {"tag":127,"receiver":6,"release":[115,117,119]},
-    {"tag":137,"receiver":10,"release":[130,132,134]}
+    {"tag":37,"receiver":10,"release":[13,14,15]},
+    {"tag":71,"receiver":6,"release":[62,63,64]},
+    {"tag":90,"receiver":10,"release":[79,80,81]},
+    {"tag":127,"receiver":6,"release":[116,117,118]},
+    {"tag":137,"receiver":10,"release":[131,132,133]}
   ]},
   {"clip":2,"end":184,"passes":[
-    {"tag":25,"receiver":12,"release":[18,20,23]},
-    {"tag":86,"receiver":11,"release":[74,77,79]},
-    {"tag":125,"receiver":12,"release":[115,119,122]},
-    {"tag":150,"receiver":9,"release":[139,142,145]},
-    {"tag":184,"receiver":12,"release":[173,177,181]}
+    {"tag":25,"receiver":12,"release":[18,19,20]},
+    {"tag":86,"receiver":11,"release":[76,77,78]},
+    {"tag":125,"receiver":12,"release":[120,121,122]},
+    {"tag":150,"receiver":9,"release":[136,137,138]},
+    {"tag":184,"receiver":12,"release":[171,172,173]}
   ]}
 ]

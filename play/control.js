@@ -1,5 +1,5 @@
 import { Line3, Vector3 } from "three";
-import { standingReach } from "./disc.js";
+import { RELEASE_REVIEW, standingReach } from "./disc.js";
 
 // The lane's grounded body discs travel between consecutive motor samples.
 export function closestGap(a, b, c, d) {
@@ -35,6 +35,12 @@ export function control(trace, seconds) {
     throw Error("Missing control interval");
   let since, receiver, first;
   if (trace.attempt?.blocked) return { kind: "failed release" };
+  if (trace.obstruction)
+    return {
+      kind: "unresolved",
+      first: trace.obstruction.t,
+      t: trace.obstruction.t,
+    };
   for (const { t, players, disc } of trace.samples) {
     const thrower = players.find((p) => p.id === 7);
     const contact = standingReach(
@@ -43,6 +49,8 @@ export function control(trace, seconds) {
       thrower,
       t - trace.releaseTime,
     );
+    if (contact?.kind === RELEASE_REVIEW)
+      return { kind: "unresolved", first: t, t };
     if (contact?.kind === "Ground")
       return { kind: first == null ? "miss" : "brief touch", first, t };
     if (!contact) {

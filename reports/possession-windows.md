@@ -27,26 +27,25 @@ frames of clip 5 and frames 0–184 of clip 2. The latter excludes the
 subsequent long pass and turnover. Both are development samples from one
 game. [Source and tracking caveats](ufa.md) apply.
 
-The table gives manual inspection ranges in zero-based decoded video
-frames. Both right cameras report 30000/1001 fps in FFmpeg 8.1.1.
-Compare the pickup, direction, sequence and relative times of the
-passes. Allow for occlusion, clock mismatch and annotation uncertainty.
-Use the observed interval between throw and arrival relative to each
-10 Hz holder change. The three candidate release schedules are sensitivity
-checks. No exact clock registration or hand contact is established.
+The [camera checks](pass-clock.md) register each clip separately.
+The throw and arrival brackets use zero-based decoded frames. The
+schedule rounds a separation estimate to the nearest 10 Hz sample
+and varies it by one sample each way. Keep the source holder tags for
+the scripted pivots and for comparison. A tag may lag first contact.
+The camera does not resolve a secure grip.
 
 | Camera | Throw frames | Arrival frames | Tracking tag | Candidate release frames |
 |---|---:|---:|---:|---|
-| [4, clip 5](https://drive.google.com/file/d/10B1JIlg9EV_ThdbAhfw4s9tQOIQeK-_m/view) | 263–266 | 326–339 | 37 | 11, 14, 18 |
-| 4 | 408–416 | 424–432 | 71 | 63, 65, 67 |
-| 4 | 460–468 | 476–484 | 90 | 83, 85, 87 |
-| 4 | 564–576 | 590–606 | 127 | 115, 117, 119 |
-| 4 | 612–624 | 624–636 | 137 | 130, 132, 134 |
-| [2, clip 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view) | 49–56 | 63–70 | 25 | 18, 20, 23 |
-| 2 | 217–224 | 245–252 | 86 | 74, 77, 79 |
-| 2 | 336–344 | 352–368 | 125 | 115, 119, 122 |
-| 2 | 408–416 | 432–440 | 150 | 139, 142, 145 |
-| 2 | 504–522 | 522–540 | 184 | 173, 177, 181 |
+| [4, clip 5](https://drive.google.com/file/d/10B1JIlg9EV_ThdbAhfw4s9tQOIQeK-_m/view) | 263–265 | 330–335 | 37 | 13, 14, 15 |
+| 4 | 408–411 | 428–431 | 71 | 62, 63, 64 |
+| 4 | 462–465 | 485–488 | 90 | 79, 80, 81 |
+| 4 | 571–575 | 599–602 | 127 | 116, 117, 118 |
+| 4 | 616–620 | 627–631 | 137 | 131, 132, 133 |
+| [2, clip 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view) | 45–49 | 62–66 | 25 | 18, 19, 20 |
+| 2 | 220–224 | 248–251 | 86 | 76, 77, 78 |
+| 2 | 352–355 | 362–365 | 125 | 120, 121, 122 |
+| 2 | 399–403 | 438–441 | 150 | 136, 137, 138 |
+| 2 | 504–508 | 538–544 | 184 | 171, 172, 173 |
 
 ## Player motion
 
@@ -60,18 +59,18 @@ shifts were detected.
 | Clip and schedule | Mean position error (m) | Mean velocity error (m/s) | Mean receiver error at tags (m) | Mean gap error (m) | First contact (s) |
 |---|---:|---:|---:|---:|---:|
 | 5 tags only | 1.610 | 0.929 | 3.195 | 1.370 | None |
-| 5 central | 1.427 | 0.873 | 1.942 | 0.896 | 6.525 |
-| 5 central sprint | 1.207 | 0.844 | 1.095 | 0.403 | 6.858 |
+| 5 central | 1.376 | 0.849 | 1.569 | 0.592 | 6.600 |
+| 5 central sprint | 1.203 | 0.844 | 1.121 | 0.409 | 6.858 |
 | 2 tags only | 0.817 | 0.651 | 1.270 | 0.792 | 0 |
-| 2 central | 0.754 | 0.634 | 0.907 | 0.662 | 0 |
-| 2 central sprint | 0.745 | 0.627 | 0.905 | 0.660 | 0 |
+| 2 central | 0.736 | 0.627 | 0.839 | 0.707 | 0 |
+| 2 central sprint | 0.727 | 0.620 | 0.837 | 0.705 | 0 |
 
 [All runs](possession-windows.csv) score spacing against the same
 nearest recorded defender at each tag. Clip 2 starts with 5/9 overlap
 and contains tracking flags. On clip 5 the central run flags 6/10 at
-6.525 s, while sprint flags 5/11. Of [40 first-pass and return
-combinations](return-contact.csv), only 11/63 and 12/63 avoid contact
-through frame 71. The isolated return result in [the release check](slices.md#clip-5-release)
+6.600 s, while sprint flags 5/11. In [nine first-pass and return
+combinations](return-contact.csv), only a return release at 62 avoids
+contact through frame 71. The isolated return result in [the release check](slices.md#clip-5-release)
 uses different orders after frame 37 and cannot certify this sequence.
 
 ## Flight checks
@@ -82,13 +81,14 @@ Hold the same synthetic right-handed handler profile across attempts
 rig seed 340 + player ID. Aim at the recorded site rounded to 0.5 m,
 an offline mock decision. Use the fork's AI release speed and power
 mapping, solveRelease, DiscRuntime and still air. Test forehand and
-backhand independently. The first standing reach or ground contact
-ends each probe, with unresolved flights censored at the tag. No arm
+backhand independently. The first [release obstruction](release-mark.md),
+standing reach or ground contact ends each probe, with unresolved
+flights censored at the tag. No arm
 swing, wind, launch orientation or spin was measured from the footage.
 
 The wrapper reproduces the direct engine's release position, velocity,
 orientation and spin, and its position and velocity at every 1/120 s
-step. Halving the step changes position by at most 0.251 mm over these
+step. Halving the step changes position by less than 0.244 mm over these
 flights. This checks integration. See [flight evidence](flight.md)
 for the separate limits on physical accuracy.
 
@@ -129,9 +129,9 @@ With central releases on clip 5, the approach reduces mean opening
 velocity error from 1.594 to 0.039 m/s. O10 begins within 1 mm and
 0.001 m/s of the supplied state. His position error at frame 37 falls
 from 4.34 to 3.00 m and to 1.66 m with sprint. Across the five tags,
-approach plus sprint reduces mean receiver error to 0.795 m and gap
-error to 0.383 m. Contact at 6.933 s blocks the return. On clip 2 the
-same variant has 0.910 m receiver error versus 0.907 m from rest and
+approach plus sprint reduces mean receiver error to 0.787 m and gap
+error to 0.334 m. Contact at 6.933 s blocks the return. On clip 2 the
+same variant has 0.841 m receiver error versus 0.839 m from rest and
 opens with a 5/10 overlap. Neither recording passes.
 
 [Camera observations](camera-flight.md) show an overhead attempt and a

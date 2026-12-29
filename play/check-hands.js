@@ -1,4 +1,5 @@
 import { capturePass, contest, catchSeeds } from "./contest.js";
+import assert from "node:assert/strict";
 import { markTrial, sweep } from "./hands.js";
 import { passage } from "./recording.js";
 import { settled } from "./disc.js";
@@ -52,29 +53,44 @@ for (const dt of [settled.dt, settled.dt / 2]) {
       })),
       disc,
     );
-    const i = trace.samples.findIndex((f) => f.disc.x <= end.x);
-    if (i < 1) throw Error("Missed plane");
-    const a = trace.samples[i - 1],
-      b = trace.samples[i];
-    const plane = (lo, hi) =>
-      scaleLinear([a.disc.x, b.disc.x], [lo, hi])(end.x);
     const first = contest(trace, catchSeeds(1)[0]);
     const hit = sweep(
       { ...trace, samples: trace.samples.filter((s) => s.t <= first.t) },
       hands,
       dt,
     );
+    if (at === 1.1 || side === 1) {
+      assert.deepEqual(trace.obstruction.ids, [8]);
+      assert.equal(Boolean(trace.obstruction.wrist), at === 1.1);
+      assert.equal(hit.touch != null, at === 1.1);
+      assert.deepEqual(first.rolls, []);
+      assert.equal(first.outcome, "unresolved");
+      assert.equal(first.holder, undefined);
+      assert.equal(first.t, trace.samples.at(-1).t);
+    }
     Object.assign(row, {
       x: disc.x,
       y: disc.y,
       height: disc.height,
       visible: visual.disc,
       ...hit,
-      freeTime: plane(a.t, b.t),
-      freeHeight: plane(a.disc.height, b.disc.height),
-      outcome: hit.touch != null ? "Review hand contact" : first.outcome,
+      obstruction: trace.obstruction?.t,
+      outcome:
+        hit.touch != null
+          ? "Review hand contact"
+          : (first.reason ?? first.outcome),
       holder: hit.touch == null ? first.holder : undefined,
     });
+    if (!trace.obstruction) {
+      const i = trace.samples.findIndex((f) => f.disc.x <= end.x);
+      if (i < 1) throw Error("Missed plane");
+      const a = trace.samples[i - 1],
+        b = trace.samples[i];
+      const plane = (lo, hi) =>
+        scaleLinear([a.disc.x, b.disc.x], [lo, hi])(end.x);
+      row.freeTime = plane(a.t, b.t);
+      row.freeHeight = plane(a.disc.height, b.disc.height);
+    }
   }
 }
 writeFileSync("reports/hands.csv", csvFormat(rows) + "\n");
