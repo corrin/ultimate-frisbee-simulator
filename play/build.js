@@ -119,6 +119,9 @@ const bundle = await build({
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
     CUT_CASES: JSON.stringify(cutCases()),
+    CUT_OVERLAP: JSON.stringify(
+      results("m03/overlap").filter((r) => r.status === "above"),
+    ),
     SCRIMMAGES: JSON.stringify(nagoya),
     SWINGS: JSON.stringify(
       gzipSync(readFileSync("reports/swing-poses.json")).toString("base64"),

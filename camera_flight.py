@@ -19,7 +19,7 @@ with (ROOT / "data" / f"{FILM['source']}.csv").open() as stream:
     }
 
 
-def camera(film, radial=False):
+def field_calibration(film, radial=False):
     # UFATrack y increases towards the camera. The right-handed world has +z down.
     ref = film["calibration"]
     ground = [
@@ -36,7 +36,7 @@ def camera(film, radial=False):
     )
     if not radial:
         flags |= cv2.CALIB_FIX_K1
-    rms, k, d, (r,), (t,) = cv2.calibrateCamera(
+    return cv2.calibrateCamera(
         [np.column_stack((x, y, np.zeros_like(x)))],
         [np.column_stack((u, v))],
         tuple(film["size"]),
@@ -44,6 +44,10 @@ def camera(film, radial=False):
         None,
         flags=flags,
     )
+
+
+def camera(film, radial=False):
+    rms, k, d, (r,), (t,) = field_calibration(film, radial)
 
     def project(points):
         return cv2.projectPoints(np.ascontiguousarray(points, dtype=float), r, t, k, d)[
