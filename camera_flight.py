@@ -9,6 +9,8 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
+from plate_contact import LandingDuringFit, airborne_probes
+
 ROOT = Path(__file__).resolve().parent
 FILM = json.loads((ROOT / "examples/clip5-camera.json").read_text())
 with (ROOT / "data" / f"{FILM['source']}.csv").open() as stream:
@@ -119,25 +121,29 @@ def compare(
                     def residual(shot, use=use, window=times[use]):
                         trial, _, predicted = replay(shot, fit_times=window)
                         if "ground" in trial:
-                            # SciPy differentiates either side of the first turf
-                            # contact. A whole image diagonal keeps both probes finite.
-                            return np.full(
-                                2 * len(predicted), np.linalg.norm(film["size"])
-                            )
+                            return np.full(2 * len(window), np.inf)
                         return (predicted - measurements[use]).ravel()
 
                     dimensions = 3 if keep_plane else 4
                     bounds = settings["low"][:dimensions], settings["high"][:dimensions]
                     fits = []
+                    lost_probe = False
                     for elevation in (0.1, bounds[1][2]):
                         for power in (0.3, 0.6):
                             guess = [np.pi / 8, power, elevation, 0][:dimensions]
                             if "ground" not in replay(guess, fit_times=times[use])[0]:
-                                fits.append(
-                                    least_squares(
-                                        residual, guess, bounds=bounds, max_nfev=100
+                                try:
+                                    visit = least_squares(
+                                        residual,
+                                        guess,
+                                        bounds=bounds,
+                                        max_nfev=100,
+                                        workers=airborne_probes,
                                     )
-                                )
+                                except LandingDuringFit:
+                                    lost_probe = True
+                                    continue
+                                fits.append(visit)
                         if fits:
                             break
                     if not fits:
@@ -149,7 +155,9 @@ def compare(
                                 "type": style,
                                 "scope": scope,
                                 "converged": False,
-                                "fitStatus": "No airborne start",
+                                "fitStatus": "Probe landing"
+                                if lost_probe
+                                else "No airborne start",
                             },
                             [],
                         )

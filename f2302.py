@@ -8,7 +8,8 @@ import sys
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from flight import Disc, ROOT
+from flight import ROOT, Disc
+from plate_contact import frispy_grass
 
 # Table 3-3 and the MATLAB listing round the fitted state differently.
 # Coordinates are forward, right, down. Rates are Euler derivatives in rad/s.
@@ -63,13 +64,9 @@ def release(launch):
         dgamma=-ds,
     )
 
-    def landing(t, state):
-        return state[2]
-
-    landing.terminal = True
     times = list(OBSERVED)
     _, sol = disc.compute_trajectory(
-        flight_time=max(times), t_eval=times, events=landing, rtol=1e-9, atol=1e-11
+        flight_time=max(times), t_eval=times, events=frispy_grass, rtol=1e-9, atol=1e-11
     )
     if not sol.success:
         raise ValueError(sol.message)
@@ -84,13 +81,13 @@ def release(launch):
     )
     lab_to_motor = Rotation.from_euler("x", -90, degrees=True)
     body_to_lab = Rotation.from_matrix(g["rotation_matrix"]).inv()
-    request = dict(
-        position=[x, -z, y],
-        velocity=[vx, -vz, vy],
-        orient=(lab_to_motor * body_to_lab).as_quat().tolist(),
-        omega=g["w_prime"].tolist(),
-        times=times,
-    )
+    request = {
+        "position": [x, -z, y],
+        "velocity": [vx, -vz, vy],
+        "orient": (lab_to_motor * body_to_lab).as_quat().tolist(),
+        "omega": g["w_prime"].tolist(),
+        "times": times,
+    }
     return disc, request, body_to_lab, sol
 
 

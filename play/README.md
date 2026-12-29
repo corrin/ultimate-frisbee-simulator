@@ -8,7 +8,7 @@ For [Measured throw](../Play.html#flight), regenerate the [marker comparison](..
 
 For [Compare cuts](../Play.html#cut), use the [lane scores](../M03.md), [motion matching](../reports/m03/matching.md) and [Meta Motivo](../reports/m03/motivo.md) results. Run `node --test play/cut-cases.test.js play/cut-aim.test.js`. The build checks all 56 tracking samples against the graded median, p95 and worst miss before embedding each trace. Playback uses the scoring clock. No model weights are embedded.
 
-For [drone passes](../reports/drone-passes.md), run `python drone_forecast.py`, `python drone_replay.py` and `node --test play/drone-flight.test.js` before building. Pass 4 has unevenly spaced camera exposures. Use the saved clock for both playback and scoring.
+For [drone passes](../reports/drone-passes.md), run `python drone_forecast.py`, `python drone_partial.py`, `python drone_replay.py` and `node --test play/drone-flight.test.js play/drone-projection.test.js` before building. Pass 4 has unevenly spaced camera exposures. Use the saved clock for both playback and scoring. All six passes have [image comparisons](../reports/drone-plates.md). Later 3D starts require paired observations. [Rim contact](../reports/rim.md) ends the airborne trajectory.
 
 Use `node play/check-release-mark.js` to reproduce the [opening block check](../reports/release-mark.md) for all starts before each release. Test the two athletes alone and with all 14. An [interrupted step](pivot-step.js) excludes the affected pose. The comparison stops at a potential touch during the upstream catch delay. The mesh overlap test continues for diagnosis only.
 
