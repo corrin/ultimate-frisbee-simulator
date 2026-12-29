@@ -129,7 +129,7 @@ def test_depth_scale_is_unidentified_and_does_not_create_new_pixels():
 
 
 def test_long_pass_ends_at_ground_even_when_the_plate_keeps_sliding():
-    # Pass 2, TDisc backhand fit. The 120 Hz game touches down at tick 234.
+    # Pass 2, TDisc backhand fit. The rim meets the pitch on game tick 231.
     launch = [
         12.54439221854212,
         8.50038112560739,
@@ -142,7 +142,7 @@ def test_long_pass_ends_at_ground_even_when_the_plate_keeps_sliding():
     ]
     with shots(airspeed=True) as (_, fly):
         result = fly("backhand", 0.9760047120875717, launch, [1.9, 1.95, 2.2])
-        assert result["ground"] == pytest.approx(1.95)
+        assert result["ground"] == pytest.approx(231 / 120)
         assert len(result["path"]) == 1
         assert result["path"][0][2] == pytest.approx(0.2290673)
         assert result["end"] is None
@@ -165,6 +165,10 @@ def test_model_choices_use_only_fitted_images_and_landings_have_no_full_score():
                 and r["converged"] == "True"
             ]
             chosen = min(candidates, key=lambda r: float(r["fitRms"]))
+            if number == 2 and fit == "TDisc":
+                assert chosen["type"] == "push" and chosen["status"] == "landed"
+                assert chosen["reached"] == "31" and chosen["late"] == "32"
+                assert float(chosen["ground"]) == pytest.approx(2.18391, abs=1e-5)
             assert {
                 r["model"]
                 for r in rows

@@ -1,0 +1,40 @@
+{
+  "movie": {
+    "left": {
+      "sha256": "85077c3465082192d564a295a2f6f1926763c0b69f0d41e2392b257d1f7107e3",
+      "step": 2,
+      "disc": [773,794,1675,610,1920,648],
+      "line": [685,686],
+      "cap": [
+        [670,1676,535],[672,1682,537],[680,1701,538],[688,1718,537],
+        [696,1732,535],[704,1743,537],[712,1752,533],[720,1760,535],
+        [728,1770,539],[736,1777,543],[744,1777,539],[752,1774,539],[760,1771,545]
+      ]
+    },
+    "right": {
+      "source": "https://drive.google.com/file/d/1RqS5g9d8VdxKZhEMzKGQxlTxv6dcEvD4/view",
+      "sha256": "aa100cbeb30db987115646a30ced08168434f28139163e2df1bbc3405840e7b1",
+      "step": 1,
+      "disc": [370,393,0,534,470,586],
+      "cap": [
+        [336,21,469],[340,40,469],[344,58,469],[348,70,464],
+        [352,83,465],[356,91,463],[360,96,461],[364,104,465],
+        [368,110,467],[372,111,467],[376,107,464],[380,101,467]
+      ]
+    }
+  },
+  "shoes": [
+    [348,5,1773,605,101,532],
+    [348,9,1721,588,75,517],
+    [356,5,1804,602,135,529],
+    [356,9,1760,590,109,524],
+    [372,5,1775,604,103,529],
+    [380,5,1761,606,82,537]
+  ],
+  "notes": [
+    "Use the left film and its rate from square-camera.json. The right film advances once per two left frames.",
+    "Disc boxes give first and last frames then x0,y0,x1,y1. Cap triples are coarse search windows in each view, never measured 3D positions.",
+    "Each shoe mark gives right video frame, runner, left u and v and right u and v. Use apparent contacts only at nominal synchronisation for a ground check. D5 and U9 cross and share shadows during the turn.",
+    "At left frames 685 and 686 the cap merges with a painted line. Keep the pixel count but reject both centroids."
+  ]
+}

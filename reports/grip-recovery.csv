@@ -19,7 +19,7 @@ pending,gap,cutterP95,cue,model,reversed,cutter,observed,delivered,plant,crossin
 256,,,1.1,champion,true,,,,,,,,,completion,1.6916666666666667,2,239,0
 256,,,1.1,visual,false,0.2,,,,,,,,completion,1.5666666666666667,2,240,0
 256,,,1.1,visual,true,0.2,,,,,,,,completion,1.5666666666666667,2,240,0
-256,,,turn,champion,false,,,,,1.7,43.965684159780096,,,throwaway,3.125,,0,0
-256,,,turn,champion,true,,,,,1.7,43.965684159780096,,,throwaway,3.125,,0,0
-256,,,turn,visual,false,0.2,0.8,1,1.3333333333333333,1.7,44.51617203198081,2.275,,throwaway,3.125,,0,0
-256,,,turn,visual,true,0.2,0.8,1,1.3333333333333333,1.7,44.51617203198081,2.275,,throwaway,3.125,,0,0
+256,,,turn,champion,false,,,,,1.7,43.965684159780096,,,throwaway,3.091666666666667,,0,0
+256,,,turn,champion,true,,,,,1.7,43.965684159780096,,,throwaway,3.091666666666667,,0,0
+256,,,turn,visual,false,0.2,0.8,1,1.3333333333333333,1.7,44.51617203198081,2.275,,throwaway,3.091666666666667,,0,0
+256,,,turn,visual,true,0.2,0.8,1,1.3333333333333333,1.7,44.51617203198081,2.275,,throwaway,3.091666666666667,,0,0

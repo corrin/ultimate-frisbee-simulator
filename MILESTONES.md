@@ -48,7 +48,10 @@
 - [x] [Move O6 around D5 with a planted pivot](reports/pivot.md). Reversing at 0.7 s improves O6's path. The animation loses the planted foot and the throw fails review.
 - [x] [Check the mark after an interrupted step](reports/release-mark.md). A 44 cm snap in D5's animation invalidates body contact on the opening run. The isolated pair changes verdict with the slice boundary.
 - [x] [Compare O6 and O7 with recorded throws](reports/swings.md). O6's square backhand wrist drops from 15.18 m/s to 0.01 m/s at the cue. O7's elbow stops extending before release at both powers and all three sample rates. Keep throw execution open.
-- [x] [Predict the second half of four drone passes](reports/drone-passes.md). TDisc has the lowest plate error with its own launch. On the long pass, changing the launch reverses the comparison. Two passes lack enough paired shadows.
+- [x] [Compare 14 U9 and eight D5 trials](Play.html#cut). [Motion matching](reports/m03/matching.md) misses U9's path before the change of aim. [HumEnv](reports/m03/motivo.md) stays upright but misses the turn. Keep M03 open.
+- [x] [Predict the second half of four drone passes](reports/drone-passes.md). TDisc gives smaller plate errors on the three short transfer passes with its own launches. Its selected long pass hits the ground before the last exposure.
+- [x] [Stop a pass when the rim reaches grass](reports/rim.md). Reject seven openings through the ground, incomplete camera fits and catches on the touchdown tick.
+- [x] [Forecast all six drone passes from the plate with one shadow or none](reports/drone-plates.md). On pass 2 the two image-only heights differ by over 20 m. Withhold 3D conclusions from those estimates.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign
@@ -113,7 +116,7 @@
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
 | [x] | 19 | Moving reach | Sweep a bounded hand reach volume along the defender path over one disc step. Return first possible contact time. | Detect a crossing between samples and reject one just above reach. Compare at half step. | [Moving hand](reports/possession.md) |
-| [x] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump before landing. Save the resulting contact window. | [Jump commitment](reports/possession.md) |
+| [x] | 20 | Jump commitment | Test one package-driven jump and landing during a cut. | Full braking and full takeoff cannot occur together. No second jump or steering thrust before landing. Save the resulting contact window. | [Jump commitment](reports/possession.md#m20-to-m23--who-controls-the-disc) |
 | [x] | 21 | Receiver control | Reuse the moving athlete for one receiver. Require a configurable control interval after first contact. | Distinguish a brief touch, sustained catch and miss. Report the assumption that changes the catch result. | [Control interval](reports/possession.md) |
 | [x] | 22 | Contested outcome | Resolve the two contact timelines together for a single pass. Preserve ambiguous overlaps. | Exercise clean catch, block before contact, untouched miss and unresolved tie. Swapping actor order preserves the result. | [Contested passage](reports/possession.md) |
 | [x] | 23 | Legal space | Select one target ruleset and cite one applicable contact provision. Add a swept body overlap check for this drill. | Flag a recovery through the receiver for review and keep it out of clean wins. A separated control remains playable. | [Legal space](reports/possession.md) |
@@ -191,6 +194,8 @@ Stop and review the verdict before funding more scope. A robust failure can rule
 - [Grade combined braking on the 92 locked U9 entries](M03.md#combined-braking-challenger). P95 falls to 3.81 m. Neither engine passes. Both retain support in all 24 same-foot cases.
 - [Compare the champion with five challengers in the replay](Play.html). Show registration spread, missed entries and paired wins for matching commands.
 - [Check heading and speed on every U9 tick](M03.md#combined-heading-challenger). No support shifts and turn within tolerance, but the path and speed fail.
+- [Check U9 against earlier cap images and shadows](reports/m03/cap-entry.md). Three positions give the smallest image velocity error in all 102 comparisons. A large mismatch precedes the cut and leaves its true starting state unresolved.
+- [Reconstruct U9’s turn and the pass to O14 in two cameras](reports/m03/stereo.md). The cap and track turn at the same x. The first usable depth measurement arrives after the slice starts.
 - [Transfer combined heading to trios and full teams](reports/contact.md#heading-transfer). Defense wins 13, loses five and ties four. O6 enters on only three registrations.
 - [Isolate O6 and D12 at tick 26](play/o6-contact.test.js). The upstream personal-space pass sends the same receiver in opposite directions.
 - [Test combined defense on the original O2 pass](reports/contact.md#passing-lane). Seven D1 switches change under reversal. Withhold their catch counts in the replay and export.

@@ -17,6 +17,7 @@ import { Vector3 } from "three";
 import take from "../examples/observed-throw.json" with { type: "json" };
 import games from "../examples/game-flights.json" with { type: "json" };
 import drone from "../examples/drone-flights.json" with { type: "json" };
+import projections from "../examples/drone-projections.json" with { type: "json" };
 import { predictThrow, scoreThrow, models } from "./flight-lab.js";
 import { predictGame, scoreGame } from "./game-flight.js";
 
@@ -24,7 +25,10 @@ const $ = (id) => document.getElementById(id);
 const cm = (n) => (!Number.isFinite(n) ? "—" : (n * 100).toFixed(1) + " cm");
 const angle = (n) => (Number.isFinite(n) ? n.toFixed(1) + "°" : "—");
 const px = (n) => (Number.isFinite(n) ? n.toFixed(2) + " px" : "—");
-const matches = [...games, ...drone];
+const overheadPasses = projections
+  .filter((p) => p.mask === "first")
+  .map((p) => drone.find((d) => d.pass === p.pass) ?? p);
+const matches = [...games, ...overheadPasses];
 const imageAxis = (k) => k === "u" || k === "v";
 const sampleValue = (s, k) =>
   imageAxis(k) ? s?.pixel?.[k === "u" ? "x" : "y"] : s?.pos?.[k];
@@ -34,6 +38,7 @@ const predicted = "#8cead0",
 export function flightPanel() {
   const play = $("flightPlay"),
     recording = $("flightRecording"),
+    shadows = $("flightShadows"),
     axis = $("flightAxis"),
     style = $("flightStyle"),
     speed = $("flightSpeed"),
@@ -101,7 +106,7 @@ export function flightPanel() {
         ? px(ref)
         : ref.toFixed(3) + " m"
       : "—";
-    $("flightMiss").textContent = s.obs ? cm(s.miss) : "—";
+    $("flightMiss").textContent = match?.mask ? px(s.pixelMiss) : cm(s.miss);
     $("flightAngle").textContent = match
       ? unit(Math.abs(delta ?? NaN))
       : s.obs
@@ -116,9 +121,11 @@ export function flightPanel() {
         : match && s.fit
           ? s.obs
             ? "Used for the launch estimate. Excluded from the score."
-            : "No clear pair in the launch window."
+            : "No clear measurement in the launch window."
           : match && !s.obs
-            ? "Disc or shadow obscured. This frame has no 3D estimate."
+            ? match.mask
+              ? "Disc obscured. No measurement."
+              : "Disc or shadow obscured. This frame has no 3D estimate."
             : s.obs
               ? k !== "y"
                 ? "Prediction minus camera estimate along this axis is " +
@@ -140,7 +147,11 @@ export function flightPanel() {
         "Disc centre in original frame · " +
         px(s.pixelMiss) +
         " error" +
-        (s.frame === 436 ? " · Uneven steps on camera frames 435–437." : "");
+        (s.frame === 436 ? " · Uneven steps on camera frames 435–437." : "") +
+        (s.frame === match.shadow ? " · Shadow used for launch." : "") +
+        (match.partial?.includes(s.frame)
+          ? " · White line hides part of the disc. Excluded from Clear RMS."
+          : "");
     mark(s);
   }
   function draw() {
@@ -280,7 +291,10 @@ export function flightPanel() {
       .attr("cx", (s) => x(s.frame))
       .attr("cy", (s) => y(sampleValue(s.obs, k)))
       .attr("r", compact ? 2.5 : 3.4)
-      .attr("fill", measured);
+      .attr("stroke", measured)
+      .attr("fill", (s) =>
+        match?.partial?.includes(s.frame) ? "none" : measured,
+      );
     const cursor = svg.append("g");
     cursor
       .append("line")
@@ -329,19 +343,23 @@ export function flightPanel() {
       $("plateRms").textContent =
         "Disc centre in the drone video · " +
         px(comparison[model].pixelRms) +
-        " RMS. Last pair · " +
+        " RMS. Last image · " +
         px(last.pixelMiss) +
         ".";
     $("flightVerdict").textContent = !last.pos
       ? models[model] +
         " lands before the last scoring frame. The full-window score is unavailable."
-      : (match ? "At the last camera pair, " : "At the final measurement, ") +
-        models[model] +
-        " misses by " +
-        cm(last.miss) +
-        ", including " +
-        cm(Math.abs(last.vertical)) +
-        (last.vertical > 0 ? " high." : " low.");
+      : match?.mask
+        ? match.partial.length
+          ? "Three clear images. Open dots mark partial discs on the white line. Too few clear images to rank models."
+          : "The camera measures the disc in pixels. Its height remains uncertain."
+        : (match ? "At the last camera pair, " : "At the final measurement, ") +
+          models[model] +
+          " misses by " +
+          cm(last.miss) +
+          ", including " +
+          cm(Math.abs(last.vertical)) +
+          (last.vertical > 0 ? " high." : " low.");
     draw();
   }
   function load() {
@@ -350,6 +368,10 @@ export function flightPanel() {
     launch.parentElement.hidden = !match || later;
     $("earlyDrone").hidden = !match?.plate || later;
     if (match?.plate) {
+      for (const option of launch.options)
+        option.disabled = !source.runs.some((r) => r.fit === option.value);
+      if (!source.runs.some((r) => r.fit === launch.value))
+        launch.value = source.runs[0].fit;
       const usable = later
         ? source.slices.filter((r) => r.motion === motion.value)
         : source.runs.filter((r) => r.fit === launch.value);
@@ -383,6 +405,13 @@ export function flightPanel() {
       " m/s · Spin " +
       omega[2].toFixed(2) +
       " rad/s" +
+      (match?.mask
+        ? " · Fitted height " +
+          run.opening.position[1].toFixed(2) +
+          " m · Early RMS " +
+          run.fitPixels.toFixed(2) +
+          " px"
+        : "") +
       (match && !run.converged
         ? " · Fit did not converge"
         : match && run.bound
@@ -402,23 +431,31 @@ export function flightPanel() {
     seek.max = tail - head;
     seek.value = seek.max;
     $("flightWindow").textContent = match
-      ? "Score · " + comparison.disc120.scored + " later pairs"
+      ? "Score · " +
+        comparison.disc120.scored +
+        (match.mask ? " later images" : " later pairs")
       : "Scored window · 24 measured samples";
     const table = select("#flightRows");
     table.selectAll("*").remove();
     for (const name of Object.keys(models)) {
-      const { rms, normalRMS, heightRMS, worst } = comparison[name];
+      const {
+        rms,
+        normalRMS,
+        heightRMS,
+        worst,
+        pixelRms,
+        clearRms,
+        worstPixel,
+      } = comparison[name];
       const row = table.append("tr").datum(name);
       row
         .append("td")
         .append("button")
         .text(models[name])
         .on("click", () => selectModel(name));
-      for (const value of [
-        cm(rms),
-        match ? cm(heightRMS) : angle(normalRMS),
-        cm(worst),
-      ])
+      for (const value of match?.mask
+        ? [px(pixelRms), px(clearRms), px(worstPixel)]
+        : [cm(rms), match ? cm(heightRMS) : angle(normalRMS), cm(worst)])
         row.append("td").text(value);
     }
     selectModel(model);
@@ -459,15 +496,38 @@ export function flightPanel() {
     ).type;
     load();
   };
-  recording.onchange = () => {
-    match = matches.find((d) => d.clip + "-" + d.pass === recording.value);
-    const overhead = !!match?.plate;
+  recording.onchange = shadows.onchange = (event) => {
+    const selected = matches.find(
+      (d) => d.clip + "-" + d.pass === recording.value,
+    );
+    const overhead = !!selected?.plate;
+    shadows.parentElement.hidden = !overhead;
+    if (event.target === recording) shadows.value = selected?.mask ?? "paired";
+    shadows.options[0].disabled = !!selected?.mask;
+    match =
+      overhead && shadows.value !== "paired"
+        ? projections.find(
+            (d) => d.pass === selected.pass && d.mask === shadows.value,
+          )
+        : selected;
+    if (overhead && !match) throw Error("Missing drone pass");
+    const screen = !!match?.mask;
+    if (!overhead) for (const option of launch.options) option.disabled = false;
     if (!overhead && imageAxis(axis.value)) axis.value = "y";
+    const previousAxis = axis.value;
     for (const opt of [...axis.options]) if (imageAxis(opt.value)) opt.remove();
+    for (const opt of axis.options) opt.disabled = screen;
     if (overhead) {
       axis.add(new Option("Image x · px", "u"));
       axis.add(new Option("Image y · px", "v"));
+      axis.value =
+        screen && !imageAxis(previousAxis)
+          ? match.pass === 5
+            ? "v"
+            : "u"
+          : previousAxis;
     }
+    $("imageNotes").hidden = !screen;
     $("droneNotes").hidden = !overhead;
     $("speedNotes").hidden = overhead;
     speed.parentElement.hidden = !match?.free;
@@ -480,23 +540,46 @@ export function flightPanel() {
       style.parentElement.hidden =
       $("passNotes").hidden =
         !match;
+    if (screen) motion.parentElement.hidden = true;
     $("flightHeading").textContent = match
       ? overhead
         ? "Throw lab  /  3 on 3 · Drone · 30 Hz"
         : "Throw lab  /  UFA · right camera"
       : "Throw lab  /  100 Hz motion capture";
-    $("flightReference").textContent = match ? "Disc + shadow" : "Measured";
-    if (!match) axis.value = "y";
-    $("flightColumn").textContent = match ? "Height RMS" : "Tilt RMS";
-    $("flightExplanation").textContent = overhead
-      ? "Score only the later pairs. Pixel error compares the disc to the original frames. The 3D figures depend on a 1.6 m median head height assumption. Passes 3 and 5 lack enough clear shadows."
+    $("flightReference").textContent = screen
+      ? "Disc in video"
       : match
-        ? "Only the later dots count. RMS averages squared errors and takes their square root. A dash means the flight ended early. Camera height is inferred. Disc tilt and spin were not measured."
-        : explanation;
+        ? "Disc + shadow"
+        : "Measured";
+    if (!match) axis.value = "y";
+    $("flightColumn").textContent = screen
+      ? "Clear RMS"
+      : match
+        ? "Height RMS"
+        : "Tilt RMS";
+    $("flightRmsLabel").textContent = screen ? "Image RMS" : "3D RMS";
+    $("flightMissLabel").textContent = screen ? "Image miss" : "3D miss";
+    $("flightExplanation").textContent = screen
+      ? (match.mask === "first"
+          ? "One early shadow at frame " +
+            match.shadow +
+            " helps estimate the launch. "
+          : "Only disc centres supply the launch fit. ") +
+        "Score the later images in pixels. Clear RMS omits partial discs. A close image fit can imply an implausible height. No measured height is available here."
+      : overhead
+        ? "Score only the later pairs. Pixel error compares the disc to the original frames. The 3D figures depend on a 1.6 m median head height assumption. Select one shadow or none for an image comparison."
+        : match
+          ? "Only the later dots count. RMS averages squared errors and takes their square root. A dash means the flight ended early. Camera height is inferred. Disc tilt and spin were not measured."
+          : explanation;
     if (match) {
       const current = style.value;
       const estimate = motion.value;
-      motion.replaceChildren(new Option("First pair · model fit", "first"));
+      motion.replaceChildren(
+        new Option(
+          screen ? "First image · model fit" : "First pair · model fit",
+          "first",
+        ),
+      );
       for (const method of new Set(match.slices.map((s) => s.motion))) {
         const source =
           method === "continuedFit"
@@ -520,9 +603,11 @@ export function flightPanel() {
       $("passVideo").textContent = overhead
         ? "Original drone video"
         : "Original UFA video";
-      $("passMethod").href = overhead
-        ? "reports/drone-passes.md"
-        : "reports/pass-predictions.md";
+      $("passMethod").href = screen
+        ? "reports/drone-plates.md"
+        : overhead
+          ? "reports/drone-passes.md"
+          : "reports/pass-predictions.md";
     }
     load();
   };
@@ -557,9 +642,9 @@ export function flightPanel() {
       x_m: s.pos?.x,
       height_m: s.pos?.y,
       z_m: s.pos?.z,
-      observed_x_m: s.obs?.pos.x,
-      observed_height_m: s.obs?.pos.y,
-      observed_z_m: s.obs?.pos.z,
+      observed_x_m: s.obs?.pos?.x,
+      observed_height_m: s.obs?.pos?.y,
+      observed_z_m: s.obs?.pos?.z,
       error_m: s.miss,
       height_error_m: s.vertical,
       angle_error_deg: s.tilt,
@@ -570,6 +655,15 @@ export function flightPanel() {
             observed_x_px: s.obs?.pixel.x,
             observed_y_px: s.obs?.pixel.y,
             plate_error_px: s.pixelMiss,
+            shadow_use: match.mask ?? "paired",
+            shadow_used_for_fit: !!(
+              s.fit &&
+              s.obs &&
+              (!match.mask || s.frame === match.shadow)
+            ),
+            partial_disc: s.obs
+              ? !!match.partial?.includes(s.frame)
+              : undefined,
           }
         : {}),
     }));
@@ -578,7 +672,7 @@ export function flightPanel() {
       new Blob([csvFormat(rows) + "\n"], { type: "text/csv" }),
     );
     link.download = match
-      ? `flight-${recording.value}-${run.type}-${run.fit}-${rows[0].first_speed}-${motion.value}-${model}.csv`
+      ? `flight-${recording.value}-${match.mask ? match.mask + "-" : ""}${run.type}-${run.fit}-${rows[0].first_speed}-${motion.value}-${model}.csv`
       : `flight-${model}-${run.start}-fit${run.degree}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);

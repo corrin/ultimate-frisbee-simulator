@@ -244,7 +244,7 @@ def camera(layout="penalty", height=1.6, group="all"):
     return calibrate(transforms(), layout, height, group)
 
 
-def disc_pair(n, number, recent, h, hint, vertex):
+def disc_pair(n, number, recent, h, hint, vertex, *, area_limits=(47, 156)):
     # White shirts and field marks can share a disc's brightness. Require a
     # single moving component within one metre of the annotation.
     x, y = np.int32(hint) - [56, 55]
@@ -255,7 +255,7 @@ def disc_pair(n, number, recent, h, hint, vertex):
     bright = cv2.bitwise_and(target, target, mask=cv2.compare(up, 28, cv2.CMP_GE))
     discs = [
         (p + [x, y], a)
-        for p, a in components(bright, 200, 47, 156)
+        for p, a in components(bright, 200, *area_limits)
         if norm(p + [x, y] - hint) < 35
     ]
     line = [number, n, len(discs)]
