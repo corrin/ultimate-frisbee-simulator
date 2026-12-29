@@ -11,7 +11,8 @@
 - [x] [Test a cut on visible flight](reports/possession.md#cutting-on-visible-flight). The size cue waits through a fake and follows a delayed throw. Keep the scripted cut on separation.
 - [x] [Test held-disc false reactions across 22 approaches](reports/possession.md#held-disc-controls). The combined cue still mistakes a held disc for a release on Q2 clip 5. Keep the scripted champion.
 - [x] [Compare moving starts and team braking](reports/possession.md#moving-starts-and-stopping-at-targets). Support improves across 44 approaches. Moving starts worsen O2's path. [Upstream issue 69](https://github.com/gsiener/disc/issues/69) isolates D10.
-- [ ] Test stopping only at final destinations against stopping at every bend. Compare all 22 reception windows with the same orders. Keep the O6 miss, contact and foot shifts visible.
+- [x] [Test stop requests only at final destinations](reports/possession.md#braking-at-bends). Reject the challenger. It loses O2's entry on clip 1 at frame 209 and still misses O6.
+- [ ] Recheck D10's solo cut and the full roster when [upstream #69](https://github.com/gsiener/disc/issues/69) has a candidate repair. Require stable support, retained entries and a repeat of the hand-release comparison.
 
 ## Validation campaign
 

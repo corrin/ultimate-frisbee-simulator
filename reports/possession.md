@@ -21,6 +21,19 @@ Keep team braking available for comparison. The recorded opening gap is 2.746 m,
 
 Run `npm run possession -- approach`, `node play/check-roster.js`, `node play/check-roster.js stops`, `npm test` and `npm run build` with the [pinned dependencies](../play/README.md#run-or-rebuild).
 
+## Braking at bends
+
+**Reject the final-destination-only stop request.** [Team stops](stops-roster.csv) and [the challenger](finish-roster.csv) agree on all 22 direct approaches. On the 22 turning approaches the same inferred targets and turn times go to both motors. The challenger uses the native run intent for the first leg and TeamAI's stop request for the final one. The first aim is beyond the bend, so neither request guarantees a stop at the bend itself.
+
+| Turning routes | Stop requests throughout | Final destination only |
+|---|---:|---:|
+| Mean absolute gap error at transfer | 0.659 m | 0.909 m |
+| Receiver entries | 16 | 15 |
+| Runs with shifted support | 13 | 15 |
+| Runs with contact | 16 | 16 |
+
+O2 reaches the area at +1.4 s on clip 1 frame 209 with team stops and misses it with the challenger. Both runs have contact. O6 still misses on clip 1 frame 113 and the simulated gap increases from 0.890 to 1.544 m against 0.640 m recorded. These are movement diagnostics only. Reproduce with `node play/check-roster.js finish` at [the experiment commit](https://github.com/corrin/ultimate-frisbee-simulator/commit/1b29e350debb1d14300d13c1c983bd40df9cd5c7).
+
 ## Hand-release comparison
 
 **Keep the hand-release champion.** All three variants miss the path target. On the recorded opening the inferred pace gains one match while its separation error rises from 0.023 m to 0.295 m. Defender heading improves neither measure. See the [57 comparisons](lane-possession.csv) and [replay](../Play.html).
