@@ -4,6 +4,7 @@ import csv
 import json
 import subprocess
 import sys
+from contextlib import contextmanager
 from itertools import product
 
 import numpy as np
@@ -104,7 +105,8 @@ def frispy_state(position, velocity, attitude, omega):
     return disc
 
 
-def predict(state, times, tdisc=True):
+def airborne(state, times, tdisc=True):
+    """Return each engine's uninterrupted air segment and first ground time."""
     position, velocity, attitude, omega = state
     request = {
         "position": position.tolist(),
@@ -113,7 +115,7 @@ def predict(state, times, tdisc=True):
         "omega": omega.tolist(),
         "times": times.tolist(),
     }
-    if times[0] < 0 or not np.all(np.diff(times) > 0):
+    if len(times) < 2 or times[0] != 0 or not np.all(np.diff(times) > 0):
         raise ValueError("Flight clock must increase")
     runs = json.loads(
         subprocess.check_output(
@@ -124,47 +126,92 @@ def predict(state, times, tdisc=True):
         )
     )
     for run in runs:
-        if run["ground"] is not None:
-            raise ValueError("Premature landing in DiscPhysics")
-        a = np.array(run["samples"])
-        yield "disc" + str(round(1 / run["dt"])), a[:, :3], Rotation.from_quat(a[:, 3:])
-    for vacuum in [False, True]:
-        disc = frispy_state(*state)
-        if vacuum:
-            disc.air_density = 0
-        _, sol = disc.compute_trajectory(
-            flight_time=times[-1], t_eval=times, rtol=1e-9, atol=1e-11
-        )
-        if not sol.success or (sol.y[2] <= 0).any():
-            raise ValueError("Incomplete FrisPy flight")
+        a = np.array([s for s in run["samples"] if s is not None])
         yield (
-            "gravity" if vacuum else "FrisPy",
-            LAB.inv().apply(sol.y[:3].T),
-            LAB.inv() * Rotation.from_euler("XYZ", sol.y[6:9].T),
+            "disc" + str(round(1 / run["dt"])),
+            a[:, :3],
+            Rotation.from_quat(a[:, 3:]),
+            run["ground"],
         )
+
+    for vacuum in [False, True]:
+        yield "gravity" if vacuum else "FrisPy", *frispy_air(state, times, vacuum)
     if tdisc:
-        initial = [
-            *LAB.apply(position),
-            *LAB.apply(velocity),
-            *(LAB * attitude).as_quat(),
-            *omega,
-        ]
+        yield "TDisc", *ultrastar_air(state, times)
+
+
+def frispy_air(state, times, vacuum=False):
+    def landing(t, y):
+        return y[2]
+
+    landing.terminal = True
+    disc = frispy_state(*state)
+    if vacuum:
+        disc.air_density = 0
+    _, sol = disc.compute_trajectory(
+        flight_time=times[-1], t_eval=times, rtol=1e-9, atol=1e-11, events=landing
+    )
+    if not sol.success or (sol.y[2] <= 0).any():
+        raise ValueError("Incomplete FrisPy flight")
+    return (
+        LAB.inv().apply(sol.y[:3].T),
+        LAB.inv() * Rotation.from_euler("XYZ", sol.y[6:9].T),
+        sol.t_events[0][0] if len(sol.t_events[0]) else None,
+    )
+
+
+@contextmanager
+def ultrastar_passes():
+    # The two aerodynamic packages both import as frispy.
+    with subprocess.Popen(
+        [sys.executable, "tdisc_flight.py", "--passes"],
+        cwd=ROOT,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as worker:
+        try:
+            yield worker
+        finally:
+            worker.stdin.close()
+    if worker.returncode:
+        raise RuntimeError("UltraStar prediction failed")
+
+
+def ultrastar_air(state, times, worker=None):
+    position, velocity, attitude, omega = state
+    initial = [
+        *LAB.apply(position),
+        *LAB.apply(velocity),
+        *(LAB * attitude).as_quat(),
+        *omega.tolist(),
+    ]
+    request = json.dumps([initial, times.tolist()], allow_nan=False)
+    if worker is None:
         samples = json.loads(
             subprocess.check_output(
                 [sys.executable, "tdisc_flight.py"],
                 cwd=ROOT,
-                input=json.dumps([initial, times.tolist()]),
+                input=request,
                 text=True,
             )
         )
-        if any(at is not None for at, _ in samples):
-            raise ValueError("Premature landing in TDisc")
-        a = np.array([s for _, s in samples])
-        yield (
-            "TDisc",
-            LAB.inv().apply(a[:, :3]),
-            LAB.inv() * Rotation.from_quat(a[:, 3:]),
-        )
+    else:
+        print(request, file=worker.stdin, flush=True)
+        samples = json.loads(worker.stdout.readline())
+    a = np.array([s for _, s in samples if s is not None])
+    return (
+        LAB.inv().apply(a[:, :3]),
+        LAB.inv() * Rotation.from_quat(a[:, 3:]),
+        samples[-1][0],
+    )
+
+
+def predict(state, times, tdisc=True):
+    for name, locations, poses, ground in airborne(state, times, tdisc):
+        if ground is not None or len(locations) != len(times):
+            raise ValueError(f"Premature landing in {name}")
+        yield name, locations, poses
 
 
 def compare(data, frame, degree, calibration, tdisc=True):

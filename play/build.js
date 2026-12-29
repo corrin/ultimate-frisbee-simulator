@@ -109,6 +109,19 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
+    PASS_SITES: JSON.stringify(
+      results("return-arc")
+        .filter((r) => r.lens === "fixed" && r.calibration === "both")
+        .map(({ clip, pass, video, track, x, y, height }) => ({
+          clip,
+          pass,
+          video,
+          track,
+          x,
+          y,
+          height,
+        })),
+    ),
     ARC_STARTS: JSON.stringify(airborne),
     ARC_SITES: JSON.stringify(
       results("clip5-arc")

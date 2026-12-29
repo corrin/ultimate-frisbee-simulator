@@ -2,11 +2,10 @@ import { createInterface } from "node:readline";
 import { Vector3 } from "three";
 import {
   throwDisc,
-  cloneDiscState,
-  simulate,
+  throwSpeed,
   FIXED_DT,
-  isFiniteState,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { passExposures } from "./observed-flight.js";
 import {
   SOLVE_BANK_MAX,
   SOLVE_ELEV_HI,
@@ -20,6 +19,12 @@ console.log(
   JSON.stringify({
     dt: FIXED_DT,
     spin: 0.45 + (0.55 * handler.throwPower) / 100,
+    speedSeeds: Object.fromEntries(
+      ["forehand", "backhand", "push"].map((type) => [
+        type,
+        [0.25, 0.55].map((power) => throwSpeed(type, power)),
+      ]),
+    ),
     low: [-Math.PI, 0, SOLVE_ELEV_LO, -SOLVE_BANK_MAX, -Math.PI / 2],
     high: [Math.PI, 1, SOLVE_ELEV_HI, SOLVE_BANK_MAX, Math.PI / 2],
   }),
@@ -28,16 +33,18 @@ console.log(
 // This describes a disc already clear of the mark. The package supplies
 // both signs of spin and the velocity-relative plate convention.
 for await (const line of createInterface({ input: process.stdin })) {
-  const { type, spin, shot, times, half } = JSON.parse(line);
-  const [x, y, h, heading, power, angle, bank, nose = 0] = shot;
+  const { type, spin, shot, times, half, airspeed } = JSON.parse(line);
+  const [x, y, h, heading, drive, angle, bank, nose = 0] = shot;
+  if (!Number.isFinite(drive) || drive < 0 || (!airspeed && drive > 1))
+    throw Error("Invalid airborne speed or throw power");
   const state = throwDisc(
     type,
     new Vector3(x, h, y),
     new Vector3(Math.cos(heading), 0, Math.sin(heading)),
-    power,
+    airspeed ? 0 : drive,
     angle,
     spin,
-    { bank, nose, hand: "R" },
+    { bank, nose, hand: "R", speed: airspeed ? drive : undefined },
   );
   const step = half ? FIXED_DT / 2 : FIXED_DT;
   const capture = (disc) => ({
@@ -48,22 +55,8 @@ for await (const line of createInterface({ input: process.stdin })) {
   });
   const opening = capture(state),
     path = [];
-  let ground,
-    sample = state;
-  for (const time of times) {
-    if (!Number.isFinite(time) || time < 0 || time < sample.t - 1e-10)
-      throw Error("Inconsistent observation clock");
-    while (time - state.t >= step - 1e-10) {
-      simulate(state, step);
-      if (state.touchedGround) ground ??= state.t;
-    }
-    // An off-clock exposure can inspect a fraction of the next step.
-    // Only the native full steps carry the flight to later exposures.
-    sample = cloneDiscState(state);
-    if (time - state.t > 1e-10) simulate(sample, time - state.t);
-    if (!isFiniteState(sample)) throw Error("Nonfinite disc state");
-    path.push([sample.pos.x, sample.pos.z, sample.pos.y]);
-  }
-  if (sample.touchedGround) ground ??= sample.t;
+  const { ground, sample } = passExposures(state, times, step, (d) => {
+    path.push([d.pos.x, d.pos.z, d.pos.y]);
+  });
   console.log(JSON.stringify({ opening, path, ground, end: capture(sample) }));
 }

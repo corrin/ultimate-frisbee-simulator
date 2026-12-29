@@ -2,6 +2,7 @@ import {
   CylinderGeometry,
   DoubleSide,
   Line3,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -27,6 +28,16 @@ const plateGeometry = new CylinderGeometry(
   2 * DISC.halfHeight,
   64,
 );
+
+// The visible disc cylinder can intersect a sleeve, torso or arm.
+// Mesh overlap cannot tell us whether the player controls the disc.
+export function intersectsPlate(tree, state) {
+  const rotation = renderQuaternion(state, new Quaternion());
+  const pose = new Matrix4()
+    .makeRotationFromQuaternion(rotation)
+    .setPosition(state.pos);
+  return tree.intersectsGeometry(plateGeometry, pose);
+}
 const white = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide });
 
 // A gaze sample uses the same pose as the disc-contact review. Skinning

@@ -3,7 +3,13 @@ import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
 import { seatDisc } from "./grip.js";
-import { lineup, settled, release } from "./disc.js";
+import {
+  lineup,
+  settled,
+  release,
+  RELEASE_REVIEW,
+  releaseWindow,
+} from "./disc.js";
 import { Vector3, Sphere, Ray } from "three";
 
 // A wrist point versus the disc's bounding sphere can only flag possible touches.
@@ -35,11 +41,24 @@ export function markTrial({
   const events = new EventBus();
   anim.bindEvents(events);
   const hands = [];
-  let grip, previousGrip, span, charge, plate;
+  let grip, previousGrip, span, charge, plate, previousMark;
   const normal = new Vector3();
   const engine = {
     ...movement,
     dt,
+    firstReach(players, disc, thrower, elapsed) {
+      if (trackMark && !disc.ground && releaseWindow(elapsed)) {
+        const mark = hands
+          .at(-1)
+          .map((wrist) => new Vector3(disc.x, disc.height, disc.y).sub(wrist));
+        const crossing = mark.some(
+          (end, i) => handContact(previousMark?.[i] ?? end, end) !== undefined,
+        );
+        previousMark = mark;
+        if (crossing) return { kind: RELEASE_REVIEW, ids: [8], wrist: true };
+      }
+      return movement.firstReach(players, disc, thrower, elapsed);
+    },
     lineup(start, present) {
       const handlerId = start.holder;
       if (trackMark && handlerId !== 7) throw Error("Mark drill requires O7");

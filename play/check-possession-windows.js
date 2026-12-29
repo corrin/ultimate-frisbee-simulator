@@ -7,7 +7,6 @@ import {
   quantile,
   least,
   cross,
-  range,
 } from "d3";
 import assert from "node:assert/strict";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
@@ -79,16 +78,18 @@ function flight(
     simGap = Infinity,
     closestHeight,
     closestFrame;
-  for (let i = frame * ticks + 1; i <= tag * ticks; i++) {
-    disc.step(standing.dt);
-    simulate(direct, standing.dt, disc.wind);
+  for (let i = frame * ticks; i <= tag * ticks; i++) {
+    if (i > frame * ticks) {
+      disc.step(standing.dt);
+      simulate(direct, standing.dt, disc.wind);
+      fine.step(standing.dt / 2);
+      fine.step(standing.dt / 2);
+    }
     assert.ok(disc.state.pos.equals(direct.pos));
     assert.ok(disc.state.vel.equals(direct.vel));
-    fine.step(standing.dt / 2);
-    fine.step(standing.dt / 2);
     stepError = Math.max(stepError, fine.state.pos.distanceTo(direct.pos));
     const { pos, touchedGround } = disc.state;
-    if (i % ticks === 0) {
+    if (i % ticks === 0 && i > frame * ticks) {
       const ref = frames[i / ticks].players.find((p) => p.id === target.id);
       const runner = trace.samples[i].find((p) => p.id === target.id);
       const separation = Math.hypot(pos.x - ref.x, pos.z - ref.y);
@@ -112,10 +113,10 @@ function flight(
         spin,
         releaseHeight: from.y,
         stepError,
-        recordedGap,
+        recordedGap: Number.isFinite(recordedGap) ? recordedGap : undefined,
         closestHeight,
         closestFrame,
-        simGap,
+        simGap: Number.isFinite(simGap) ? simGap : undefined,
         result: touch?.kind ?? "No reach by tag",
         ids: touch?.ids?.join("/"),
         intended:
@@ -148,7 +149,7 @@ for (const { clip, end, passes } of windows) {
   )
     throw Error("Unexpected possession sequence");
   if (clip === 5) {
-    for (const [first, second] of cross(range(11, 19), range(63, 68))) {
+    for (const [first, second] of cross(passes[0].release, passes[1].release)) {
       const r = replaySlice(frames, 0, 71, 0, "history", [first, second]);
       pairs.push({
         first,
@@ -267,7 +268,15 @@ for (const { clip, end, passes } of windows) {
 }
 assert.equal(throws.length, 144);
 assert.equal(handoffs.length, throws.length);
-assert.equal(pairs.filter((p) => p.contact !== undefined).length, 38);
+assert.equal(pairs.length, 9);
+assert.deepEqual(
+  pairs.filter((p) => p.contact === undefined).map((p) => [p.first, p.second]),
+  [
+    [13, 62],
+    [14, 62],
+    [15, 62],
+  ],
+);
 const firstPass = throws.find(
   (p) =>
     p.clip === 5 &&

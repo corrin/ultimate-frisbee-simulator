@@ -2,7 +2,8 @@
 
 **No engine clears both position and pose.** In the [40 trials](optitrack.csv)
 the disc fork beats TDisc on position in every matched comparison.
-FrisPy misses less distance but predicts a very different plate angle.
+The [heading test](flight-heading.md) excludes original FrisPy's flight
+and all its angle estimates. Those CSV rows reproduce the failure.
 Keep the game engine for diagnostics. The evidence blocks extrapolation
 to longer passes or rankings that depend on release height.
 
@@ -10,16 +11,14 @@ to longer passes or rankings that depend on release height.
 | --- | ---: | ---: | ---: | ---: |
 | disc, 120 Hz | 13.4 cm | 26.2 cm | 6.2° | 0/8 |
 | disc, 240 Hz | 13.4 cm | 26.2 cm | 6.2° | 0/8 |
-| FrisPy | 11.9 cm | 20.0 cm | 68.8° | 2/8 |
 | TDisc | 14.6 cm | 29.4 cm | 6.6° | 0/8 |
-| FrisPy without air | 13.4 cm | 25.3 cm | 68.9° | 0/8 |
+| Gravity alone | 13.4 cm | 25.3 cm | — | 0/8 |
 
 Each error column gives the median across eight interpretations of one
-throw. The gravity row is a position control. Its orientation still
-comes from FrisPy. No aerodynamic engine beats gravity on position
+throw. The gravity row is a position control. No aerodynamic engine beats gravity on position
 for every start. The 120 Hz disc finishes 16–29 cm high and TDisc
 20–32 cm high. Halving the live step changes position RMS by at most
-0.023 mm. TDisc's advantage on [Hummel's fitted flight](flight.md#reproducing-f2302)
+0.0006 mm. TDisc's advantage on [Hummel's fitted flight](flight.md#reproducing-f2302)
 does not transfer to this test.
 
 ### Primary case
@@ -86,9 +85,9 @@ it uses later measurements.
 
 The browser runs [DiscPhysics](../play/observed-flight.js) at 120 and
 240 Hz. [Four sets of inputs](../examples/observed-throw.json) include
-the other three models' precomputed predictions. They share the same
+the TDisc and gravity predictions. They share the same
 launch state as the game simulation. The [comparison](../play/flight-lab.js)
-reads the recorded poses only after the path is complete. Its 20 sets
+reads the recorded poses only after the path is complete. Its 16 sets
 of errors are tested against the corresponding marker rows in
 [the benchmark](optitrack.csv). Use the slider or click the chart to
 inspect a sample. The CSV contains predictions at every 10 ms tick and
@@ -116,8 +115,8 @@ assumption cannot identify the thrown disc.
 Axes in the residuals are the original OptiTrack X, vertical Y and
 downrange Z, predicted minus observed, in metres. Rates are in rad/s
 and normal errors in degrees. A degree of 1 or 2 selects the polynomial
-for the linear velocity estimate. Three.js interpolates integrated
-positions and quaternions onto the measurement clock. Both Python
+for the linear velocity estimate. DiscPhysics integrates the remaining
+fraction of a tick on a copy for each off-clock exposure. Both Python
 models use SciPy solver output at the requested times. All three
 engines must reproduce the starting position and normal before scoring.
 The two scoring windows share one launch. Blank observations never

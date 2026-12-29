@@ -1,5 +1,5 @@
 import { closestGap } from "./control.js";
-import { components } from "./disc.js";
+import { components, RELEASE_REVIEW } from "./disc.js";
 import { catchScreen } from "./contact.js";
 
 // Grounded lane only. Contact needs adjudication before a reach can count.
@@ -117,7 +117,7 @@ export function run(
       });
       const touch = engine.firstReach(players, disc, thrower, t - releaseTime);
       if (touch) event = { ...touch, t, x: disc.x, y: disc.y };
-      if (touch?.ids && contact)
+      if (touch?.ids && contact && touch.kind !== RELEASE_REVIEW)
         screen = catchScreen(players, disc, impacts, t, thrower.team);
     }
     if (team.present && step % 2 === 0)

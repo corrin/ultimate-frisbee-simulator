@@ -1,10 +1,14 @@
 # Passing lane experiment
 
+For [Measured throw](../Play.html#flight), regenerate the [marker comparison](../reports/optitrack.md) and [game forecasts](../reports/pass-predictions.md) with `python flight_lab.py` and `python game_flights.py`. Run `node --test play/flight-lab.test.js play/game-flight.test.js` before `npm run build`. The [heading check](../reports/flight-heading.md) excludes original FrisPy aerodynamic fits, forecasts and tilt. Inferred airborne states are for comparisons only.
+
+Use `node play/check-release-mark.js` to reproduce the [opening block check](../reports/release-mark.md). The comparison stops at a potential touch during the upstream catch delay. No catch or continuation can depend on an unchecked flight through a player.
+
 For a [continuous tracking slice](../reports/slices.md), run `node play/slice.js 2_3 247 269`. Each frame includes all 14 recorded and simulated velocity vectors. Frame bounds are inclusive. Add `history - stride slice` to initialise at frame 247. The equivalent options in [Play](../Play.html#motion) are **Continue from frame zero** and **Prepare all 14 at first frame**. Use `node play/check-slice-starts.js` and `python camera_entry.py` to reproduce the comparisons. The offline build embeds all 20 recordings and the camera check.
 
 For an [opening with motion](../reports/possession-windows.md#opening-motion), use `node play/slice.js 2_5 21 37 sprint 14 approach`. The half-second run-up is hypothetical. [Script extraction](slice.js) uses the recording offline. The [replay](execute-slice.js) accepts saved sparse orders, including mock pivots, and runs without the tracks. Pivots do not adjudicate catches.
 
-For [five successive releases](../reports/possession-windows.md) run `node play/slice.js 2_5 0 153 history 14,65,85,117,132`. The release list gives one absolute frame per successive possession from the start of the clip. Use `node play/check-possession-windows.js` to check the motion and flight evidence.
+For [five successive releases](../reports/possession-windows.md) run `node play/slice.js 2_5 0 153 history 14,63,80,117,132`. The release list gives one absolute frame per successive possession from the start of the clip. Use `node play/check-possession-windows.js` to check the motion and flight evidence.
 
 In [Play](../Play.html) the default [grip angle](../reports/handoff.md) trial uses the held disc plane with an assumed exit speed and spin. Use `npm run possession -- handoff` before `npm run build` for the paired release check. The command angle trials have a discontinuity at launch. All catch draws remain under review.
 
@@ -65,12 +69,14 @@ npm run build
 | [Decisions](../examples/lane.json) | One move per change of intent. Elapsed seconds, ID, target x, target y, gait. Pass fields specify release time, holder, heading target, power, spin and throw family. The scenario names no winner. |
 | [Runner](run.js) | Pass a third argument like `{...components, lineup: replacement}`. One fresh instance per run. Keep the clock at 120 Hz and samples at 10 Hz. The scripted scheduler has no sensory or reactive policy. |
 | [Motion](disc.js) | `lineup(start)` returns advance, release and read. Keep body feedback in the upstream motor. Map the field x,y to Three.js x,z with vertical y. |
-| [Flight](disc.js) | `release(thrower,pass)` returns advance and read. The disc starts at hip height with the upstream throw preset, no wind and no trajectory correction. |
-| [Interaction](disc.js) | `firstReach` returns an event or undefined. Finish disc evaluation at ground or first standing reach. Players continue to the end of the comparison window. |
+| [Flight](disc.js) | `release(thrower,pass,options)` returns the handoff, velocity, advance and read interfaces. The default lane run carries the plane of the held disc into still air. No trajectory correction. |
+| [Interaction](disc.js) | `firstReach` returns an event or undefined. Finish disc evaluation at ground, possible release contact or first standing reach. Players continue to the end of the comparison window. |
 | [Scoring](score.js) | Compare reference and output only after both exist. Keep the same IDs and clock. |
 | [View](view.js) | D3 renders simulation and reference. Export includes both scenarios, frames, event times, upstream revision, default motor seed and baseline diagnostics. |
 
-## Evidence and limits
+## Historical stationary control
+
+The following results describe the original stationary start with a body-centre release. Use the [moving start](../reports/slices.md) and [grip checks](../reports/handoff.md) to inspect why these numbers cannot support a defensive decision.
 
 The [upstream engine](https://github.com/corrin/disc/tree/5a1853074076aaf2768f99a95d404efb41d3d00c/src/sim) supplies game locomotion, stamina, separation, pivot constraints and six-degree-of-freedom flight. These are unvalidated here. The starting positions come from the clip. The motor starts stationary, facing its default direction, with default attributes and full stamina. This does not satisfy the moving-start test. The runner omits the upstream omniscient team AI. All decisions are scheduled externally. No visual, auditory or memory model, throwing arm, catch skill, foul or legal possession resolution is tested. The 0.10 s exclusion after release also prevents evaluating immediate mark blocks. This fixture covers one interior pass, with a four-second simulation limit.
 

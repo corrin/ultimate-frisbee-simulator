@@ -55,6 +55,20 @@ def test_camera_extrapolation_and_release_discontinuity():
                 ]
 
             before = estimate()
+            forehand = next(r for r in before if r["type"] == "forehand")
+            assert forehand["reach"] == "Review release contact"
+            assert forehand["ids"] == "5"
+            assert forehand["time"] == pytest.approx(8 / 120)
+            assert all(r["earlyRMS"] is not None for r in before)
+            rejected = list(
+                compare(film, motor, settings, "swing", scopes=["all"], keep_plane=True)
+            )
+            assert all(
+                r["fitStatus"] == "No airborne start"
+                and not r["converged"]
+                and not pixels
+                for r, pixels in rejected
+            )
             for obs in film["disc"]:
                 if obs[0] > film["fitThrough"]:
                     obs[1] += 500

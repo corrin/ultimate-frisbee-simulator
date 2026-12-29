@@ -2,6 +2,7 @@
 #flightPanel{font-variant-numeric:tabular-nums;--track:#ffd68d;--air:#8cead0}
 #flightPanel article{grid-template-columns:minmax(0,1.95fr) minmax(344px,1fr);align-items:start}
 #flightPanel label{display:grid;gap:5px;font-size:13px;color:#bbd1d9}
+#flightPanel [hidden]{display:none}
 #flightPanel select,#flightPanel button{font-size:14px;max-width:100%}
 #flightPanel section{min-width:0}
 #flightPanel a{color:#a1f2df}
@@ -31,38 +32,52 @@
 @media(max-width:480px){#flightPanel td button{font-size:12px;padding:6px}#flightPanel table{font-size:13px}#flightPanel .flightNumbers span{font-size:12px}#flightPanel .flightNumbers b{font-size:17px}#flightPanel .flightNumbers{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}#flightPanel .flightScrub{gap:5px}#flightPanel .flightScrub button{padding:8px}#flightPanel .flightSource label{width:100%}}
 </style>
 <div id="flightPanel" hidden>
-<header><div><small>Throw lab &nbsp; / &nbsp; 100 Hz motion capture</small><h1>How closely does the disc follow a real throw?</h1></div>
+<header><div><small id="flightHeading">Throw lab &nbsp; / &nbsp; 100 Hz motion capture</small><h1>How closely does the disc follow a real throw?</h1></div>
 <button id="flightSave">Save flight CSV</button></header>
 <div class="flightSource">
+<label>Recording<select id="flightRecording"><option value="lab">Lab · 100 Hz capture</option></select></label>
 <label>Last frame used to launch<select id="flightStart"><option value="165">1.65 s · frame 165</option><option value="169">1.69 s · frame 169</option></select></label>
 <label>Velocity over seven samples<select id="flightFit"><option value="2">Quadratic fit</option><option value="1">Linear fit</option></select></label>
+<label hidden>Throw hypothesis<select id="flightStyle"></select></label>
+<label hidden>Speed at first sighting<select id="flightSpeed"><option value="free">Fit to camera</option><option value="preset">Game release limits</option></select></label>
+<label hidden>Starting state<select id="flightMotion"></select></label>
+<label hidden>Model used for the launch fit<select id="flightLaunch"><option value="disc120">Game · 120 Hz</option><option value="TDisc">TDisc · UltraStar</option></select></label>
+<label hidden>Plot<select id="flightAxis"><option value="y">Height</option><option value="x">Field length · x</option><option value="z">Field width · y</option></select></label>
 <p id="flightSetup"></p>
 </div>
 <article>
 <section>
-<header><h2 id="flightModel"></h2><div class="flightLegend"><span><i></i>Prediction</span><span><i class="dot"></i>Measured</span></div></header>
+<header><h2 id="flightModel"></h2><div class="flightLegend"><span><i></i>Prediction</span><span><i class="dot"></i><span id="flightReference">Measured</span></span></div></header>
 <svg id="flightPlot" role="img" aria-label="Predicted disc height and measured positions over time"></svg>
 <div class="flightScrub"><button id="flightPlay">Replay</button><input type="range" min="0" step="1" id="flightSeek" aria-label="Throw sample"><output for="flightSeek" id="flightTime"></output><button id="flightEnd">End</button></div>
 <div class="flightNumbers" id="flightNumbers">
-<span>Predicted height<b id="flightHeight"></b></span>
-<span>Measured height<b id="flightObserved"></b></span>
+<span><span id="flightPrediction">Predicted height</span><b id="flightHeight"></b></span>
+<span><span id="flightHeightLabel">Measured height</span><b id="flightObserved"></b></span>
 <span>3D miss<b id="flightMiss"></b></span>
-<span>Disc tilt error<b id="flightAngle"></b></span>
+<span><span id="flightAngleLabel">Disc tilt error</span><b id="flightAngle"></b></span>
 </div>
 <p id="flightNote"></p>
 </section>
 <section>
-<small>Scored window · 24 measured samples</small>
+<small id="flightWindow">Scored window · 24 measured samples</small>
 <h2>Compare predictions</h2>
-<table aria-label="Flight error across 24 measurements"><thead><tr><th>Choose a model</th><th>3D RMS</th><th>Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
+<table aria-label="Flight error across scoring samples"><thead><tr><th>Choose a model</th><th>3D RMS</th><th id="flightColumn">Tilt RMS</th><th>Worst</th></tr></thead><tbody id="flightRows"></tbody></table>
 <p id="flightVerdict"></p>
-<p>Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across all 24 samples. A disc radius is 13.5 cm.</p>
-<p>The game runs the throw locally. The other rows use saved simulations of the same start. The no-air control keeps gravity.</p>
+<p id="flightExplanation">Lower errors mean a closer fit. Tilt compares the direction the top face points. RMS is the root mean square error across all 24 samples. A disc radius is 13.5 cm.</p>
+<p>The game runs the throw locally. The other rows use saved simulations of the same start. The no-air control keeps gravity. Only its position passes the <a href="reports/flight-heading.md">heading test</a>, so its tilt is blank.</p>
 </section>
 </article>
-<details class="flightNotes"><summary>What this throw can tell us</summary>
+<details class="flightNotes" id="indoorNotes"><summary>What this throw can tell us</summary>
 <p>Replay runs at one tenth speed. The disc is already moving at the start. Seven poses provide the initial velocity and rotation. The comparison uses later observations only. No thrower's grip or catch is inferred. The recording lost the disc for frames 191–198, so the chart and export leave those measurements blank.</p>
 <p>One short flight cannot validate longer throws. The tracked point is the centre of three markers. Its offset from the mass centre, wind, disc model and the hand separation time are unknown. Compare both starting windows before drawing conclusions.</p>
 <p><a id="flightSource" target="_blank" rel="noreferrer">UTAFrisbee · HyvaHeitto.csv</a> · <a href="reports/optitrack.md" target="_blank" rel="noreferrer">Measurement method</a></p>
 <pre id="throwLicense"></pre></details>
+<details class="flightNotes" id="passNotes" hidden><summary>How the camera estimate works</summary>
+<p>Compare the disc and its shadow against the field markings and the direction of sunlight. Each dot needs both a clear disc and a clear shadow. The camera estimates are uncertain, especially in depth. They cannot establish a catch.</p>
+<p>For the short passes, compare a speed fitted directly to the early images with a fit constrained to the game’s release range. A disc already in the air can be slower than the lowest release speed. The comparison cannot establish which throw the player made.</p>
+<p>The shaded interval supplies the starting estimate. The remaining dots score the prediction. Start with the first pair to compare fits to the same early observations. Start at the last shaded dot to compare the game’s predicted motion with position and velocity estimated from recent pairs. All later starts keep the game’s estimated disc orientation and rotation at that point.</p>
+<p>Spin and throw type are hypotheses. The two game clocks and TDisc use still air. The no-air control tests gravity alone. Replay runs at one third speed.</p>
+<p>Field x runs along the length. Field y runs across the width towards the camera. In the exported engine coordinates these are x and z, with height in a separate column.</p>
+<p><a id="passVideo" target="_blank" rel="noreferrer">Original UFA video</a> · <a href="reports/pass-predictions.md" target="_blank" rel="noreferrer">Method and limitations</a></p>
+</details>
 </div>

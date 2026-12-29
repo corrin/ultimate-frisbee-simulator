@@ -12,7 +12,9 @@ Select **Choose a slice** to run any interval from the 20 recordings. The [movin
 
 Choose **Inspect D10 at 6.1 s** for a [disputed change of direction](reports/d10-camera.md). Compare the cap and shadow estimate with **Prepare all 14 at first frame**. **Keep running freely** works on any fresh slice and withholds later targets and holder tags.
 
-Select **Measured throw** to [compare a real flight](Play.html#flight) with five predictions. Try a different starting window and watch the height and angle errors. The [100 Hz capture](reports/optitrack.md) covers one short flight. It does not identify the instant of release.
+Select **Measured throw** to [compare four predictions](Play.html#flight) against a [100 Hz capture](reports/optitrack.md) or [four passes from games](reports/pass-predictions.md). Try starting later in flight and estimating velocity from the last few disc and shadow pairs. For a short pass, compare the speed estimated from video with the game's release range.
+
+Select **Inspect O6’s pass** in **Choose a slice** for the [release check](reports/release-mark.md). The simulated disc would pass through D5. Play stops the flight for review and shows the camera estimates beyond the possible block.
 
 Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
 

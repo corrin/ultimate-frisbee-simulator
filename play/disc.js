@@ -260,19 +260,25 @@ export function release(
   };
 }
 
-// Standing reach and release dead time follow disc/src/sim/Game.ts.
-// Multiple reachable hands leave possession unresolved.
+export const RELEASE_REVIEW = "Review release contact";
+export const releaseWindow = (elapsed) =>
+  elapsed >= 0 && elapsed <= 0.1 + 1e-10;
+
+// Game.tryCatch waits 100 ms before awarding a catch. Another player's
+// body can obstruct the release during that interval.
 export function firstReach(players, disc, thrower, elapsed) {
   if (disc.ground) return { kind: "Ground" };
-  if (elapsed <= 0.1) return;
+  if (elapsed < 0) return;
+  const early = releaseWindow(elapsed);
   const hands = players.filter(
     (p) =>
       p.id !== thrower.id &&
-      p.available &&
+      (early || p.available) &&
       disc.height <= p.reach &&
       Math.hypot(p.x - disc.x, p.y - disc.y) <= CATCH_REACH,
   );
   if (!hands.length) return;
+  if (early) return { kind: RELEASE_REVIEW, ids: hands.map((p) => p.id) };
   const kind =
     hands.length > 1
       ? "Contested"
@@ -297,7 +303,7 @@ export const arrival = {
 // without a bid, jump or catch action as passive within 0.55 m.
 export function standingReach(players, disc, thrower, elapsed) {
   if (disc.ground) return { kind: "Ground" };
-  if (disc.height < STANDING_CATCH_FLOOR) return;
+  if (!releaseWindow(elapsed) && disc.height < STANDING_CATCH_FLOOR) return;
   const eligible = players.filter(
     (p) =>
       p.team === thrower.team || Math.hypot(p.x - disc.x, p.y - disc.y) <= 0.55,

@@ -208,7 +208,8 @@ at 30000/1001 fps (FFmpeg 8.1.1). The left view misses the thrower.
   420–440, consistent with the next change at tracking frame 71.
 * Subtracting the visible flight interval from 3.7 s suggests a release
   around 1.4 s into track 5. Sweep tracking frames 11–18 to cover the
-  timing uncertainty. These are hypotheses, with no fitted frame selected.
+  timing uncertainty. This independent sensitivity check spans the
+  [camera-based release window](pass-clock.md) of frames 13–15.
 
 Run `node play/check-slices.js` for the [paired results](slice-release.csv).
 To inspect a single hypothesis at the handover use

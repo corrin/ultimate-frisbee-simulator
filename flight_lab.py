@@ -19,7 +19,9 @@ def recorded_throw(take):
         frames = np.arange(start, CHECK[-1] + 1)
         samples = {}
         for name, positions, attitudes in predict(state, (frames - start) / 100):
-            if name in {"FrisPy", "TDisc", "gravity"}:
+            if name == "gravity":
+                samples[name] = positions.tolist()
+            elif name == "TDisc":
                 samples[name] = np.column_stack(
                     (positions, attitudes.as_quat())
                 ).tolist()

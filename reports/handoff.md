@@ -17,9 +17,9 @@ Across the [opening and 18 D1 alternatives](handoff.csv), each with 256 paired s
 
 ## Other passes and camera check
 
-Across the two [five-pass sequences](possession-windows.md), the [commands](possession-flights.csv) rotate the plate by 51.9° to 75.8°. Eighteen reach the intended player and two do so within 0.1 s of the tag. Keeping [the held angle](possession-handoff.csv) with identical launch vectors and spin gives three intended reaches in 144 flights. They are early by 1.875, 0.258 and 0.233 s. Halving the step changes sampled positions by at most 3.1 mm through each check. These are repeated conditions on ten passes. Only mock pivot changes let the sequence continue after misses.
+Across the two [five-pass sequences](possession-windows.md), the [commands](possession-flights.csv) rotate the plate by 52.2° to 69.7°. Twenty-eight reach the intended player and one does so within 0.1 s of the tag. Keeping [the held angle](possession-handoff.csv) with identical launch vectors and spin gives four intended reaches in 144 flights. They are early by 0.525, 0.467, 0.425 and 0.408 s. Halving the step changes sampled positions by at most 3.1 mm through each check. These are repeated conditions on ten passes. Only mock pivot changes let the sequence continue after misses.
 
-The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flight.md) with bank removed from the fit because the hand supplies the plate. Twenty-eight remain airborne through the last measured pixel. All eight O10 reaches occur by 0.892 s after the throw, well ahead of the tag at 2.3 s. One whole-arc fit (swing, backhand, frame 265, fixed lens) has 6.96 px late RMS and D9 in reach after 0.325 s. That fit sees the late measurements. A single projection cannot certify depth or possession.
+The [camera runs](camera-handoff.csv) use the [same 96 combinations](camera-flight.md) with bank removed because the hand supplies the plate. Twelve whole-arc tests have no airborne starting guess within the search. Of the other 84, 36 remain airborne through the final pixel. D5 requires [release review](release-mark.md) in 16. Only one reaches O10 first, at 0.892 s after the throw, well ahead of the tag at 2.3 s. Discard the eight apparent O10 reaches from the calculation that allowed post-ground fits and skipped obstructions in the first 100 ms.
 
 ## During the swing
 

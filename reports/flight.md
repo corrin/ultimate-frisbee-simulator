@@ -2,17 +2,17 @@
 
 **Release check.** The [held-plane experiment](handoff.md) finds a 64.4° discontinuity in the O7 lane. The positional controls below cannot establish that the grip produces the requested throw.
 
-Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. Use the pinned disc checkout in play/build.js and [FrisPy](https://github.com/tmcclintock/FrisPy/tree/4715eb9f7436f1580a63cbbbadccc38a3929583a) at 4715eb9f7436f1580a63cbbbadccc38a3929583a under upstream/FrisPy. Dependencies are in requirements.txt. Observations below use SI units.
+Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. Use the [local disc checkout](../play/README.md) and [the two Python engines](#reproducing-f2302). Dependencies are in requirements.txt. Observations below use SI units. The [heading check](flight-heading.md) excludes original FrisPy aerodynamic predictions from the comparison, including f2302.
 
-**M13, synthetic.** DiscPhysics in zero-density air integrates the O7 backhand with 3D position and gravity. D3 interpolates the crossing of the vertical plane 3 m from release. Check against the analytic height within 0.1 mm and landing before 7 m. The isolated command restores density before running the grid. FrisPy uses SciPy event roots for the 10 m/s vacuum control, crossing 3 m at 0.3 s and 0.55855 m height. It lands before 6 m.
+**M13, synthetic.** DiscPhysics in zero-density air integrates the O7 backhand with 3D position and gravity. D3 interpolates the crossing of the vertical plane 3 m from release. Check against the analytic height within 0.1 mm and landing before 7 m. The isolated command restores density before running the grid. TDisc with zero air density and gravity 9.81 m/s² uses SciPy event roots for the 10 m/s vacuum control, crossing 3 m at 0.3 s and 0.55855 m height. It lands before 6 m.
 
-**M14, synthetic.** Local +x aims toward the recorded O2 transfer. Both engines start level at 0.9699 m with -50 rad/s spin and still air at 1.225 kg/m^3. DiscPhysics uses sim/aero/Coeffs.ts (Hummel and Potts & Crowther fits with game-specific stall extensions). FrisPy uses frispy/model.py defaults (lift intercept 0.33, drag offset 0.18). DiscPhysics subtracts drag along relative airflow in DiscPhysics.ts. The FrisPy probe checks negative drag work. Both model spin and changing attitude. The plate starts horizontal without an independently measured bank, wobble or wind.
+**M14, synthetic.** Local +x aims toward the recorded O2 transfer. Both engines start level at 0.9699 m with -50 rad/s spin and still air at 1.225 kg/m³. DiscPhysics uses sim/aero/Coeffs.ts (Hummel and Potts & Crowther fits with game-specific stall extensions). TDisc uses [Discs.ultrastar](https://github.com/TDisc/FrisPy/blob/ec3d950d17f581ee07372a84e8cd9d13077c9820/frispy/discs.py) with its default environment. DiscPhysics subtracts drag along relative airflow in DiscPhysics.ts. The TDisc probe checks negative drag work. Both model spin and changing attitude. The plate starts horizontal without an independently measured bank, wobble or wind.
 
-| Speed | DiscPhysics time / height | FrisPy time / height |
+| Speed | DiscPhysics time / height | TDisc time / height |
 |---|---|---|
-| 12.75 | 0.598 / 0.577 | 0.633 / 0.904 |
-| 15.75 | 0.481 / 0.851 | 0.517 / 1.208 |
-| 19.50 | 0.387 / 1.023 | 0.420 / 1.415 |
+| 12.75 | 0.598 / 0.577 | 0.588 / 0.574 |
+| 15.75 | 0.481 / 0.851 | 0.476 / 0.795 |
+| 19.50 | 0.387 / 1.023 | 0.384 / 0.942 |
 
 **M15, development clip.** Infer one aim from the last O2 position, 7.055 m from the simulated O7 release. The target height is the release height by assumption. [Search three](flight.csv) speeds and velocity elevations -0.05, 0, +0.05 radians. Only the resulting throw parameters enter the free flight. The minimum spatial miss is 0.058 m at 19.5 m/s and zero elevation. Halving the 1/120 s step changes its error by less than 0.01 mm. A 150 m target lands short.
 
@@ -57,7 +57,6 @@ data or a quantified measurement uncertainty.
 | Engine | 0.15 s error | 1.40 s error | 1.40 s with appendix launch |
 | --- | ---: | ---: | ---: |
 | disc at 120 Hz | ~0.05 m | ~1.55 m | ~1.58 m |
-| FrisPy | ~0.12 m | grounded at 0.56 s | grounded at 0.56 s |
 | TDisc | ~0.04 m | ~0.66 m | ~0.62 m |
 
 [Replay](../f2302.py) uses Table 3-3 and repeats with the MATLAB listing's

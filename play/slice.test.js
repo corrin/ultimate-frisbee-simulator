@@ -48,7 +48,7 @@ for (const { clip, end, passes } of windows) {
       );
       if (clip === 5) {
         assert.deepEqual(full.contact.ids, [6, 10]);
-        assert.ok(Math.abs(full.contact.t - 6.525) < 1e-8);
+        assert.ok(Math.abs(full.contact.t - 6.6) < 1e-8);
         const first = full.states.find((p) => p.id === 10 && p.frame === 37);
         assert.ok(first.positionError > 4.34 && first.positionError < 4.35);
         const firstOnly = replaySlice(source, 0, 37, 0, "history", schedule[0]);
@@ -57,6 +57,21 @@ for (const { clip, end, passes } of windows) {
     },
   );
 }
+
+test("the clip 5 return contact depends on a tenth of a second of pivot time", () => {
+  const players = passage({ source: "2_5", start: 0, velocities: true });
+  const run = (frame) =>
+    replaySlice(players, 0, 71, 0, "history", [14, frame]).contact;
+  assert.equal(run(62), undefined);
+  for (const [release, tick] of [
+    [63, 792],
+    [65, 783],
+  ]) {
+    const event = run(release);
+    assert.deepEqual(event.ids, [6, 10]);
+    assert.ok(Math.abs(event.t * 120 - tick) < 1e-8);
+  }
+});
 
 test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
   const clip = passage({ source: "2_5", start: 0, velocities: true });
