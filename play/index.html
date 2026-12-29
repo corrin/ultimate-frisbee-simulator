@@ -45,6 +45,9 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #encoding{background:#152b38;color:white;border:1px solid #55798d;border-radius:12px;min-width:260px}#encoding::backdrop{background:#08151d99}
 </style>
 <main>
+<nav id="modes" aria-label="Replay type"><button id="laneMode" aria-pressed="true" aria-controls="lanePanel">Passing lane</button><button id="motionMode" aria-pressed="false" aria-controls="motionPanel">Choose a slice</button></nav>
+MOTION_PANEL
+<div id="lanePanel">
 <header><div><small>Ultimate &nbsp; / &nbsp; Q2 · Sequence 10</small><h1>Can D1 close the lane?</h1></div><b id="warning"></b></header>
 <nav><button id="base">Inferred play</button><button id="alt">D1 covers lane</button>
 <label>O2 pace <select id="pace" style="font:inherit;padding:7px;border-radius:6px"><option>run</option><option>jog</option><option>sprint</option></select></label>
@@ -142,6 +145,7 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 <p>Same clock, 19 samples per player. First miss is the first location error above 0.5 m. Times are seconds from the start of this play.</p>
 <table><thead><tr><th>Player</th><th>Median m</th><th>95% m</th><th>Worst m</th><th>At s</th><th>First miss s</th></tr></thead><tbody id="errors"></tbody></table></details>
 <details><summary>Inspect the mock decisions</summary><p>Each move gives elapsed seconds, player number, target x and y in metres and gait. The extra order redirects D1. The throw aim sets the heading. No recipient is specified.</p><pre id="orders"></pre></details>
+</div>
 <p><a style="color:inherit" href="https://github.com/corrin/ultimate-frisbee-simulator">Ultimate Frisbee Simulator</a> by Corrin Lakeland. Original project materials are licensed under <a style="color:inherit" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
 <p>Player tracks adapted from <a style="color:inherit" href="https://github.com/open-starlab/UFATrack">OpenSTARLab UFATrack</a> under <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The simulator infers commands and compares the resulting movement with the tracks.</p>
 <details><summary>Project licence and third-party software</summary><pre>CREDITS</pre></details>

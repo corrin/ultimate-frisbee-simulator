@@ -1,4 +1,5 @@
 import { reactive } from "./sight.js";
+import { motionPanel } from "./motion-view.js";
 import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
 import { orderCheck, reversedRun } from "./order-check.js";
@@ -1466,6 +1467,7 @@ mode(true);
 compare();
 $("time").value = 0;
 show(false);
+motionPanel(pause);
 
 if (location.hash === "#recovery") {
   $("delay").value = 0.5;

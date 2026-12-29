@@ -1,6 +1,6 @@
 # Passing lane experiment
 
-For a [continuous tracking slice](../reports/slices.md), run `node play/slice.js 2_3 247 269`. Each frame includes all 14 recorded and simulated velocity vectors. Frame bounds are inclusive.
+For a [continuous tracking slice](../reports/slices.md), run `node play/slice.js 2_3 247 269`. Each frame includes all 14 recorded and simulated velocity vectors. Frame bounds are inclusive. Add `history - stride slice` to initialise at frame 247. The equivalent options in [Play](../Play.html#motion) are **Continue from frame zero** and **Prepare all 14 at first frame**. Use `node play/check-slice-starts.js` and `python camera_entry.py` to reproduce the comparisons. The offline build embeds all 20 recordings and the camera check.
 
 For an [opening with motion](../reports/possession-windows.md#opening-motion), use `node play/slice.js 2_5 21 37 sprint 14 approach`. The half-second run-up is hypothetical. [Script extraction](slice.js) uses the recording offline. The [replay](execute-slice.js) accepts saved sparse orders, including mock pivots, and runs without the tracks. Pivots do not adjudicate catches.
 

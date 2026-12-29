@@ -1,11 +1,20 @@
 # Starting a replay in motion
 
-Run `node play/slice.js 2_3 247 269` to print Q2 clip 3, frames 247 through
-269 inclusive. Replace either frame number to select any 10 Hz window,
-including a single frame. The command runs the motor from frame zero and
-selects the output window. An overlapping slice of the same replay must
-have identical player states. This is a command-line diagnostic. The
-existing Play viewer retains its comparison scenarios.
+Open [Play](../Play.html#motion) and select **Choose a slice**. Choose any
+of the 20 sequences and two inclusive frame numbers. A single frame
+shows the opening vectors. Use **Prepare all 14 at first frame** for an
+independent start or **Continue from frame zero** to retain the earlier
+run. The latter includes contact before the visible interval. In clips
+2 and 5 the continuous option can show five conditional throws from the
+[grip angle](handoff.md). Each stops at first reach, ground or the next
+tag. A later throw assumes a new mock possession. It cannot certify the
+preceding catch.
+
+`node play/slice.js 2_3 247 269` prints the continuous version. Append
+`history - stride slice` to prepare the team at 247, or `history - rest clip`
+to reproduce the stationary opening at frame zero. Overlapping windows
+of one continuous simulation have identical states. Independently
+prepared ones can differ because they use fresh starting conditions.
 
 Each frame has 14 rows. The field coordinates x and y are in metres.
 UFATrack vx and vy are source estimates in m/s. The motor's horizontal
@@ -16,12 +25,78 @@ check covered 5,728 frames across 20 clips (80,192 player samples).
 Completeness cannot establish measurement accuracy. Some vector lengths
 exceed 12 m/s. Frame zero has no preceding sample for comparison.
 
-The engine starts at rest at the replay origin. It has no supported
-moving-state constructor. No tracked velocity is injected. Motion,
-support, stamina and contact history continue through the selected start.
-The recorded and simulated vectors can differ substantially. A slice
-with a mismatch cannot establish what would happen from the recorded
-state. Tracking data stay outside player policies.
+## Preparing each runner
+
+Use `node play/check-slice-starts.js` with Node 24.19.0 and the
+[disc checkout](../play/README.md). The question is whether the motor
+can reach the opening position and velocity, including the tagged
+holder, without distorting the first half-second of the play. Keep any
+unreached speed, displaced start, contact and support shift in the results.
+
+The stride option gives each player a 1.5 s straight approach at their
+requested speed and direction through upstream Locomotion.stepIntent.
+The motor supplies acceleration, speed limits, foot state and stamina.
+A separate calibration run measures the distance covered so the runner
+can be created the corresponding distance behind the opening position.
+No root or joint state is overwritten. The players enter the shared
+field at the selected frame. The first holder enters the motor's pivot
+grace period. Preparation cannot reconstruct a previous collision, the
+actual support leg or an already established pivot. From the first shared
+sample, contact checks and collision response include all players.
+
+The [development comparison](slice-starts.csv) covers 1,336 overlapping
+windows in clips 1–5, each with 14 players, using the same half-second
+orders. Errors are mean magnitudes of vector differences. The continuous
+row starts only once per clip and accumulates drift across many orders.
+It is a history control, not a restart. Overlaps preclude independent
+sample counts.
+
+| Start | Initial velocity (m/s) | Initial position (m) | Position after 0.5 s (m) | Velocity after 0.5 s (m/s) |
+|---|---:|---:|---:|---:|
+| Rest | 3.140 | 0 | 0.839 | 0.871 |
+| 0.5 s team run with stationary holder | 0.649 | 0.049 | 0.280 | 0.541 |
+| 0.5 s team sprint request | 0.535 | 0.052 | 0.270 | 0.539 |
+| 1.5 s team sprint request | 0.044 | 0.110 | 0.245 | 0.537 |
+| Individual stride preparation | 0.015 | < 10⁻⁹ | 0.183 | 0.519 |
+| Continuous from frame zero | 0.649 | 0.975 | 1.002 | 0.655 |
+
+**Retain both independent and continuous views.** Stride preparation
+reduces both half-second errors on all five clips. It still has 570 windows
+with flagged contact in simulated time. In 151 windows a start differs
+by over 0.5 m/s for at least one player. This display threshold has no
+biomechanical significance. The [largest error](opening-misses.csv) is
+O5 in clip 2 at frame 252. The track requests 12.036 m/s and this motor
+achieves 7.514 m/s. Run `node play/slice.js 2_2 252 252 history - stride slice`.
+Neither a tracking error nor a human speed limit follows from this gap alone.
+
+## Camera check at the recording boundary
+
+The [dataset authors](https://arxiv.org/pdf/2603.06585#page=30) describe
+manual identity checks and bounding-box positions. Their correspondence
+checks supply no independent absolute error bound. Test O10 against the
+[right camera](camera-flight.md), using the bright cap in the dark jersey
+pairing. The identification, frame 222 origin, cap height and alignment
+are assumptions. The source and camera evidence share the same game footage.
+
+Run `python camera_entry.py` for the [pixel rates](camera-entry.csv).
+Fit a horizontal rate to [manual observations](../examples/clip5-entry.json)
+at the native camera times. Compare constant velocity projected through
+the fixed and radial cameras at assumed heights of 1.4, 1.7 and 2.0 m.
+Compare the source vector, adjacent positions and a seven-sample linear
+[SciPy Savitzky–Golay derivative](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_filter.html).
+At the opening, position-based estimates use later samples offline.
+
+| Frame interval | Cap (px/s) | Source | Adjacent positions | Seven samples |
+|---|---:|---:|---:|---:|
+| 210–222, into the start | 132.9 | 33.8 | 48.6–48.7 | 94.1–94.2 |
+| 210–234, across the start | 132.0 | 34.3 | 49.8 | 98.0–98.1 |
+| 237–255, around tracking frame 8 | 145.2 | 147.6–148.0 | 147.5–147.9 | 146.8–147.2 |
+
+The stationary-edge assumption is suspect. All three opening estimates
+understate visible horizontal motion. The running control comes close.
+The two-dimensional velocity and body height are underdetermined by
+the horizontal image rate. Keep the original values, flag clip 5's
+opening and withhold decisions that require a verified start.
 
 ## Checking movement against positions
 
