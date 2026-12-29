@@ -1,4 +1,4 @@
-"""Build the four early-window comparisons for the recorded throw in Play."""
+"""Prepare the measured throw with alternative disc centres for Play."""
 
 import json
 from itertools import product
@@ -6,6 +6,7 @@ from itertools import product
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from marker_origin import as_centre, disc_offset
 from optitrack import CHECK, ROOT, TAKE, capture, launch, plate_frame, predict
 
 
@@ -39,18 +40,28 @@ def recorded_throw(take):
             }
         )
     return {
-        "source": "https://github.com/woroko/UTAFrisbee/blob/3b5ea0a9b27f43a9d49da8951b2140e2470e9a4f/Assets/FrisbeeAssets/HyvaHeitto.csv",
-        "license": (TAKE.parents[2] / "LICENSE").read_text(encoding="utf-8-sig"),
         "frames": CHECK.tolist(),
         "measured": observed.tolist(),
         "runs": runs,
     }
 
 
+def centre_trials(take):
+    offset = disc_offset(take)
+    return {
+        "source": "https://github.com/woroko/UTAFrisbee/blob/3b5ea0a9b27f43a9d49da8951b2140e2470e9a4f/Assets/FrisbeeAssets/HyvaHeitto.csv",
+        "license": (TAKE.parents[2] / "LICENSE").read_text(encoding="utf-8-sig"),
+        **recorded_throw(take),
+        "offsetMetres": float(np.linalg.norm(offset)),
+        "ring": recorded_throw(as_centre(take, offset)),
+        "opposite": recorded_throw(as_centre(take, -offset)),
+    }
+
+
 if __name__ == "__main__":
     path = ROOT / "examples" / "observed-throw.json"
     path.write_text(
-        json.dumps(recorded_throw(capture()), allow_nan=False, indent=2) + "\n",
+        json.dumps(centre_trials(capture()), allow_nan=False, indent=2) + "\n",
         encoding="utf-8",
         newline="\n",
     )

@@ -1,5 +1,7 @@
 # A short independent throw with measured pose
 
+The [marker-centre comparison](marker-origin.md) tests an unknown offset in the recorded pivot. The following scores use the exported pivot. The ordering of the two flight engines changes in two sensitivity trials. Neither keeps the disc within the stated limit throughout.
+
 **No engine clears both position and pose.** In the [40 trials](optitrack.csv)
 the disc fork beats TDisc on position in every matched comparison.
 The [heading test](flight-heading.md) excludes original FrisPy's flight
