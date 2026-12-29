@@ -21,6 +21,8 @@
 #motionPanel tbody tr{cursor:pointer}
 #motionPanel tr:hover,#motionPanel tr[aria-current=true]{background:#314855}
 #motionPanel #sliceReview,#motionPanel #sliceProblem{color:#ffcf8e}
+#motionPanel #sliceCamera{color:#9ddaff;margin:6px 0}
+#motionPanel #sliceD10{background:#173d50;color:#b8e3ff}
 #motionPanel #slicePitch{overflow:hidden;background:#0c3935;aspect-ratio:113.73/52.77}
 #sliceZoom{margin-left:auto}
 #motionPanel #slicePitch g.player{cursor:pointer}
@@ -44,16 +46,21 @@
 <option value="restart">Prepare all 14 at first frame</option>
 <option value="five">Fit last 5 velocity samples</option>
 <option value="seven">Fit last 7 velocity samples</option>
+<option value="camera" disabled>D10 · camera start</option>
+<option value="cameraVelocity" disabled>D10 · camera velocity</option>
+<option value="cameraPosition" disabled>D10 · camera position</option>
 <option value="history">Continue from frame zero</option>
 <option value="rest">At rest · control</option>
 </select></label>
 <label>Movement orders<select id="sliceOrders">
 <option value="history">Half-second runs</option><option value="sprint">Half-second sprints</option>
 <option value="continuous">Between tags</option>
+<option value="coast">Keep running freely</option>
 </select></label>
 <label>Disc<select id="sliceThrows"><option value="tags">Holder tags</option>
 <option value="backhand">Backhand trials</option><option value="forehand">Forehand trials</option></select></label>
 <button id="sliceRun" disabled>Run slice</button>
+<button id="sliceD10">Inspect D10 at 6.1 s</button>
 </div>
 <p id="sliceSetup"></p>
 <p role="alert" id="sliceProblem"></p>
@@ -73,8 +80,9 @@
 </div>
 <p id="sliceReview"></p>
 <p id="sliceCrosscheck"></p>
+<p id="sliceCamera" hidden></p>
 <p id="sliceDisc"></p>
-<p>Errors are means over all 14 players. Each fit assumes the source velocities refer to the preceding 0.1 s intervals. It uses only the current and earlier vectors. The adjacent position check uses a later frame and never drives the start. Movement orders use later positions to reconstruct the play.</p>
+<p>Errors are means over all 14 players. The 5 and 7 sample fits assume each velocity covers the preceding 0.1 s. The adjacent position check uses a later frame and never drives the start. Free runs continue the incoming movement. Other orders use later positions to reconstruct the play.</p>
 </section>
 <section>
 <small>Velocity components · m/s</small>

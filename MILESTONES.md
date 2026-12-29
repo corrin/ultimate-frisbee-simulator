@@ -35,6 +35,7 @@
 - [x] [Carry the grip angle into flight](reports/handoff.md). The apparent O2 completion becomes a ground hit. Withhold all dependent possession results until the exit state is supported.
 - [x] [Compare moving starts at 1,336 boundaries](reports/slices.md). Inspect and export all 14 vectors in any recorded window. Keep prior contact and source-velocity uncertainty visible.
 - [x] [Check the timing of each player's velocity across 5,508 windows](reports/stride-clock.md). Five incoming samples reduce half-second errors on every clip. Retain the source default because unachieved speeds and contact flags increase.
+- [x] [Check D10's apparent reversal against the camera](reports/d10-camera.md). Free runs take no future targets. Changing both start position and velocity reduces the later cap gap on one disputed run. Withhold contact conclusions.
 - [x] [Let all 14 players react to a flying disc](reports/read-pass.md) through their own delayed views. Discard the initial comparisons because the opening pose and one-pixel changes affect pursuit.
 - [x] [Measure O6's airborne pass against its shadow](reports/shadow-pass.md). Over 30 unused frames the forehand's position RMS is 0.42 m versus 4.39 m from the disc alone. Its 3.28 m miss at the reception still blocks possession.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
