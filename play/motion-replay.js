@@ -1,0 +1,113 @@
+import { group } from "d3";
+import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
+import { standing } from "./disc.js";
+import { scriptSlice, sliceState } from "./motion.js";
+import { executeSlice } from "./execute-slice.js";
+import { launchPass } from "./handoff.js";
+import { observeThrows, aimedPass } from "./possession-pass.js";
+import windows from "../examples/possession-windows.json" with { type: "json" };
+
+export const passWindow = (clip) => windows.find((w) => w.clip === clip);
+
+// Each pass is conditional on the mock possession. A miss cannot give the
+// next thrower the disc. Stop showing the arc at the first reach or ground.
+function passTrace(trace, attempt, target, type, end) {
+  const { frame, thrower, blocked } = attempt;
+  if (blocked) return { ...attempt, path: [] };
+  const pos = trace.grips.get(frame);
+  const normal = trace.normals.get(frame);
+  const request = aimedPass(pos.clone(), target, type);
+  const disc = new DiscRuntime();
+  const handoff = launchPass(disc, request, { id: thrower, pos, normal }, true);
+  const ticks = 0.1 / standing.dt;
+  const launch = frame * ticks;
+  const handler = trace.samples[launch].find((p) => p.id === thrower);
+  const path = [];
+  let event;
+  for (let i = launch; i <= end * ticks; i++) {
+    if (i > launch) disc.step(standing.dt);
+    const { pos, touchedGround } = disc.state;
+    const point = { x: pos.x, y: pos.z, height: pos.y, ground: touchedGround };
+    const reach = standing.firstReach(
+      trace.samples[i],
+      point,
+      handler,
+      disc.sinceRelease,
+    );
+    if (reach) event = { ...reach, ...point, t: i * standing.dt };
+    if (i % ticks === 0 || reach) path.push({ ...point, t: i * standing.dt });
+    if (reach) break;
+  }
+  return { ...attempt, type, request, handoff, path, event };
+}
+
+// The source supplies the mock script and the independent scoring rows.
+// Only the script goes to executeSlice. The camera clock is 10 Hz.
+export function motionReplay(
+  frames,
+  { clip, first, last, start, script, throws },
+) {
+  if (
+    !["history", "restart", "rest"].includes(start) ||
+    !Number.isInteger(first) ||
+    first < 0 ||
+    first > last
+  )
+    throw Error("Invalid motion window");
+  const origin = start === "history" ? 0 : first;
+  const opening = start === "rest" ? "rest" : "stride";
+  const fixture = passWindow(clip);
+  const orders = [];
+  if (throws !== "tags") {
+    if (
+      !["forehand", "backhand"].includes(throws) ||
+      !fixture ||
+      start !== "history"
+    )
+      throw Error("Pass hypotheses require the recorded lead-in");
+    for (const p of fixture.passes) {
+      const at = p.release[1];
+      if (at > last) break;
+      const { x, y } = frames[p.tag].players.find((q) => q.id === p.receiver);
+      orders.push({
+        at,
+        type: throws,
+        target: { x: Math.round(x * 2) / 2, y: Math.round(y * 2) / 2 },
+      });
+    }
+  }
+  const plan = scriptSlice(
+    frames,
+    origin,
+    last,
+    script,
+    orders.map((o) => o.at),
+    opening,
+  );
+  const trace = orders.length ? observeThrows() : undefined;
+  const states = [];
+  const { attempts, contact, shifts } = executeSlice(plan, {
+    observe: trace?.observe,
+    record(team, i) {
+      if (i >= first) states.push(...sliceState(team, frames, i));
+    },
+  });
+  const passes = attempts.map((attempt, i) =>
+    passTrace(
+      trace,
+      attempt,
+      orders[i].target,
+      orders[i].type,
+      Math.min(last, fixture.passes[i].tag),
+    ),
+  );
+  return {
+    plan,
+    orders,
+    passes,
+    contact,
+    shifts,
+    states,
+    samples: group(states, (s) => s.frame),
+  };
+}

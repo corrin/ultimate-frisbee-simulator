@@ -1,0 +1,457 @@
+import { csvFormat, extent, line, mean, range, select, timer } from "d3";
+import { motionReplay, passWindow } from "./motion-replay.js";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toFixed(2);
+const velocity = (p) => p.velocityError;
+const pair = (x, y) => fmt(x) + ", " + fmt(y);
+const clock = (i) => (i / 10).toFixed(1) + " s";
+const teams = ["#78edd5", "#ffac86"];
+const white = "#f6f9ed";
+
+function fieldView(states, follow = false) {
+  const [left, right] = extent(states.flatMap((p) => [p.x, p.simX]));
+  const [top, bottom] = extent(states.flatMap((p) => [p.y, p.simY]));
+  const aspect = 113.73 / 52.77;
+  const width = Math.max(
+    follow ? 34 : 58,
+    right - left + 10,
+    (bottom - top + 10) * aspect,
+  );
+  const height = width / aspect;
+  return [
+    (left + right - width) / 2,
+    (top + bottom - height) / 2,
+    width,
+    height,
+  ].join(" ");
+}
+
+function pitch() {
+  const svg = select("#slicePitch");
+  const field = svg
+    .append("g")
+    .attr("stroke", "#8bbab2")
+    .attr("stroke-width", 0.14)
+    .attr("fill", "none");
+  for (const x of [0, 91.44])
+    field
+      .append("rect")
+      .attr("x", x)
+      .attr("width", 18.29)
+      .attr("height", 48.77)
+      .attr("fill", "#194940");
+  for (const x of range(1, 8))
+    field
+      .append("path")
+      .attr("d", "M" + (18.29 + 9.144 * x) + " 0 v48.77")
+      .attr("opacity", 0.36);
+  field.append("rect").attr("width", 109.73).attr("height", 48.77);
+  const defs = svg.append("defs");
+  for (const [i, color] of [...teams, white].entries())
+    defs
+      .append("marker")
+      .attr("id", "v" + i)
+      .attr("markerWidth", 5)
+      .attr("markerHeight", 5)
+      .attr("refX", 4)
+      .attr("refY", 2.5)
+      .attr("orient", "auto")
+      .append("path")
+      .attr("d", "M0,0 L5,2.5 L0,5 L1,2.5 Z")
+      .attr("fill", color);
+  return svg.append("g");
+}
+
+function plot(layer, result, i, selected, side, focus) {
+  layer.selectAll("*").remove();
+  const current = result.samples.get(i);
+  const history = range(Math.max(i - 12, result.first), i + 1).map((t) =>
+    result.samples.get(t).find((p) => p.id === selected),
+  );
+  const arrow = (g, dx, dy, k, color) => {
+    if (Math.hypot(dx, dy) < 0.2) return;
+    g.append("line")
+      .attr("x2", dx * 0.4)
+      .attr("y2", dy * 0.4)
+      .attr("stroke", color)
+      .attr("stroke-width", 0.19)
+      .attr("marker-end", "url(#v" + k + ")");
+  };
+  for (const recorded of [true, false]) {
+    const x = (p) => (recorded ? p.x : p.simX),
+      y = (p) => (recorded ? p.y : p.simY);
+    const path = line().x(x).y(y);
+    layer
+      .append("path")
+      .attr("d", path(history))
+      .attr("fill", "none")
+      .attr("stroke", recorded ? white : teams[side(selected)])
+      .attr("stroke-width", 0.3)
+      .attr("stroke-dasharray", recorded ? ".5 .32" : null);
+    for (const p of current) {
+      const active = p.id === selected;
+      const tone = recorded ? 2 : side(p.id);
+      const color = recorded ? white : teams[tone];
+      const g = layer
+        .append("g")
+        .attr("class", "player")
+        .attr("transform", "translate(" + x(p) + "," + y(p) + ")")
+        .on("click", () => focus(p.id));
+      g.append("circle").attr("r", 1.35).attr("fill", "transparent");
+      if (active)
+        g.append("circle")
+          .attr("r", 1.55)
+          .attr("fill", "none")
+          .attr("stroke", color)
+          .attr("stroke-width", 0.14);
+      arrow(
+        g,
+        recorded ? p.vx : p.simVx,
+        recorded ? p.vy : p.simVy,
+        tone,
+        color,
+      );
+      g.append("circle")
+        .attr("r", recorded ? 0.86 : 0.58)
+        .attr("fill", recorded ? "none" : color)
+        .attr("stroke", color)
+        .attr("stroke-width", 0.14);
+      if (!recorded)
+        g.append("text")
+          .attr("y", tone ? 2.2 : -1.12)
+          .attr("text-anchor", "middle")
+          .attr("fill", color)
+          .attr("stroke", "#0c3935")
+          .attr("paint-order", "stroke")
+          .attr("stroke-width", 0.4)
+          .text((tone ? "D" : "O") + p.id);
+    }
+  }
+  const pass = result.passes.findLast((p) => p.frame <= i);
+  const arc = pass?.path.filter((p) => p.t <= i / 10);
+  if (arc?.length && i / 10 <= Math.ceil(pass.path.at(-1).t * 10) / 10) {
+    layer
+      .append("path")
+      .attr(
+        "d",
+        line()
+          .x((p) => p.x)
+          .y((p) => p.y)(arc),
+      )
+      .attr("fill", "none")
+      .attr("stroke", "#ffde78")
+      .attr("stroke-width", 0.23);
+    const d = arc.at(-1);
+    layer
+      .append("circle")
+      .attr("cx", d.x)
+      .attr("cy", d.y)
+      .attr("r", 0.45)
+      .attr("fill", "#ffde78");
+  }
+  return pass;
+}
+
+export function motionPanel(pauseLane) {
+  const tracks = TRACKS;
+  const clip = $("sliceClip"),
+    first = $("sliceFirst"),
+    last = $("sliceLast"),
+    start = $("sliceStart");
+  const cursor = $("sliceTime"),
+    play = $("slicePlay"),
+    orders = $("sliceOrders"),
+    throws = $("sliceThrows");
+  const layer = pitch();
+  let frames,
+    result,
+    selected = 10,
+    animation,
+    source;
+  const side = (id) => frames[0].players.find((p) => p.id === id).team;
+  const label = (id) => (side(id) ? "D" : "O") + id;
+  function stop() {
+    animation?.stop();
+    animation = null;
+    play.textContent = "Play";
+  }
+  function focus(id) {
+    selected = id;
+    draw();
+  }
+  function draw() {
+    const i = +cursor.value;
+    const current = result.samples.get(i),
+      runner = current.find((p) => p.id === selected);
+    $("slicePitch").setAttribute(
+      "viewBox",
+      {
+        field: "-2 -2 113.73 52.77",
+        shape: result.view,
+        follow: fieldView([runner], true),
+      }[$("sliceZoom").value],
+    );
+    const tag = frames[i].holder;
+    $("sliceClock").textContent = "Frame " + i + " · " + clock(i);
+    $("sliceTag").textContent = tag
+      ? "Recorded tag " + label(tag)
+      : "No holder tag";
+    $("slicePrev").disabled = i === result.first;
+    $("sliceNext").disabled = i === result.last;
+    $("sliceError").textContent = fmt(mean(current, velocity)) + " m/s";
+    $("sliceDistance").textContent =
+      fmt(mean(current, (p) => p.positionError)) + " m";
+    $("sliceName").textContent =
+      label(selected) + " · " + fmt(runner.positionError) + " m apart";
+    $("sliceVectors").textContent =
+      "Speed · track " +
+      fmt(Math.hypot(runner.vx, runner.vy)) +
+      " m/s · motor " +
+      fmt(Math.hypot(runner.simVx, runner.simVy)) +
+      " m/s. " +
+      (runner.sourceDifference == null
+        ? "No centred velocity check at this edge."
+        : "Adjacent positions give " +
+          pair(runner.positionVx, runner.positionVy) +
+          " m/s.");
+    const rows = select("#sliceRows")
+      .selectAll("tr")
+      .data(current, (p) => p.id)
+      .join((enter) => {
+        const tr = enter.append("tr");
+        tr.append("td").append("button");
+        tr.append("td");
+        tr.append("td");
+        tr.append("td");
+        return tr;
+      })
+      .attr("aria-current", (p) => (p.id === selected ? "true" : null))
+      .on("click", (_, p) => focus(p.id));
+    rows
+      .select("button")
+      .text((p) => label(p.id))
+      .style("color", (p) => teams[side(p.id)]);
+    rows.select("td:nth-child(2)").text((p) => pair(p.vx, p.vy));
+    rows.select("td:nth-child(3)").text((p) => pair(p.simVx, p.simVy));
+    rows
+      .select("td:nth-child(4)")
+      .text((p) => fmt(p.velocityError))
+      .style("color", (p) => (p.velocityError > 0.5 ? "#ffcf8e" : null));
+    const pass = plot(layer, result, i, selected, side, focus);
+    $("sliceDisc").textContent = pass
+      ? "Trial at " +
+        clock(pass.frame) +
+        " · " +
+        label(pass.thrower) +
+        " · " +
+        (pass.blocked ??
+          (pass.event && i / 10 >= pass.event.t
+            ? pass.event.kind +
+              " " +
+              (pass.event.ids ?? []).map(label).join(" / ") +
+              " at " +
+              fmt(pass.event.t) +
+              " s"
+            : i / 10 > pass.path.at(-1).t
+              ? "No reach by end of trial"
+              : "Free flight")) +
+        ". Grip angle held, speed and spin assumed. A later mock release is conditional on possession."
+      : "Tags supply mock pivot constraints. The replay awards no catches.";
+  }
+  function setup() {
+    stop();
+    if (source !== +clip.value) return;
+    $("sliceResult").hidden = true;
+    $("sliceSave").disabled = true;
+    $("sliceProblem").textContent = "";
+    const canThrow = start.value === "history" && !!passWindow(+clip.value);
+    throws.disabled = !canThrow;
+    if (!canThrow) throws.value = "tags";
+    $("sliceSetup").textContent =
+      "Frames 0–" +
+      (frames.length - 1) +
+      " · 10 Hz · " +
+      {
+        history:
+          "Keep movement, support and contact history from a prepared opening.",
+        restart:
+          "Prepare each stride independently from the selected velocity. Prior contact and support are unknown.",
+        rest: "Start every runner stationary to expose the effect of missing motion.",
+      }[start.value] +
+      (canThrow
+        ? " Pass trials use five inferred releases."
+        : " Pass trials are available in sequences 2 and 5 with continuous history.");
+  }
+  function run() {
+    if (source !== +clip.value) return;
+    setup();
+    if (
+      !first.checkValidity() ||
+      !last.checkValidity() ||
+      !first.value ||
+      !last.value ||
+      +first.value > +last.value
+    ) {
+      $("sliceProblem").textContent =
+        "Choose whole frames from 0 to " +
+        (frames.length - 1) +
+        ", with the first at or before the last.";
+      return;
+    }
+    const request = {
+      clip: +clip.value,
+      first: +first.value,
+      last: +last.value,
+      start: start.value,
+      script: orders.value,
+      throws: throws.value,
+    };
+    result = { ...request, ...motionReplay(frames, request) };
+    result.view = fieldView(result.states);
+    cursor.min = first.value;
+    cursor.max = last.value;
+    cursor.value = first.value;
+    cursor.disabled = play.disabled = result.first === result.last;
+    const opening = result.samples.get(result.first);
+    $("sliceOpening").textContent = fmt(mean(opening, velocity)) + " m/s";
+    const misses = opening
+      .filter((p) => velocity(p) > 0.5)
+      .map((p) => label(p.id));
+    const c = result.contact;
+    $("sliceReview").textContent = [
+      result.clip === 5 && result.plan.origin === 0
+        ? "Check O10 at frame zero. The source vector predicts " +
+          Math.round(CAP_CHECK.predicted) +
+          " px/s across the camera. The cap moves at " +
+          Math.round(CAP_CHECK.observed) +
+          " px/s."
+        : "",
+      misses.length
+        ? "Check opening velocity for " + misses.join(", ") + "."
+        : "",
+      c
+        ? "First contact for review · " +
+          c.ids.map(label).join(" / ") +
+          " at " +
+          fmt(result.plan.origin / 10 + c.t) +
+          " s."
+        : "No flagged contact in simulated time.",
+      result.shifts ? result.shifts + " support shifts." : "",
+      "Possession and tactics unverified.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    $("sliceResult").hidden = false;
+    $("sliceSave").disabled = false;
+    draw();
+  }
+  async function load() {
+    stop();
+    const requested = +clip.value;
+    $("sliceRun").disabled = true;
+    $("sliceSave").disabled = true;
+    $("sliceResult").hidden = true;
+    $("sliceSetup").textContent = "Loading sequence " + requested + "…";
+    try {
+      const data = await fetch(
+        "data:application/gzip;base64," + tracks[requested - 1],
+      );
+      const decoded = await new Response(
+        data.body.pipeThrough(new DecompressionStream("gzip")),
+      ).json();
+      if (requested !== +clip.value) return;
+      frames = decoded;
+      first.max = last.max = frames.length - 1;
+      if (source !== undefined) {
+        first.value = 0;
+        last.value = Math.min(40, frames.length - 1);
+      }
+      source = requested;
+      $("sliceRun").disabled = false;
+      run();
+    } catch (e) {
+      $("sliceSetup").textContent = "Sequence unavailable. " + e.message;
+      throw e;
+    }
+  }
+  select(clip)
+    .selectAll("option")
+    .data(range(1, tracks.length + 1))
+    .join("option")
+    .attr("value", String)
+    .text((n) => "Q2 · " + n);
+  clip.value = 5;
+  clip.onchange = load;
+  $("sliceZoom").onchange = () => draw();
+  first.oninput = last.oninput = setup;
+  orders.onchange = start.onchange = throws.onchange = run;
+  $("sliceRun").onclick = run;
+  $("slicePrev").onclick = () => {
+    stop();
+    cursor.stepDown();
+    draw();
+  };
+  $("sliceNext").onclick = () => {
+    stop();
+    cursor.stepUp();
+    draw();
+  };
+  cursor.oninput = () => {
+    stop();
+    draw();
+  };
+  $("sliceSpeed").onchange = stop;
+  play.onclick = () => {
+    if (animation) return stop();
+    const from = +cursor.value === result.last ? result.first : +cursor.value;
+    const speed = +$("sliceSpeed").value;
+    cursor.value = from;
+    draw();
+    play.textContent = "Pause";
+    animation = timer((elapsed) => {
+      const at = Math.min(
+        result.last,
+        from + Math.floor((elapsed * speed) / 100),
+      );
+      if (at !== +cursor.value) {
+        cursor.value = at;
+        draw();
+      }
+      if (at === result.last) stop();
+    });
+  };
+  $("sliceSave").onclick = () => {
+    const rows = result.states.map((s) => ({
+      motor: REVISION,
+      source: "2_" + result.clip,
+      start: result.start,
+      origin: result.plan.origin,
+      script: result.script,
+      disc: result.throws,
+      player: label(s.id),
+      ...s,
+    }));
+    const url = URL.createObjectURL(
+      new Blob([csvFormat(rows) + "\n"], { type: "text/csv" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download =
+      "2_" + result.clip + "-" + result.first + "-" + result.last + ".csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  function switchTo(motion) {
+    pauseLane();
+    stop();
+    $("motionPanel").hidden = !motion;
+    $("lanePanel").hidden = motion;
+    $("motionMode").setAttribute("aria-pressed", motion);
+    $("laneMode").setAttribute("aria-pressed", !motion);
+    if (motion && !frames) load();
+  }
+  $("motionMode").onclick = () => switchTo(true);
+  $("laneMode").onclick = () => switchTo(false);
+  if (location.hash === "#motion") switchTo(true);
+}

@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import { gzipSync } from "node:zlib";
 import { csvParse, autoType } from "d3";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -82,6 +83,13 @@ const receivers = results("receptions")
 const lead = passage({ ...play, start: prefix.start, end: play.start });
 const initial = lead[0];
 initial.t = (prefix.start - play.start) / 10;
+const motion = Array.from({ length: 20 }, (_, i) =>
+  gzipSync(
+    JSON.stringify(
+      passage({ source: "2_" + (i + 1), start: 0, velocities: true }),
+    ),
+  ).toString("base64"),
+);
 const bundle = await build({
   entryPoints: ["play/view.js"],
   bundle: true,
@@ -99,6 +107,16 @@ const bundle = await build({
     GRIP_TRIALS: JSON.stringify(results("grip-contest")),
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
+    TRACKS: JSON.stringify(motion),
+    CAP_CHECK: JSON.stringify(
+      results("camera-entry").find(
+        (r) =>
+          r.method === "source" &&
+          r.phase === "opening" &&
+          r.height === 1.7 &&
+          r.radial === "False",
+      ),
+    ),
     RECEIVERS: JSON.stringify(receivers),
     EARLY: JSON.stringify(initial),
     PAUSE_LINEUP: JSON.stringify(
@@ -133,6 +151,7 @@ const credits =
 writeFileSync(
   "Play.html",
   read("play/index.html")
+    .replace("MOTION_PANEL", () => read("play/motion.html"))
     .replace("CREDITS", () =>
       credits.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
     )

@@ -60,6 +60,19 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const steps = new Set();
   const plants = [];
   const support = new Map();
+  for (const { id, x, y, team, facing } of start.players) {
+    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
+    // Each runner can enter with a motor-generated stride. Preparation
+    // precedes the shared world, including its contact and pivot clock.
+    if (start.preparation) {
+      const { orders, ticks } = start.preparation;
+      const order = orders.find((o) => o.id === id);
+      if (!order || !Number.isInteger(ticks) || ticks <= 0)
+        throw Error("Missing stride preparation");
+      for (let i = 0; i < ticks; i++) motor.stepIntent(p, order, FIXED_DT);
+    }
+    p.anchored = id === start.holder;
+  }
   motor.attach({
     events: {
       emit(type, payload) {
@@ -81,10 +94,6 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       },
     },
   });
-  for (const { id, x, y, team, facing } of start.players) {
-    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
-    p.anchored = id === start.holder;
-  }
   return {
     pivot: (id) => motor.pivotOf(id),
     releaseBlock(id, established) {

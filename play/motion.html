@@ -1,0 +1,84 @@
+<style>
+#modes{margin-bottom:20px}
+#motionPanel{font-variant-numeric:tabular-nums}
+#motionPanel label{font-size:13px;color:#c0d1db;display:grid;gap:4px}
+#motionPanel input[type=number]{width:82px;min-width:0;color:#fff;background:#10242b;font:inherit;font-size:15px;padding:8px;border:1px solid #516674;border-radius:7px}
+#motionPanel select{font-size:15px}
+#motionPanel .settings{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+#motionPanel button{font-size:14px;padding:9px 12px}
+#motionPanel button:disabled{opacity:.52;cursor:default}
+#motionPanel article{grid-template-columns:minmax(0,2fr) minmax(320px,1fr);align-items:start}
+#motionPanel #slicePlay{color:#10242b;background:#8cead0;min-width:74px;font-weight:700}
+#motionPanel #sliceClock{font-weight:700;font-size:17px}
+#motionPanel .stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
+#motionPanel .stats span{display:grid;font-size:13px;color:#c0d1db}
+#motionPanel .stats b{color:white;font-size:19px}
+#motionPanel .motionTable{overflow:auto}
+#motionPanel th{font-size:12px;color:#a7bac9;font-weight:500}
+#motionPanel td,#motionPanel th{white-space:nowrap;padding:5px 3px;font-size:13px}
+#motionPanel td:first-child,#motionPanel th:first-child{text-align:left}
+#motionPanel td button{background:transparent;padding:0 5px;font-size:13px;font-weight:700}
+#motionPanel tbody tr{cursor:pointer}
+#motionPanel tr:hover,#motionPanel tr[aria-current=true]{background:#314855}
+#motionPanel #sliceReview,#motionPanel #sliceProblem{color:#ffcf8e}
+#motionPanel #slicePitch{overflow:hidden;background:#0c3935;aspect-ratio:113.73/52.77}
+#sliceZoom{margin-left:auto}
+#motionPanel #slicePitch g.player{cursor:pointer}
+#motionPanel #slicePitch text{font-size:1.5px;font-weight:700;pointer-events:none}
+#motionPanel #sliceSpeed{font-size:14px}
+#motionPanel #sliceVectors{margin:0 0 8px}
+#motionPanel .key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#c0d1db}
+#motionPanel #sliceProblem{margin:4px 0}
+@media(max-width:960px){#motionPanel article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:530px){#motionPanel .settings label{flex:1}#motionPanel select{max-width:calc(100vw - 56px)}#motionPanel .settings label:nth-child(n+4){min-width:100%}#motionPanel td,#motionPanel th{font-size:12px}}
+</style>
+<div id="motionPanel" hidden>
+<header><div><small>Ultimate &nbsp; / &nbsp; 7 v 7 &nbsp; / &nbsp; Q2</small><h1>Replay a moving start</h1></div>
+<button id="sliceSave" disabled>Save slice CSV</button></header>
+<section>
+<div class="settings">
+<label>Sequence<select id="sliceClip"></select></label>
+<label>First frame<input id="sliceFirst" type="number" min="0" step="1" value="14"></label>
+<label>Last frame<input id="sliceLast" type="number" min="0" step="1" value="37"></label>
+<label>Start state<select id="sliceStart">
+<option value="restart">Prepare all 14 at first frame</option>
+<option value="history">Continue from frame zero</option>
+<option value="rest">At rest · control</option>
+</select></label>
+<label>Movement orders<select id="sliceOrders">
+<option value="history">Half-second runs</option><option value="sprint">Half-second sprints</option>
+<option value="continuous">Between tags</option>
+</select></label>
+<label>Disc<select id="sliceThrows"><option value="tags">Holder tags</option>
+<option value="backhand">Backhand trials</option><option value="forehand">Forehand trials</option></select></label>
+<button id="sliceRun" disabled>Run slice</button>
+</div>
+<p id="sliceSetup"></p>
+<p role="alert" id="sliceProblem"></p>
+</section>
+<article id="sliceResult" hidden>
+<section>
+<div class="row"><output id="sliceClock"></output><span id="sliceTag"></span>
+<select id="sliceZoom" aria-label="Field view"><option value="shape">Fit players</option><option value="follow">Follow player</option><option value="field">Full field</option></select></div>
+<svg id="slicePitch" viewBox="-2 -2 113.73 52.77" role="img" aria-label="Simulated players and recorded positions on the Ultimate field"></svg>
+<div class="key"><span>◯ Recorded</span><span class="off">● Offense</span><span class="def">● Defense</span><span>Arrows show 0.4 s at current velocity</span></div>
+<p class="row"><button id="slicePlay">Play</button><button id="slicePrev" aria-label="Previous frame">−1</button><input id="sliceTime" type="range" aria-label="Current frame" step="1"><button id="sliceNext" aria-label="Next frame">+1</button>
+<select id="sliceSpeed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option><option value="2">2×</option></select></p>
+<div class="stats">
+<span>Initial velocity error<b id="sliceOpening"></b></span>
+<span>Current velocity error<b id="sliceError"></b></span>
+<span>Position error<b id="sliceDistance"></b></span>
+</div>
+<p id="sliceReview"></p>
+<p id="sliceDisc"></p>
+<p>Errors are means over all 14 players. The tracking file estimates velocity. At a clip boundary it can miss motion already in progress. The orders use later positions offline, so this comparison measures reconstruction.</p>
+</section>
+<section>
+<small>Velocity components · m/s</small>
+<h2 id="sliceName"></h2>
+<p id="sliceVectors"></p>
+<div class="motionTable"><table aria-label="Source and simulated velocities"><thead><tr><th>Player</th><th>Track x, y</th><th>Motor x, y</th><th>Error</th></tr></thead><tbody id="sliceRows"></tbody></table></div>
+<p>Select a player to follow their trails. A velocity difference over 0.5 m/s is highlighted for inspection. This is a display threshold.</p>
+</section>
+</article>
+</div>

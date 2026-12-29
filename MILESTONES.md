@@ -33,6 +33,7 @@
 - [x] [Project a free throw onto the visible camera arc](reports/camera-flight.md). A position match at release hides a discontinuous plate angle. Reject the handoff for tactical evaluation.
 - [x] [Test an independent 100 Hz disc recording](reports/optitrack.md). The live engine ends 16–29 cm high. No candidate wins on position and pose.
 - [x] [Carry the grip angle into flight](reports/handoff.md). The apparent O2 completion becomes a ground hit. Withhold all dependent possession results until the exit state is supported.
+- [x] [Compare moving starts at 1,336 boundaries](reports/slices.md). Inspect and export all 14 vectors in any recorded window. Keep prior contact and source-velocity uncertainty visible.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign
