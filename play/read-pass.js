@@ -1,4 +1,4 @@
-import { Line3, Vector3 } from "three";
+import { Box3, Line3, Vector3 } from "three";
 import { touchesGrass } from "./disc-volume.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import {
@@ -15,6 +15,7 @@ import { openingLineup } from "./motion.js";
 import { reviewContact } from "./run.js";
 import {
   athleteSurface,
+  bodyOverlap,
   fieldOfView,
   possibleTouch,
   seePass,
@@ -102,12 +103,32 @@ function prepare(p, policy) {
       checkView(step?.());
     },
     rig,
+    bounds: new Box3(),
     surface: athleteSurface(rig.skinnedMesh),
     queue: [],
     memory: {},
     order: null,
     decide: policies[policy],
   };
+}
+
+function playerContact(roster, players, tick, t) {
+  for (const runner of roster)
+    runner.surface(tick).getBoundingBox(runner.bounds);
+  for (const [i, a] of roster.entries()) {
+    for (let j = i + 1; j < roster.length; j++) {
+      const b = roster[j];
+      if (
+        a.bounds.intersectsBox(b.bounds) &&
+        bodyOverlap(a.surface(tick), b.surface(tick))
+      )
+        return {
+          kind: "Body intersection",
+          ids: [players[i].id, players[j].id],
+          t,
+        };
+    }
+  }
 }
 
 function jumpMotion(t, p) {
@@ -137,7 +158,9 @@ function finishJumps(team, players, roster, ground, dt, steps, before) {
     const bodies = team.read();
     const hit = team.takeHits()[0];
     const contact =
-      reviewContact(bodies, t, before) ?? (hit && { t, ids: [hit.a, hit.b] });
+      reviewContact(bodies, t, before) ??
+      (hit && { t, ids: [hit.a, hit.b] }) ??
+      playerContact(roster, players, tick, t);
     const shift = team.takePlants().find((p) => p.shift > 0);
     landing.push({
       t,
@@ -162,6 +185,7 @@ export async function readPass(
     bake = false,
     jumpRequest,
     inspectJump = false,
+    inspectSurfaces,
     progress,
   } = {},
 ) {
@@ -203,6 +227,7 @@ export async function readPass(
   const steps = Math.round(duration / dt),
     sample = Math.round(0.05 / dt);
   const history = [],
+    surfaces = [],
     poses = [],
     jumps = [],
     decisions = [];
@@ -219,7 +244,8 @@ export async function readPass(
     const hits = team.takeHits();
     contact ??=
       reviewContact(bodies, t, before) ??
-      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
+      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined) ??
+      playerContact(roster, players, tick, t);
     before = bodies;
     for (const plant of team.takePlants())
       if (plant.shift > 0) shift ??= { t, ...plant };
@@ -273,6 +299,26 @@ export async function readPass(
       })),
     };
     history.push(frame);
+    if (inspectSurfaces) {
+      surfaces.push({
+        t,
+        disc: disc.orient.clone(),
+        bodies: inspectSurfaces.map((id) => {
+          const i = players.findIndex((p) => p.id === id);
+          if (i < 0) throw Error("Unknown player for surface review");
+          const { geometry } = roster[i].surface(tick);
+          const mesh = roster[i].rig.skinnedMesh;
+          return {
+            id,
+            radius: players[i].radius,
+            index: geometry.index,
+            position: geometry.attributes.position.clone(),
+            skin: mesh.geometry.attributes,
+            joints: mesh.skeleton.bones.map((b) => b.name),
+          };
+        }),
+      });
+    }
     if (inspectJump)
       jumps.push(
         players.map((p, i) => {
@@ -311,6 +357,7 @@ export async function readPass(
   }
   return {
     history,
+    surfaces,
     decisions,
     contact,
     shift,

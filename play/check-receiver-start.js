@@ -44,15 +44,16 @@ for (const method of Object.keys(approaches)) {
             start.vx - issued.vx,
             start.vy - issued.vy,
           );
-          const end = trial.history.at(-1);
-          const O10 = end.players.find((p) => p.id === 10);
-          const same = throughApproach(trial.history, targets.get(view)).slice(
-            1,
+          const clear = trial.history.filter(
+            (f) => f.t < (trial.contact?.t ?? trial.shift?.t ?? Infinity),
           );
-          const primary = throughApproach(
-            trial.history,
-            targets.get("fixed"),
-          ).slice(1);
+          const O10 =
+            clear.length === trial.history.length &&
+            clear.at(-1).t === reference.at(-1).t
+              ? clear.at(-1).players.find((p) => p.id === 10)
+              : undefined;
+          const same = throughApproach(clear, targets.get(view)).slice(1);
+          const primary = throughApproach(clear, targets.get("fixed")).slice(1);
           scores.push({
             method,
             view,
@@ -72,8 +73,8 @@ for (const method of Object.keys(approaches)) {
             headSameView: mean(same, (d) => d.headGap),
             displacementSameView: mean(same, (d) => d.displacementGap),
             trackGap: mean(primary, (d) => d.trackGap),
-            endX: O10.x,
-            endY: O10.y,
+            endX: O10?.x,
+            endY: O10?.y,
             ...metrics,
           });
         }

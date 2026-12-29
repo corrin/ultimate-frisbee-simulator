@@ -62,10 +62,11 @@ export function trackRead({ history, contact, shift }, recording, spacing) {
 export function scoreRead(result, recording, request) {
   const { history, decisions, contact, ground, touch, shift } = result;
   const { rows, last } = trackRead(result, recording, pairGap);
-  if (!rows.length) throw Error("Disputed contact in the starting lineup");
-  const end = rows.at(-1).t;
-  const final = rows.filter((r) => r.t === end);
+  if (!rows.length && !((contact?.t ?? shift?.t) === 0))
+    throw Error("Missing clear play");
+  const end = rows.at(-1)?.t;
   const scored = rows.filter((r) => r.t > 0);
+  const final = scored.filter((r) => r.t === end);
   const looks = (id) => decisions.filter((d) => d.id === id && d.visual.disc);
   const moves = (id) =>
     decisions.filter((d) => d.id === id && d.action.move === "pursue");
@@ -76,6 +77,8 @@ export function scoreRead(result, recording, request) {
     metrics: {
       through: end,
       contact: contact?.t,
+      contactPair: contact?.ids.join(" "),
+      reason: contact?.kind,
       shift: shift?.t,
       ground,
       touch: touch?.t,
@@ -104,14 +107,14 @@ export function scoreRead(result, recording, request) {
       p95: quantile(scored, 0.95, (r) => r.positionError),
       endPosition: mean(final, (r) => r.positionError),
       endVelocity: mean(final, (r) => r.velocityError),
-      o10Position: sites.positionError,
-      d9Position: defense.positionError,
-      gap: sites.gap,
-      observedGap: sites.referenceGap,
+      o10Position: sites?.positionError,
+      d9Position: defense?.positionError,
+      gap: sites?.gap,
+      observedGap: sites?.referenceGap,
       gapError: mean(scored, (r) => Math.abs(r.gap - r.referenceGap)),
-      o10Disc: sites.discDistance,
-      d9Disc: defense.discDistance,
-      discHeight: last.disc[1],
+      o10Disc: sites?.discDistance,
+      d9Disc: defense?.discDistance,
+      discHeight: last?.disc[1],
     },
   };
 }

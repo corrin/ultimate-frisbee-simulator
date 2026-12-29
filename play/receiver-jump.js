@@ -66,6 +66,7 @@ export function reviewJump(play, request, reference) {
     stopped,
     contact: clash?.t,
     contactPair: clash?.ids?.join(" "),
+    reason: clash?.kind,
     shift: shifted,
     ground: play.ground,
     possibleTouch: play.touch?.t,

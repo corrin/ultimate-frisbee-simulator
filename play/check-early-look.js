@@ -63,7 +63,6 @@ for (const [key, launches] of Object.entries(openings)) {
           firstReach: actions.find((d) => d.action.reach)?.delivered,
           firstSpan: views[0]?.visual.disc.span,
           lastSpan: views.at(-1)?.visual.disc.span,
-          contactPair: trial.contact?.ids?.join(" "),
           possible: trial.touch?.ids.join(" "),
           o10Path: mean(
             rows.filter((d) => d.id === 10 && d.t > 0),

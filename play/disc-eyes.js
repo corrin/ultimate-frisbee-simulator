@@ -22,6 +22,14 @@ import { pixels, verticalFov } from "./pass-camera.js";
 import { plateGeometry } from "./disc-volume.js";
 const up = new Vector3(0, 1, 0);
 const faceForward = new Quaternion().setFromAxisAngle(up, Math.PI);
+const field = new Matrix4();
+
+// Both athletes' triangles are already posed in field coordinates.
+export function bodyOverlap(first, second) {
+  return first.bvhcast(second, field, {
+    intersectsTriangles: (a, b) => a.intersectsTriangle(b),
+  });
+}
 
 // The visible disc cylinder can intersect a sleeve, torso or arm.
 // Mesh overlap cannot tell us whether the player controls the disc.

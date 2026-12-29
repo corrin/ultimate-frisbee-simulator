@@ -56,7 +56,7 @@ test("O10’s third look in the frame 21 forehand is rate sensitive even without
   }
 });
 
-test("all 80 glance comparisons keep the same starts, including throws through grass", () => {
+test("all 80 glance comparisons respect D8 and O14 contact", () => {
   const results = csvParse(
     readFileSync("reports/early-look.csv", "utf8"),
     autoType,
@@ -77,18 +77,22 @@ test("all 80 glance comparisons keep the same starts, including throws through g
     }
     for (const r of runs) {
       assert.ok(r.requestMiss < 1e-10);
-      assert.equal(
-        r.status,
-        r.flight === "backhand" && r.frame <= 21 ? "ground" : "clear",
-      );
+      assert.equal(r.status, "contact");
+      assert.equal(r.contactPair, "8 14");
+      assert.equal(r.reason, "Body intersection");
+      if (r.frame !== 18) {
+        assert.equal(r.seen, 0);
+        assert.equal(r.path, null);
+        assert.equal(r.o10Position, null);
+      }
       assert.equal(r.touch, null);
     }
   }
 });
 
 test("changing the first check affects only O10 at delivery and never advances the camera", async () => {
-  const req = positionFrame(passage({ source: "2_5", start: 23, end: 25 }), 2);
-  const opening = openPass(req, launches[25].forehand);
+  const req = positionFrame(passage({ source: "2_5", start: 16, end: 18 }), 2);
+  const opening = openPass(req, launches[18].forehand);
   const run = await readPass(opening, {
     ...lookOptions("firstRight"),
     duration: 0.2,

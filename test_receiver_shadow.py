@@ -100,23 +100,26 @@ def test_receiver_starts_hold_the_other_thirteen_players_and_flights_constant():
                 for key, value in ref.items():
                     if key not in {"strategy", "type"}:
                         assert base[key] == value
-                for (method, view), r in group.items():
+                for r in group.values():
                     assert float(r["velocityMiss"]) < 1e-10
-                    assert r["clearFrames"] == "8"
-                    assert float(r["through"]) == pytest.approx(1.2)
+                    assert r["clearFrames"] == "0"
+                    assert float(r["through"]) == 0
+                    assert r["contactPair"] == "8 14"
+                    assert r["reason"] == "Body intersection"
+                    assert 0 < float(r["contact"]) < 0.1
                     assert not any(
-                        r[k] for k in ("contact", "shift", "ground", "touch")
+                        r[k]
+                        for k in (
+                            "endX",
+                            "endY",
+                            "gapError",
+                            "headGap",
+                            "trackGap",
+                            "displacementGap",
+                            "displacementSameView",
+                            "shift",
+                            "ground",
+                            "touch",
+                        )
                     )
-                    if method == "head":
-                        assert (
-                            float(r["trackGap"]) < float(base["trackGap"])
-                        ) == view.endswith("-264")
-                        assert float(r["gapError"]) > float(base["gapError"])
-                    if method in {"motion", "both"}:
-                        assert float(r["displacementGap"]) > float(
-                            base["displacementGap"]
-                        )
-                        assert float(r["displacementSameView"]) > float(
-                            group["head", view]["displacementSameView"]
-                        )
                     assert r["o10Pursue"] == "0" and not r["o10FirstMove"]

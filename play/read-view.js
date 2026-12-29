@@ -752,27 +752,29 @@ export function readPanel() {
           distance(mean(misses)) +
           " on average. "
         : "";
-      $("readVerdict").textContent = slice
-        ? mismatch +
-          (metrics.gap === undefined
-            ? "Play stopped before a later track sample could be scored."
-            : "At +" +
-              time(metrics.through) +
-              " the recorded gap to the nearest opponent was " +
-              distance(metrics.observedGap) +
-              ". O" +
-              check.receiver +
-              " is " +
-              distance(metrics.receiverEnd) +
-              " from the recorded position.")
-        : mismatch +
-          "At +" +
-          time(metrics.through) +
-          " the recorded gap was " +
-          distance(metrics.observedGap) +
-          ". O10 is " +
-          distance(metrics.o10Position) +
-          " from the recorded position.";
+      $("readVerdict").textContent = !metrics.through
+        ? mismatch + "Play stopped before a later track sample could be scored."
+        : slice
+          ? mismatch +
+            (metrics.gap === undefined
+              ? "Play stopped before a later track sample could be scored."
+              : "At +" +
+                time(metrics.through) +
+                " the recorded gap to the nearest opponent was " +
+                distance(metrics.observedGap) +
+                ". O" +
+                check.receiver +
+                " is " +
+                distance(metrics.receiverEnd) +
+                " from the recorded position.")
+          : mismatch +
+            "At +" +
+            time(metrics.through) +
+            " the recorded gap was " +
+            distance(metrics.observedGap) +
+            ". O10 is " +
+            distance(metrics.o10Position) +
+            " from the recorded position.";
       const stopped = "Stopped at +" + time(result.history.at(-1).t) + ". ";
       const names = (ids) =>
         ids.map((id) => label(players.find((p) => p.id === id))).join(" and ");

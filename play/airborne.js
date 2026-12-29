@@ -117,6 +117,7 @@ export function airReview(result, recording, request, receiver) {
       through: rows.at(-1)?.t,
       stopped: history.at(-1).t,
       contact: contact?.ids.join(" "),
+      reason: contact?.kind,
       support: shift?.id,
       touched: touch?.ids.join(" "),
       seen: decisions.filter((d) => d.visual.disc).length,
