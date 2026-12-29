@@ -1,15 +1,17 @@
-# U9 falls before the second aim
+# U9 changes aim but loses support
 
-**Failed development check.** In Newton the published MimicKit location controller loses the runner at 1.167 s. The second command is due at 1.200 s. On an equal-distance straight control the same controller falls at 2.200 s. These runs disqualify this integration for testing the turn, including dependent estimates of recovery and legal space.
+**Failed development check.** At the second command the simulated runner is 3.49 m from U9. Newton reports a fall at 1.967 s. On an equal-distance straight control the same controller falls at 2.200 s. Keep this integration out of recovery and legal space estimates.
 
-| Check | [Two aims](amp-location.json) | [Straight control](amp-straight.json) |
-|---|---:|---:|
-| First aim in metres | 55.00, 30.00 | 57.42, 24.08 |
-| Control ticks to failure, 30 Hz | 35 | 66 |
-| Ground force on | Left shin | Pelvis and right thigh |
-| Pelvis height at failure | 0.308 m | 0.076 m |
+| Check | [Two aims](amp-location.json) | [Mirrored control](amp-mirror.json) | [Straight control](amp-straight.json) |
+|---|---:|---:|---:|
+| First field aim in metres | 55.00, 30.00 | 55.00, 30.00 | 57.42, 24.08 |
+| Control ticks to failure, 30 Hz | 59 | 35 | 66 |
+| Ground force on | Left forearm and right shin | Left shin | Pelvis and right thigh |
+| Pelvis height at failure | 0.301 m | 0.308 m | 0.076 m |
 
-At frame 129 the simulated runner is at (54.46, 25.43) versus the recorded (55.24, 29.13) m. The 3.78 m difference is the largest of the 12 simultaneous samples, every third control tick, starting at frame 118. The first speed window ends after the fall. There is no approach speed, exit speed, signed turn, peak timing or full-path score. The control keeps the initial heading for the same 5.06 m aim distance. It has no recorded counterpart.
+In UFATrack axes, x increases to the right and y toward the camera. [Register U9](../../square_frame.py) by turning the field so its upward vector (0, 0, −1) maps to the engine's (0, 0, +1) and the incoming vector aligns with native travel. Registration based solely on horizontal heading reverses the turn. The mirrored control retains that error for regression and fails before the command at 1.200 s. It cannot grade the recorded turn.
+
+At frame 129 the registered path has its worst simultaneous miss of 3.51 m. At frame 130 the runner is at (55.14, 25.76) m versus (55.29, 29.24) m. The approach speed is 2.11 m/s versus 2.48 m/s recorded. Score 20 pre-contact samples at every third control step from frame 118. The exit window is incomplete. Withhold the signed turn, peak timing and full-path score. The straight control keeps the initial heading for the same 5.06 m aim distance and has no recorded counterpart.
 
 ## What was tested
 
@@ -60,6 +62,7 @@ Push-Location $probe
 & $python "$kit/mimickit/run.py" --mode test --num_envs 1 --devices cpu --visualize false --engine_config "$kit/data/engines/newton_engine.yaml" --env_config "$kit/data/envs/amp_location_humanoid_env.yaml" --agent_config "$kit/data/agents/amp_task_humanoid_agent.yaml" --model_file "$data/models/amp_location_humanoid_model.pt" --test_episodes 12 --rand_seed 0
 Pop-Location
 & $python square_amp.py
+& $python square_amp.py --mirror
 & $python square_amp.py --straight
 .venv/Scripts/python.exe -m pytest -q test_square_amp.py
 ```

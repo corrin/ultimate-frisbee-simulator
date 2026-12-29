@@ -2,7 +2,6 @@
 
 import csv
 import json
-from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -10,22 +9,21 @@ import torch
 
 from d5_cut import run
 from ground_cut import support
-from square_probe import u9_start
 
 
-def attempt(clip, phase, bundle, dt):
+def attempt(clip, phase, bundle, dt, offset=0):
     play = json.loads(Path("examples/cut.json").read_text())
     if clip != "CMU_047_01":
         play = json.loads(Path("examples/d5-turn.json").read_text())
+    play["decisions"][-1]["at_s"] += offset
     start = round(10 * play["start_s"])
     log, stop = [], {}
-    initial = partial(u9_start, clip_id=clip, frame=phase)
     run(
         play,
         None,
         bundle,
         stop,
-        square_start=initial,
+        entry=(clip, phase),
         physics_dt=dt,
         observe=lambda feet, ground: support(log, feet, set(ground)),
     )
@@ -48,7 +46,7 @@ def attempt(clip, phase, bundle, dt):
     toward = play["decisions"][-1]["target_m"] - np.array(
         play["decisions"][-2]["target_m"]
     )
-    cue = round((16.8 - play["start_s"]) / dt)
+    cue = round((play["decisions"][-1]["at_s"] - play["start_s"]) / dt)
     crossed = None
     if len(v) > cue and v[cue - 1] @ toward < 0:
         crossed = next((i * dt for i in range(cue, len(v)) if v[i] @ toward > 0), None)
@@ -70,6 +68,32 @@ def attempt(clip, phase, bundle, dt):
     }
     print(row, flush=True)
     return row, log
+
+
+def cue_sweep():
+    # The first late D5 phase reaches all three cue times at both step sizes.
+    for bundle in ("locomotion", "general"):
+        for dt in (0.005, 0.0025):
+            for offset in (0, -0.03, 0.03):
+                row, log = attempt("CMU_075_01", 77, bundle, dt, offset)
+                if offset == 0:
+                    reference = log
+                cue = round((0.6 + offset) / dt)
+                shared = min(cue, round(0.6 / dt))
+                if (
+                    min(len(log), len(reference)) <= shared
+                    or log[:shared] != reference[:shared]
+                ):
+                    raise ValueError("A later D5 aim altered the pre-cue trajectory")
+                feet = {f["foot"] for f in log[cue]["feet"] if f["normal"] > 0}
+                yield {
+                    **row,
+                    "cue_s": cue * dt,
+                    "loaded_at_cue": " ".join(sorted(feet)),
+                    "shared_steps": shared,
+                    "shared_impulse_Ns": dt
+                    * sum(f["normal"] for s in log[:shared] for f in s["feet"]),
+                }
 
 
 if __name__ == "__main__":
@@ -97,3 +121,8 @@ if __name__ == "__main__":
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    cues = list(cue_sweep())
+    with open("reports/d5-cues.csv", "w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(cues[0]))
+        writer.writeheader()
+        writer.writerows(cues)

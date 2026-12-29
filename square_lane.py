@@ -11,6 +11,38 @@ import pandas as pd
 from grade_d5 import cut_metrics, recorded_cut, save_plot
 
 
+def path_score(frames, observed, xy, start_error):
+    if xy.shape != observed.shape or not np.isfinite(xy).all():
+        raise ValueError("U9 path requires every recording sample")
+    np.testing.assert_allclose(xy[0], observed[0], rtol=0, atol=1e-8)
+    target = cut_metrics("square", observed)
+    error = np.linalg.norm(xy - observed, axis=1)
+    metrics = cut_metrics("square", xy)
+    delta = abs((metrics["turn_deg"] - target["turn_deg"] + 180) % 360 - 180)
+    median, p95 = np.percentile(error, [50, 95])
+    peak = frames[xy[:, 0].argmax()]
+    passed = (
+        start_error <= 0.1
+        and all(
+            abs(metrics[k] - target[k]) <= 0.5 for k in ("approach_m_s", "exit_m_s")
+        )
+        and delta <= 15
+        and abs(peak - 131) <= 2
+        and median <= 0.75
+        and p95 <= 1.5
+    )
+    return {
+        "velocity_error": start_error,
+        **metrics,
+        "peak_frame": peak,
+        "median_m": median,
+        "p95_m": p95,
+        "worst_m": error.max(),
+        "worst_frame": frames[error.argmax()],
+        "trajectory_pass": passed,
+    }
+
+
 def grade(name="lane", champion=None, tracked=False):
     cmd = ["node", "play/check-square.js", name]
     if tracked:
@@ -35,29 +67,12 @@ def grade(name="lane", champion=None, tracked=False):
         np.testing.assert_array_equal(samples.tick, 12 * np.arange(len(frames)))
         np.testing.assert_array_equal(samples.decision, (frames >= 130).astype(int))
         xy = samples[["x", "y"]].to_numpy()
-        if not np.isfinite(xy).all():
-            raise ValueError("Invalid U9 position")
-        np.testing.assert_allclose(xy[0], observed[0], rtol=0, atol=1e-8)
         v = samples[["vx", "vy"]].to_numpy()[0]
         if tracked:
             np.testing.assert_allclose(v, source["velocity_m_s"], rtol=0, atol=1e-8)
         start_error = np.linalg.norm(v - play["players"]["U9"]["velocity_m_s"])
-        error = np.linalg.norm(xy - observed, axis=1)
-        metrics = cut_metrics("square", xy)
-        delta = abs((metrics["turn_deg"] - target["turn_deg"] + 180) % 360 - 180)
-        median, p95 = np.percentile(error, [50, 95])
-        peak = frames[xy[:, 0].argmax()]
-        passed = (
-            samples.contact[0]
-            and start_error <= 0.1
-            and all(
-                abs(metrics[k] - target[k]) <= 0.5 for k in ("approach_m_s", "exit_m_s")
-            )
-            and delta <= 15
-            and abs(peak - 131) <= 2
-            and median <= 0.75
-            and p95 <= 1.5
-        )
+        metrics = path_score(frames, observed, xy, start_error)
+        metrics["trajectory_pass"] &= samples.contact[0]
         support.append(
             {
                 "engine": name,
@@ -79,14 +94,7 @@ def grade(name="lane", champion=None, tracked=False):
                 next_support=plant["contact"],
                 same_foot_shift_m=plant["displacement"],
                 phase=samples.phase[0],
-                velocity_error=start_error,
                 **metrics,
-                peak_frame=peak,
-                median_m=median,
-                p95_m=p95,
-                worst_m=error.max(),
-                worst_frame=frames[error.argmax()],
-                trajectory_pass=passed,
             )
         )
         paths.append(xy)
@@ -101,6 +109,40 @@ def grade(name="lane", champion=None, tracked=False):
     print(scores[["turn_deg", "p95_m", "approach_m_s", "exit_m_s"]].agg(["min", "max"]))
     draw(frames, observed, paths, out, name, champion)
     return paths[0], support
+
+
+def grade_mvae(champion):
+    out = Path("reports/m03")
+    play = json.loads(Path("examples/square.json").read_text())
+    frames, observed = recorded_cut("square", play)
+    starts = pd.read_csv(out / "mvae-starts.csv")
+    np.testing.assert_array_equal(starts.seed.unique(), np.arange(32))
+    scores, paths = [], []
+    for seed, samples in starts.groupby("seed"):
+        entry = samples.entry_tick.iloc[0]
+        row = {"seed": seed, "entry": entry}
+        if pd.notna(entry):
+            np.testing.assert_array_equal(samples.tick, 3 * np.arange(len(frames)))
+            if not -0.01 <= samples.low_toe_m.iloc[0] <= 0.03:
+                raise ValueError("No low toe at the U9 approach")
+            velocity = samples[["vx", "vy"]].to_numpy()[0]
+            start_error = np.linalg.norm(
+                velocity - play["players"]["U9"]["velocity_m_s"]
+            )
+            xy = samples[["x", "y"]].to_numpy()
+            row.update(path_score(frames, observed, xy, start_error))
+            paths.append(xy)
+        scores.append(row)
+    primary = json.loads((out / "mvae.json").read_text())
+    if primary["entry_tick"] != scores[0]["entry"] or primary["mirrored"]:
+        raise ValueError("Primary U9 trial must use the first seeded approach")
+    np.testing.assert_allclose(
+        paths[0], [s["xy_m"] for s in primary["samples"][::3]], rtol=0, atol=1e-10
+    )
+    pd.DataFrame(scores).to_csv(
+        out / "mvae-entries.csv", index=False, float_format="%.9g"
+    )
+    draw(frames, observed, paths, out, "mvae", champion)
 
 
 def draw(frames, observed, paths, out, name, champion):
@@ -125,6 +167,7 @@ def draw(frames, observed, paths, out, name, champion):
         "jog": "Jog",
         "lane-tracked": "Run, source start",
         "jog-tracked": "Jog, source start",
+        "mvae": "Motion VAE, seed 0",
     }[name]
     lines.append((paths[0], candidate, "#b14419"))
     for xy, label, color in lines:
@@ -136,6 +179,8 @@ def draw(frames, observed, paths, out, name, champion):
         aspect="equal",
         title="Diamonds mark the second order at 13.0 s",
     )
+    if name == "mvae":
+        route.invert_yaxis()
     route.legend()
     errors = np.linalg.norm(np.asarray(paths) - observed, axis=2)
     timing.fill_between(
@@ -143,7 +188,7 @@ def draw(frames, observed, paths, out, name, champion):
         errors.min(axis=0),
         errors.max(axis=0),
         color="#e9a478",
-        label="Range across entry ticks",
+        label="Range across seeds" if name == "mvae" else "Range across entry ticks",
     )
     timing.plot(
         frames / 10,
@@ -177,3 +222,4 @@ if __name__ == "__main__":
     pd.DataFrame(support).to_csv(
         "reports/m03/support.csv", index=False, float_format="%.9g"
     )
+    grade_mvae(baseline)
