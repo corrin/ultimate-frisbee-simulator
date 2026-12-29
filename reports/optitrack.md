@@ -1,4 +1,39 @@
-﻿# A short independent throw with measured pose
+# A short independent throw with measured pose
+
+**No engine clears both position and pose.** In the [40 trials](optitrack.csv)
+the disc fork beats TDisc on position in every matched comparison.
+FrisPy misses less distance but predicts a very different plate angle.
+Keep the game engine for diagnostics. The evidence blocks extrapolation
+to longer passes or rankings that depend on release height.
+
+| Model | Position RMS | Worst sample per run | Normal RMS | Runs within one radius throughout |
+| --- | ---: | ---: | ---: | ---: |
+| disc, 120 Hz | 13.4 cm | 26.2 cm | 6.2? | 0/8 |
+| disc, 240 Hz | 13.4 cm | 26.2 cm | 6.2? | 0/8 |
+| FrisPy | 11.9 cm | 20.0 cm | 68.8? | 2/8 |
+| TDisc | 14.6 cm | 29.4 cm | 6.6? | 0/8 |
+| FrisPy without air | 13.4 cm | 25.3 cm | 68.9? | 0/8 |
+
+Each error column gives the median across eight interpretations of one
+throw. The gravity row is a position control. Its orientation still
+comes from FrisPy. No aerodynamic engine beats gravity on position
+for every start. The 120 Hz disc finishes 16?29 cm high and TDisc
+20?32 cm high. Halving the live step changes position RMS by at most
+0.023 mm. TDisc's advantage on [Hummel's fitted flight](flight.md#reproducing-f2302)
+does not transfer to this test.
+
+### Primary case
+
+Starting at 1.65 s from the marker plane and quadratic derivative gives
+7.19 m/s, -28.55 rad/s axial spin and 6.48 rad/s transverse rate.
+The last sample is 0.37 s later. The live disc misses it by 23.1 cm,
+including 21.7 cm high. The timestamped rigid-body error-per-marker
+field spans 1.27?2.30 mm over scored samples. This describes marker
+fit, not uncertainty on centre of mass, velocity or aerodynamic forces.
+The two estimates of the local face axis differ by 1.14 degrees.
+The three model marker positions average to within 0.001 mm of the
+reported body position. Rotation of an off-centre marker cluster could
+bias estimated velocity.
 
 ## Decision and frozen comparison
 
@@ -39,3 +74,30 @@ Keep the source repository separate.
   choices bounds the total measurement error. The disc model, mass with
   markers, wind, hand separation frame and release style are unverified.
   Classify this as short free-flight evidence with inferred initial rates.
+
+
+### Reproduce
+
+```sh
+git clone https://github.com/woroko/UTAFrisbee.git upstream/UTAFrisbee
+python optitrack.py
+python -m pytest -q test_optitrack.py test_f2302.py
+```
+
+Use the [engine checkouts](flight.md#reproducing-f2302) with Node
+24.19.0, SciPy 1.18.1, NumPy 2.5.5 and Python 3.12.14. The reference
+take at 3b5ea0a has Git blob baaf54913b0218dface56d645328eb819302ac42.
+The [comparison](../optitrack.py) uses the exported rigid-body centre
+and quaternion, not UTAFrisbee's forecast. Its [Unity predictor](https://github.com/woroko/UTAFrisbee/blob/3b5ea0a9b27f43a9d49da8951b2140e2470e9a4f/Assets/FrisbeeAssets/Scripts/Prediction.cs)
+assumes a standard 175 g disc and constant transverse speed. That
+assumption cannot identify the thrown disc.
+
+Axes in the residuals are the original OptiTrack X, vertical Y and
+downrange Z, predicted minus observed, in metres. Rates are in rad/s
+and normal errors in degrees. A degree of 1 or 2 selects the polynomial
+for the linear velocity estimate. Three.js interpolates integrated
+positions and quaternions onto the measurement clock. Both Python
+models use SciPy solver output at the requested times. All three
+engines must reproduce the starting position and normal before scoring.
+The two scoring windows share one launch. Blank observations never
+become simulated targets.

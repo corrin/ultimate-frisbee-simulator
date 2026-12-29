@@ -1,8 +1,8 @@
-"""Replay the f2302 release in TDisc's UltraStar model."""
+"""Replay an observed release in TDisc's UltraStar model."""
 
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from scipy.integrate import solve_ivp
 
@@ -35,7 +35,7 @@ if __name__ == "__main__":
         raise ValueError(sol.message)
     json.dump(
         [
-            (None, sol.y[:3, i].tolist())
+            (None, sol.y[[0, 1, 2, 6, 7, 8, 9], i].tolist())
             if i < len(sol.t)
             else (sol.t_events[0][0], None)
             for i in range(len(times))

@@ -16,7 +16,7 @@ Run `npm run flight`, `python flight.py` and `python -m pytest test_flight.py`. 
 
 **Keep the champion.** In [paired possession trials](aim.csv) the grid and lane both transfer to O2 in 248 of 256 draws at both steps. The first grid catch at +1.550 s is 0.250 s early against the tag, versus 0.058 s early for the champion. Optimising the plane miss does not establish better play.
 
-**M16, unresolved.** No independent timed release and crossing was available in the project. The [synthetic importer fixture](../examples/throw.csv) checks timing, height and uncertainty handling. Use `python flight.py path.csv` with source measured-flat for an independent level, horizontal throw. Supply absolute times in seconds, vertical height and downrange plane in metres, speed in m/s, signed spin in rad/s and positive absolute uncertainty bounds for elapsed time and crossing height. Errors are prediction minus observation. Inputs are treated as exact. No inferred holder flight counts as a measurement. The inter-model discrepancy blocks physical validation and any ranking dependent on disc height.
+**M16, unresolved.** The [independent 100 Hz throw](optitrack.md) includes off-axis rotation and inferred rates. It leaves the flat-release crossing unverified. The [synthetic importer fixture](../examples/throw.csv) checks timing, height and uncertainty handling. Use `python flight.py path.csv` with source measured-flat for an independent level, horizontal throw. Supply absolute times in seconds, vertical height and downrange plane in metres, speed in m/s, signed spin in rad/s and positive absolute uncertainty bounds for elapsed time and crossing height. Errors are prediction minus observation. Inputs are treated as exact. No inferred holder flight counts as a measurement. The inter-model discrepancy blocks physical validation and any ranking dependent on disc height.
 
 ## What the engine checks establish
 
@@ -60,9 +60,9 @@ data or a quantified measurement uncertainty.
 
 [Replay](../f2302.py) uses Table 3-3 and repeats with the MATLAB listing's
 rounding. FrisPy supplies the phase-free frame and body angular velocity.
-The [disc adapter](../play/f2302.js) loads the full state directly for
+The [disc adapter](../play/measured-flight.js) loads the full state directly for
 free flight. Halving its step changes the late position by about 1.2 mm.
-[The TDisc adapter](../tdisc_f2302.py) calls its equations through SciPy
+[The TDisc adapter](../tdisc_flight.py) calls its equations through SciPy
 in a separate process because both Python packages import as frispy.
 A terminal centre-height event censors both Python predictions at ground.
 
