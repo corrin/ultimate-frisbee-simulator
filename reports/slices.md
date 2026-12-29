@@ -10,6 +10,11 @@ run. The latter includes contact before the visible interval. In clips
 tag. A later throw assumes a new mock possession. It cannot certify the
 preceding catch.
 
+The [velocity timing comparison](stride-clock.md) tests the five-
+and seven-sample starts against all 20 clips. Each uses only that
+player's incoming observations. Compare the request with the actual
+motor velocity and the separate check from neighbouring positions.
+
 `node play/slice.js 2_3 247 269` prints the continuous version. Append
 `history - stride slice` to prepare the team at 247, or `history - rest clip`
 to reproduce the stationary opening at frame zero. Overlapping windows

@@ -42,6 +42,8 @@
 <label>Last frame<input id="sliceLast" type="number" min="0" step="1" value="37"></label>
 <label>Start state<select id="sliceStart">
 <option value="restart">Prepare all 14 at first frame</option>
+<option value="five">Fit last 5 velocity samples</option>
+<option value="seven">Fit last 7 velocity samples</option>
 <option value="history">Continue from frame zero</option>
 <option value="rest">At rest · control</option>
 </select></label>
@@ -65,13 +67,14 @@
 <p class="row"><button id="slicePlay">Play</button><button id="slicePrev" aria-label="Previous frame">−1</button><input id="sliceTime" type="range" aria-label="Current frame" step="1"><button id="sliceNext" aria-label="Next frame">+1</button>
 <select id="sliceSpeed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option><option value="2">2×</option></select></p>
 <div class="stats">
-<span>Initial velocity error<b id="sliceOpening"></b></span>
-<span>Current velocity error<b id="sliceError"></b></span>
+<span>Start vs track<b id="sliceOpening"></b></span>
+<span>Current vs track<b id="sliceError"></b></span>
 <span>Position error<b id="sliceDistance"></b></span>
 </div>
 <p id="sliceReview"></p>
+<p id="sliceCrosscheck"></p>
 <p id="sliceDisc"></p>
-<p>Errors are means over all 14 players. The tracking file estimates velocity. At a clip boundary it can miss motion already in progress. The orders use later positions offline, so this comparison measures reconstruction.</p>
+<p>Errors are means over all 14 players. Each fit assumes the source velocities refer to the preceding 0.1 s intervals. It uses only the current and earlier vectors. The adjacent position check uses a later frame and never drives the start. Movement orders use later positions to reconstruct the play.</p>
 </section>
 <section>
 <small>Velocity components · m/s</small>

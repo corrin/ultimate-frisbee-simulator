@@ -2,6 +2,7 @@ import { group } from "d3";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { standing } from "./disc.js";
 import { scriptSlice, sliceState } from "./motion.js";
+import { approachLength, compareOpening } from "./approach-vector.js";
 import { executeSlice } from "./execute-slice.js";
 import { launchPass } from "./handoff.js";
 import { observeThrows, aimedPass } from "./possession-pass.js";
@@ -48,14 +49,15 @@ export function motionReplay(
   { clip, first, last, start, script, throws },
 ) {
   if (
-    !["history", "restart", "rest"].includes(start) ||
+    (!["history", "restart", "rest"].includes(start) &&
+      !approachLength(start)) ||
     !Number.isInteger(first) ||
     first < 0 ||
     first > last
   )
     throw Error("Invalid motion window");
   const origin = start === "history" ? 0 : first;
-  const opening = start === "rest" ? "rest" : "stride";
+  const opening = start === "rest" || approachLength(start) ? start : "stride";
   const fixture = passWindow(clip);
   const orders = [];
   if (throws !== "tags") {
@@ -92,6 +94,7 @@ export function motionReplay(
       if (i >= first) states.push(...sliceState(team, frames, i));
     },
   });
+  compareOpening(states, frames, origin, opening);
   const passes = attempts.map((attempt, i) =>
     passTrace(
       trace,

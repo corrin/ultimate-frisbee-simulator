@@ -6,6 +6,7 @@ import { passage } from "./recording.js";
 import { motionReplay } from "./motion-replay.js";
 import { replaySlice, scriptSlice } from "./motion.js";
 import { executeSlice } from "./execute-slice.js";
+import { approachFrame } from "./approach-vector.js";
 
 const input = (clip) =>
   passage({ source: "2_" + clip, start: 0, velocities: true });
@@ -20,6 +21,66 @@ const settings = {
 };
 const rows = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
+
+test("a fit prepares all 14 at the slice boundary and keeps the source vectors for scoring", () => {
+  for (const [start, length] of [
+    ["five", 5],
+    ["seven", 7],
+  ]) {
+    const options = { ...settings, first: 25, last: 25, start };
+    const { states, plan } = motionReplay(frames, options);
+    const prefix = structuredClone(frames.slice(0, 26));
+    for (const f of prefix) f.players.reverse();
+    for (const f of prefix.slice(0, 26 - length))
+      for (const p of f.players) p.vx = 100;
+    const shortened = motionReplay(prefix, options);
+    assert.deepEqual(shortened.plan, plan);
+    assert.equal(states.length, 14);
+    for (const p of states) {
+      assert.equal(p.approachSamples, length);
+      assert.ok(p.positionError < 1e-9);
+      const q = shortened.states.find((q) => q.id === p.id);
+      assert.deepEqual(
+        [p.requestVx, p.requestVy, p.simVx, p.simVy],
+        [q.requestVx, q.requestVy, q.simVx, q.simVy],
+      );
+      assert.equal(q.motionError, null);
+      assert.ok(Number.isFinite(p.motionError));
+    }
+    const cutter = states.find((p) => p.id === 10);
+    assert.deepEqual([cutter.vx, cutter.vy], [5.67, 4.15]);
+    assert.ok(cutter.motionError < 0.05 && cutter.sourceDifference > 0.6);
+    const runner = states.find((p) => p.id === 9);
+    assert.ok(runner.requestMiss > 0.1);
+    const lead = motionReplay(frames, { ...options, first: 0, last: 0 });
+    assert.ok(
+      lead.states.every(
+        (p) =>
+          p.approachSamples === 1 &&
+          p.requestVx === p.vx &&
+          p.requestVy === p.vy,
+      ),
+    );
+    delete prefix[23].players[0].vy;
+    assert.throws(
+      () => motionReplay(prefix, options),
+      /Incomplete player approach/,
+    );
+  }
+});
+
+test("a changed observation only alters the same player's stride request", () => {
+  const a = approachFrame(frames, 25, 5);
+  const other = structuredClone(frames);
+  other[24].players.find((p) => p.id === 10).vx += 0.8;
+  const b = approachFrame(other, 25, 5);
+  for (const p of a.players) {
+    const q = b.players.find((q) => q.id === p.id);
+    if (p.id === 10) assert.notEqual(p.vx, q.vx);
+    else assert.deepEqual(p, q);
+  }
+  assert.throws(() => approachFrame(frames, 25, 3), /Invalid stride/);
+});
 
 test("all 14 strides are prepared from the first sample alone, including the tagged holder", () => {
   const { states, plan } = motionReplay(frames, settings);
@@ -57,6 +118,42 @@ test("the Q2/2 frame 252 request exceeds the simulated speed of O5", () => {
     JSON.parse(JSON.stringify(shot.plan)),
     scriptSlice(q, 252, 252, "history", [], "stride"),
   );
+});
+
+test("two runners reproduce the contact change 5 ticks into clip 6 frame 62", () => {
+  const track = input(6);
+  const pair = (p) => [8, 12].includes(p.id);
+  for (const choice of ["stride", "five", "seven"]) {
+    const plan = scriptSlice(track, 62, 63, "history", [], choice);
+    const team = executeSlice(plan).contact;
+    plan.start.players = plan.start.players.filter(pair);
+    plan.start.preparation.orders = plan.start.preparation.orders.filter(pair);
+    for (const event of plan.events) {
+      if (event.orders) event.orders = event.orders.filter(pair);
+      if (event.pivot) event.pivot = {};
+    }
+    const { contact } = executeSlice(plan);
+    assert.deepEqual(contact, team);
+    if (choice === "seven") {
+      assert.deepEqual(contact.ids, [8, 12]);
+      assert.equal(contact.t, 5 / 120);
+      assert.ok(contact.distance < 0.64);
+    } else assert.equal(contact, undefined);
+  }
+});
+
+test("an extreme fitted request does not grant the player that speed", () => {
+  const shot = motionReplay(input(9), {
+    ...settings,
+    clip: 9,
+    first: 192,
+    last: 192,
+    start: "seven",
+  });
+  const runner = shot.states.find((p) => p.id === 7);
+  assert.ok(Math.hypot(runner.requestVx, runner.requestVy) > 16);
+  assert.ok(Math.hypot(runner.simVx, runner.simVy) < 8);
+  assert.ok(runner.requestMiss > 9);
 });
 
 test("the viewer preserves continuity, free flights and pre-window contact", () => {
