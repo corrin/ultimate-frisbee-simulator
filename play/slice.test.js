@@ -6,8 +6,8 @@ import { replaySlice } from "./slice.js";
 const frames = passage({ source: "2_3", start: 0, velocities: true });
 
 test("selecting a later slice preserves every player's motion through a pivot change", () => {
-  const full = replaySlice(frames, 240, 250, 192, true).states;
-  const part = replaySlice(frames, 247, 249, 192, true).states;
+  const full = replaySlice(frames, 240, 250, 192, "split").states;
+  const part = replaySlice(frames, 247, 249, 192, "split").states;
   assert.deepEqual(part, full.slice(7 * 14, 10 * 14));
   assert.equal(part.length, 42);
   const o6 = part.find((r) => r.id === 6);
@@ -22,8 +22,35 @@ test("clip-edge tracking estimates remain distinct from the motor's cold start",
   assert.deepEqual([first[0].vx, first[0].vy], [-0.26, 0.34]);
   assert.equal(first[0].simVx, 0);
   assert.equal(first[0].simVy, 0);
+  assert.equal(first[0].motionError, null);
+  assert.equal(first[0].positionVx, null);
   assert.throws(() => replaySlice(frames, 1, 0), /bounds/);
   assert.throws(() => replaySlice(frames, 0, frames.length), /bounds/);
+});
+
+test("half-second orders correct O6's approach before the next holder tag", () => {
+  const trace = replaySlice(frames, 246, 248, 192).states;
+  const handover = replaySlice(frames, 247, 247, 192).states;
+  assert.deepEqual(trace.slice(14, 28), handover);
+  const o6 = handover.find((r) => r.id === 6);
+  assert.ok(Math.abs(o6.positionVx + 4.2) < 1e-9);
+  assert.ok(Math.abs(o6.positionVy - 4.85) < 1e-9);
+  assert.ok(o6.velocityError < 1 && o6.positionError < 0.6);
+  assert.ok(o6.motionError > 1.6);
+});
+
+test("the following position checks motion without steering the incoming player", () => {
+  const changed = structuredClone(frames);
+  changed[248].players.find((p) => p.id === 6).x += 1;
+  const atChange = (f) =>
+    replaySlice(f, 247, 247, 192).states.find((p) => p.id === 6);
+  const a = atChange(frames),
+    b = atChange(changed);
+  assert.notEqual(a.motionError, b.motionError);
+  assert.deepEqual(
+    [a.simVx, a.simVy, a.simX, a.simY],
+    [b.simVx, b.simVy, b.simX, b.simY],
+  );
 });
 
 test("missing velocity on a single defender blocks the slice", () => {

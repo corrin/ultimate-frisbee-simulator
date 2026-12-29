@@ -1,4 +1,5 @@
 import { csvFormat } from "d3";
+import { Vector2 } from "three";
 import { lineup, standing } from "./disc.js";
 import { passage } from "./recording.js";
 import { incomingOrder } from "./receiver.js";
@@ -18,7 +19,17 @@ export function approachOrders(from, to, ticks) {
     .sort((a, b) => a.id - b.id);
 }
 
-export function sliceState(team, reference, frame) {
+// A centred displacement checks the tracking export offline. It cannot drive a player.
+export function positionVelocity(frames, frame, id) {
+  if (frame === 0 || frame === frames.length - 1) return null;
+  const at = (i) => frames[i].players.find((p) => p.id === id);
+  return new Vector2()
+    .subVectors(at(frame + 1), at(frame - 1))
+    .multiplyScalar(5);
+}
+
+export function sliceState(team, frames, frame) {
+  const reference = frames[frame];
   const bodies = team.catchBodies();
   if (
     bodies.length !== 14 ||
@@ -35,6 +46,7 @@ export function sliceState(team, reference, frame) {
       )
     )
       throw Error("Missing slice state for player " + id);
+    const check = positionVelocity(frames, frame, id);
     return {
       frame,
       id,
@@ -48,13 +60,27 @@ export function sliceState(team, reference, frame) {
       simVy: body.vel.z,
       positionError: Math.hypot(x - body.pos.x, y - body.pos.z),
       velocityError: Math.hypot(vx - body.vel.x, vy - body.vel.z),
+      positionVx: check?.x ?? null,
+      positionVy: check?.y ?? null,
+      sourceDifference: check ? Math.hypot(vx - check.x, vy - check.y) : null,
+      motionError: check
+        ? Math.hypot(check.x - body.vel.x, check.y - body.vel.z)
+        : null,
     };
   });
 }
 
 // Offline holder tags constrain pivots only. They cannot establish a legal catch.
 // Script boundaries depend on the recording, independent of the viewing window.
-export function replaySlice(frames, start, end, origin = 0, split = false) {
+export function replaySlice(
+  frames,
+  start,
+  end,
+  origin = 0,
+  script = "history",
+) {
+  if (!["continuous", "split", "history"].includes(script))
+    throw Error("Unknown approach script");
   if (
     ![origin, start, end].every(Number.isInteger) ||
     origin < 0 ||
@@ -85,10 +111,13 @@ export function replaySlice(frames, start, end, origin = 0, split = false) {
       team.replayPivot(frames[i].holder);
       next = frames.findIndex((f, j) => j > i && f.holder !== frames[i].holder);
       if (next < 0) next = frames.length - 1;
-      if (split && next - i >= 20) next -= 15;
+      if (script === "split" && next - i >= 20) next -= 15;
+      // End the last half-second order at the change of thrower.
+      if (script === "history" && next - i > 5)
+        next = i + ((next - i) % 5 || 5);
       if (i < end) orders = approachOrders(frames[i], frames[next], next - i);
     }
-    if (i >= start) states.push(...sliceState(team, frames[i], i));
+    if (i >= start) states.push(...sliceState(team, frames, i));
     for (let step = 0; step < (i === end ? 1 : ticks); step++) {
       const players = team.read();
       const hits = team.takeHits();
@@ -105,10 +134,10 @@ export function replaySlice(frames, start, end, origin = 0, split = false) {
 }
 
 if (import.meta.main) {
-  const [source, start, end] = process.argv.slice(2);
+  const [source, start, end, script] = process.argv.slice(2);
   if (!/^2_([1-9]|1[0-9]|20)$/.test(source))
     throw Error("Expected Q2 source, first and last frame");
   const frames = passage({ source, start: 0, velocities: true });
-  const { states } = replaySlice(frames, Number(start), Number(end));
+  const { states } = replaySlice(frames, Number(start), Number(end), 0, script);
   console.log(csvFormat(states));
 }
