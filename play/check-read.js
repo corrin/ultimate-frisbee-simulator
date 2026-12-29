@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { csvFormat } from "d3";
-import { inFlightStarts } from "./read-opening.js";
+import openings from "../examples/clip5-airborne.json" with { type: "json" };
 import { passage } from "./recording.js";
 import { openPass, readPass } from "./read-pass.js";
 import { reads, scoreRead } from "./read-score.js";
@@ -8,7 +8,7 @@ import { reads, scoreRead } from "./read-score.js";
 const source = "2_5";
 const opening = passage({ source, start: 25, end: 25, velocities: true })[0];
 const results = [];
-for (const [type, disc] of Object.entries(inFlightStarts())) {
+for (const [type, disc] of Object.entries(openings)) {
   for (const [strategy, { policy, variation }] of Object.entries(reads)) {
     for (const hz of [120, 240]) {
       const result = await readPass(openPass(opening, disc), {
@@ -26,6 +26,8 @@ for (const [type, disc] of Object.entries(inFlightStarts())) {
         hz,
         metrics.path,
         metrics.gapError,
+        metrics.d9FirstMove,
+        metrics.d9Pursue,
         metrics.o10Views,
         metrics.o10Pursue,
       );
@@ -33,4 +35,4 @@ for (const [type, disc] of Object.entries(inFlightStarts())) {
     }
   }
 }
-writeFileSync("reports/read-pass.csv", csvFormat(results) + "\n");
+writeFileSync("reports/paired-read.csv", csvFormat(results) + "\n");

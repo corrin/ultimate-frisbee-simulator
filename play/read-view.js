@@ -1,15 +1,25 @@
-import { csvFormat, extent, group, line, select, timer } from "d3";
+import {
+  csvFormat,
+  extent,
+  group,
+  line,
+  select,
+  timer,
+  mean,
+  interpolateArray,
+} from "d3";
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead, reads } from "./read-score.js";
 import { pitch } from "./motion-view.js";
 import { passEyes } from "./bodycam.js";
-import { pixels } from "./disc-eyes.js";
+import { pixels } from "./pass-camera.js";
 
 const $ = (id) => document.getElementById(id);
 const time = (t) => t.toFixed(2) + " s";
 const distance = (d) => d.toFixed(2) + " m";
 const kit = ["#78edd5", "#ffac86"];
 const gold = "#ffd68d";
+const estimates = ARC_SITES;
 const label = (p) => (p.team ? "D" : "O") + p.id;
 const move = (action) =>
   action.reach
@@ -25,7 +35,15 @@ const path = line()
   .x((p) => p.x)
   .y((p) => p.y);
 
-function fieldFrame(layer, active, current, history, track, selectPlayer) {
+function fieldFrame(
+  layer,
+  active,
+  current,
+  history,
+  track,
+  selectPlayer,
+  zoom,
+) {
   const pitch = $("readPitch");
   const trail = history.slice(0, current + 1);
   const { players, disc } = history[current];
@@ -33,13 +51,28 @@ function fieldFrame(layer, active, current, history, track, selectPlayer) {
   const past = trail.map((f) => f.players.find((p) => p.id === active));
   const measured = track.map((f) => f.players.find((p) => p.id === active));
   const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
-  const points = [...players, ...measured, ...discTrail];
+  const points = zoom
+    ? [
+        ...history.flatMap((f) =>
+          f.players.filter((p) => p.id === active || p.id === 9 || p.id === 10),
+        ),
+        ...history.map((f) => ({ x: f.disc[0], y: f.disc[2] })),
+        ...measured,
+        ...estimates,
+      ]
+    : [...players, ...measured, ...discTrail, ...estimates];
   const [l, r] = extent(points, (p) => p.x),
     [a, b] = extent(points, (p) => p.y);
   const narrow = matchMedia("(max-width:560px)").matches;
   const aspect = narrow ? 1 : 16 / 9;
-  const w = Math.max(narrow ? 42 : 56, r - l + 9, (b - a + 7) * aspect),
+  const padding = zoom ? 4 : 8;
+  const w = Math.max(
+      zoom ? 14 : narrow ? 42 : 56,
+      r - l + padding,
+      (b - a + padding) * aspect,
+    ),
     h = w / aspect;
+  const scale = zoom ? w / (narrow ? 35 : 52) : 1;
   pitch.setAttribute(
     "viewBox",
     [(l + r - w) / 2, (a + b - h) / 2, w, h].join(" "),
@@ -55,20 +88,35 @@ function fieldFrame(layer, active, current, history, track, selectPlayer) {
       .attr("d", path(route))
       .attr("fill", "none")
       .attr("stroke", color)
-      .attr("stroke-width", 0.3)
+      .attr("stroke-width", 0.28 * scale)
       .attr("stroke-dasharray", dash);
   }
+  layer
+    .selectAll("circle.shadow")
+    .data(estimates)
+    .join("circle")
+    .attr("class", "shadow")
+    .attr("cx", (d) => d.x)
+    .attr("cy", (d) => d.y)
+    .attr("r", 0.13 * scale)
+    .attr("stroke", "#103d39")
+    .attr("stroke-width", 0.065 * scale)
+    .attr("fill", gold);
   for (const p of players) {
+    if (zoom && p.id !== active && p.id !== 9 && p.id !== 10) continue;
     const g = layer
       .append("g")
       .attr("class", "player")
-      .attr("transform", "translate(" + p.x + "," + p.y + ")")
+      .attr(
+        "transform",
+        "translate(" + p.x + "," + p.y + ") scale(" + scale + ")",
+      )
       .on("click", () => selectPlayer(p.id));
     const color = kit[p.team];
     g.append("circle").attr("r", 1.4).attr("fill", "transparent");
     g.append("line")
-      .attr("x2", p.vx * 0.33)
-      .attr("y2", p.vy * 0.33)
+      .attr("x2", (p.vx * 0.33) / scale)
+      .attr("y2", (p.vy * 0.33) / scale)
       .attr("stroke", color)
       .attr("stroke-width", 0.21);
     if (p.id === active)
@@ -96,19 +144,12 @@ function fieldFrame(layer, active, current, history, track, selectPlayer) {
   const plate = layer
     .append("g")
     .attr("transform", "translate(" + disc[0] + "," + disc[2] + ")");
-  plate.append("circle").attr("fill", gold).attr("r", 0.57);
   plate
-    .append("text")
-    .attr("x", disc[0] > (l + r) / 2 + w / 2 - 10 ? -1 : 1)
-    .attr("text-anchor", disc[0] > (l + r) / 2 + w / 2 - 10 ? "end" : "start")
-    .attr("y", -1)
+    .append("circle")
     .attr("fill", gold)
-    .attr("font-size", narrow ? 1.65 : 1.3)
-    .attr("font-weight", 650)
-    .attr("paint-order", "stroke")
+    .attr("r", 0.57 * scale)
     .attr("stroke", "#103d39")
-    .attr("stroke-width", 0.32)
-    .text(distance(disc[1]) + " high");
+    .attr("stroke-width", 0.1 * scale);
 }
 
 export function readPanel() {
@@ -126,7 +167,7 @@ export function readPanel() {
   plan.value = "left";
   const players = track[0].players;
   for (const p of players) choice.add(new Option(label(p), p.id));
-  choice.value = "10";
+  choice.value = "9";
   let result,
     logs,
     metrics,
@@ -136,6 +177,7 @@ export function readPanel() {
     working = false,
     serial = 0,
     eye = false,
+    zoom = true,
     runKey;
   const key = () => [flight.value, plan.value, speed.value].join("-");
   const who = () => players.find((p) => p.id === +choice.value);
@@ -155,6 +197,7 @@ export function readPanel() {
       "readSave",
       "readPlayer",
       "readField",
+      "readZoom",
       "readEye",
     ])
       $(id).disabled = busy || !result;
@@ -240,7 +283,8 @@ export function readPanel() {
       }
     }
     const showEye = !!(eye && event);
-    $("readField").setAttribute("aria-pressed", !eye);
+    $("readField").setAttribute("aria-pressed", !eye && !zoom);
+    $("readZoom").setAttribute("aria-pressed", !eye && zoom);
     $("readEye").setAttribute("aria-pressed", eye);
     $("readPitch").toggleAttribute("hidden", showEye);
     $("readScreen").hidden = !showEye;
@@ -250,7 +294,8 @@ export function readPanel() {
       cursor.left = ((cue.x + 0.5) * 100) / pixels.width + "%";
       cursor.top = ((cue.y + 0.5) * 100) / pixels.height + "%";
     }
-    if (!showEye) fieldFrame(layer, id, index, result.history, track, choose);
+    if (!showEye)
+      fieldFrame(layer, id, index, result.history, track, choose, zoom);
     $("readKey").textContent = showEye
       ? "Image from " +
         time(event.captured) +
@@ -260,7 +305,9 @@ export function readPanel() {
           : "No complete disc cue in this image.")
       : eye
         ? "Overhead until the first observation arrives."
-        : "Select a player. White dashes show their recorded route. The gold line traces the simulated disc.";
+        : "Disc height " +
+          distance(result.history[index].disc[1]) +
+          ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight.";
   }
   async function run() {
     stop();
@@ -289,19 +336,38 @@ export function readPanel() {
       logs = group(result.decisions, (d) => d.id);
       metrics = scoreRead(result, track).metrics;
       clock.max = result.history.length - 1;
-      clock.value = Math.round(rate * 0.4);
+      const firstMove = logs
+        .get(+choice.value)
+        ?.find((d) => d.action.move === "pursue");
+      clock.value = Math.round(rate * (firstMove?.delivered ?? 0.1));
       scores.textContent =
         "Simulated " + result.decisions.length + " decisions";
       $("readPath").textContent = distance(metrics.path);
       $("readGap").textContent = distance(metrics.gap);
+      const misses = estimates
+        .filter((p) => p.t <= result.history.at(-1).t)
+        .map((p) => {
+          const tick = p.t * hz;
+          const [x, h, y] = interpolateArray(
+            result.history[Math.floor(tick)].disc,
+            result.history[Math.ceil(tick)].disc,
+          )(tick % 1);
+          return Math.hypot(p.x - x, p.y - y, p.height - h);
+        });
+      const mismatch = misses.length
+        ? "At " +
+          misses.length +
+          " later samples the disc differs from the shadow estimate by " +
+          distance(mean(misses)) +
+          " on average. "
+        : "";
       $("readVerdict").textContent =
+        mismatch +
         "The recorded gap was " +
         distance(metrics.observedGap) +
         ". O10 finishes " +
         distance(metrics.o10Position) +
-        " from the recorded position and " +
-        distance(metrics.o10Disc) +
-        " horizontally from the simulated disc.";
+        " from the recorded position.";
       $("readEnd").textContent = result.touch
         ? "Possible touch. Play stopped."
         : result.ground != null
@@ -323,6 +389,12 @@ export function readPanel() {
   choice.onchange = () => choose(choice.value);
   $("readField").onclick = () => {
     eye = false;
+    zoom = false;
+    draw();
+  };
+  $("readZoom").onclick = () => {
+    eye = false;
+    zoom = true;
     draw();
   };
   $("readEye").onclick = () => {

@@ -18,7 +18,7 @@ import {
   discNormal,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 
-export const pixels = { width: 1280, height: 720 };
+import { pixels, verticalFov } from "./pass-camera.js";
 const up = new Vector3(0, 1, 0);
 const faceForward = new Quaternion().setFromAxisAngle(up, Math.PI);
 const plateGeometry = new CylinderGeometry(
@@ -66,7 +66,7 @@ export function possibleTouch(tree, from, to) {
 
 export function fieldOfView(rig) {
   const camera = new PerspectiveCamera(
-    90,
+    verticalFov,
     pixels.width / pixels.height,
     0.055,
     150,

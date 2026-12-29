@@ -1,6 +1,12 @@
 # Reading a pass in traffic
 
-**Observed play, conditional response.** [Run the play](../Play.html#read).
+**Historical run at [78d3379](https://github.com/corrin/ultimate-frisbee-simulator/tree/78d33793).**
+The [disc and shadow test](shadow-pass.md) supersedes these responses.
+Opening pose and single-pixel sensitivity invalidate decisions based
+on these paths. To reproduce this report, use that revision for code,
+flight fits and commands.
+
+**Observed play, conditional response.**
 O10 can acquire the disc after a left shoulder check. Moving towards it
 reduces O10's final position error but increases the spacing error with D9.
 Neither path recovers the recorded reception. No tactical ranking follows.

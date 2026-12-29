@@ -74,8 +74,9 @@ function coast(p) {
   };
 }
 
-function execute(p, h, order, decision, { camera, visual }) {
+function execute(p, h, decision, { camera, visual }) {
   const { look, move, reach } = decision;
+  let order = coast(p);
   if (look === "left" || look === "right") {
     const yaw = p.facing + ((look === "left" ? 1 : -1) * Math.PI * 2) / 3;
     h.gaze = new Vector3(
@@ -95,16 +96,19 @@ function execute(p, h, order, decision, { camera, visual }) {
   return order;
 }
 
-function prepare(p, anim, policy) {
+function prepare(p, policy) {
   if (!Object.hasOwn(policies, policy)) throw Error("Unknown response");
   const rig = laneRig(p);
-  anim.add(rig, p, { id: p.id });
+  const anim = new Animator({ detail: 0.65 });
+  const handle = anim.add(rig, p, { id: p.id });
   return {
+    handle,
+    pose: (dt) => anim.update(dt),
     rig,
     surface: athleteSurface(rig.skinnedMesh),
     queue: [],
     memory: {},
-    order: coast(p),
+    order: null,
     decide: policies[policy],
   };
 }
@@ -133,17 +137,29 @@ export async function readPass(
   disc.orient.fromArray(flight.orient);
   disc.omega.fromArray(flight.omega);
   if (!isFiniteState(disc)) throw Error("Invalid disc state");
-  let players;
-  const team = lineup(start, true, (_, bodies) => {
-    players = bodies;
-  });
-  team.present(0);
-  if (variation && !players.some((p) => p.id === variation.id))
+  if (variation && !start.players.some((p) => p.id === variation.id))
     throw Error("Unknown player");
-  const anim = new Animator({ detail: 0.65 });
-  const roster = players.map((p) =>
-    prepare(p, anim, variation?.id === p.id ? variation.policy : policy),
+  // The first view is taken at the end of the incoming stride. Each runner
+  // has a separate animator because preparation takes place in isolation.
+  const players = [],
+    roster = [];
+  function onStride(p) {
+    const runner = prepare(
+      p,
+      variation?.id === p.id ? variation.policy : policy,
+    );
+    players.push(p);
+    roster.push(runner);
+    return runner.pose;
+  }
+  const team = lineup(
+    {
+      ...start,
+      preparation: { ...start.preparation, onStride },
+    },
+    true,
   );
+  for (const [i, a] of roster.entries()) a.order = coast(players[i]);
   const steps = Math.round(duration / dt),
     sample = Math.round(0.05 / dt);
   const history = [],
@@ -153,8 +169,10 @@ export async function readPass(
   const previous = disc.pos.clone();
   for (let tick = 0; tick <= steps; tick++) {
     const t = tick * dt;
-    anim.update(dt);
-    for (const a of roster) a.rig.root.updateMatrixWorld(true);
+    for (const a of roster) {
+      if (tick) a.pose(dt);
+      a.rig.root.updateMatrixWorld(true);
+    }
     const bodies = team.read();
     const hits = team.takeHits();
     contact ??=
@@ -185,7 +203,7 @@ export async function readPass(
         const choose = a.decide;
         const action = choose(exposed.visual, audible, a.memory);
         const p = players[i];
-        a.order = execute(p, anim.get(p.id), a.order, action, exposed);
+        a.order = execute(p, a.handle, action, exposed);
         decisions.push({
           id: p.id,
           captured: (tick - 2 * sample) * dt,

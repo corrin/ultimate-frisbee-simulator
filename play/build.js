@@ -11,7 +11,7 @@ import { pauseFrame } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import prefix from "../examples/lead-in.json" with { type: "json" };
 import { defensiveLead } from "./pace-orders.js";
-import { inFlightStarts } from "./read-opening.js";
+import airborne from "../examples/clip5-airborne.json" with { type: "json" };
 
 const revision = "5a1853074076aaf2768f99a95d404efb41d3d00c";
 const git = (...args) =>
@@ -109,7 +109,19 @@ const bundle = await build({
     POSSESSION_ROWS: JSON.stringify(results("possession")),
     REFERENCE: JSON.stringify(reference),
     TRACKS: JSON.stringify(motion),
-    ARC_STARTS: JSON.stringify(inFlightStarts()),
+    ARC_STARTS: JSON.stringify(airborne),
+    ARC_SITES: JSON.stringify(
+      results("clip5-arc")
+        .filter(
+          (r) => r.lens === "fixed" && r.players === "both" && r.frame >= 297,
+        )
+        .map(({ x, y, height, frame }) => ({
+          x,
+          y,
+          height,
+          t: ((frame - 264) * 1001) / 30000 - 1.1,
+        })),
+    ),
     ARC_TRACK: JSON.stringify(
       passage({ source: "2_5", start: 25, end: 37, velocities: true }),
     ),

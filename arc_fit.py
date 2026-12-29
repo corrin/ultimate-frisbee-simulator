@@ -1,0 +1,196 @@
+"""Reconstruct the first airborne state in the clip 5 shadow sequence."""
+
+import csv
+import json
+import subprocess
+from contextlib import contextmanager
+from itertools import product
+
+import numpy as np
+from scipy.optimize import least_squares
+
+from camera_flight import FILM, PLAYERS, ROOT
+from shadow_pass import FIT_THROUGH, geometry, observations, pass_pixels, sites
+
+RATE = FILM["rate"][1] / FILM["rate"][0]
+FIRST = 268
+READ_AT = 1.1 - (FIRST - 264) * RATE
+TAG = 2.3 - (FIRST - 264) * RATE
+
+
+@contextmanager
+def shots():
+    with subprocess.Popen(
+        ["node", "play/arc-state.js"],
+        cwd=ROOT,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as motor:
+        settings = json.loads(motor.stdout.readline())
+
+        def fly(style, spin, shot, times, half=False):
+            print(
+                json.dumps(
+                    {
+                        "type": style,
+                        "spin": spin,
+                        "shot": list(shot),
+                        "times": list(times),
+                        "half": half,
+                    },
+                    allow_nan=False,
+                ),
+                file=motor.stdin,
+                flush=True,
+            )
+            return json.loads(motor.stdout.readline())
+
+        try:
+            yield settings, fly
+        finally:
+            motor.stdin.close()
+    if motor.returncode:
+        raise RuntimeError("Clip 5 flight failed")
+
+
+def fit_flight(settings, fly, early, project, sun, style, spin, method="paired"):
+    if (
+        not np.array_equal(early[:, 0], np.r_[268:272, 273:282, 285:295])
+        or not np.isfinite(early[:, :5]).all()
+    ):
+        raise ValueError("Expected the 23 early observations")
+    times = (early[:, 0] - FIRST) * RATE
+    targets = sites(project, sun, early)[:, :3] if method == "field" else None
+
+    def residual(shot):
+        result = fly(style, spin, shot, times)
+        pos = np.asarray(result["path"])
+        if method == "image":
+            return (project(pos * [1, 1, -1]) - early[:, 1:3]).ravel()
+        if method == "field":
+            return (pos - targets).ravel()
+        return (pass_pixels(project, sun, pos) - early[:, 1:5]).ravel()
+
+    if method not in ("paired", "field", "image", "preset"):
+        raise ValueError("Unknown fit")
+    count = 4 if method == "preset" else 5
+    bounds = (
+        [0, 0, 0, *settings["low"][:count]],
+        [109.73, 48.77, np.inf, *settings["high"][:count]],
+    )
+    trial = []
+    for power in [0.25, 0.55]:
+        guess = [68, 32, 1, np.pi / 8, power, 0.1, 0, 0][: 3 + count]
+        visit = least_squares(residual, guess, bounds=bounds, max_nfev=100)
+        trial.append(visit)
+    return min(trial, key=lambda v: v.cost)
+
+
+def evaluate(settings, fly, marks, radial, group, style, spin, method):
+    project, sun = geometry(radial, group)
+    early = marks[:, 0] <= FIT_THROUGH
+    fit = fit_flight(settings, fly, marks[early], project, sun, style, spin, method)
+    # Each prediction starts from the same airborne fit. The viewer gets
+    # a single state at frame 25, never the subsequent observation times.
+    start = fly(style, spin, fit.x, [READ_AT])
+    times = (marks[:, 0] - FIRST) * RATE
+    result = fly(style, spin, fit.x, [*times, TAG])
+    fine = fly(style, spin, fit.x, [*times, TAG], True)
+    path = np.array(result["path"])
+    xyz = path[:-1]
+    pixels = pass_pixels(project, sun, xyz)
+    residuals = sites(project, sun, marks)[:, :3] - xyz
+    observed = np.linalg.norm(residuals, axis=1)
+    image = np.linalg.norm(pixels[:, :2] - marks[:, 1:3], axis=1)
+    shade = np.linalg.norm(pixels[:, 2:] - marks[:, 3:5], axis=1)
+    ground = result.get("ground", np.inf)
+    early_ok = times[early][-1] < ground
+    late_ok = times[-1] < ground
+    matched = np.r_[times, TAG] < min(ground, fine.get("ground", np.inf))
+    start_distance = np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])
+
+    def rms(values):
+        return np.sqrt(np.mean(values**2))
+
+    record = {
+        "lens": "radial" if radial else "fixed",
+        "calibration": group or "both",
+        "type": style,
+        "spin": spin,
+        "method": method,
+        "success": fit.success,
+        "atBound": bool(fit.active_mask.any()),
+        "x": fit.x[0],
+        "y": fit.x[1],
+        "h": fit.x[2],
+        "heading": fit.x[3],
+        "power": fit.x[4],
+        "angle": fit.x[5],
+        "bank": fit.x[6],
+        "nose": fit.x[7] if len(fit.x) > 7 else None,
+        "speed": np.linalg.norm(result["opening"]["velocity"]),
+        "omega": result["opening"]["omega"][2],
+        "ground": result.get("ground"),
+        "fineGround": fine.get("ground"),
+        "earlyRMS": rms(observed[early]) if early_ok else None,
+        "lateRMS": rms(observed[~early]) if late_ok else None,
+        "lateP95": np.percentile(observed[~early], 95) if late_ok else None,
+        "lateWorst": max(observed[~early]) if late_ok else None,
+        "latePixelRMS": rms(image[~early]) if late_ok else None,
+        "lateShadowRMS": rms(shade[~early]) if late_ok else None,
+        "heightAtTag": path[-1, 2] if TAG < ground else None,
+        "siteAtTag": start_distance if TAG < ground else None,
+        "stepMiss": np.linalg.norm(
+            path[matched] - np.array(fine["path"])[matched], axis=1
+        ).max(),
+    }
+    return record, start["end"] if "ground" not in start and fit.success else None
+
+
+def benchmark():
+    marks = observations()
+    results = []
+    openings = {}
+    with shots() as (settings, fly):
+        for radial, group, style in product(
+            [False, True], [0, 240, 264], ["forehand", "backhand"]
+        ):
+            for spin, method in [
+                (settings["spin"], "paired"),
+                (0.0, "paired"),
+                (0.5, "paired"),
+                (settings["spin"], "preset"),
+                (settings["spin"], "field"),
+                (settings["spin"], "image"),
+            ]:
+                if method == "image" and group:
+                    continue
+                row, opening = evaluate(
+                    settings, fly, marks, radial, group, style, spin, method
+                )
+                results.append(row)
+                if (
+                    not radial
+                    and not group
+                    and method in ("paired", "image")
+                    and spin == settings["spin"]
+                ):
+                    if not opening:
+                        raise ValueError("Missing flight at player start")
+                    key = style if method == "paired" else style + "Image"
+                    openings[key] = opening
+            print(radial, group, style, len(results), flush=True)
+    with (ROOT / "reports/clip5-fits.csv").open("w", newline="") as f:
+        out = csv.DictWriter(f, fieldnames=results[0], lineterminator="\n")
+        out.writeheader()
+        out.writerows(results)
+    (ROOT / "examples/clip5-airborne.json").write_text(
+        json.dumps(openings, allow_nan=False, indent=2) + "\n",
+        encoding="utf8",
+        newline="\n",
+    )
+
+
+if __name__ == "__main__":
+    benchmark()

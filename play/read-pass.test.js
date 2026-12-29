@@ -1,27 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { csvParse, autoType, group } from "d3";
-import { readFileSync } from "node:fs";
+import { group } from "d3";
 import { passage } from "./recording.js";
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead } from "./read-score.js";
-import { inFlightStarts } from "./read-opening.js";
+import starts from "../examples/clip5-airborne.json" with { type: "json" };
 import { checkLeft } from "./read-player.js";
 
 const frames = passage({ source: "2_5", start: 25, end: 37, velocities: true });
-const { forehand, backhand } = inFlightStarts();
+const { forehand, backhand } = starts;
 
 test("the camera start has no later observations, score fields or intended receiver", () => {
-  const table = csvParse(
-    readFileSync("reports/camera-flight.csv", "utf8"),
-    autoType,
-  );
-  for (const row of table) {
-    row.siteAtTag = 0;
-    row.lateRMS = 0;
-    if (row.scope !== "early") row.heading = 4;
-  }
-  assert.deepEqual(inFlightStarts(table), { forehand, backhand });
+  for (const flight of Object.values(starts))
+    assert.deepEqual(Object.keys(flight), [
+      "position",
+      "velocity",
+      "orient",
+      "omega",
+    ]);
   const copy = structuredClone(frames[0]);
   copy.holder = 10;
   copy.players.reverse();
@@ -64,7 +60,7 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
       assert.deepEqual(action, checkLeft(visual, audible, memory));
     }
   }
-  assert.ok(logs.get(10).some((d) => d.action.move === "pursue"));
+  assert.ok(logs.get(9).some((d) => d.action.reach));
   const original = structuredClone(history);
   const later = structuredClone(frames);
   later.at(-1).players[0].x += 10;
@@ -81,11 +77,38 @@ test("different flights cannot change a blind cutter's decisions until a visible
   const log = (r, id) => r.decisions.filter((d) => d.id === id);
   assert.ok(log(a, 10).length > 1 && log(a, 10).every((d) => !d.visual.disc));
   assert.deepEqual(log(a, 10), log(b, 10));
-  assert.notDeepEqual(log(a, 12), log(b, 12));
+  assert.notDeepEqual(log(a, 9), log(b, 9));
   assert.deepEqual(
     a.history.slice(0, 13).map((f) => f.players),
     b.history.slice(0, 13).map((f) => f.players),
   );
+});
+
+test("D9 enters on the same stride and waits for a resolved approach at either rate", async () => {
+  const opening = openPass(frames[0], forehand);
+  opening.start.players = opening.start.players.filter((p) => p.id === 9);
+  const runs = [];
+  for (const hz of [120, 240]) {
+    const result = await readPass(opening, { policy: "left", dt: 1 / hz });
+    const [a, b] = result.decisions;
+    assert.ok(a.visual.disc && b.visual.disc);
+    assert.equal(b.delivered, 0.15);
+    assert.equal(b.action.move, "continue");
+    const first = result.decisions.find((d) => d.action.reach);
+    assert.ok(first);
+    runs.push({
+      initial: a.visual,
+      first: first.delivered,
+      path: result.history,
+    });
+  }
+  assert.deepEqual(runs[0].initial, runs[1].initial);
+  assert.equal(runs[0].first, runs[1].first);
+  for (const [i, f] of runs[0].path.entries()) {
+    const p = f.players[0],
+      q = runs[1].path[i * 2].players[0];
+    assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 0.1);
+  }
 });
 
 test("a player in the path stops the flight for review without granting control", async () => {

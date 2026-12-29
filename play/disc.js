@@ -65,11 +65,15 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     // Each runner can enter with a motor-generated stride. Preparation
     // precedes the shared world, including its contact and pivot clock.
     if (start.preparation) {
-      const { orders, ticks } = start.preparation;
+      const { orders, ticks, onStride } = start.preparation;
       const order = orders.find((o) => o.id === id);
       if (!order || !Number.isInteger(ticks) || ticks <= 0)
         throw Error("Missing stride preparation");
-      for (let i = 0; i < ticks; i++) motor.stepIntent(p, order, FIXED_DT);
+      const pose = onStride?.(p);
+      for (let i = 0; i < ticks; i++) {
+        motor.stepIntent(p, order, FIXED_DT);
+        pose?.(FIXED_DT);
+      }
     }
     p.anchored = id === start.holder;
   }
