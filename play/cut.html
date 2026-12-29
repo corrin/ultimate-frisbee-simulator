@@ -1,0 +1,78 @@
+<style>
+#cutPanel{font-variant-numeric:tabular-nums}
+#cutPanel article{grid-template-columns:minmax(0, 1.95fr) minmax(328px, 1fr);align-items:start}
+#cutPanel button{font-size:14px}
+#cutPanel .row{gap:10px}
+#cutPanel select{min-width:0;max-width:100%;font-size:15px}
+#cutPanel #cutPlay{background:#8cead0;color:#10242b;font-weight:700;min-width:74px}
+#cutPanel #cutPrev,#cutPanel #cutNext{padding:10px 12px}
+#cutPanel .cutKey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#f8e2a6}
+#cutPanel .cutKey b{color:#87eddb}
+#cutPanel .cutKey span{color:#eab6fc}
+#cutPanel #cutPitch{aspect-ratio:1.8}
+#cutPanel #cutMiss{background:#13242e;margin:9px 0}
+#cutPanel svg text{font:13px system-ui;fill:#c5dce2}
+#cutPanel .cutStats{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:9px}
+#cutPanel .cutStats span{display:grid;color:#b7cbd9;font-size:13px}
+#cutPanel .cutStats b{font-size:20px;color:#fff}
+#cutPanel #cutSignal{color:#ffda93}
+#cutPanel #cutCue{margin-left:auto;color:#eab6fc}
+#cutPanel th{font-weight:500;color:#bdd0dc}
+#cutPanel td:first-child,#cutPanel th:first-child{text-align:left}
+#cutPanel td,#cutPanel th{padding:6px 3px}
+#cutPanel .cutChartHead{justify-content:space-between}
+#cutPanel table{font-size:13px;border-spacing:0}
+#cutPanel tr[aria-current=true]{background:#314855}
+#cutPanel tr[aria-current=true] button{color:#8cead0}
+#cutPanel td button{display:block;text-align:left;background:transparent;font-size:13px;font-weight:600;padding:3px 0;width:100%}
+#cutPanel tr:has(button){cursor:pointer}
+#cutPanel tr:has(button):hover{background:#304252}
+#cutPanel .cutGroup{font-size:12px;color:#83e7cd;text-transform:uppercase;letter-spacing:.05em;padding:14px 4px 6px;border-top:1px solid #405760}
+#cutPanel .cutNav{gap:5px}
+#cutPanel .cutNav button{padding:7px 10px}
+#cutPanel #cutTime{width:100%;min-width:100px}
+#cutPanel button:disabled{opacity:.5;cursor:default}
+@media(max-width:950px){#cutPanel article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){#cutPanel #cutCue{margin-left:0}#cutPanel .cutStats{gap:8px 12px}#cutPanel .cutStats b{font-size:17px}#cutPanel #cutPitch{aspect-ratio:1.3}#cutPanel #cutTime{min-width:100%;margin:7px 0}}
+</style>
+<div id="cutPanel" hidden>
+<header><div><small id="cutHeading"></small><h1>Can the runner make the turn?</h1></div><button id="cutSave">Save cut CSV</button></header>
+<div class="row">
+<select id="cutRecording" aria-label="Recorded cut"><option value="0">U9 · Square cut</option><option value="1">D5 · Three aims</option></select>
+<select id="cutMotor" aria-label="Running trial"></select>
+<button id="cutAim">Change of aim</button><button id="cutWorst">Largest miss</button>
+</div>
+<article>
+<section>
+<div class="row cutChartHead"><b id="cutClock"></b><span id="cutCue"></span></div>
+<svg id="cutPitch" role="img" aria-label="Recorded path and simulated runner in field metres"></svg>
+<p class="cutKey">● Recording <b>● Runner</b><span>◇ Current aim</span></p>
+<p>The grid shows field coordinates in metres. Dotted paths show the rest of the trial. The graph below shows the miss in metres. Select a point on it to jump to that moment.</p>
+<div class="row cutNav">
+<button id="cutPlay">Play</button><button id="cutPrev" aria-label="Previous frame">←</button><button id="cutNext" aria-label="Next frame">→</button>
+<input type="range" id="cutTime" min="0" max="55" step="1" value="0" aria-label="Tracking sample">
+<select id="cutSpeed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+</div>
+<div class="cutStats">
+<span>Miss here<b id="cutGap"></b></span>
+<span>Median<b id="cutMedian"></b></span>
+<span>95th percentile<b id="cutP95"></b></span>
+<span>Largest miss<b id="cutPeak"></b></span>
+</div>
+<svg id="cutMiss" role="img" aria-label="Position error in metres against seconds since entry"></svg>
+<p id="cutSignal"></p>
+<h2>Velocity at the start</h2>
+<table><thead><tr><th>Source</th><th>x (m/s)</th><th>y (m/s)</th><th>Speed</th></tr></thead><tbody id="cutVectors"></tbody></table>
+<p id="cutEntry"></p>
+<p>Each runner starts in motion. The most recent three positions and the last half second use only information available at the opening. The exported velocity uses later positions. The recorded path is visible to the reviewer only.</p>
+</section>
+<aside>
+<small>Compare the same orders</small>
+<h2 id="cutName"></h2>
+<p id="cutNote"></p>
+<table><thead><tr><th>Running trial</th><th>Median</th><th>p95</th></tr></thead><tbody id="cutRows"></tbody></table>
+<p>Distances in metres. Each row compares 56 positions at 10 Hz. Select a row to keep the same instant and change the runner.</p>
+<p id="cutLimit"></p>
+</aside>
+</article>
+</div>
