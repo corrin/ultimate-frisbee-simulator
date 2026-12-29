@@ -38,6 +38,11 @@
 - [x] [Check D10's apparent reversal against the camera](reports/d10-camera.md). Free runs take no future targets. Changing both start position and velocity reduces the later cap gap on one disputed run. Withhold contact conclusions.
 - [x] [Let all 14 players react to a flying disc](reports/read-pass.md) through their own delayed views. Discard the initial comparisons because the opening pose and one-pixel changes affect pursuit.
 - [x] [Measure O6's airborne pass against its shadow](reports/shadow-pass.md). Over 30 unused frames the forehand's position RMS is 0.42 m versus 4.39 m from the disc alone. Its 3.28 m miss at the reception still blocks possession.
+- [x] [Check for a block during release](reports/release-mark.md). At 1.442 s the first forehand enters D5's reach. Continuing it through the defender invalidates the pass.
+- [x] [Align ten passes to the two camera clocks](reports/pass-clock.md). Keep ambiguous releases and disputed positions out of possession labels.
+- [x] [Check the release presets against observed throws](reports/release-limits.md). Both skilled groups' mean forehand spin exceeds the command range.
+- [x] [Rotate the same throw in still air](reports/flight-heading.md). Exclude original FrisPy aerodynamic predictions and fits. The other engines preserve the trajectory.
+- [x] [Forecast the unseen part of four passes](reports/pass-predictions.md). Test the velocity at the start of each airborne slice. Apparent throw type depends on the speed range.
 - [ ] Check multiple regulation discs with known marker offsets and measured releases. Separate release uncertainty from flight error. Recover the first pass at the recorded time and site without contact before scoring the return.
 
 ## Validation campaign
@@ -91,7 +96,7 @@
 | Done | ID | Deliverable | One-session task | Check before ticking | Result |
 |---|---|---|---|---|---|
 | [x] | 13 | Disc crossing clock | Add one gravity-only 3D release to the runner. Interpolate the time and height at a vertical plane. | Match an analytic arc and detect a landing before the plane. Keep this as a numerical fixture. | [Gravity clock](reports/flight.md) |
-| [x] | 14 | Aerodynamic trajectory | Run one flat throw with a documented lift and drag model. Use FrisPy as an independent reference. | Zero aerodynamic forces recover 13. Drag opposes air-relative velocity. Save coefficient sources and assumptions. | [Disc model comparison](reports/flight.md) |
+| [x] | 14 | Aerodynamic trajectory | Run one flat throw with a documented lift and drag model. Use TDisc as an independent reference. | Zero aerodynamic forces recover 13. Drag opposes air-relative velocity. Save coefficient sources and assumptions. | [Disc model comparison](reports/flight.md) |
 | [x] | 15 | Aim a throw | Infer one intended target from a development holder change. Search a small speed and pitch grid for a release toward it, then integrate freely. | Save crossing errors and sensitivity at half step. An unreachable aim must miss. State which spin and attitude effects are omitted. | [Aim and transfer](reports/flight.md) |
 | [x] | 16 | Flight evidence check | Add an importer for one timed independent throw with measured release and crossing. Compare prediction with measurement uncertainty. | Test the importer with a known arc. If no measured throw is available, ship the working comparison with a synthetic fixture and block flight validation. Never use interpolated holder changes. | [Flight evidence check](reports/flight.md) |
 | [x] | 17 | Throw around a pivot | Attempt the release from 15 at two offsets from the same pivot. | Keep the pivot fixed. Reject an unreachable release and record how the feasible offset changes the crossing. State how reach was estimated. | [Release offsets](reports/possession.md) |

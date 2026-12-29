@@ -164,6 +164,44 @@ function plot(layer, result, i, selected, side, focus) {
       .attr("stroke-width", 0.22);
   }
   const pass = result.passes.findLast((p) => p.frame <= i);
+  const measured = result.sites.filter(
+    (p) => p.track <= i && p.track >= Math.max(result.first, i - 10),
+  );
+  const spot = measured.find((p) => p.track === i);
+  if (measured.length)
+    layer
+      .append("g")
+      .attr("pointer-events", "none")
+      .selectAll("circle")
+      .data(measured)
+      .join("circle")
+      .attr("cx", (p) => p.x)
+      .attr("cy", (p) => p.y)
+      .attr("r", (p) => (p === spot ? 0.78 : 0.19))
+      .attr("fill", (p) => (p === spot ? "none" : "#94dcff"))
+      .attr("stroke", "#94dcff")
+      .attr("stroke-width", (p) => (p === spot ? 0.22 : 0.04));
+  const info = $("sliceFlightSite");
+  info.hidden = !measured.length;
+  const exact = pass?.path.find((p) => Math.abs(p.t - i / 10) < 1e-8);
+  info.textContent = spot
+    ? "Blue ring · disc and shadow at camera frame " +
+      spot.video +
+      " · estimated height " +
+      fmt(spot.height) +
+      " m." +
+      (exact
+        ? " The trial is " +
+          fmt(
+            Math.hypot(
+              exact.x - spot.x,
+              exact.y - spot.y,
+              exact.height - spot.height,
+            ),
+          ) +
+          " m from this estimate."
+        : " No trial disc in flight here.")
+    : "Blue dots show recent camera estimates. No clear pair on this frame.";
   const arc = pass?.path.filter((p) => p.t <= i / 10);
   if (arc?.length && i / 10 <= Math.ceil(pass.path.at(-1).t * 10) / 10) {
     layer
@@ -387,6 +425,7 @@ export function motionPanel() {
       throws: throws.value,
     };
     result = { ...request, ...motionReplay(frames, request) };
+    result.sites = PASS_SITES.filter((s) => s.clip === result.clip);
     result.view = fieldView(result.states);
     cursor.min = first.value;
     cursor.max = last.value;
@@ -468,7 +507,15 @@ export function motionPanel() {
       if (requested !== +clip.value) return;
       frames = decoded;
       first.max = last.max = frames.length - 1;
-      if (inspect) {
+      if (inspect === "pass") {
+        first.value = 14;
+        last.value = 71;
+        start.value = "history";
+        orders.value = "sprint";
+        throws.value = "forehand";
+        $("sliceZoom").value = "shape";
+        selected = 10;
+      } else if (inspect === "cap") {
         first.value = 61;
         last.value = 71;
         start.value = "camera";
@@ -482,6 +529,10 @@ export function motionPanel() {
       source = requested;
       $("sliceRun").disabled = false;
       run();
+      if (inspect === "pass") {
+        cursor.value = 25;
+        draw();
+      }
     } catch (e) {
       $("sliceSetup").textContent = "Sequence unavailable. " + e.message;
       throw e;
@@ -497,7 +548,11 @@ export function motionPanel() {
   clip.onchange = () => load();
   $("sliceD10").onclick = () => {
     clip.value = 4;
-    load(true);
+    load("cap");
+  };
+  $("slicePass").onclick = () => {
+    clip.value = 5;
+    load("pass");
   };
   $("sliceZoom").onchange = () => draw();
   first.oninput = last.oninput = setup;
@@ -538,6 +593,7 @@ export function motionPanel() {
     });
   };
   $("sliceSave").onclick = () => {
+    const sites = new Map(result.sites.map((p) => [p.track, p]));
     const rows = result.states.map((s) => ({
       motor: REVISION,
       source: "2_" + result.clip,
@@ -545,6 +601,10 @@ export function motionPanel() {
       origin: result.plan.origin,
       script: result.script,
       disc: result.throws,
+      cameraFrame: sites.get(s.frame)?.video,
+      discEstimateX: sites.get(s.frame)?.x,
+      discEstimateY: sites.get(s.frame)?.y,
+      discEstimateHeight: sites.get(s.frame)?.height,
       player: label(s.id),
       ...s,
     }));

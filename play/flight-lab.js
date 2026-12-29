@@ -7,13 +7,17 @@ export const models = {
   disc120: "Game · 120 Hz",
   disc240: "Game · 240 Hz",
   TDisc: "TDisc · UltraStar",
-  FrisPy: "FrisPy",
-  gravity: "FrisPy · no air",
+  gravity: "No air",
 };
 
-function pose(row) {
-  if (!Array.isArray(row) || row.length !== 7 || !row.every(Number.isFinite))
+function pose(row, positionOnly = false) {
+  if (
+    !Array.isArray(row) ||
+    row.length !== (positionOnly ? 3 : 7) ||
+    !row.every(Number.isFinite)
+  )
     throw Error("Missing throw pose");
+  if (positionOnly) return { pos: new Vector3().fromArray(row) };
   const rotation = new Quaternion().fromArray(row, 3);
   if (Math.abs(rotation.length() - 1) > 1e-6)
     throw Error("Invalid throw orientation");
@@ -36,7 +40,10 @@ export function predictThrow({ start, opening, samples }, model) {
       ).samples
     : samples[model];
   if (flight.length !== frames.length) throw Error("Incomplete flight");
-  return frames.map((frame, i) => ({ frame, ...pose(flight[i]) }));
+  return frames.map((frame, i) => ({
+    frame,
+    ...pose(flight[i], model === "gravity"),
+  }));
 }
 
 export function scoreThrow(predicted, { frames, measured }) {
@@ -57,7 +64,7 @@ export function scoreThrow(predicted, { frames, measured }) {
       obs,
       miss: pos.distanceTo(obs.pos),
       vertical: pos.y - obs.pos.y,
-      tilt: MathUtils.radToDeg(normal.angleTo(obs.normal)),
+      tilt: normal && MathUtils.radToDeg(normal.angleTo(obs.normal)),
     };
   });
   const scored = rows.filter((s) => s.obs);
@@ -69,7 +76,9 @@ export function scoreThrow(predicted, { frames, measured }) {
   return {
     rows,
     rms: Math.sqrt(mean(scored, (s) => s.miss ** 2)),
-    normalRMS: Math.sqrt(mean(scored, (s) => s.tilt ** 2)),
+    normalRMS: scored.every((s) => s.normal)
+      ? Math.sqrt(mean(scored, (s) => s.tilt ** 2))
+      : undefined,
     worst: max(scored, (s) => s.miss),
   };
 }
