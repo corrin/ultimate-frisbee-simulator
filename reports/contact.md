@@ -415,7 +415,7 @@ receptions. Treat these as qualitative evidence. The source clocks do
 not establish a common frame offset.
 
 - [Right camera 1](https://drive.google.com/file/d/1RqS5g9d8VdxKZhEMzKGQxlTxv6dcEvD4/view), about 30 fps. Inspect frames 204 to 213 for the first contested reception, 262 to 288 for the white-shirted player crossing left in front of the pair and 310 to 325 for the next reception. The crossing is visible before the catch. Occlusion prevents a reliable ground distance at the overlap.
-- [Right camera 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view), about 60 fps. Inspect frames 60 to 90 for the prior reception, 312 to 400 for the near-side white receiver reversing direction and separating from the defender, then 430 to 450 for the catch. The video cannot resolve the five sub-radius tracking samples to individual foot placements.
+- [Right camera 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view), 30000/1001 fps. Inspect frames 60 to 90 for the prior reception, 312 to 400 for the near-side white receiver reversing direction and separating from the defender, then 430 to 450 for the catch. The video cannot resolve the five sub-radius tracking samples to individual foot placements.
 
 The clips do not identify the exact commands, prove legality or justify
 changing collision radii. No camera footage enters the motor or ships in

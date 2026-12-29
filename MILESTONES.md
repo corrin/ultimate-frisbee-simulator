@@ -25,7 +25,8 @@
 - [x] [Carry all 14 players through a change of thrower](reports/slices.md). Splitting the approach reduces mean velocity error but worsens position and spacing across 16 receptions. Neither continuous reconstruction passes.
 - [x] [Check slice velocity against position history](reports/slices.md#checking-movement-against-positions). Half-second orders improve velocity and position on all five development clips. Keep the reception experiment separate.
 - [x] [Test the clip 5 release against footage](reports/slices.md#clip-5-release). All eight release hypotheses restore the return entry, 0.1 s early. Exact timing remains uncertain.
-- [ ] Check release intervals on other recorded passes and test multiple releases in one continuous replay. Keep unsupported intervals separate.
+- [x] [Replay five consecutive releases on two recordings](reports/possession-windows.md). All 14 players carry through every boundary. Neither sequence passes the flight and contact checks.
+- [ ] Independently check disc flight against timed 3D throws with measured initial conditions. Separate release uncertainty from flight error. Resolve clip 5 O10's opening motion before scoring the return.
 
 ## Validation campaign
 

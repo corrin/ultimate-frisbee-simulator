@@ -1,0 +1,100 @@
+# Can five passes be replayed without resetting the players?
+
+**Player continuity passes. Physical possession fails.** The same 14
+motor states run through the entire clip. Smaller slices reproduce the
+same positions and velocities exactly. Recorded tags supply the pivot
+sequence for reconstruction. They cannot award a simulated catch.
+Once a pass fails, all later throws are conditional diagnostics.
+
+## Goal and decision
+
+Reproduce a full possession from sparse decisions and supported initial
+motion. Require the disc to reach the intended player at the recorded
+time within the tracking resolution, resolve the catch under the rules,
+and preserve legal movement, spacing and contact throughout. Repeat on
+another possession before promoting a change. Reject a result that needs
+a forced catch, a state reset or privileged observations. Keep reviewing
+and testing challengers while the result remains unresolved.
+
+## Evidence and reproduction
+
+Run `node play/check-possession-windows.js` and `npm test` on Node 24.19.0
+with the clean disc fork at `5a1853074076aaf2768f99a95d404efb41d3d00c`.
+The [timing inputs](../examples/possession-windows.json) cover all 154
+frames of clip 5 and frames 0–184 of clip 2. The latter excludes the
+subsequent long pass and turnover. Both are development samples from one
+game. [Source and tracking caveats](ufa.md) apply.
+
+The table gives manual inspection ranges in zero-based decoded video
+frames. Both right cameras report 30000/1001 fps in FFmpeg 8.1.1.
+Compare the pickup, direction, sequence and relative times of the
+passes. Allow for occlusion, clock mismatch and annotation uncertainty.
+Use the observed interval between throw and arrival relative to each
+10 Hz holder change. The three candidate release schedules are sensitivity
+checks. No exact clock registration or hand contact is established.
+
+| Camera | Throw frames | Arrival frames | Tracking tag | Candidate release frames |
+|---|---:|---:|---:|---|
+| [4, clip 5](https://drive.google.com/file/d/10B1JIlg9EV_ThdbAhfw4s9tQOIQeK-_m/view) | 263–266 | 326–339 | 37 | 11, 14, 18 |
+| 4 | 408–416 | 424–432 | 71 | 63, 65, 67 |
+| 4 | 460–468 | 476–484 | 90 | 83, 85, 87 |
+| 4 | 564–576 | 590–606 | 127 | 115, 117, 119 |
+| 4 | 612–624 | 624–636 | 137 | 130, 132, 134 |
+| [2, clip 2](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view) | 49–56 | 63–70 | 25 | 18, 20, 23 |
+| 2 | 217–224 | 245–252 | 86 | 74, 77, 79 |
+| 2 | 336–344 | 352–368 | 125 | 115, 119, 122 |
+| 2 | 408–416 | 432–440 | 150 | 139, 142, 145 |
+| 2 | 504–522 | 522–540 | 184 | 173, 177, 181 |
+
+## Player motion
+
+Run the [half-second orders](slices.md) from rest at the start of each
+recording. At each release check the thrower's own established pivot,
+then free only that player. Preserve the other orders. The next tag
+sets a fresh pivot constraint. The sprint sensitivity uses identical
+speed requests with sprint mode. No release was blocked and no support
+shifts were detected.
+
+| Clip and schedule | Mean position error (m) | Mean velocity error (m/s) | Mean receiver error at tags (m) | Mean gap error (m) | First contact (s) |
+|---|---:|---:|---:|---:|---:|
+| 5 tags only | 1.610 | 0.929 | 3.195 | 1.370 | None |
+| 5 central | 1.427 | 0.873 | 1.942 | 0.896 | 6.525 |
+| 5 central sprint | 1.207 | 0.844 | 1.095 | 0.403 | 6.858 |
+| 2 tags only | 0.817 | 0.651 | 1.270 | 0.792 | 0 |
+| 2 central | 0.754 | 0.634 | 0.907 | 0.662 | 0 |
+| 2 central sprint | 0.745 | 0.627 | 0.905 | 0.660 | 0 |
+
+[All runs](possession-windows.csv) score spacing against the same
+nearest recorded defender at each tag. Clip 2 starts with 5/9 overlap
+and contains tracking flags. On clip 5 the central run flags 6/10 at
+6.525 s, while sprint flags 5/11. Of [40 first-pass and return
+combinations](return-contact.csv), only 11/63 and 12/63 avoid contact
+through frame 71. The isolated return result in [the release check](slices.md#clip-5-release)
+uses different orders after frame 37 and cannot certify this sequence.
+
+## Flight checks
+
+[84 flight probes](possession-flights.csv) include repeated controls.
+Hold the same synthetic right-handed handler profile across attempts
+(default overall, seed 0x10c05eed). Use Animator's live grip with lane
+rig seed 340 + player ID. Aim at the recorded site rounded to 0.5 m,
+an offline mock decision. Use the fork's AI release speed and power
+mapping, solveRelease, DiscRuntime and still air. Test forehand and
+backhand independently. The first standing reach or ground contact
+ends each probe, with unresolved flights censored at the tag. No arm
+swing, wind, launch orientation or spin was measured from the footage.
+
+The wrapper reproduces the direct engine's release position, velocity,
+orientation and spin, and its position and velocity at every 1/120 s
+step. Halving the step changes position by at most 0.251 mm over these
+flights. This checks integration. See [flight evidence](flight.md)
+for the separate limits on physical accuracy.
+
+At the central clip 5 opening release the backhand launches at 19.24 m/s.
+At frame 21 it passes 0.51 m horizontally from the recorded O10 at a
+height of 1.16 m, 1.6 s before the tag. The minimum horizontal gap to
+the simulated O10 is 4.91 m at 10 Hz. O10 starts at rest despite a
+tracked speed of 2.81 m/s and trails the recorded site by 4.34 m at
+frame 37. Neither throw type reaches O10 by that tag. A trajectory
+crossing a runner's path early cannot validate the pass. None of the
+tested schedules supports a tactical ranking.
