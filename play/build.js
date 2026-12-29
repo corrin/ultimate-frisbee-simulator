@@ -7,7 +7,6 @@ import { referenceContacts } from "./contact-order.js";
 import { matchup } from "./spacing.js";
 import { passage, canLead } from "./recording.js";
 import { scrimmages } from "./ultimate-track.js";
-import { positionFrame } from "./approach-vector.js";
 import { cutCases } from "./cut-cases.js";
 import { bendOrder, receiverPoints } from "./bends.js";
 import { pauseFrame } from "./o9.js";
@@ -140,8 +139,45 @@ const bundle = await build({
         })),
     ),
     ARC_STARTS: JSON.stringify(airborne),
-    ARC_OPENING: JSON.stringify(
-      positionFrame(passage({ source: "2_5", start: 23, end: 25 }), 2),
+    ARC_PREFIX: JSON.stringify(passage({ source: "2_5", start: 21, end: 25 })),
+    O10_CHECK: JSON.stringify(
+      results("receiver-shadow")
+        .filter(
+          (r) =>
+            r.camera === "fixed" &&
+            r.id === 10 &&
+            r.video >= 297 &&
+            (r.clear === "True" || r.video === 333),
+        )
+        .map(
+          ({
+            frame,
+            video,
+            id,
+            clear,
+            trackX,
+            trackY,
+            x,
+            y,
+            discX,
+            discY,
+            toHeadXY,
+            toTrackXY,
+          }) => ({
+            frame,
+            video,
+            id,
+            clear: clear === "True",
+            trackX,
+            trackY,
+            x,
+            y,
+            discX,
+            discY,
+            toHeadXY,
+            toTrackXY,
+          }),
+        ),
     ),
     ARC_SITES: JSON.stringify(
       results("clip5-arc")
