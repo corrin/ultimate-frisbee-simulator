@@ -1,16 +1,21 @@
 import { readFileSync } from "node:fs";
 import Papa from "papaparse";
 
-export function passage({ source, start, end }) {
+export function passage({ source, start, end, velocities = false }) {
   const { data, errors } = Papa.parse(
     readFileSync("data/" + source + ".csv", "utf8"),
     { header: true, dynamicTyping: true, skipEmptyLines: true },
   );
   if (errors.length) throw Error(JSON.stringify(errors[0]));
-  return lineups(data, start, end ?? Math.max(...data.map((r) => r.frame)));
+  return lineups(
+    data,
+    start,
+    end ?? Math.max(...data.map((r) => r.frame)),
+    velocities,
+  );
 }
 
-export function lineups(data, start, end) {
+export function lineups(data, start, end, velocities = false) {
   const frames = [];
   for (let f = start; f <= end; f++) {
     const rows = data.filter((r) => r.frame === f && r.class !== "disc");
@@ -28,6 +33,8 @@ export function lineups(data, start, end) {
       )
     )
       throw Error("Invalid lineup at " + f);
+    if (velocities && rows.some((r) => ![r.vx, r.vy].every(Number.isFinite)))
+      throw Error("Missing player velocity at " + f);
     const holders = rows.filter(
       (r) => String(r.holder).toLowerCase() === "true",
     );
@@ -35,10 +42,11 @@ export function lineups(data, start, end) {
     frames.push({
       t: (f - start) / 10,
       holder: holders[0]?.id,
-      players: rows.map(({ id, x, y, class: side }) => ({
+      players: rows.map(({ id, x, y, vx, vy, class: side }) => ({
         id,
         x,
         y,
+        ...(velocities ? { vx, vy } : {}),
         team: Number(side === "defense"),
       })),
     });
