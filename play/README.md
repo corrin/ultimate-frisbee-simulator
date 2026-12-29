@@ -58,6 +58,9 @@ git -C upstream/disc fetch https://github.com/corrin/disc.git 5a1853074076aaf276
 git -C upstream/disc checkout --detach 5a1853074076aaf2768f99a95d404efb41d3d00c
 git clone https://github.com/jay-web-apps/ultimate-sim.git upstream/ultimate-sim
 git -C upstream/ultimate-sim checkout --detach f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e
+git clone --filter=blob:none --no-checkout https://github.com/shunsuke-iwashita/VTCS.git upstream/VTCS
+git -C upstream/VTCS sparse-checkout set --no-cone '/README*' '/LICENSE*' '/data/input/UltimateTrack/'
+git -C upstream/VTCS checkout
 npm ci
 npm test
 npm run possession

@@ -24,6 +24,8 @@ export function scrimmage(clip, data) {
   const lastVector = last < end ? last - 2 : last;
   for (const [i, f] of frames.entries()) {
     if (i + 1 >= firstVector && i + 1 <= lastVector) continue;
+    f.excludedVelocity =
+      i + 1 < firstVector ? "image coordinates" : "disputed final positions";
     for (const p of f.players) {
       delete p.vx;
       delete p.vy;
