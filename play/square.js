@@ -3,12 +3,15 @@ import { labArrival, labHeading } from "./lab-contest.js";
 import { Vector2 } from "three";
 import { arrivalOrder, components } from "./disc.js";
 import play from "../examples/square.json" with { type: "json" };
+import tracked from "../examples/square-start.json" with { type: "json" };
 
 const { dt } = components;
 const initial = play.players.U9;
-const incoming = new Vector2(...initial.velocity_m_s);
 
-function approach() {
+function approach(source) {
+  const incoming = new Vector2(
+    ...(source ? tracked.velocity_m_s : initial.velocity_m_s),
+  );
   const motor = new Locomotion();
   const p = motor.create({ id: 9, facing: Math.atan2(incoming.x, incoming.y) });
   const dir = incoming.clone().normalize();
@@ -20,8 +23,8 @@ function approach() {
   return { motor, p, advance: () => motor.step(p, move, dt) };
 }
 
-export function entryTicks() {
-  const { p, advance } = approach();
+export function entryTicks(source = false) {
+  const { p, advance } = approach(source);
   const plants = [];
   for (let tick = 1; tick <= Math.round(6 / dt); tick++) {
     const last = p.foot.t;
@@ -33,10 +36,10 @@ export function entryTicks() {
   throw Error("Missing U9 run-in plants");
 }
 
-export function square(entry, name = "lane") {
-  if (!["lane", "combined", "heading"].includes(name))
+export function square(entry, name = "lane", source = false) {
+  if (!["lane", "jog", "combined", "heading"].includes(name))
     throw Error("Unknown U9 motor");
-  const { motor, p, advance } = approach();
+  const { motor, p, advance } = approach(source);
   for (let i = 0; i < entry; i++) advance();
   const dx = initial.xy_m[0] - p.pos.x,
     dz = initial.xy_m[1] - p.pos.z;
@@ -67,7 +70,12 @@ export function square(entry, name = "lane") {
       });
     if (i === end) break;
     const [x, z] = play.decisions[decision].target_m;
-    const order = { id: p.id, mode: "run", targetX: x - dx, targetZ: z - dz };
+    const order = {
+      id: p.id,
+      mode: name === "jog" ? "jog" : "run",
+      targetX: x - dx,
+      targetZ: z - dz,
+    };
     const foot = p.foot.contact ? p.foot.planted : null;
     const velocity = p.vel.clone();
     const lastPlant = p.foot.t;
@@ -117,6 +125,11 @@ export function square(entry, name = "lane") {
   return { entry, samples, entryPlant, plants, maxShift, maxUnsupportedChange };
 }
 
-export function squareTrials(name = "lane") {
-  return { play, dt, trials: entryTicks().map((tick) => square(tick, name)) };
+export function squareTrials(name = "lane", source = false) {
+  return {
+    play,
+    dt,
+    source: source ? tracked : undefined,
+    trials: entryTicks(source).map((tick) => square(tick, name, source)),
+  };
 }
