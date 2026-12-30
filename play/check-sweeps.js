@@ -13,7 +13,7 @@ import { markingStart } from "./marking.js";
 import { wholeScore } from "./whole-score.js";
 
 const field = new Matrix4();
-const runIns = new Map([["coverage", 0], ["wider", 0.01], ["narrower", -0.01], ["jump", 0.01], ["sky", 0.01]]);
+const runIns = new Map([["coverage", 0], ["wider", 0.01], ["narrower", -0.01], ["pace", 0.01], ["jump", 0.01], ["sky", 0.01]]);
 
 // The other fourteen participants are numbered 1 to 14. Zero is the
 // flying plate and can never be credited with possession.
@@ -78,7 +78,7 @@ export function sweepReview(exchange, record = false) {
 }
 
 export async function movingPlay(group, plan, hz, individual, exchange) {
-  const verify = individual && replayGroups.includes(group);
+  const verify = individual && (replayGroups.includes(group) || group === "wider");
   const world = await compareStrides(plan, { hz }, { individual, review: sweepReview(exchange, verify) });
   if (world.decisions.length) throw Error("Unexpected autonomous decision");
   const usual = await rehearse(plan, { hz });

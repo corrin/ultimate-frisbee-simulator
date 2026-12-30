@@ -9,7 +9,14 @@ import { watchSupport } from "./check-turf.js";
 
 test("both clocks distinguish running, reaching and a disputed reception on the same throw", () => {
   for (const hz of [120, 240]) {
-    const run = recordedPass("wider", hz);
+    const base = recordedPass("wider", hz);
+    const run = recordedPass("pace", hz);
+    const off = (trial) => trial.runners.filter((p) =>
+      Math.max(p.worstObserved100ms, p.worstMeanVectorError100ms) > 0.5).map((p) => p.id);
+    assert.deepEqual(off(base), [6, 7, 9]);
+    assert.deepEqual(off(run), [9]);
+    assert.ok(run.runners.every((p) => p.meanVectorError100ms < 0.5));
+    assert.equal(base.summary.jointDiscPeak, run.summary.jointDiscPeak);
     const jump = recordedPass("jump", hz);
     const camera = recordedPass("sky", hz);
     const { summary } = run;

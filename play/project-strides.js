@@ -50,7 +50,7 @@ export async function receptionFilm(reviews, hz, support) {
   const cuts = {};
   let field, lineup;
   const trials = reviews.filter((r) => r.summary.hz === hz);
-  if (trials[0]?.summary.method !== "wider") throw Error("Missing running control for O9");
+  if (trials[0]?.summary.method !== "pace") throw Error("Missing running control for O9");
   for (const { record, summary, runners } of trials) {
     const { method } = summary;
     const plan = surfacePlan(method);

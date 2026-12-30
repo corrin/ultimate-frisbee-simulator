@@ -5,6 +5,7 @@ import { groundReview, surfaceFilm } from "./surface-film.js";
 import { target, wholeScore } from "./whole-score.js";
 import { liveStates } from "./whole-output.js";
 import { lineupLimits } from "./lineup-limits.js";
+import { strideWindows } from "./stride-windows.js";
 import { sunSights, teamEvidence } from "./sun-throws.js";
 import { throwView } from "./throw-view.js";
 import { exposureTicks } from "./pass-clock.js";
@@ -15,15 +16,14 @@ import lens from "../examples/field-view.json" with { type: "json" };
 
 const cases = PLAY_EVIDENCE;
 const reviews = SURFACE_RECORDS;
-const passes = ["wider", "jump", "sky"];
+const passes = ["pace", "jump", "sky"];
 const estimated = ["chase", "opening", ...passes];
 const catchHelp = {
-  wider: "O9 runs without a jump request and misses the high pass.",
+  pace: "O9 runs without a jump request and misses the high pass.",
   jump: "O9 reaches up and asks to jump at 1.10 s on the same cut. The disc passes the receiver.",
   sky: "O9 approaches along a route estimated from the head and shadow, then requests the same jump. The position score still uses O9’s published track.",
 };
 const results = PLAY_RESULTS;
-const speeds = PLAY_SPEEDS;
 const shirts = SHIRT_ANGLES;
 const $ = (id) => document.getElementById("phys" + id);
 const cm = (m) => Number.isFinite(m) ? (m * 100).toFixed(1) + " cm" : "—";
@@ -218,7 +218,7 @@ export function physicsPanel() {
   const view3d = gameView();
   const throws = throwView();
   const cache = new Map();
-  let method, photos, throwKey, centres, firstVideo;
+  let method, photos, throwKey, centres, firstVideo, strides;
   let run, current, score, field, pointer, focused, trackDisc, playback, serial = 0;
   let index = 0, end = 0, ready = false, shutters = [];
   let view = document.getElementById("ufaFootage") ? "Film" : "Map";
@@ -264,7 +264,7 @@ export function physicsPanel() {
     const s = score.summary, tick = score.ticks[index], f = run.history[index];
     const runner = f.players.find((p) => p.id === focused);
     const errors = new Map(tick?.errors.map((e) => [e.id, e]));
-    const evidence = speeds.find((p) => p.method === method && isLive(p, s) && p.id === focused);
+    const { first, worst, sampled: measured, rolling } = strides.get(focused);
     const sampled = tick?.measuredLineup;
     if (passes.includes(method)) {
       const state = run.jumps[index].find((p) => p.id === 9);
@@ -354,9 +354,16 @@ export function physicsPanel() {
     } else $("Shoulders").textContent = views.length ?
       "Shirt direction available at " + views.length + (views.length === 1 ? " exposure." : " exposures.") :
       "No reliable shirt view for this player.";
-    $("Velocity").textContent = Number.isFinite(evidence.worstObserved100ms) ?
-      "Worst 100 ms velocity error between lineups · " + ms(evidence.worstObserved100ms) : "No complete 100 ms comparison.";
-    $("Velocity").classList.toggle("error", evidence.worstObserved100ms > 0.5);
+    const gap = (p) => p ? ms(p.gap) : "unavailable";
+    $("Velocity").textContent = worst ?
+      "100 ms mean velocity error · first " + gap(first) + " · worst between lineups " + gap(measured) +
+      " · worst on interpolated ticks " + gap(rolling) + "." : "No complete 100 ms comparison.";
+    $("Velocity").classList.toggle("error", worst?.gap > 0.5);
+    $("Stride").hidden = !worst;
+    if (worst) {
+      $("Stride").textContent = "See worst interval · " + sec(worst.start) + " to " + sec(worst.end);
+      $("Stride").onclick = () => locate(Math.round(worst.start * s.hz));
+    }
     $("Worst").textContent = cm(tick?.playerError);
     $("WorstWho").textContent = tick?.player ?? "Unscored";
     $("Flight").textContent = cm(tick?.disc);
@@ -403,6 +410,8 @@ export function physicsPanel() {
     const earlier = method === "opening" || trial;
     $("Catch").hidden = !trial;
     $("Arrival").disabled = true;
+    $("Stride").hidden = true;
+    $("VelocityCount").textContent = "";
     $("Leap").textContent = "";
     $("Turf").textContent = "";
     const plan = method === "registered" ? attempt.plan : attempt[method];
@@ -435,7 +444,7 @@ export function physicsPanel() {
     const s = results.find((r) => r.method === method && key(r) === which && r.hz === hz);
     photos = shirts.filter((r) => isLive(r, s) && r.source === (fromFilm ? method : "facing")).sort((a, b) => a.tick - b.tick);
     $("Notice").textContent = trial ?
-      "Experimental moving surfaces · O11 starts 1 cm wider. D1, D4 and O6 use camera estimates. " + catchHelp[method] :
+      "Experimental moving surfaces · D7 brakes beside O11. D1, D4 and O6 use camera estimates. " + catchHelp[method] :
       earlier ?
       "O12 starts at frame " + first + " with the disc already free. D1, D4 and O6 use the camera estimate. The hand release is unverified." : fromFilm ?
       "Camera estimate for D1, D4 and O6. Errors use these estimates. Depth remains uncertain." : help[which];
@@ -500,6 +509,13 @@ export function physicsPanel() {
       cache.set(choice, next);
       run = next;
       score = verified;
+      strides = new Map(run.history[0].players.map(({ id }) => [id, strideWindows(score, id)]));
+      const timed = [...strides.values()].filter((p) => p.worst);
+      if (timed.length === 14) {
+        const close = (key) => timed.filter((p) => p[key]?.gap <= 0.5).length;
+        $("VelocityCount").textContent = "Within 0.5 m/s of the reference · " + close("first") +
+          " of 14 on the first 100 ms · " + close("worst") + " of 14 on every scored 100 ms window.";
+      }
       if (trial) {
         const { below, lowest, worst } = groundReview(run.turf, s.through, hz);
         const runner = run.history[worst.tick].players.find((p) => p.id === worst.id);

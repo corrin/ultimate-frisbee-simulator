@@ -37,7 +37,7 @@ const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 const { engine, checks } = JSON.parse(readFileSync("reports/surface-reviews.json", "utf8"));
-if (engine !== revision || !checks.includes("wider") || new Set(checks).size !== checks.length)
+if (engine !== revision || !checks.includes("pace") || new Set(checks).size !== checks.length)
   throw Error("The moving-surface reviews require a matching engine and a complete running control");
 const sweeps = checks.flatMap((method) => [120, 240].map((hz) => recordedPass(method, hz)));
 const reviews = (report) => ["facing", "registered", "chase", "opening"].flatMap((method) =>
@@ -148,9 +148,8 @@ const bundle = await build({
       120: await receptionFilm(sweeps, 120, results("turf")),
       240: await receptionFilm(sweeps, 240, results("turf")),
     }),
-    PLAY_SPEEDS: JSON.stringify(reviews("players")),
     CHASE_GUIDE: JSON.stringify(chaseGuide),
-    SHIRT_ANGLES: JSON.stringify(["facing", "chase", "opening"].flatMap((source) =>
+    SHIRT_ANGLES: JSON.stringify(["facing", "chase", "opening", ...checks].flatMap((source) =>
       results(source + "-angles").filter((r) => r.supported && r.before != null && r.after != null)
         .map((r) => ({ ...r, source })))),
     DEFENSIVE_LEAD: JSON.stringify(defensiveLead(lead, prefix)),

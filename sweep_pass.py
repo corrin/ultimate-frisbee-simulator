@@ -109,7 +109,7 @@ def save(stem, tables):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--group", choices=["opening", "coverage", "wider", "narrower", "jump", "sky", "chase", "facing", "registered", "whole"],
+    parser.add_argument("--group", choices=["opening", "coverage", "wider", "pace", "narrower", "jump", "sky", "chase", "facing", "registered", "whole"],
                         default="opening")
     parser.add_argument("--clip", type=int, default=2)
     parser.add_argument("--number", type=int, default=4)

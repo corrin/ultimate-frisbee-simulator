@@ -4,12 +4,14 @@ import marks from "../examples/coverage.json" with { type: "json" };
 import { markingStart } from "./marking.js";
 import { highPass } from "./sky.js";
 
-export const checks = ["wider", "jump", "sky"];
+export const checks = ["pace", "jump", "sky"];
+const groups = ["wider", ...checks];
 
 export function surfacePlan(group) {
-  if (!checks.includes(group)) throw Error("Unknown moving-surface comparison");
-  const plan = markingStart(marks[0], 0.01);
-  if (group === "wider") return plan;
+  if (!groups.includes(group)) throw Error("Unknown moving-surface comparison");
+  if (group === "wider") return markingStart(marks[0], 0.01);
+  const [plan] = JSON.parse(readFileSync("examples/pace.json", "utf8"));
+  if (group === "pace") return plan;
   const cuts = JSON.parse(readFileSync("reports/sky-cuts.json", "utf8"));
   return highPass(plan, group === "jump" ? "track" : "crown", cuts.find((r) => r.jumpAt === 1.1));
 }
@@ -55,7 +57,7 @@ export function verdicts(intervals, pairs, hz) {
 }
 
 export function recordedPass(group, hz) {
-  if (!checks.includes(group) || ![120, 240].includes(hz)) throw Error("Unknown O12 surface trial");
+  if (!groups.includes(group) || ![120, 240].includes(hz)) throw Error("Unknown O12 surface trial");
   const [summary, ...others] = table(group, hz, "play");
   const runners = table(group, hz, "players");
   const record = verdicts(table(group, hz, "intervals"), table(group, hz, "pairs"), hz);

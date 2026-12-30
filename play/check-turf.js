@@ -3,6 +3,11 @@ import { csvFormat, greatest, group, least, max, min } from "d3";
 import { Vector3 } from "three";
 import { debugAnkleWorld } from "../upstream/disc/src/entities/anim/Feet.ts";
 import { regions } from "./check-sky.js";
+import registered from "../examples/registered.json" with { type: "json" };
+import midfield from "../examples/midfield.json" with { type: "json" };
+import { compareTurns, photographs } from "./check-facing.js";
+import { photographed, views } from "./check-whole-poses.js";
+import { rehearse } from "./rehearse.js";
 import { reviewedStrides } from "./reviewed-strides.js";
 import { checks, recordedPass, surfacePlan } from "./sweep-records.js";
 
@@ -94,19 +99,37 @@ export async function checkTurf(method, hz) {
       step: step.step, stepTick: step.tick, stepSide: step.side,
     });
   }
-  return { roster, live };
+  return { roster, live, history: run.history.slice(0, cutoff + 1) };
 }
 
 if (import.meta.main) {
-  const roster = [], approach = [];
-  for (const method of checks) for (const hz of [120, 240]) {
-    const run = await checkTurf(method, hz);
-    roster.push(...run.roster);
-    const lowest = least(run.roster, (r) => r.low);
-    console.log(method, hz, lowest.id, lowest.tick, lowest.low);
-    approach.push(...run.live.filter((p) => p.id === 9 && p.tick / hz >= 1.1)
-      .map((p) => ({ method, hz, ...p })));
+  const roster = [], approach = [], poses = [];
+  const start = registered.find((p) => p.clip === 2 && p.number === 4);
+  const baseline = new Map();
+  const shirts = photographs();
+  const shots = views(["pursuit", "pursuit-check", "check"]);
+  for (const [video] of midfield.heads) for (const id of midfield.players)
+    shots.push({ name: "midfield", clip: midfield.clip, video, id });
+  for (const hz of [120, 240]) {
+    const { history } = await rehearse(start, { hz, inspectBody: true });
+    baseline.set(hz, history);
   }
+  for (const method of checks) {
+    const angles = [];
+    for (const hz of [120, 240]) {
+      const run = await checkTurf(method, hz);
+      const plan = surfacePlan(method);
+      angles.push(...compareTurns(plan, hz, shirts, baseline.get(hz), run.history));
+      poses.push(...photographed(plan, method, hz, run, shots));
+      roster.push(...run.roster);
+      const lowest = least(run.roster, (r) => r.low);
+      console.log(method, hz, lowest.id, lowest.tick, lowest.low);
+      approach.push(...run.live.filter((p) => p.id === 9 && p.tick / hz >= 1.1)
+        .map((p) => ({ method, hz, ...p })));
+    }
+    writeFileSync("reports/" + method + "-angles.csv", csvFormat(angles) + "\n");
+  }
+  writeFileSync("reports/surface-poses.csv", csvFormat(poses) + "\n");
   writeFileSync("reports/turf.csv", csvFormat(roster) + "\n");
   writeFileSync("reports/turf-receiver.csv", csvFormat(approach) + "\n");
 }

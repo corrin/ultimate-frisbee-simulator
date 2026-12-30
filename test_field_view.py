@@ -61,3 +61,31 @@ def test_launch_points_in_the_game_camera_match_opencv():
     np.testing.assert_allclose(
         json.loads(rendered.stdout), expected, rtol=0, atol=0.001
     )
+
+
+def test_selected_player_speed_and_playback_rate_are_separate_controls():
+    from pathlib import Path
+
+    import pytest
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        if not Path(pw.chromium.executable_path).exists():
+            pytest.skip("Playwright Chromium unavailable")
+        browser = pw.chromium.launch(headless=True, channel="chromium")
+        try:
+            page = browser.new_page()
+            page.set_content((ROOT / "play/physics.html").read_text(encoding="utf8"))
+            ids = page.locator("[id]").evaluate_all("els => els.map(e => e.id)")
+            assert len(set(ids)) == len(ids)
+            page.locator("#physicsPanel").evaluate("el => el.hidden = false")
+            rate = page.locator("select#physPace")
+            assert rate.get_attribute("aria-label") == "Playback speed"
+            assert rate.input_value() == "0.25"
+            assert rate.locator("option").all_text_contents() == [
+                "0.1×", "0.25×", "0.5×", "1×"
+            ]
+            assert page.locator("p#physVelocityCount").count() == 1
+            assert page.locator("#physStride").is_hidden()
+        finally:
+            browser.close()

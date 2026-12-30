@@ -6,6 +6,7 @@ import cameras from "../examples/airborne-checks.json" with {type:"json"};
 import { rehearse } from "./rehearse.js";
 import { passage } from "./recording.js";
 import { wholeScore } from "./whole-score.js";
+import { strideWindows } from "./stride-windows.js";
 import { passGrid } from "./pass-clock.js";
 
 // Crossing footage gives a second possible reference for three players.
@@ -80,10 +81,7 @@ export function rosterErrors({ history }, { ticks, lineups, summary }) {
     };
     const stride = hz / 10;
     const live = samples.map((s, i) => history[i].players.find((p) => p.id === id));
-    const worstVelocity = max(samples.slice(stride), (q, i) =>
-      Math.hypot(q.dx - samples[i].dx, q.dy - samples[i].dy) * 10);
-    const intervals = observed.slice(1).map((q, i) =>
-      Math.hypot(q.dx - observed[i].dx, q.dy - observed[i].dy) / (q.t - observed[i].t));
+    const { rolling, firstPair, sampled } = strideWindows({ ticks, lineups, summary }, id);
     const accel = max(live.slice(stride), (q, i) =>
       Math.hypot(q.vx - live[i].vx, q.vy - live[i].vy) * 10);
     return {
@@ -91,8 +89,8 @@ export function rosterErrors({ history }, { ticks, lineups, summary }) {
       opening: samples[0]?.miss ?? null, peak: peak?.miss ?? null,
       at: peak?.t ?? null, meanVectorError100ms: velocityError(0.1),
       meanVectorError500ms: velocityError(0.5), meanVectorError1s: velocityError(1),
-      worstMeanVectorError100ms: worstVelocity, peakMeanAcceleration100ms: accel,
-      firstObserved100ms: intervals[0], worstObserved100ms: max(intervals),
+      worstMeanVectorError100ms: rolling?.gap, peakMeanAcceleration100ms: accel,
+      firstObserved100ms: firstPair?.gap, worstObserved100ms: sampled?.gap,
       observedPeak: max(observed, (s) => s.miss),
     };
   });
