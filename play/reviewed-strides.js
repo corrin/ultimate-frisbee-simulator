@@ -48,11 +48,17 @@ export async function surfaceStamp(tick, items) {
 export async function reviewedStrides(plan, { hz, progress, inspectStance }, record) {
   if (!record?.length || record.length > 1 + hz * plan.orders[0].cuts.length / plan.orders[0].hz)
     throw Error("Missing surface record for this clock");
+  const rim = record[0].rim ?? false;
+  if (record.some((s) => (s.rim ?? false) !== rim) || (rim && plan.reception?.id !== 9))
+    throw Error("Inconsistent rim review for O9");
   const turf = [];
   let previous;
   const box = new Box3();
-  const world = await compareStrides(plan, { hz, bake: true, inspectBody: true, inspectJump: true, progress }, {
-    individual: true,
+  const world = await compareStrides(plan, {
+    hz, bake: true, inspectBody: true, inspectJump: true, progress,
+    ...(rim && { inspectSurfaces: [9], finalSurfaceOnly: true }),
+  }, {
+    individual: true, rim,
     async review({ roster, bodies, tick, disc }) {
       const step = record[tick];
       if (!step) throw Error("Motion beyond the contact review");
@@ -67,7 +73,7 @@ export async function reviewedStrides(plan, { hz, progress, inspectStance }, rec
       turf.push(bodies.map(({ id }, i) => ({
         id, low: box.setFromBufferAttribute(items[i][1].attributes.position).min.y,
       })));
-      return { tick, pairs: step.pairs, warnings: step.warnings };
+      return { tick, pairs: step.pairs, warnings: step.warnings, rim };
     },
   });
   if (world.history.length !== record.length)

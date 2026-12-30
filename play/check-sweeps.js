@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
 import { Matrix4 } from "three";
-import { checks as replayGroups, surfacePlan } from "./sweep-records.js";
+import { checks, broadcast, surfacePlan } from "./sweep-records.js";
 import { mainJoint } from "./check-airborne-contact.js";
 import { comparison, rosterErrors } from "./check-whole.js";
 import { contactWindow, surfaceStamp } from "./reviewed-strides.js";
@@ -13,7 +13,9 @@ import { markingStart } from "./marking.js";
 import { wholeScore } from "./whole-score.js";
 
 const field = new Matrix4();
-const runIns = new Map([["coverage", 0], ["wider", 0.01], ["narrower", -0.01], ["pace", 0.01], ["jump", 0.01], ["sky", 0.01]]);
+const replayGroups = checks;
+const runIns = new Map([["coverage", 0], ["wider", 0.01], ["narrower", -0.01], ["pace", 0.01], ["jump", 0.01], ["sky", 0.01],
+  ...broadcast.map((name) => [name, 0.01])]);
 
 // The other fourteen participants are numbered 1 to 14. Zero is the
 // flying plate and can never be credited with possession.
@@ -77,9 +79,11 @@ export function sweepReview(exchange, record = false) {
   };
 }
 
-export async function movingPlay(group, plan, hz, individual, exchange) {
+export async function movingPlay(group, plan, hz, individual, exchange, rim = false) {
+  if (rim && (!broadcast.includes(group) || !individual || plan.reception?.id !== 9))
+    throw Error("The rim comparison requires the O9 broadcast play");
   const verify = individual && (replayGroups.includes(group) || group === "wider");
-  const world = await compareStrides(plan, { hz }, { individual, review: sweepReview(exchange, verify) });
+  const world = await compareStrides(plan, { hz }, { individual, rim, review: sweepReview(exchange, verify) });
   if (world.decisions.length) throw Error("Unexpected autonomous decision");
   const usual = await rehearse(plan, { hz });
   const limit = Math.min(usual.history.length, world.history.length) - 1;
@@ -91,7 +95,8 @@ export async function movingPlay(group, plan, hz, individual, exchange) {
   const score = wholeScore(plan, check, track, world, hz);
   return {
     summary: { group, variant: world.trial, ...score.summary, identicalTicks: limit,
-      usualStop: usual.history.at(-1).t },
+      usualStop: usual.history.at(-1).t,
+      ...(rim && { capsuleAt: world.capsules[0]?.t, capsules: world.capsules.length }) },
     players: rosterErrors(world, score),
     clock: score.ticks.map(({ errors, ...row }) => row),
   };
@@ -100,7 +105,7 @@ export async function movingPlay(group, plan, hz, individual, exchange) {
 if (import.meta.main) {
   const [group, clip, number, rate, variant] = process.argv.slice(2);
   if (!["opening", ...runIns.keys(), "facing", "chase", "registered", "whole"].includes(group) ||
-      !["circles", "surface"].includes(variant))
+      !["circles", "surface", "rim"].includes(variant))
     throw Error("Unknown contact trial");
   const name = group === "whole" ? "whole-play" : runIns.has(group) ? "coverage" : group;
   const items = JSON.parse(readFileSync("examples/" + name + ".json", "utf8"));
@@ -117,7 +122,7 @@ if (import.meta.main) {
     return JSON.parse(value);
   }
   try {
-    const outcome = await movingPlay(group, plan, +rate, variant === "surface", exchange);
+    const outcome = await movingPlay(group, plan, +rate, variant !== "circles", exchange, variant === "rim");
     console.log(JSON.stringify(outcome));
   } finally {
     input.close();

@@ -3,6 +3,8 @@
   "checks": [
     "pace",
     "jump",
-    "sky"
+    "sky",
+    "broadcast",
+    "broadcast-feet"
   ]
 }

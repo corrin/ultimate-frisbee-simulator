@@ -308,6 +308,7 @@ export async function readPass(
     throw Error("A windup requires an exclusive possession");
   if (trial && (!cuts || windup || variation || jumpRequest ||
       typeof trial.review !== "function" || typeof trial.individual !== "boolean" ||
+      (trial.rim && (!trial.individual || !receive)) ||
       start.players.length !== 14 || start.holder != null))
     throw Error("The contact comparison requires fourteen scripted runners and one free disc");
   const held = windup ? new DiscRuntime() : undefined;
@@ -354,6 +355,7 @@ export async function readPass(
     decisions = [];
   const wrist = new Vector3();
   let contact, shift, touch, ground, before;
+  const capsules = [];
   const previous = disc.pos.clone();
   for (let tick = 0; tick <= steps; tick++) {
     const t = tick * dt;
@@ -376,7 +378,8 @@ export async function readPass(
       playerContact(roster, players, tick, t, screen);
     if (trial) {
       const result = await trial.review({ roster, bodies, tick, t, disc, circle });
-      if (result?.tick !== tick || result.pairs !== 105 || !Array.isArray(result.warnings))
+      if (result?.tick !== tick || result.pairs !== 105 || !Array.isArray(result.warnings) ||
+          (trial.rim && result.rim !== true))
         throw Error("Incomplete moving-surface review");
       for (const { ids } of result.warnings) {
         if (ids.length < 1 || ids.length > 2 || new Set(ids).size !== ids.length ||
@@ -399,7 +402,16 @@ export async function readPass(
           (!screens[i].bounds || sweep.intersectsBox(screens[i].bounds)) &&
           possibleTouch(roster[i].surface(tick), previous, disc.pos),
       );
-      if (near.length) touch = { t, ids: near.map((p) => p.id) };
+      if (near.length) {
+        const event = { t, ids: near.map((p) => p.id) };
+        // The O9 diagnostic compares the swept sphere with the moving rim
+        // checked by IPC. All other players still stop on either warning.
+        if (!trial?.rim) touch = event;
+        else {
+          capsules.push(event);
+          if (event.ids.some((id) => id !== 9)) touch ??= event;
+        }
+      }
     }
     const stopped = contact || shift || touch || ground !== undefined;
     if (cuts && !stopped && tick < steps) {
@@ -535,7 +547,8 @@ export async function readPass(
   }
   return {
     history,
-    ...(trial && { trial: trial.individual ? "surface" : "circles" }),
+    ...(trial && { trial: trial.rim ? "rim" : trial.individual ? "surface" : "circles" }),
+    ...(trial?.rim && { capsules }),
     surfaces,
     decisions,
     contact,

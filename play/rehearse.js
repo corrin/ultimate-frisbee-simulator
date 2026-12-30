@@ -91,10 +91,14 @@ export function rehearse(plan, options = {}) {
 
 // This experiment compares two contact screens on the same airborne play.
 // The ordinary rehearsal never accepts a replacement for its contact rules.
-export function compareStrides(plan, { hz, inspectBody, inspectJump, bake, throughTick, progress }, trial) {
+export function compareStrides(plan, {
+  hz, inspectBody, inspectJump, bake, throughTick, progress, inspectSurfaces, finalSurfaceOnly,
+}, trial) {
   if (typeof trial?.review !== "function" || typeof trial.individual !== "boolean")
     throw Error("Missing moving-surface review");
-  return runPlay(plan, { hz, inspectBody, inspectJump, bake, throughTick, progress }, false, null, trial);
+  return runPlay(plan, {
+    hz, inspectBody, inspectJump, bake, throughTick, progress, inspectSurfaces, finalSurfaceOnly,
+  }, false, null, trial);
 }
 
 export function rehearsePivot(orders, id, request, options = {}) {

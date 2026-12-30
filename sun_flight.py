@@ -11,6 +11,7 @@ from scipy.linalg import lstsq
 
 from arc_fit import RATE, ROOT, shots
 from opening_sights import WINDOWS, throw_sights
+from camera_flight import FILM
 from pass_sightlines import bearings
 from return_flight import lighting, sites, views
 
@@ -69,11 +70,15 @@ def measure(sequence, lens="fixed", light="both"):
 
 def lit_positions(clip, start, nominal, first, marks, lens, light):
     """Use the same camera and sunlight for the flying disc and the receiver."""
-    video = marks[:, 0].astype(int)
     project, sun = lighting(clip, lens, light)
+    return pitch_positions(start, nominal, first, marks, FILM, lens == "radial", project, sun)
+
+
+def pitch_positions(start, nominal, first, marks, field, radial, project, sun):
+    video = marks[:, 0].astype(int)
     lit, shade = np.isfinite(marks[:, 1]), np.isfinite(marks[:, 3])
-    camera, disc = bearings(marks[lit, 1:3], lens == "radial")
-    _, turf = bearings(marks[shade, 3:5], lens == "radial")
+    camera, disc = bearings(marks[lit, 1:3], radial, field)
+    _, turf = bearings(marks[shade, 3:5], radial, field)
     if np.any(turf[:, 2] >= 0):
         raise ValueError("Shadow above the UFA horizon")
     ground = camera - turf * camera[2] / turf[:, 2, None]

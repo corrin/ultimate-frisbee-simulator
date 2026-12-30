@@ -86,10 +86,15 @@ def recorded(side):
 
 def crossing(left, right, rig):
     """Triangulate simultaneous sightings on the two UFA halves. Heights are positive."""
+    return camera_pair(left, right, RIGS[rig])
+
+
+def camera_pair(left, right, views_at_exposure):
+    """Simultaneous plate or body landmarks in two registered UFA views."""
     if left.shape != right.shape or left.ndim != 2 or left.shape[1] != 2 or not len(left):
         raise ValueError("Unpaired views of midfield")
     views, marks = [], []
-    for q, (field, radial) in zip([left, right], RIGS[rig], strict=True):
+    for q, (field, radial) in zip([left, right], views_at_exposure, strict=True):
         _, k, d, (r,), (t,) = field_calibration(field, radial)
         views.append(np.column_stack((cv2.Rodrigues(r)[0], t)))
         ray = cv2.undistortPoints(np.ascontiguousarray(q, dtype=float), k, d)

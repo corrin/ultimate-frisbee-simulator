@@ -9,6 +9,20 @@ uses a provisional 10 cm maximum for each player and the disc. A gap, doubtful
 contact, unverified delivery or missing velocity can block a result even if
 every observed centre is close.
 
+### O12 to O9 from the earlier release
+
+[Open the two-camera test](../Play.html#hands). O9 is 7.2 cm from the
+estimated horizontal hip position at the last clear sighting, yet over
+1.7 m from the published track. Both hands touch the simulated disc.
+The controller has a 30.1 cm ankle step in 4.17 ms and its proposed grip
+would shift the disc 19.5 cm. The [separate camera checks](reception.md)
+also show why a close fit along both sightlines can miss by over 30 cm in
+depth. This result cannot establish the lead, legal release or catch.
+
+Compare the [running orders](sprints.md) from the same earlier opening.
+The ground tracks fit, but the runner misses the pass. The trials below
+retain their original clocks, releases and interaction rules.
+
 **Disc coverage.** The [disc and shadow comparison](sun-flight.md)
 rechecks these team orders with additional exposures and a second estimate
 of depth. Each misses 10 cm before contact. Orange diamonds show this

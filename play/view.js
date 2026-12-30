@@ -1503,9 +1503,11 @@ for (const key of Object.keys(replays)) {
   if (location.hash === "#" + key) openReplay(key);
 }
 if (!location.hash) openReplay("physics");
-if (location.hash === "#catch") {
+if (["#catch", "#hands"].includes(location.hash)) {
+  const hands = location.hash === "#hands";
   $("physPlay").value = "2-4";
-  $("physMethod").value = "pace";
+  $("physMethod").value = hands ? "broadcast" : "pace";
+  if (hands) $("physHz").value = "240";
   $("physZoom").value = "288";
   openReplay("physics");
 }

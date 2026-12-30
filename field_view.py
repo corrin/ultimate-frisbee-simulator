@@ -178,6 +178,33 @@ def cross_stills(directory):
     return images
 
 
+def broadcast_stills(directory):
+    """Keep the second view of O9 local, registered to the last separate rim."""
+    from reception_camera import PLAY, SHOT, extract
+    from reception_flight import registration
+
+    source = directory / PLAY["broadcast"]
+    if not source.is_file():
+        return None
+    extract(source)
+    transforms = registration()
+    frames = {}
+    cap = cv2.VideoCapture(str(SHOT))
+    try:
+        for n in range(PLAY["first"], PLAY["reference"] + 3):
+            ok, bgr = cap.read()
+            if not ok or bgr.shape[:2] != (1080, 1920):
+                raise ValueError("Missing view of O9 in the broadcast")
+            image = cv2.warpPerspective(bgr, transforms[n], (1920, 1080), flags=cv2.INTER_CUBIC)
+            ok, encoded = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, 98])
+            if not ok:
+                raise ValueError("Cannot prepare reception exposure")
+            frames[n] = base64.b64encode(encoded).decode("ascii")
+    finally:
+        cap.release()
+    return frames
+
+
 def local_review(geometry, directory):
     player = (ROOT / "Play.html").read_text(encoding="utf8")
     slot = '<div id="readPanel" hidden>'
@@ -185,6 +212,8 @@ def local_review(geometry, directory):
         raise ValueError("Build Play.html with the UFA field camera first")
     images = local_stills(geometry, directory)
     images["cross"] = cross_stills(directory)
+    if high := broadcast_stills(directory):
+        images["broadcast"] = high
     footage = json.dumps(images, separators=(",", ":"))
     local = player.replace(
         slot,

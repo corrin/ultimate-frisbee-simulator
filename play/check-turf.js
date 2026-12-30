@@ -9,7 +9,7 @@ import { compareTurns, photographs } from "./check-facing.js";
 import { photographed, views } from "./check-whole-poses.js";
 import { rehearse } from "./rehearse.js";
 import { reviewedStrides } from "./reviewed-strides.js";
-import { checks, recordedPass, surfacePlan } from "./sweep-records.js";
+import { broadcast, checks, recordedPass, surfacePlan } from "./sweep-records.js";
 
 // The motor's most recent load-bearing foot and the animator's support
 // track are different signals. Neither alone establishes contact on film.
@@ -58,7 +58,7 @@ export function watchSupport() {
 }
 
 export async function checkTurf(method, hz) {
-  const { record, summary } = recordedPass(method, hz);
+  const { record, summary } = recordedPass(method, hz, broadcast.includes(method) ? "rim" : "surface");
   const { rows, inspectStance } = watchSupport();
   const run = await reviewedStrides(surfacePlan(method), { hz, inspectStance }, record);
   const cutoff = Math.floor(summary.through * hz + 1e-9);

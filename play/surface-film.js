@@ -30,17 +30,28 @@ export async function surfaceFilm(data, method, hz) {
   if (film.hz !== hz || ![120, 240].includes(hz) || !Object.hasOwn(film.cuts, method) ||
       film.lineup.length !== 14 || film.lineup.some((p, i) => p.id !== i + 1))
     throw Error("Unknown contact replay");
-  const { steps, ...event } = film.cuts[method];
+  const { steps, flight, ...event } = film.cuts[method];
+  if (event.trial === "rim") {
+    if (!event.capsules?.length || event.touch?.ids?.join() !== "9" ||
+        event.touch.t !== (steps.length - 1) / hz ||
+        event.capsules.some((p) => p.ids.join() !== "9" || p.t < 0 || p.t > event.touch.t) ||
+        (flight ? flight.length !== steps.length : Object.keys(film.cuts).length !== 1))
+      throw Error("Incomplete O9 rim evidence");
+  } else if (event.trial !== "surface" || flight || event.capsules)
+    throw Error("Mismatched disc in contact replay");
   if (!steps.length || steps.length > film.field.length) throw Error("Missing reception frames");
   const poses = [], jumps = [], turf = [];
   let jointCount;
   const history = steps.map(({ receiver, jump }, tick) => {
-    const { others, disc } = film.field[tick];
+    const { others } = film.field[tick];
+    const disc = flight ? flight[tick] : film.field[tick].disc;
     const shirts = [...others, receiver].sort((a, b) => a.player.id - b.player.id);
     if (shirts.length !== 14 || shirts.some((s, i) =>
       s.player.id !== i + 1 || s.turf.id !== s.player.id || s.player.team !== film.lineup[i].team ||
       s.turf.stepL < 0 || s.turf.stepR < 0 ||
       ![s.turf.ankle, s.turf.low, s.turf.stepL, s.turf.stepR, ...s.pos, ...s.rotation, ...s.hip, ...s.head].every(Number.isFinite)) ||
+        disc?.disc?.length !== 3 || disc?.rim?.length !== 4 ||
+        ![...disc.disc, ...disc.rim].every(Number.isFinite) ||
         !Number.isFinite(disc.t) || Math.abs(disc.t * hz - tick) > 1e-9 ||
         receiver.player.id !== 9 || jump.id !== 9 || jump.t !== disc.t)
       throw Error("Incomplete reception lineup");
@@ -64,5 +75,5 @@ export async function surfaceFilm(data, method, hz) {
       landmarks: new Map(shirts.map(({ player, head }) => [player.id, { head }])),
     };
   });
-  return { ...event, history, lineup: film.lineup, poses, jumps, turf, trial: "surface" };
+  return { ...event, history, lineup: film.lineup, poses, jumps, turf };
 }

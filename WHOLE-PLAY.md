@@ -11,11 +11,19 @@ speeds and throw choices as needed. Run the resulting orders through the
 same bodies and disc used in the simulation. Inspect the first departure
 from the play, even when a receiver eventually arrives in the right place.
 
-**Current stop.** All four team launches miss the disc and shadow test
-before the first disputed contact. O12's first simulated disc position
-is 2.29 m from the handler horizontally. Releasing four exposures earlier
-gives a candidate arc, but [the two estimates of depth](reports/sun-flight.md)
-disagree and the physical release remains unverified.
+**Current stop.** In [the two-camera test](reports/reception.md) O12’s
+fitted flight begins clear of the thrower. The nearest body surface is
+13.9 cm from the rim. Both hands of O9 reach it, but taking possession would
+move the centre 19.5 cm. The takeoff has a 30.1 cm ankle step in 4.17 ms.
+The 3D disc position differs from one paired estimate by 35.6 cm. Keep
+release, footing, catch and the lead over the mark open.
+
+The [running control](reports/sprints.md) keeps all 14 horizontal tracks
+inside the provisional limit, but O9 runs under the disc. This uses
+alternative references for D1, D4 and O6. The [original four team launches](reports/sun-flight.md)
+fail the extended disc check before contact. The original O12 order starts
+2.29 m from the handler horizontally. [Compare the approach](Play.html#hands)
+from four exposures earlier.
 
 ## What has to pass
 

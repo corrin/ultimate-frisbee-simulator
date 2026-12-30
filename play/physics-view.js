@@ -1,6 +1,7 @@
 import { csvFormat, extent, forceCollide, forceSimulation, forceX, forceY, line, rollup, scaleLinear, select, timer } from "d3";
 import { MathUtils } from "three";
 import { rehearse } from "./rehearse.js";
+import { cameras, checkReach, receptionView } from "./reception-view.js";
 import { groundReview, surfaceFilm } from "./surface-film.js";
 import { target, wholeScore } from "./whole-score.js";
 import { liveStates } from "./whole-output.js";
@@ -16,9 +17,11 @@ import lens from "../examples/field-view.json" with { type: "json" };
 
 const cases = PLAY_EVIDENCE;
 const reviews = SURFACE_RECORDS;
-const passes = ["pace", "jump", "sky"];
+const passes = ["pace", "jump", "sky", ...cameras];
 const estimated = ["chase", "opening", ...passes];
 const catchHelp = {
+  broadcast: "The two-camera estimate guides O9’s run. The score table keeps the original O9 track and disc reference.",
+  "broadcast-feet": "The second calibration also uses player positions from another clip. The score table keeps the original O9 track and disc reference.",
   pace: "O9 runs without a jump request and misses the high pass.",
   jump: "O9 reaches up and asks to jump at 1.10 s on the same cut. The disc passes the receiver.",
   sky: "O9 approaches along a route estimated from the head and shadow, then requests the same jump. The position score still uses O9’s published track.",
@@ -57,15 +60,18 @@ function gameView() {
     points.sort((a, b) => a[1] - b[1]);
     return scaleLinear().domain(points.map((p) => p[1])).range(points.map((p) => p.slice(2))).clamp(true);
   }, (p) => p[0]);
-  const full = fieldLens(), crop = full.clone();
+  const main = fieldLens();
   const [W, H] = lens.size;
   const still = $("Still");
   let viewer;
-  return (view, result, s, tick, runner, miss, cropCentre, first) => {
+  return (view, result, s, tick, runner, miss, cropCentre, first, survey) => {
     viewer ??= passViewer($("Screen"), 1120);
     const id = runner.id;
     $("FilmLabel").hidden = $("SimLabel").hidden = true;
-    $("Source").hidden = view !== "Film" || !images;
+    const high = view === "Broadcast" && survey?.image(result.history[tick].t);
+    const source = high ? "broadcast" : s.clip;
+    const original = images?.[source];
+    $("Source").hidden = view === "Side" || !original;
     $("SimText").textContent = "Simulation · " + tick + " / " + s.hz + " Hz";
     if (view === "Side") {
       $("Disc").hidden = true;
@@ -75,16 +81,19 @@ function gameView() {
     const pass = lens.passes[key(s)];
     const period = lens.rate[1] / lens.rate[0];
     const frame = result.history[tick];
-    const n = first + Math.round(frame.t / period);
-    const difference = Math.abs((n - first) * period - frame.t);
+    const n = high ? high.frame : first + Math.round(frame.t / period);
+    const difference = high ? high.delta : Math.abs((n - first) * period - frame.t);
+    const full = high ? survey.high : survey?.right ?? main;
+    const crop = full.clone();
     // The comparison keeps both possible tracks in the same crop.
-    const [cx, cy] = fieldPixels(full, cropCentre ??
-      [runner.x - (miss?.dx ?? 0), 1, runner.y - (miss?.dy ?? 0)]);
     const w = +$("Zoom").value, h = w * H / W;
+    const reach = survey && id === 9 && w === 288 && tick >= survey.frames[0];
+    const [cx, cy] = fieldPixels(full, survey ? [runner.x, reach ? 2.08 : 1.28, runner.y] : cropCentre ??
+      [runner.x - (miss?.dx ?? 0), 1, runner.y - (miss?.dy ?? 0)]);
     const x = MathUtils.clamp(Math.round(cx - w / 2), 0, W - w);
     const y = MathUtils.clamp(Math.round(cy - h / 2), 0, H - h);
     crop.setViewOffset(W, H, x, y, w, h);
-    viewer(result, tick, id, crop, pass.light);
+    viewer(result, tick, id, crop, survey?.light ?? pass.light);
     const ring = (node, uv) => {
       const u = (uv?.[0] + 0.5 - x) / w, v = (uv?.[1] + 0.5 - y) / h;
       node.hidden = !(u >= 0 && u <= 1 && v >= 0 && v <= 1);
@@ -100,22 +109,24 @@ function gameView() {
       }
       ring($("SimLabel"), fieldPixels(full, frame.landmarks.get(id).head));
       const guides = heads.get(id);
-      if (images && guides && n >= guides.domain()[0] && n <= guides.domain().at(-1))
+      if (!high && images && guides && n >= guides.domain()[0] && n <= guides.domain().at(-1))
         ring($("FilmLabel"), guides(n));
     }
-    if (!images) return "Fitted game camera · Gold marks the simulated disc. Original footage is in the local Review file.";
-    if (!images[s.clip]?.[n]) throw Error("Missing original exposure " + n);
-    if (still.dataset.frame !== s.clip + "-" + n) {
+    const label = high ? "Broadcast" : "Recording";
+    if (!original) return (high ? "Broadcast angle" : "Fitted game camera") +
+      " · Gold marks the simulated disc. Add the recording to the local Review file for comparison.";
+    if (!original[n]) throw Error("Missing original exposure " + n);
+    if (still.dataset.frame !== source + "-" + n) {
       still.hidden = true;
       still.onload = () => { still.hidden = false; };
-      still.src = "data:image/webp;base64," + images[s.clip][n];
-      still.dataset.frame = s.clip + "-" + n;
+      still.src = "data:image/webp;base64," + original[n];
+      still.dataset.frame = source + "-" + n;
     }
     Object.assign(still.style, {
       width: (100 * W / w) + "%", left: (-100 * x / w) + "%", top: (-100 * y / h) + "%",
     });
-    $("SourceText").textContent = "Recording · " + n;
-    ring($("Plate"), pass.disc[n]);
+    $("SourceText").textContent = label + " · " + n;
+    ring($("Plate"), high ? high.disc : pass.disc[n]);
     return "White marks the sighting when available, gold the simulated disc. Estimated time difference " +
       (1000 * difference).toFixed(1) + " ms.";
   };
@@ -218,11 +229,11 @@ export function physicsPanel() {
   const view3d = gameView();
   const throws = throwView();
   const cache = new Map();
-  let method, photos, throwKey, centres, firstVideo, strides;
+  let method, photos, throwKey, centres, firstVideo, strides, survey;
   let run, current, score, field, pointer, focused, trackDisc, playback, serial = 0;
   let index = 0, end = 0, ready = false, shutters = [];
   let view = document.getElementById("ufaFootage") ? "Film" : "Map";
-  const switches = ["Map", "Film", "Side"];
+  const switches = ["Map", "Film", "Broadcast", "Side"];
   const controls = [...switches, "Chase", "Go", "Back", "Next", "Earlier", "Later", "Scrub", "Download", "Jump"];
   function proof(s) {
     const rows = select("#physProof").selectAll("tr")
@@ -235,8 +246,8 @@ export function physicsPanel() {
     ]).join("td").text((d) => d);
     for (const id of ["PassLink", "SpeedsLink"]) {
       const link = $(id);
-      const prefix = passes.includes(method) ? "sweep-" + method + "-2-4-" + s.hz + "-surface" : method;
-      link.setAttribute("href", "reports/" + prefix + (id === "PassLink" ? "-play.csv" : "-players.csv"));
+      const prefix = passes.includes(method) ? "sweep-" + method + "-2-4-" + s.hz + "-" + s.variant : method;
+      link.href = new URL(prefix + (id === "PassLink" ? "-play.csv" : "-players.csv"), link.href).href;
     }
   }
 
@@ -285,8 +296,12 @@ export function physicsPanel() {
     $("When").textContent = sec(f.t) + " · tick " + index;
     $("Back").disabled = index === 0;
     $("Next").disabled = index === end;
-    $("Earlier").disabled = index === 0;
-    $("Later").disabled = index >= shutters.at(-1);
+    if (view === "Broadcast" && (!survey || index < survey.frames[0])) view = "Film";
+    const frames = view === "Broadcast" ? survey.frames.filter((k) => k <= end) : shutters;
+    $("Earlier").disabled = index <= frames[0];
+    $("Later").disabled = index >= frames.at(-1);
+    $("Earlier").onclick = () => locate(frames.findLast((i) => i < index) ?? frames[0]);
+    $("Later").onclick = () => locate(frames.find((i) => i > index) ?? frames.at(-1));
     pointer(f.t);
     if (centres) {
       const defender = f.players.find((p) => p.id === 1), receiver = f.players.find((p) => p.id === 9);
@@ -296,9 +311,10 @@ export function physicsPanel() {
     }
     for (const k of switches) $(k).setAttribute("aria-pressed", view === k);
     const map = view === "Map";
-    $("ZoomControls").hidden = view !== "Film";
+    const film = view === "Film" || view === "Broadcast";
+    $("ZoomControls").hidden = !film;
     $("Stages").hidden = map;
-    $("Layout").classList.toggle("paired", view === "Film" && !!document.getElementById("ufaFootage"));
+    $("Layout").classList.toggle("paired", film && !!fieldFootage()?.[view === "Broadcast" ? "broadcast" : s.clip]);
     $("Nothing").hidden = true;
     $("Field").style.display = map ? "block" : "none";
     let message;
@@ -308,7 +324,7 @@ export function physicsPanel() {
         " · Violet rings show tracks, coloured lines show motion and white ticks show facing. Gold is the disc.";
     } else {
       try {
-        message = view3d(view, run, s, index, runner, errors.get(focused), centres?.get(focused)?.(f.t), firstVideo);
+        message = view3d(view, run, s, index, runner, errors.get(focused), centres?.get(focused)?.(f.t), firstVideo, survey);
       } catch (e) {
         console.warn(e);
         view = "Map";
@@ -410,17 +426,29 @@ export function physicsPanel() {
     const earlier = method === "opening" || trial;
     $("Catch").hidden = !trial;
     $("Arrival").disabled = true;
+    $("Rim").disabled = true;
+    $("Rim").hidden = $("Broadcast").hidden = $("Survey").hidden = !cameras.includes(method);
     $("Stride").hidden = true;
     $("VelocityCount").textContent = "";
     $("Leap").textContent = "";
     $("Turf").textContent = "";
     const plan = method === "registered" ? attempt.plan : attempt[method];
     const first = plan.releaseVideo ?? lens.passes[which].video;
+    survey = receptionView(method, hz, first);
+    if (survey) {
+      $("Survey").textContent = "Two cameras at the last clear sighting · O9’s horizontal miss " +
+        cm(survey.runner) + ". Largest disc miss across five paired views " + cm(survey.stereo) +
+        ". Worst distance to the withheld sightlines · sideline " + cm(survey.rightHeld) +
+        ", broadcast " + cm(survey.highHeld) + ". At " + sec(survey.through) +
+        " the nearest finger is " + (survey.lastClear * 100).toFixed(2) +
+        " cm from the simulated disc. At " + sec(survey.at) +
+        " the surfaces overlap. Taking possession would shift the disc " + cm(survey.shift) + ".";
+    }
     const shift = keep ? (firstVideo - first) * lens.rate[1] / lens.rate[0] : 0;
     const inspect = Math.round((438 - first) * lens.rate[1] * hz / lens.rate[0]);
     const start = keep ? Math.max(0, Math.round((index / score.summary.hz + shift) * hz)) :
-      trial && location.hash === "#catch" ? inspect : 0;
-    if (trial && !keep) view = "Film";
+      trial && ["#catch", "#hands"].includes(location.hash) ? inspect : 0;
+    if (trial && !keep) view = survey ? "Broadcast" : "Film";
     if (!keep || hz !== score.summary.hz) cache.clear();
     ready = false;
     const { check } = attempt;
@@ -437,9 +465,9 @@ export function physicsPanel() {
     ]));
     $("Chase").textContent = fromFilm ? "D1 · Show published track" : "D1 · Show camera estimate";
     $("Separation").textContent = "";
-    if (throwKey !== which + "-" + hz + "-" + first) {
+    if (throwKey !== which + "-" + hz + "-" + first + "-" + method) {
       throws.show(plan, check, hz);
-      throwKey = which + "-" + hz + "-" + first;
+      throwKey = which + "-" + hz + "-" + first + "-" + method;
     }
     const s = results.find((r) => r.method === method && key(r) === which && r.hz === hz);
     photos = shirts.filter((r) => isLive(r, s) && r.source === (fromFilm ? method : "facing")).sort((a, b) => a.tick - b.tick);
@@ -501,6 +529,7 @@ export function physicsPanel() {
       const next = cache.get(choice) ?? (trial ?
         await surfaceFilm(reviews[hz], method, hz) : await rehearse(plan, options));
       if (serial !== token) return;
+      if (survey) checkReach(next, survey);
       const verified = wholeScore(plan, check, track, next, hz, s.reviewAt == null ? undefined : { t: s.reviewAt });
       const summary = verified.summary;
       if (summary.stop !== s.stop || String(s.ids) !== summary.ids ||
@@ -547,11 +576,18 @@ export function physicsPanel() {
       $("Scrub").max = end;
       for (const id of controls) $(id).disabled = false;
       const breach = Math.min(s.firstBreach ?? Infinity, extra.first ?? Infinity);
+      $("Rim").disabled = !survey;
+      $("Rim").onclick = survey ? () => {
+        focused = 9;
+        view = "Broadcast";
+        $("Zoom").value = "288";
+        locate(end);
+      } : null;
       $("Arrival").disabled = !trial;
       $("Arrival").onclick = () => {
         focused = 9;
-        view = "Film";
-        $("Zoom").value = "288";
+        view = survey ? "Broadcast" : "Film";
+        $("Zoom").value = survey ? "576" : "288";
         locate(inspect);
       };
       $("Jump").textContent = Number.isFinite(breach) ? "Inspect first miss" :
@@ -589,8 +625,11 @@ export function physicsPanel() {
   $("Scrub").oninput = () => locate(+$("Scrub").value);
   $("Next").onclick = () => locate(index + 1);
   $("Back").onclick = () => locate(index - 1);
-  $("Earlier").onclick = () => locate(shutters.findLast((i) => i < index) ?? 0);
-  $("Later").onclick = () => locate(shutters.find((i) => i > index) ?? end);
+  $("Broadcast").onclick = () => {
+    if (!survey || !ready) return;
+    view = "Broadcast";
+    locate(Math.max(index, survey.frames[0]));
+  };
   $("Go").onclick = play;
   $("Zoom").onchange = render;
   $("Labels").onchange = render;

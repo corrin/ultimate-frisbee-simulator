@@ -2,6 +2,19 @@
 
 **Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Disc and shadow](reports/sun-flight.md) · [Throw orders](reports/throw-orders.md)**
 
+**[Watch O12 throw to O9](Play.html#hands)** · [Measurements from two cameras](reports/reception.md)
+· [Each player’s velocity](reports/sprints.md)
+
+Open the local HTML file in a browser. **See O9 at the catch** shows the
+approach. **Inspect hand contact** jumps to the first overlapping pose.
+Step back one tick for the last gap. Select **Game camera** or **Broadcast**
+to switch angles. The [private viewer](reports/field-view.md) can compare
+the simulation and the recorded images at the same time.
+
+Both hands reach the simulated rim, but the receiver’s ankle jumps 30.1 cm
+in one 240 Hz tick. A grip would move the disc by 19.5 cm. The release,
+foot support and catch remain unresolved.
+
 The [immediate test](WHOLE-PLAY.md) gives an external coach the full recording. Every
 player and the disc must stay within the error budget throughout play.
 Contact, release and measurement uncertainty can still block a result.

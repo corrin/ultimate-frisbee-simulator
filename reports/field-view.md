@@ -16,6 +16,14 @@ The [camera comparison](../play/field-view.js) is for the spectator. The player'
 
 ### Optional private copy with both images
 
+To add [O9’s second camera](reception.md) to the same viewer, include the
+[league highlight](https://www.youtube.com/watch?v=Sp59VpBLi4w&t=52s)
+as `data/reference/video/Sp59VpBLi4w.mp4` before making the local copy.
+The [input description](../examples/reception-views.json) records the exact
+file hash. The review uses FFmpeg to extract this angle. Open
+`artifacts/Review.html#hands` locally and choose **Broadcast**. The
+simulation can use that angle without the footage.
+
 With the [development checkout](../SETUP.md), place the original [clip 2 right view](https://drive.google.com/file/d/1N6kGO6e_keU5xXKMHF6MioA3kMM7rshT/view) at `data/reference/video/uf3.mp4` and the [clip 5 right view](https://drive.google.com/file/d/10B1JIlg9EV_ThdbAhfw4s9tQOIQeK-_m/view) at `data/reference/video/q4r.mp4`. The latter includes material preceding clip 5. Both are from [OpenSTARLab UFATrack](https://github.com/open-starlab/UFATrack/tree/ca55b4d5b1dbffe091d375d6fc009419089de3bf). Use files you have permission to review.
 
 ```powershell

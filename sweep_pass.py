@@ -7,17 +7,11 @@ import subprocess
 
 import numpy as np
 
-from body_clearance import ROOT, check_motion, posed, surface_pair
+from body_clearance import ROOT, check_motion, surface_pair
+from rim_interval import players, segments
 
 
-def players(values):
-    bodies = posed({"positions": values})
-    if len(bodies) != 2 or any(not np.isfinite(p).all() for p in bodies):
-        raise ValueError("Invalid moving contact surfaces")
-    return np.asfortranarray(np.vstack(bodies), dtype=np.float64)
-
-
-def inspect(step, hz, tick, faces, surfaces):
+def inspect(step, hz, tick, faces, surfaces, *, rim=False):
     if (hz not in (120, 240) or step["tick"] != tick or not np.isfinite(step["t"])
             or abs(step["t"] - tick / hz) > 1e-10
             or step["pairs"] != 105):
@@ -49,9 +43,21 @@ def inspect(step, hz, tick, faces, surfaces):
         rows.append(dict(tick=tick, a=a, b=b, gap=hit["gap"], partA=hit["partA"],
                          partB=hit["partB"], three=hit["three"],
                          ipc=end, tight=tight, additive=additive))
-        if end or tight or additive or hit["three"]:
+        review = bool(end or tight or additive or hit["three"])
+        if rim:
+            rows[-1].update(parts=0, clear=0)
+            if (ids == (9, 0) and additive and not (tight or end or hit["three"])
+                    and hit["gap"] > 0):
+                # Same IPC vertex segments. Additive CCD uses a margin relative
+                # to the initial separation. Require two finer checks of O9.
+                for count in (16, 32):
+                    rows[-1]["parts"] += count
+                    if segments(surface, prior, here, count) is None:
+                        rows[-1]["clear"] += count
+                review = rows[-1]["clear"] != rows[-1]["parts"]
+        if review:
             warnings.append(dict(ids=[a, b] if b else [a]))
-    return dict(tick=tick, pairs=105, checked=len(seen), warnings=warnings), rows
+    return dict(tick=tick, pairs=105, checked=len(seen), warnings=warnings, rim=rim), rows
 
 
 def play(group, clip, number, hz, variant):
@@ -71,7 +77,7 @@ def play(group, clip, number, hz, variant):
                 if stop is not None:
                     raise ValueError("The play advanced beyond a moving contact")
                 tick = len(intervals)
-                verdict, detail = inspect(step, hz, tick, faces, surfaces)
+                verdict, detail = inspect(step, hz, tick, faces, surfaces, rim=variant == "rim")
                 checks.extend(detail)
                 circle = step.get("circle", {})
                 warnings = verdict["warnings"]
@@ -109,12 +115,13 @@ def save(stem, tables):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--group", choices=["opening", "coverage", "wider", "pace", "narrower", "jump", "sky", "chase", "facing", "registered", "whole"],
+    parser.add_argument("--group", choices=["opening", "coverage", "wider", "pace", "narrower", "jump", "sky",
+                                                   "broadcast", "broadcast-feet", "chase", "facing", "registered", "whole"],
                         default="opening")
     parser.add_argument("--clip", type=int, default=2)
     parser.add_argument("--number", type=int, default=4)
     parser.add_argument("--hz", type=int, choices=(120, 240), default=120)
-    parser.add_argument("--variant", choices=["circles", "surface"], default="surface")
+    parser.add_argument("--variant", choices=["circles", "surface", "rim"], default="surface")
     args = parser.parse_args()
     tables = play(**vars(args))
     save(f"sweep-{args.group}-{args.clip}-{args.number}-{args.hz}-{args.variant}", tables)

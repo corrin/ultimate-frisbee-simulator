@@ -19,7 +19,7 @@ import turns from "../examples/facing.json" with { type: "json" };
 import openings from "../examples/opening.json" with { type: "json" };
 import chases from "../examples/chase.json" with { type: "json" };
 import { comparison } from "./check-whole.js";
-import { recordedPass, surfacePlan } from "./sweep-records.js";
+import { broadcast, recordedPass, surfacePlan } from "./sweep-records.js";
 import { receptionFilm } from "./project-strides.js";
 
 execFileSync("git", [
@@ -39,7 +39,8 @@ const results = (name) =>
 const { engine, checks } = JSON.parse(readFileSync("reports/surface-reviews.json", "utf8"));
 if (engine !== revision || !checks.includes("pace") || new Set(checks).size !== checks.length)
   throw Error("The moving-surface reviews require a matching engine and a complete running control");
-const sweeps = checks.flatMap((method) => [120, 240].map((hz) => recordedPass(method, hz)));
+const sweeps = checks.flatMap((method) => [120, 240].map((hz) =>
+  recordedPass(method, hz, broadcast.includes(method) ? "rim" : "surface")));
 const reviews = (report) => ["facing", "registered", "chase", "opening"].flatMap((method) =>
   results(method + "-" + report).map((r) => ({ ...r, method }))).concat(
   sweeps.flatMap((r) => report === "play" ? r.summary : r.runners),

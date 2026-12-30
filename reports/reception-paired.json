@@ -1,0 +1,2066 @@
+[
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "feet",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23109747069097,
+          39.0609653554536,
+          1.2691388061985198,
+          2.4328490733754844,
+          0.15769469652507317,
+          0.17663389490120648,
+          0.290680372198225,
+          -0.06716398189796956
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583152362363515,
+        "peak3D": 0.09583152350866685,
+        "peakRay": 0.09583152362363515,
+        "rms": 0.06711787732347078
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23109745679653,
+          39.0609653827476,
+          1.2691390051839262,
+          2.4328490776463965,
+          0.15769468146285623,
+          0.17663383643294348,
+          0.2906802482590931,
+          -0.06716395133130723
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583152371205003,
+        "peak3D": 0.09583152341320522,
+        "peakRay": 0.09583152371205003,
+        "rms": 0.0671178848165667
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.20168898516816,
+          39.0350055057553,
+          1.2223977833285558,
+          2.402194830089094,
+          0.0816726374958751,
+          0.1756230675768584,
+          0.37042479949618184,
+          -0.017175971772512698
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.08189322952383524,
+        "peak3D": 0.08189322661375759,
+        "peakRay": 0.08189322952383524,
+        "rms": 0.060099968584739864
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.20168898254485,
+          39.03500553754408,
+          1.2223977657156915,
+          2.4021948472814665,
+          0.08167263211803279,
+          0.17562309346434876,
+          0.3704247574420612,
+          -0.017176013548806237
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.08189322953732259,
+        "peak3D": 0.08189322654628214,
+        "peakRay": 0.08189322953732259,
+        "rms": 0.06009996803508747
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690872846716,
+          39.067354127754776,
+          1.2665057894722582,
+          2.4434410058016063,
+          0.8884514160079227,
+          0.18957330882947815,
+          0.2383520292153848,
+          -0.10959249835787925
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.10419708085740555,
+        "peak3D": 0.10419708083662482,
+        "peakRay": 0.10419708085740555,
+        "rms": 0.07328451190706639
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690876127154,
+          39.067354076952356,
+          1.2665058182976692,
+          2.4434409930305048,
+          0.8884514285064338,
+          0.18957326035987968,
+          0.23835197573443354,
+          -0.10959243965110703
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.10419708088153172,
+        "peak3D": 0.10419708084153545,
+        "peakRay": 0.10419708088153172,
+        "rms": 0.07328450724592436
+      }
+    ],
+    "choice": 2,
+    "gap": 0.5634945001932049,
+    "flight": {
+      "position": [
+        84.20168898516816,
+        1.2223977833285558,
+        39.0350055057553
+      ],
+      "velocity": [
+        -9.402856878922533,
+        3.599162367512802,
+        8.575272981152771
+      ],
+      "orient": [
+        0.29886508214672447,
+        0.7859336836631068,
+        0.48631867107942583,
+        -0.23765954160671202
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "feet",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2310988544976,
+          39.06096307399881,
+          1.2691383047756741,
+          2.4328484439575195,
+          0.15769517219733808,
+          0.17663247190291176,
+          0.29068040104218434,
+          -0.06716181913604242
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583151332237284,
+        "peak3D": 0.09583151325300748,
+        "peakRay": 0.09583151332237284,
+        "rms": 0.0652323192985004
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23109891316177,
+          39.060962978112954,
+          1.269138282660296,
+          2.4328484169576545,
+          0.1576951936736443,
+          0.1766324113074244,
+          0.29068041309586357,
+          -0.06716172172289199
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583151331856259,
+        "peak3D": 0.09583151326514085,
+        "peakRay": 0.09583151331856259,
+        "rms": 0.06523231280269319
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.20166815721996,
+          39.03277227780149,
+          1.2236077999953086,
+          2.401021931946752,
+          0.08202930457024374,
+          0.17393541724300962,
+          0.3732656401752419,
+          -0.014427441689510196
+        ],
+        "spin": 0.9999999999999992,
+        "atBound": true,
+        "worst": 0.08191816627151288,
+        "peak3D": 0.08191816627151288,
+        "peakRay": 0.08191816626970029,
+        "rms": 0.06116594815489356
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.20166815721917,
+          39.032772277802394,
+          1.2236077999983357,
+          2.401021931946333,
+          0.08202930457051079,
+          0.17393541724053543,
+          0.3732656401750344,
+          -0.01442744168688298
+        ],
+        "spin": 0.9999999999999997,
+        "atBound": true,
+        "worst": 0.08191816626873936,
+        "peak3D": 0.08191816626873936,
+        "peakRay": 0.08191816626828408,
+        "rms": 0.061165948155169333
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "invalid launch seed"
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690852057263,
+          39.0673544326352,
+          1.266505372183471,
+          2.4434410886896982,
+          0.8884513637840595,
+          0.1895737056601605,
+          0.23835253478467308,
+          -0.10959294554047998
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10419708083868162,
+        "peak3D": 0.10419708082432852,
+        "peakRay": 0.10419708083868162,
+        "rms": 0.07122419244627287
+      }
+    ],
+    "choice": 3,
+    "gap": 0.5618926832709947,
+    "flight": {
+      "position": [
+        84.20166815721917,
+        1.2236077999983357,
+        39.032772277802394
+      ],
+      "velocity": [
+        -9.401063845153125,
+        3.5791276455137466,
+        8.59385682064405
+      ],
+      "orient": [
+        0.2988943296711798,
+        0.7867051163911795,
+        0.4849035755087209,
+        -0.2379616817750604
+      ],
+      "omega": [
+        0,
+        0,
+        -61.99999999999999
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "feet",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23109863980265,
+          39.06096339587838,
+          1.269135734913572,
+          2.4328486568460277,
+          0.15769504050589075,
+          0.17663383156876877,
+          0.290680771340295,
+          -0.06716371424136819
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583153044837432,
+        "peak3D": 0.09583151430129155,
+        "peakRay": 0.09583153044837432,
+        "rms": 0.06766643468042846
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2310989688272,
+          39.06096287915232,
+          1.2691364932483868,
+          2.4328484972440725,
+          0.1576951118944637,
+          0.176633162618399,
+          0.2906802638972913,
+          -0.06716293868245458
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583153046927798,
+        "peak3D": 0.09583151420452789,
+        "peakRay": 0.09583153046927798,
+        "rms": 0.06766639807211236
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.19707906977166,
+          39.01907972731975,
+          1.2235627412532362,
+          2.3964265765242736,
+          0.08332773427916025,
+          0.17296954475016513,
+          0.38416982566621544,
+          -0.01085360001139029
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.08517134666989104,
+        "peak3D": 0.08517134666729519,
+        "peakRay": 0.08517134666989104,
+        "rms": 0.06104819828911357
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.19707909568895,
+          39.01907962743235,
+          1.2235627917838798,
+          2.3964265210716706,
+          0.08332775436196255,
+          0.17296945916718412,
+          0.384169958956057,
+          -0.010853460958219137
+        ],
+        "spin": 0.9999999999999996,
+        "atBound": true,
+        "worst": 0.08517134666897465,
+        "peak3D": 0.08517134666796276,
+        "peakRay": 0.08517134666897465,
+        "rms": 0.06104820295703889
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690858388596,
+          39.067354318324156,
+          1.2665052072317133,
+          2.443441065835256,
+          0.8884514133642706,
+          0.18957369633510543,
+          0.2383525881653965,
+          -0.10959290279604798
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10419708087927756,
+        "peak3D": 0.10419708084209128,
+        "peakRay": 0.10419708087927756,
+        "rms": 0.07377406218688513
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690860213462,
+          39.067354304318854,
+          1.2665054173368975,
+          2.4434410571426812,
+          0.888451397928647,
+          0.18957359525273768,
+          0.23835242061096376,
+          -0.1095928080362375
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.10419708088703993,
+        "peak3D": 0.1041970808462176,
+        "peakRay": 0.10419708088703993,
+        "rms": 0.07377406611686478
+      }
+    ],
+    "choice": 3,
+    "gap": 0.5553150176444951,
+    "flight": {
+      "position": [
+        84.19707909568895,
+        1.2235627917838798,
+        39.01907962743235
+      ],
+      "velocity": [
+        -9.377793980235984,
+        3.5720732257935817,
+        8.652026080618434
+      ],
+      "orient": [
+        0.29934257202693487,
+        0.7891063205677488,
+        0.47951801939757477,
+        -0.24034913872397323
+      ],
+      "omega": [
+        0,
+        0,
+        -61.999999999999986
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "feet",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2310989576502,
+          39.06096289394722,
+          1.269136376744796,
+          2.432848502110655,
+          0.15769511790714,
+          0.17663321685875952,
+          0.29068036172820594,
+          -0.06716297488226382
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09583152974252783,
+        "peak3D": 0.09583151414735709,
+        "peakRay": 0.09583152974252783,
+        "rms": 0.06570244171132969
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23109889590428,
+          39.060962995567365,
+          1.2691364135997016,
+          2.432848530220302,
+          0.15769509531070924,
+          0.1766332752983037,
+          0.2906803454150303,
+          -0.06716307108437879
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.095831529941926,
+        "peak3D": 0.09583151399410451,
+        "peakRay": 0.095831529941926,
+        "rms": 0.06570246080530256
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.19707944485326,
+          39.0190799021341,
+          1.2235625658464575,
+          2.39642663126402,
+          0.08332774444418846,
+          0.17296956028809302,
+          0.38416972184693865,
+          -0.01085364841226859
+        ],
+        "spin": 0.9999999999999549,
+        "atBound": true,
+        "worst": 0.08517134678791663,
+        "peak3D": 0.08517134669326991,
+        "peakRay": 0.08517134678791663,
+        "rms": 0.06152430927879221
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.19707951832459,
+          39.01907980296041,
+          1.2235626062093792,
+          2.396426571401579,
+          0.08332776953534721,
+          0.17296946004236394,
+          0.3841698689055276,
+          -0.010853488178802766
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.08517134680154809,
+        "peak3D": 0.08517134666929975,
+        "peakRay": 0.08517134680154809,
+        "rms": 0.06152430452692311
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "invalid launch seed"
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23690873644189,
+          39.06735410687998,
+          1.2665056804044938,
+          2.443441003648033,
+          0.8884514324276753,
+          0.18957334138769383,
+          0.2383520986497515,
+          -0.10959252124039814
+        ],
+        "spin": 0.9999999999999997,
+        "atBound": true,
+        "worst": 0.10419708087971712,
+        "peak3D": 0.10419708085206852,
+        "peakRay": 0.10419708087971712,
+        "rms": 0.07141083714249488
+      }
+    ],
+    "choice": 2,
+    "gap": 0.5553149647063802,
+    "flight": {
+      "position": [
+        84.19707944485326,
+        1.2235625658464575,
+        39.0190799021341
+      ],
+      "velocity": [
+        -9.377794562850134,
+        3.572074475922577,
+        8.65202470517935
+      ],
+      "orient": [
+        0.29934256382252056,
+        0.7891062608720056,
+        0.47951814021057215,
+        -0.2403491039004659
+      ],
+      "omega": [
+        0,
+        0,
+        -61.99999999999892
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "lines",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2209492242005,
+          38.99227300573716,
+          1.2829080471519345,
+          2.4314621697703376,
+          0.1722798761351318,
+          0.18801228781538076,
+          0.2974428433644985,
+          -0.10137582454795817
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.0938971085149138,
+        "peak3D": 0.09389709277322125,
+        "peakRay": 0.0938971085149138,
+        "rms": 0.06758844263180717
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22094917795054,
+          38.99227306292076,
+          1.282907871563948,
+          2.431462188733281,
+          0.1722798756045334,
+          0.18801239779990364,
+          0.29744294856081904,
+          -0.10137594161109366
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09389710848390163,
+        "peak3D": 0.09389709262162929,
+        "peakRay": 0.09389710848390163,
+        "rms": 0.06758843997196978
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15750496729349,
+          38.88620821573294,
+          1.3076141284789242,
+          2.373256944303727,
+          0.09962045040926014,
+          0.14592322017394438,
+          0.38118727478612724,
+          -0.0025965455307661676
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.08856282181258414,
+        "peak3D": 0.08856282099844427,
+        "peakRay": 0.08856282181258414,
+        "rms": 0.06875095557288138
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.157504967658,
+          38.8862082514637,
+          1.3076141218041104,
+          2.373256957611033,
+          0.09962044305066987,
+          0.1459232348288422,
+          0.3811872457093552,
+          -0.0025965699134351456
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.08856282180361219,
+        "peak3D": 0.08856282094580895,
+        "peakRay": 0.08856282180361219,
+        "rms": 0.06875095972212732
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23202988544955,
+          38.98680855804003,
+          1.285449474943748,
+          2.4369690915753233,
+          0.9230660315475627,
+          0.190943576940347,
+          0.25654177927798655,
+          -0.12775187831034027
+        ],
+        "spin": 0.9999999999999997,
+        "atBound": true,
+        "worst": 0.10036936408117247,
+        "peak3D": 0.10036936405234433,
+        "peakRay": 0.10036936408117247,
+        "rms": 0.07012598106109384
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23203019597102,
+          38.98680806754546,
+          1.2854501837855776,
+          2.4369689583538414,
+          0.9230660288997486,
+          0.19094295092075228,
+          0.2565409091768318,
+          -0.1277511860470752
+        ],
+        "spin": 0.9999999999999994,
+        "atBound": true,
+        "worst": 0.10036936417428292,
+        "peak3D": 0.10036936406751448,
+        "peakRay": 0.10036936417428292,
+        "rms": 0.07012595219903887
+      }
+    ],
+    "choice": 3,
+    "gap": 0.5043944758217196,
+    "flight": {
+      "position": [
+        84.157504967658,
+        1.3076141218041104,
+        38.8862082514637
+      ],
+      "velocity": [
+        -9.41138328144101,
+        3.2852144012233895,
+        9.095578206887723
+      ],
+      "orient": [
+        0.29719415682466616,
+        0.7850363151459149,
+        0.4808958117535004,
+        -0.25324461551895117
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "lines",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22095045831377,
+          38.992271788432234,
+          1.2829153422015123,
+          2.4314616311473443,
+          0.17227954330231898,
+          0.18800806272006135,
+          0.29743767609910793,
+          -0.10137154452557191
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.09389713688607279,
+        "peak3D": 0.09389709996314734,
+        "peakRay": 0.09389713688607279,
+        "rms": 0.0667627380387002
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22095067285308,
+          38.99227152226892,
+          1.2829161431897274,
+          2.431461543495548,
+          0.17227954771818926,
+          0.18800755922652868,
+          0.29743720023732395,
+          -0.10137100768839276
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09389713758875934,
+        "peak3D": 0.09389709986031185,
+        "peakRay": 0.09389713758875934,
+        "rms": 0.06676274953429448
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15737434784083,
+          38.88300322840924,
+          1.3082251726116743,
+          2.372068671873606,
+          0.10025243569201304,
+          0.14464611408465752,
+          0.3837464504701545,
+          -0.00046497882961948856
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.08862812657462493,
+        "peak3D": 0.08862812657462493,
+        "peakRay": 0.08862812657460047,
+        "rms": 0.06898156362346049
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15737434784083,
+          38.88300322840922,
+          1.3082251726116907,
+          2.372068671873598,
+          0.10025243569202763,
+          0.144646114084637,
+          0.38374645047014694,
+          -0.0004649788295976204
+        ],
+        "spin": 0.9999999999999994,
+        "atBound": true,
+        "worst": 0.08862812657465571,
+        "peak3D": 0.08862812657464637,
+        "peakRay": 0.08862812657465571,
+        "rms": 0.06898156362347642
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23202968849623,
+          38.986808847381454,
+          1.2854479529219547,
+          2.436969222724956,
+          0.9230661308507803,
+          0.19094439509673966,
+          0.2565429646802647,
+          -0.12775272856323558
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10036936425979416,
+        "peak3D": 0.1003693640843853,
+        "peakRay": 0.10036936425979416,
+        "rms": 0.06980758699198869
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23202978976275,
+          38.98680868553326,
+          1.2854480876882064,
+          2.436969183482968,
+          0.9230661387636719,
+          0.19094422882703524,
+          0.2565427379297974,
+          -0.12775253980539647
+        ],
+        "spin": 0.9999999999999982,
+        "atBound": true,
+        "worst": 0.10036936431229848,
+        "peak3D": 0.10036936407377349,
+        "peakRay": 0.10036936431229848,
+        "rms": 0.06980757349886552
+      }
+    ],
+    "choice": 2,
+    "gap": 0.5028651785440649,
+    "flight": {
+      "position": [
+        84.15737434784083,
+        1.3082251726116743,
+        38.88300322840924
+      ],
+      "velocity": [
+        -9.410180401448345,
+        3.270792535636972,
+        9.11606668438392
+      ],
+      "orient": [
+        0.2972158375805001,
+        0.7856851959727887,
+        0.47962319618168,
+        -0.25362000789565486
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "lines",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22298270707296,
+          38.99348718447393,
+          1.2837260455260318,
+          2.43354391501462,
+          0.1727431739116598,
+          0.1895882554124037,
+          0.29616823124102576,
+          -0.10468386109093128
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09622463393456757,
+        "peak3D": 0.0962246339302736,
+        "peakRay": 0.09622463393456757,
+        "rms": 0.06874757148992625
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22298245174778,
+          38.99348755360028,
+          1.2837255031187367,
+          2.4335440121853327,
+          0.1727431564418805,
+          0.1895887159017501,
+          0.29616863844186025,
+          -0.10468437248797476
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09622463395573314,
+        "peak3D": 0.09622463394265984,
+        "peakRay": 0.09622463395573314,
+        "rms": 0.06874758604022418
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15199341010587,
+          38.87342216336205,
+          1.3041391985195672,
+          2.369053289584482,
+          0.10080653767399564,
+          0.1464131668805926,
+          0.39263994461756835,
+          0.00014649555849185182
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09281865888097345,
+        "peak3D": 0.09281865888097345,
+        "peakRay": 0.09281865888016297,
+        "rms": 0.0687101018548019
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15199354842521,
+          38.873421216689145,
+          1.3041389429654833,
+          2.3690529678881855,
+          0.10080667668767786,
+          0.14641274157230091,
+          0.39264046391580276,
+          0.00014714141883130942
+        ],
+        "spin": 0.999999999999999,
+        "atBound": true,
+        "worst": 0.09281865887967,
+        "peak3D": 0.09281865887828568,
+        "peakRay": 0.09281865887967,
+        "rms": 0.06871005506184621
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22918444875337,
+          38.991923491941265,
+          1.2818322187716686,
+          2.438472064934913,
+          0.9218298965464774,
+          0.1952267645915287,
+          0.25992324326230065,
+          -0.13329718840333143
+        ],
+        "spin": 0.9999999999999993,
+        "atBound": true,
+        "worst": 0.10075390079770337,
+        "peak3D": 0.10075390079770337,
+        "peakRay": 0.10075389812810273,
+        "rms": 0.0704890460454778
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22918442226627,
+          38.99192350677657,
+          1.2818319516115841,
+          2.4384720787862744,
+          0.9218299269112207,
+          0.19522689113085598,
+          0.25992344854828064,
+          -0.13329731376817425
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10075390053937884,
+        "peak3D": 0.10075390053937884,
+        "peakRay": 0.10075389751176243,
+        "rms": 0.0704890353323738
+      }
+    ],
+    "choice": 3,
+    "gap": 0.5027300066416747,
+    "flight": {
+      "position": [
+        84.15199354842521,
+        1.3041389429654833,
+        38.873421216689145
+      ],
+      "velocity": [
+        -9.384267476572997,
+        3.2959611297037177,
+        9.14598352457316
+      ],
+      "orient": [
+        0.2976757137246697,
+        0.7875808063329198,
+        0.4752404036039344,
+        -0.2554451051338936
+      ],
+      "omega": [
+        0,
+        0,
+        -61.99999999999997
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "lines",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22298470901686,
+          38.99348362905217,
+          1.2837219284127852,
+          2.43354340670245,
+          0.17274361682773903,
+          0.189587611150904,
+          0.296168205070026,
+          -0.10468267613212814
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.09622463429659506,
+        "peak3D": 0.09622463386335589,
+        "peakRay": 0.09622463429659506,
+        "rms": 0.06753456230563548
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2229844298252,
+          38.99348402850371,
+          1.2837212854840496,
+          2.433543514351789,
+          0.17274360033300282,
+          0.18958813337420874,
+          0.29616867299985083,
+          -0.1046832527658024
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09622463431370812,
+        "peak3D": 0.09622463384419519,
+        "peakRay": 0.09622463431370812,
+        "rms": 0.06753457376896724
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15199350704879,
+          38.87342148368895,
+          1.3041390168194202,
+          2.369053043658867,
+          0.10080664878410073,
+          0.1464128580683385,
+          0.3926404257380078,
+          0.00014700955415184027
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09281865894583566,
+        "peak3D": 0.09281865894583566,
+        "peakRay": 0.09281865894455456,
+        "rms": 0.06892560263905334
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.15199348466898,
+          38.87342163632256,
+          1.3041390580806733,
+          2.3690530950181934,
+          0.10080662675993059,
+          0.1464129265284877,
+          0.39264034572105877,
+          0.00014690713634735343
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.09281865895988205,
+        "peak3D": 0.09281865895171673,
+        "peakRay": 0.09281865895988205,
+        "rms": 0.06892560823476848
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.22921502601956,
+          38.991877571149125,
+          1.2818645539459574,
+          2.438461756196724,
+          0.9218325541624469,
+          0.1951830009220502,
+          0.2598639913733692,
+          -0.1332469631630778
+        ],
+        "spin": 0.9999999999999996,
+        "atBound": true,
+        "worst": 0.10075391468461929,
+        "peak3D": 0.10075391468461929,
+        "peakRay": 0.10075390606019705,
+        "rms": 0.06892327604560049
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2292154800713,
+          38.99187694535715,
+          1.2818655918432595,
+          2.438461591161115,
+          0.9218325165867075,
+          0.19518214196195,
+          0.2598627471546287,
+          -0.1332460241036685
+        ],
+        "spin": 0.9999999999999998,
+        "atBound": true,
+        "worst": 0.10075391511572657,
+        "peak3D": 0.10075391511572657,
+        "peakRay": 0.10075390683564234,
+        "rms": 0.06892324554803549
+      }
+    ],
+    "choice": 2,
+    "gap": 0.5027301737424623,
+    "flight": {
+      "position": [
+        84.15199350704879,
+        1.3041390168194202,
+        38.87342148368895
+      ],
+      "velocity": [
+        -9.384267603907375,
+        3.295962554165448,
+        9.145982262221112
+      ],
+      "orient": [
+        0.2976757122010332,
+        0.7875807971147466,
+        0.4752404282726414,
+        -0.25544508943595773
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "pylons",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23968410520277,
+          38.9504026833947,
+          1.2798298625275821,
+          2.436451234891475,
+          0.17471142168459033,
+          0.1949552996082326,
+          0.2965250830490176,
+          -0.1148051807126599
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09800988242885908,
+        "peak3D": 0.09800983161030656,
+        "peakRay": 0.09800988242885908,
+        "rms": 0.07071810569269871
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2396841032292,
+          38.950402687466074,
+          1.2798298686174046,
+          2.4364512354700527,
+          0.17471141978978988,
+          0.19495529751967033,
+          0.29652507493006186,
+          -0.11480517950537024
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09800988236361707,
+        "peak3D": 0.09800983161883543,
+        "peakRay": 0.09800988236361707,
+        "rms": 0.07071810714829871
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.17627669664836,
+          38.8457116845662,
+          1.284077141278614,
+          2.380043526386619,
+          0.10032075662089653,
+          0.1628634394684926,
+          0.3696226106903337,
+          -0.025859865122419636
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.09288003242092632,
+        "peak3D": 0.09288003230449723,
+        "peakRay": 0.09288003242092632,
+        "rms": 0.07046738103829188
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.17627675868198,
+          38.84571182814366,
+          1.2840769165763255,
+          2.380043599041921,
+          0.10032074309163826,
+          0.1628635709319459,
+          0.3696224874370667,
+          -0.025860031844094286
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09288003236456101,
+        "peak3D": 0.09288003228583726,
+        "peakRay": 0.09288003236456101,
+        "rms": 0.0704673745122356
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2453406118815,
+          38.95074855118852,
+          1.2789214449212507,
+          2.441982327190485,
+          0.9264863816151637,
+          0.20153417255194594,
+          0.2653060076453417,
+          -0.1449505316575753
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10304421619395346,
+        "peak3D": 0.10304421619395346,
+        "peakRay": 0.10304420628255402,
+        "rms": 0.07267115643545859
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.245340227436,
+          38.95074903904557,
+          1.2789206737826557,
+          2.441982443273641,
+          0.9264864568692887,
+          0.2015348173305088,
+          0.2653070017066758,
+          -0.144951236248537
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10304421652161457,
+        "peak3D": 0.10304421652161457,
+        "peakRay": 0.10304420639855365,
+        "rms": 0.07267117938021506
+      }
+    ],
+    "choice": 3,
+    "gap": 0.4681321428541053,
+    "flight": {
+      "position": [
+        84.17627675868198,
+        1.2840769165763255,
+        38.84571182814366
+      ],
+      "velocity": [
+        -9.43859928413737,
+        3.509182235487843,
+        8.998800347316363
+      ],
+      "orient": [
+        0.2975028162491962,
+        0.7812338484963902,
+        0.48689329510890866,
+        -0.25318109618473794
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "pylons",
+    "segment": "paired",
+    "rim": 142,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23968478351243,
+          38.95040133230385,
+          1.2798278538627617,
+          2.436451047266803,
+          0.1747120481918483,
+          0.19495599409638037,
+          0.2965277496863279,
+          -0.11480558675489642
+        ],
+        "spin": 0.9999999999999992,
+        "atBound": true,
+        "worst": 0.0980098608556577,
+        "peak3D": 0.09800984803928432,
+        "peakRay": 0.0980098608556577,
+        "rms": 0.07012738383918743
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23968478340385,
+          38.95040133232288,
+          1.2798278526254503,
+          2.4364510473423406,
+          0.1747120483324504,
+          0.19495599476776804,
+          0.29652775073183985,
+          -0.11480558741409819
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09800986087813011,
+        "peak3D": 0.09800984794183484,
+        "peakRay": 0.09800986087813011,
+        "rms": 0.07012738371880006
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.1746588645953,
+          38.841839727545775,
+          1.2901551370948923,
+          2.378079488084842,
+          0.10069930479751402,
+          0.15930329508999325,
+          0.37294039966224757,
+          -0.021347922391325064
+        ],
+        "spin": 0.9999999999999996,
+        "atBound": true,
+        "worst": 0.09288558472555908,
+        "peak3D": 0.09288558472555908,
+        "peakRay": 0.09288558472537384,
+        "rms": 0.0712250608988225
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.17465886459132,
+          38.84183972753776,
+          1.290155137110976,
+          2.378079488080583,
+          0.10069930479817321,
+          0.15930329508144603,
+          0.37294039966876974,
+          -0.021347922381019267
+        ],
+        "spin": 0.9999999999999998,
+        "atBound": true,
+        "worst": 0.0928855847261243,
+        "peak3D": 0.0928855847261243,
+        "peakRay": 0.09288558472544735,
+        "rms": 0.07122506089954321
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.24534055424773,
+          38.950748415341266,
+          1.27892010025116,
+          2.441982350755694,
+          0.9264865244298396,
+          0.20153462382981968,
+          0.2653067203263261,
+          -0.14495095508752578
+        ],
+        "spin": 0.9999999999999994,
+        "atBound": true,
+        "worst": 0.10304419967832261,
+        "peak3D": 0.1030441990046396,
+        "peakRay": 0.10304419967832261,
+        "rms": 0.07191976132680171
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.24534084985096,
+          38.95074803500967,
+          1.27892066119612,
+          2.441982261889657,
+          0.9264864735722006,
+          0.201534140492074,
+          0.26530598180222714,
+          -0.14495042483738507
+        ],
+        "spin": 0.9999999999999994,
+        "atBound": true,
+        "worst": 0.10304419966275406,
+        "peak3D": 0.10304419902987963,
+        "peakRay": 0.10304419966275406,
+        "rms": 0.07191974385578476
+      }
+    ],
+    "choice": 2,
+    "gap": 0.46776885839841065,
+    "flight": {
+      "position": [
+        84.1746588645953,
+        1.2901551370948923,
+        38.841839727545775
+      ],
+      "velocity": [
+        -9.433837297495636,
+        3.464186814080436,
+        9.029698335805277
+      ],
+      "orient": [
+        0.2973954233066986,
+        0.7821260164532169,
+        0.48525120277442924,
+        -0.25370480245596794
+      ],
+      "omega": [
+        0,
+        0,
+        -61.999999999999986
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "pylons",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 435,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23437144447054,
+          38.956391732759194,
+          1.2600631819632377,
+          2.4397988611521986,
+          0.17587254858920626,
+          0.20864865567046678,
+          0.3090429626139531,
+          -0.13055415280575333
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10049269044393988,
+        "peak3D": 0.10049269043669953,
+        "peakRay": 0.10049269044393988,
+        "rms": 0.07189672027053758
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23437144554322,
+          38.956391730895206,
+          1.2600631815052472,
+          2.439798860785546,
+          0.17587254915753467,
+          0.20864865534606614,
+          0.30904296423228905,
+          -0.1305541520126657
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10049269044548555,
+        "peak3D": 0.10049269043702805,
+        "peakRay": 0.10049269044548555,
+        "rms": 0.07189671991783302
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.18604392907984,
+          38.853860722400995,
+          1.2438272239610224,
+          2.3875850627319144,
+          0.10081084137284327,
+          0.18399172558614751,
+          0.3613148533879801,
+          -0.04988186422862088
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09696407800314885,
+        "peak3D": 0.09696406848806885,
+        "peakRay": 0.09696407800314885,
+        "rms": 0.07002791053207921
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.1860439324711,
+          38.85386072711733,
+          1.2438272169160831,
+          2.3875850649933437,
+          0.10081084113662812,
+          0.1839917294272784,
+          0.3613148494839364,
+          -0.049881869191682214
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.09696407801533977,
+        "peak3D": 0.09696406847479005,
+        "peakRay": 0.09696407801533977,
+        "rms": 0.07002791049942206
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.24993841314607,
+          38.94644933142005,
+          1.280896815445235,
+          2.44222838309927,
+          0.9283402026391943,
+          0.19921772020123377,
+          0.26236762699276217,
+          -0.14294226619593578
+        ],
+        "spin": 0.9999999999999993,
+        "atBound": true,
+        "worst": 0.10451583463676191,
+        "peak3D": 0.10451583461307841,
+        "peakRay": 0.10451583463676191,
+        "rms": 0.07284214909018506
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.24993853374991,
+          38.9464491574142,
+          1.2808969898772955,
+          2.4422283432449134,
+          0.9283401903690782,
+          0.1992175331816126,
+          0.26236735179116366,
+          -0.14294205588574657
+        ],
+        "spin": 0.9999999999999996,
+        "atBound": true,
+        "worst": 0.10451583463316565,
+        "peak3D": 0.10451583462191257,
+        "peakRay": 0.10451583463316565,
+        "rms": 0.07284213692578437
+      }
+    ],
+    "choice": 2,
+    "gap": 0.46346266968793376,
+    "flight": {
+      "position": [
+        84.18604392907984,
+        1.2438272239610224,
+        38.853860722400995
+      ],
+      "velocity": [
+        -9.455174599505478,
+        3.7859688755222893,
+        8.879451089554138
+      ],
+      "orient": [
+        0.2984654119918548,
+        0.7784587435960132,
+        0.4911680195904139,
+        -0.2523377872913209
+      ],
+      "omega": [
+        0,
+        0,
+        -62
+      ]
+    }
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "model": "disc120",
+    "source": "pylons",
+    "segment": "paired",
+    "rim": 165,
+    "launch": 397,
+    "through": 438,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23437150515934,
+          38.956391632044415,
+          1.260063180302599,
+          2.4397988383187452,
+          0.17587257550760477,
+          0.20864862400008538,
+          0.30904303216829493,
+          -0.13055409512656277
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10049269217485461,
+        "peak3D": 0.10049268892379218,
+        "peakRay": 0.10049269217485461,
+        "rms": 0.07090545342935028
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.23437150551851,
+          38.95639163143442,
+          1.2600631801588846,
+          2.4397988381926723,
+          0.17587257568527864,
+          0.20864862389888444,
+          0.30904303268169925,
+          -0.13055409487453298
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.100492692114804,
+        "peak3D": 0.10049268894865442,
+        "peakRay": 0.100492692114804,
+        "rms": 0.07090545327694713
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.1860435926613,
+          38.853860144496906,
+          1.2438279597142645,
+          2.3875847948657913,
+          0.10081088163226501,
+          0.18399129095348665,
+          0.3613153362162763,
+          -0.04988128853966167
+        ],
+        "spin": 0.9999999999999994,
+        "atBound": true,
+        "worst": 0.09696407994549577,
+        "peak3D": 0.09696407031208282,
+        "peakRay": 0.09696407994549577,
+        "rms": 0.07038440598064356
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.1860435926722,
+          38.85386014506507,
+          1.2438279597101443,
+          2.38758479503546,
+          0.1008108815065815,
+          0.18399129109477927,
+          0.3613153357653271,
+          -0.04988128882747996
+        ],
+        "spin": 0.9999999999999997,
+        "atBound": true,
+        "worst": 0.09696408004157282,
+        "peak3D": 0.09696407029092813,
+        "peakRay": 0.09696408004157282,
+        "rms": 0.07038440610064055
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.24993760642549,
+          38.94645058152571,
+          1.280896358051802,
+          2.4422286373961932,
+          0.9283401693764576,
+          0.19921871440967684,
+          0.2623690000953971,
+          -0.14294343598706163
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.10451583816994077,
+        "peak3D": 0.10451583586150305,
+        "peakRay": 0.10451583816994077,
+        "rms": 0.07146366437649265
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          84.2499376105655,
+          38.94645058246135,
+          1.2808964234603535,
+          2.442228634930977,
+          0.9283401600799794,
+          0.1992186867189456,
+          0.2623689530966437,
+          -0.14294340900682923
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.10451583830945414,
+        "peak3D": 0.10451583584680009,
+        "peakRay": 0.10451583830945414,
+        "rms": 0.07146366756841814
+      }
+    ],
+    "choice": 2,
+    "gap": 0.4634626796178819,
+    "flight": {
+      "position": [
+        84.1860435926613,
+        1.2438279597142645,
+        38.853860144496906
+      ],
+      "velocity": [
+        -9.455173843067934,
+        3.785963407136776,
+        8.879455145575232
+      ],
+      "orient": [
+        0.29846541065082194,
+        0.7784588698990998,
+        0.4911677778141737,
+        -0.252337869844261
+      ],
+      "omega": [
+        0,
+        0,
+        -61.999999999999986
+      ]
+    }
+  }
+]

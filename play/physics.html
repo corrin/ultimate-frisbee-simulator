@@ -33,6 +33,7 @@
 #physicsPanel .guides{display:flex;align-items:center}
 #physStatus{min-height:1.55em;font-size:14px;color:var(--muted)}
 #physCatch:not([hidden]){display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#ffdb86}
+#physSurvey{padding:10px 15px;margin:10px 0;border-radius:8px;background:#13353b;line-height:1.6;color:#cbeee7}
 #physNotice{border-left:3px solid var(--gold);padding:8px 14px;margin:0;color:#ffe4a9;background:#332e25;border-radius:0 6px 6px 0}
 #physicsPanel .legend{color:#c0d1db;font-size:13px;justify-content:space-between}
 #physicsPanel .trace{width:100%;background:#0e212e;margin:12px 0 2px;border-radius:6px;cursor:crosshair}
@@ -130,6 +131,8 @@
       <option value="pace" hidden>Surface test · O9 runs</option>
       <option value="jump" hidden>Surface test · O9 jumps</option>
       <option value="sky" hidden>Surface test · camera route + jump</option>
+      <option value="broadcast" hidden>Two cameras · field lines</option>
+      <option value="broadcast-feet" hidden>Two cameras · field lines and feet</option>
     </select></label>
     <label>Physics<select id="physHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
   </div>
@@ -138,9 +141,11 @@
 <p id="physSpace" hidden></p>
 <div id="physCatch" hidden>
   <button type="button" id="physArrival">See O9 at the catch</button>
+  <button type="button" id="physRim" hidden>Inspect hand contact</button>
   <span id="physLeap"></span>
   <span id="physTurf"></span>
 </div>
+<p id="physSurvey" hidden></p>
 <div class="tools" id="physComparison" hidden>
   <button id="physChase">D1 · Show camera estimate</button>
   <span id="physSeparation"></span>
@@ -153,6 +158,7 @@
     <div class="filters">
       <button id="physMap" aria-pressed="true">Field</button>
       <button id="physFilm" aria-pressed="false">Game camera</button>
+      <button id="physBroadcast" aria-pressed="false" hidden>Broadcast</button>
       <button id="physSide" aria-pressed="false">Sideline</button>
     </div>
     <label id="physZoomControls" hidden><select id="physZoom" aria-label="Camera framing"><option value="576">Follow player</option><option value="288">Close up</option><option value="960">Wide</option><option value="1920">Whole view</option></select></label>
@@ -273,6 +279,6 @@
 <p>For O12 to O9, the <b>D1</b> button switches between the published lineups and a second estimate for D1, D4 and O6. The same throw and the other eleven players’ orders stay in place. The camera estimate tests whether part of each cut was averaged with a straight run when the left camera lost sight of the player. Depth and true separation remain uncertain. <a href="reports/chase.md">See the two camera checks</a>.</p>
 <p>Use <b>Locate selected runner</b> in the game camera to follow one shirt. The simulation label follows the head of the 3D player. The recording label connects estimated head sightings, which can drift or switch players when shirts overlap.</p>
 <p>Position between track samples and between paired disc sightings is interpolated. The 10 cm maximum is a provisional engineering test. Camera timing, the definition of player position and view calibration remain uncertain. Velocity errors compare two displacement vectors over the same 100 ms interval. A small position error can hide a large velocity error.</p>
-<p><a href="WHOLE-PLAY.md">Experiment design and limits</a> &nbsp; <a href="reports/opening.md">Earlier release</a> &nbsp; <a href="reports/sweeps.md">Surface test</a> &nbsp; <a href="reports/sky.md">O9’s jump</a> &nbsp; <a href="reports/lineup-limits.md">Player spacing</a> &nbsp; <a href="reports/facing.md">Turn tests</a> &nbsp; <a id="physPassLink" href="reports/facing-play.csv">Pass measurements</a> &nbsp; <a id="physSpeedsLink" href="reports/facing-players.csv">All opening velocities</a></p>
+<p><a href="WHOLE-PLAY.md">Experiment design and limits</a> &nbsp; <a href="reports/opening.md">Earlier release</a> &nbsp; <a href="reports/sweeps.md">Surface test</a> &nbsp; <a href="reports/reception.md">Two views of the catch</a> &nbsp; <a href="reports/sky.md">O9’s jump</a> &nbsp; <a href="reports/lineup-limits.md">Player spacing</a> &nbsp; <a href="reports/facing.md">Turn tests</a> &nbsp; <a id="physPassLink" href="reports/facing-play.csv">Pass measurements</a> &nbsp; <a id="physSpeedsLink" href="reports/facing-players.csv">All opening velocities</a></p>
 </details>
 </div>

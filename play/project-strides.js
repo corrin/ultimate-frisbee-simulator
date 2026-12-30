@@ -28,8 +28,8 @@ export function receiverTrial(run) {
     steps.push({ receiver, jump });
     return { disc, others: squad.filter((s) => s !== receiver) };
   });
-  const { contact, shift, touch, ground } = run;
-  return { field: shared, trial: { steps, contact, shift, touch, ground } };
+  const { contact, shift, touch, ground, trial, capsules } = run;
+  return { field: shared, trial: { steps, contact, shift, touch, ground, trial, capsules } };
 }
 
 function verifyFeet(run, summary, support) {
@@ -64,9 +64,15 @@ export async function receptionFilm(reviews, hz, support) {
     lineup ??= run.lineup;
     deepStrictEqual(lineup, run.lineup);
     const { field: shared, trial } = receiverTrial(run);
-    // Share the same 13 runners and one free throw only after verifying
-    // their complete trajectories independently on each candidate route.
-    if (field) deepStrictEqual(shared, field.slice(0, shared.length));
+    // The broadcast uses a separate throw. Only share the other thirteen
+    // athletes after checking their entire approach to the disputed catch.
+    deepStrictEqual(run.trial, summary.variant);
+    if (run.trial === "rim") {
+      deepStrictEqual(run.capsules.length, summary.capsules);
+      deepStrictEqual(run.capsules[0].t, summary.capsuleAt);
+      deepStrictEqual(shared.map((s) => s.others), field.slice(0, shared.length).map((s) => s.others));
+      trial.flight = shared.map((s) => s.disc);
+    } else if (field) deepStrictEqual(shared, field.slice(0, shared.length));
     else field = shared;
     cuts[method] = trial;
     console.log("Reviewed", method, hz, "Hz", trial.steps.length, "poses per player");
