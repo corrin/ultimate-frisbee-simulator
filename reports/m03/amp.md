@@ -36,8 +36,8 @@ Tested with CPython 3.12.14 on CPU. The traces record package versions and SHA-2
 ```powershell
 git clone https://github.com/xbpeng/MimicKit.git upstream/MimicKit
 git -C upstream/MimicKit checkout --detach f4f3203cea51336572c70b9b126fcf899878858a
-uv venv .venv/mimickit --python 3.12
-$python = (Resolve-Path .venv/mimickit/Scripts/python.exe).Path
+uv venv .venvs/mimickit --python 3.12
+$python = (Resolve-Path .venvs/mimickit/Scripts/python.exe).Path
 $kit = (Resolve-Path upstream/MimicKit).Path
 uv pip install --python $python -r "$kit/requirements.txt" 'newton[sim]==1.6.1' scipy picklescan
 $list = "$kit/data/datasets/dataset_humanoid_locomotion.yaml"
@@ -46,8 +46,8 @@ $files = @('models/amp_location_humanoid_model.pt','logs/amp_location_humanoid_l
 )
 uvx --from huggingface-hub hf download blanchon/MimicKit_Data @files --repo-type dataset --revision 3ab706e7fd951478745ea78e71435d5721de12c3 --local-dir upstream/MimicKit_Data
 $data = (Resolve-Path upstream/MimicKit_Data).Path
-.venv/mimickit/Scripts/picklescan.exe -p $data --strict --exclude-dir '\.cache'
-$probe = ".venv/mimickit/probe"
+.venvs/mimickit/Scripts/picklescan.exe -p $data --strict --exclude-dir '\.cache'
+$probe = "artifacts/mimickit"
 New-Item -ItemType Directory -Force "$probe/data/assets/humanoid","$probe/data/datasets" | Out-Null
 Copy-Item "$kit/data/assets/humanoid/humanoid.xml" "$probe/data/assets/humanoid/"
 Copy-Item $list "$probe/data/datasets/"

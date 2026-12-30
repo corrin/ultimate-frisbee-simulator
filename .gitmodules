@@ -1,0 +1,16 @@
+[submodule "upstream/disc"]
+	path = upstream/disc
+	url = https://github.com/corrin/disc.git
+	branch = fix/contact-and-cut
+[submodule "upstream/ultimate-sim"]
+	path = upstream/ultimate-sim
+	url = https://github.com/corrin/ultimate-sim.git
+	branch = main
+[submodule "upstream/FrisPy"]
+	path = upstream/FrisPy
+	url = https://github.com/corrin/FrisPy.git
+	branch = main
+[submodule "upstream/tdisc"]
+	path = upstream/tdisc
+	url = https://github.com/corrin/FrisPy.git
+	branch = develop

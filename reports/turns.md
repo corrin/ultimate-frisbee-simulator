@@ -40,7 +40,7 @@ Use the [engine](../play/README.md), [DFL development export](../CUTS.md) and [p
 ```powershell
 node play/matched.js
 node play/repeats.js
-.venv/load/Scripts/python.exe turn_report.py
+.venvs/load/Scripts/python.exe turn_report.py
 npm test
 ```
 

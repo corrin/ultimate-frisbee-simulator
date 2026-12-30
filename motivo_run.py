@@ -10,7 +10,7 @@ from humenv.env import HumEnv
 from humenv.rewards import LocomotionReward
 from metamotivo.fb_cpr.model import FBcprModel
 
-WEIGHTS = Path(".venv/weights")
+WEIGHTS = Path("data/weights")
 
 
 def infer(env, model):

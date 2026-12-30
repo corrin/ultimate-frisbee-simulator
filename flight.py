@@ -9,7 +9,12 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "upstream/FrisPy"))
+SOURCE = ROOT / "upstream/FrisPy"
+sys.path.insert(0, str(SOURCE))
+import frispy
+
+if Path(frispy.__file__).resolve() != (SOURCE / "frispy/__init__.py").resolve():
+    raise ImportError("The original flight comparison requires upstream/FrisPy")
 from frispy.disc import Disc
 
 __all__ = ["ROOT", "Disc", "compare", "crossing"]

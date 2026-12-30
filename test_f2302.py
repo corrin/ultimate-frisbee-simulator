@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
@@ -38,9 +36,6 @@ def test_f2302_camera_windows():
     assert np.linalg.norm(np.subtract(rounded[-1], fine[-1])) < 0.002
 
 
-@pytest.mark.skipif(
-    not Path("upstream/tdisc/frispy/disc.py").exists(), reason="TDisc checkout required"
-)
 def test_ultrastar_camera_window():
     late = list(compare_launch(LAUNCHES["table"], True))[-1]
     assert late[:4] == ("TDisc", None, 1.4, None)

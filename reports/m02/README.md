@@ -54,10 +54,10 @@ From the repository root on Windows, use the [pinned SkillCorner checkout](../..
 
 ```powershell
 .\setup_d5.ps1
-.venv\cut\Scripts\python.exe d5_cut.py
-.venv\cut\Scripts\python.exe grade_d5.py
-.venv\cut\Scripts\python.exe d5_cut.py --m02
-.venv\cut\Scripts\python.exe grade_d5.py --m02
+.venvs\cut\Scripts\python.exe d5_cut.py
+.venvs\cut\Scripts\python.exe grade_d5.py
+.venvs\cut\Scripts\python.exe d5_cut.py --m02
+.venvs\cut\Scripts\python.exe grade_d5.py --m02
 ```
 
 Run the commands in order and stop on any error. Run the [repository tests](../../README.md#rebuild-and-test-on-windows) after grading.

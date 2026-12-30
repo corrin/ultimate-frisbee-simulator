@@ -78,10 +78,10 @@ study coefficients depend on the same experiment. Keep the live model
 pending independent throws, with measured spin, attitude, wobble, air
 conditions and time-aligned positions. No catch ranking follows.
 
-Run with the existing local engines and a separate clean checkout.
+Use a [development checkout](../SETUP.md). TDisc and original FrisPy each export the Python package `frispy`. The comparison loads the two source trees in separate processes.
 
 ```sh
-git clone https://github.com/TDisc/FrisPy.git upstream/tdisc
+git submodule update --init upstream/FrisPy upstream/tdisc upstream/disc
 python f2302.py
 python -m pytest -q test_f2302.py
 ```

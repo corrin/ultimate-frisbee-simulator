@@ -25,7 +25,7 @@ Use the [existing baseline setup](engine.md) and run from the repository root.
 
 ```powershell
 node play/repeats.js
-uv venv --python 3.12 .venv/energy
-uv pip install --python .venv/energy/Scripts/python.exe -r requirements-energy.txt
-.venv/energy/Scripts/python.exe shuttle_energy.py
+uv venv --python 3.12 .venvs/energy
+uv pip install --python .venvs/energy/Scripts/python.exe -r requirements-energy.txt
+.venvs/energy/Scripts/python.exe shuttle_energy.py
 ```

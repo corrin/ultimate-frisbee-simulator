@@ -170,7 +170,7 @@ def main():
     option = parser.parse_args()
     if option.mirror and option.straight:
         parser.error("The straight control has no change in aim")
-    os.chdir(ROOT / ".venv/mimickit/probe")
+    os.chdir(ROOT / "artifacts/mimickit")
     for asset in (CHARACTER, MOTIONS):
         if asset.read_bytes() != (KIT / asset).read_bytes():
             raise ValueError(f"Use the upstream version of {asset}")

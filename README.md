@@ -8,6 +8,8 @@ Can a defender close the throwing lane by starting a cut half a second earlier? 
 
 Open the local [Play.html](Play.html) in a modern browser. If browsing GitHub, [download the file](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html) first. The simulation runs offline. Select **D1 covers lane**, move the timing slider, then switch between **Bodycam** and **Overhead**.
 
+For development, [set up a source checkout](SETUP.md). Git fetches the tested forks. Python environments are disposable. Recordings, models and experimental branches live separately.
+
 Select **Choose a slice** to run an interval from 20 Q2 clips or 64 Nagoya possessions. **Positions through start** estimates all 14 velocities using only positions up to that frame. Choose **Keep running freely** to withhold later orders too. The [exported velocities](reports/player-history.md) usually include two later positions. Use them for retrospective replay where available.
 
 Try **Inspect Nagoya at 15 Hz** to [start from frames 1 and 2](reports/player-history.md#nagoya-in-the-player). The raw export mixes pixels and metres at this boundary. The table compares the motor with a request based only on valid field positions. The CSV keeps unavailable reference velocities blank.
@@ -116,8 +118,8 @@ Use PowerShell from this folder with uv and FFmpeg available. Setup creates a se
 
 ```powershell
 .\setup_athlete.ps1
-.venv\motivo\Scripts\python.exe motivo_run.py
-.venv\motivo\Scripts\python.exe movement_data.py
+.venvs\motivo\Scripts\python.exe motivo_run.py
+.venvs\motivo\Scripts\python.exe movement_data.py
 ```
 
 The data loader uses Kloppy for [Metrica Sports sample games 1 and 2](https://github.com/metrica-sports/sample-data) and reads the [UiA/Olympiatoppen 40 m sprint tests](https://doi.org/10.18710/PJONBM). The summary samples football at 5 Hz and excludes one inconsistent sprint row. These reference datasets are separate from the controller.
@@ -152,11 +154,9 @@ To reproduce this historical benchmark on Windows, install the base dependencies
 
 ### Browser replay
 
-Use Python 3.12, uv and Chrome on Windows. The first full build downloads the league feed directly from UFA and checks its SHA-256 digest. A different response stops the build. Keep your existing `data/events.json` if the provider changes the feed. The raw file and the generated full-game HTML stay local.
+Start from the [development checkout](SETUP.md) with Python 3.12, uv and Chrome on Windows. The first full build downloads the league feed directly from UFA and checks its SHA-256 digest. A different response stops the build. Keep your existing `data/events.json` if the provider changes the feed. The raw file and the generated full-game HTML stay local.
 
 ```powershell
-uv venv --python 3.12
-uv pip install -r requirements.txt
 .venv\Scripts\python.exe replay.py --fetch
 .venv\Scripts\python.exe -m pytest -q
 ```

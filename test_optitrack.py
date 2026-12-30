@@ -6,7 +6,6 @@ from optitrack import (
     CHECK,
     LAB,
     PLATE,
-    ROOT,
     TAKE,
     capture,
     compare,
@@ -96,9 +95,8 @@ def test_optitrack_keeps_scoring_samples_out_of_initial_state():
 
 @pytest.mark.skipif(not TAKE.is_file(), reason="UTAFrisbee checkout required")
 def test_observed_flight_and_plate():
-    include = (ROOT / "upstream/tdisc/frispy/disc.py").exists()
     results = {
-        r["engine"]: r for r in compare(capture(), 165, 2, "markers", tdisc=include)
+        r["engine"]: r for r in compare(capture(), 165, 2, "markers", tdisc=True)
     }
     assert results["disc120"]["rms"] == pytest.approx(0.12140, abs=0.0001)
     assert results["disc120"]["worstFrame"] == 202
@@ -106,5 +104,4 @@ def test_observed_flight_and_plate():
     assert results["disc240"]["rms"] == pytest.approx(
         results["disc120"]["rms"], abs=0.0001
     )
-    if include:
-        assert results["TDisc"]["normalRMS"] == pytest.approx(4.596, abs=0.01)
+    assert results["TDisc"]["normalRMS"] == pytest.approx(4.596, abs=0.01)
