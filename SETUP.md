@@ -75,3 +75,31 @@ git -C upstream/tdisc rev-list --left-right --count HEAD...upstream/develop
 Keep a clean control. Test incoming work in a [separate checkout](https://git-scm.com/docs/git-worktree) with the required fork patches. Use a branch in the engine repository for any candidate changes. Commit the candidate submodule reference on a simulator comparison branch and repeat the [recorded-play checks](play/README.md). A build checks the motion engine against the simulator commit. A checkout change alone cannot certify old results for a new engine.
 
 [Original FrisPy](https://github.com/corrin/FrisPy/tree/main) and [TDisc](https://github.com/corrin/FrisPy/tree/develop) share a fork network and the package name `frispy`. The two checkouts use different branches and run in separate Python processes. Keep both for the [flight comparisons](reports/flight.md).
+
+## Optional MyoSuite controllers
+
+Use the [MyoSuite](https://github.com/corrin/myosuite) and [myo_sim](https://github.com/corrin/myo_sim) forks as editable source checkouts outside all environments. These two optional repositories have independent release histories. The commits below reproduce the [directional cut comparison](reports/m03/directional.md). Check `git fetch upstream` in each checkout for new releases and test them on separate branches.
+
+```powershell
+git clone --filter=blob:none https://github.com/corrin/myosuite.git upstream/myosuite
+git -C upstream/myosuite remote add upstream https://github.com/MyoHub/myosuite.git
+git -C upstream/myosuite switch --detach bb27f80848d117f7b0f94e7b4adfc93fa721a02f
+git clone --filter=blob:none https://github.com/corrin/myo_sim.git upstream/myo_sim
+git -C upstream/myo_sim remote add upstream https://github.com/MyoHub/myo_sim.git
+git -C upstream/myo_sim switch --detach 47a8413aa583fa4e2b2555b99acfa0e6d110f4c2
+$env:HF_HOME = Join-Path $PWD 'data/weights/huggingface'
+```
+
+The muscle tracking and directional policy packages resolve different MuJoCo and PyTorch versions. Install only the environment needed for a given experiment.
+
+```powershell
+uv venv --python 3.12 .venvs/myo
+uv pip install --python .venvs/myo/Scripts/python.exe --torch-backend cpu -e upstream/myo_sim -e "upstream/myosuite[onnx,musclemimic]" pytest torch onnx onnxscript
+uv pip check --python .venvs/myo/Scripts/python.exe
+
+uv venv --python 3.12 .venvs/directional
+uv pip install --python .venvs/directional/Scripts/python.exe --torch-backend cpu -e upstream/myo_sim -e "upstream/myosuite[onnx,mjlab]" -e upstream/myosuite/training/supermimic -e upstream/myosuite/training/chasetag_teacher pytest onnxscript huggingface_hub
+uv pip check --python .venvs/directional/Scripts/python.exe
+```
+
+The environment variable applies to the current PowerShell session. Keep downloaded models in the ignored weights directory. Each evaluation must check the model and record its revision before running a play.
