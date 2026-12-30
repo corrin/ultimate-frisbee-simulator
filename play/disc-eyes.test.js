@@ -36,22 +36,24 @@ test("a disc in front, behind or masked by a defender yields only the visible pi
   const surface = athleteSurface(screen);
   screen.position.set(0, 1.6, -2);
   screen.updateMatrixWorld();
-  const hidden = [surface(0)];
+  const screens = [{ surface }];
   const a = plate(0, 1.6, -4),
     b = plate(0.18, 1.7, -7);
-  assert.deepEqual(seePass(camera, a, hidden), { disc: null });
-  assert.deepEqual(seePass(camera, b, hidden), { disc: null });
+  assert.deepEqual(seePass(camera, a, screens, 0), { disc: null });
+  assert.deepEqual(seePass(camera, b, screens, 0), { disc: null });
   assert.deepEqual(seePass(camera, plate(0, 1.6, 3), []), { disc: null });
   assert.deepEqual(seePass(camera, plate(12, 1.6, -3), []), { disc: null });
-  const close = seePass(camera, plate(0, 1.6, -1.5), hidden);
+  const close = seePass(camera, plate(0, 1.6, -1.5), screens, 0);
   assert.deepEqual(Object.keys(close), ["disc"]);
   assert.deepEqual(Object.keys(close.disc), ["x", "y", "span"]);
   assert.ok(Object.values(close.disc).every(Number.isInteger));
   screen.position.x = 1.5;
   screen.updateMatrixWorld();
-  const open = [surface(1)];
-  assert.notDeepEqual(seePass(camera, a, open), seePass(camera, b, open));
-  assert.deepEqual(seePass(camera, a, open), seePass(camera, a, []));
+  assert.notDeepEqual(
+    seePass(camera, a, screens, 1),
+    seePass(camera, b, screens, 1),
+  );
+  assert.deepEqual(seePass(camera, a, screens, 1), seePass(camera, a, []));
 });
 
 test("a screen over one edge prevents a range estimate even if the centre is clear", () => {
@@ -61,7 +63,10 @@ test("a screen over one edge prevents a range estimate even if the centre is cle
   screen.updateMatrixWorld();
   const shot = plate(0, 1.6, -4);
   assert.ok(seePass(camera, shot, []).disc);
-  assert.equal(seePass(camera, shot, [athleteSurface(screen)(0)]).disc, null);
+  assert.equal(
+    seePass(camera, shot, [{ surface: athleteSurface(screen) }], 0).disc,
+    null,
+  );
 });
 
 test("the apparent angle of a sideline throw survives perspective near the edge", () => {
@@ -99,7 +104,7 @@ test("a raised arm hides a pass without touching it on the animated player mesh"
     rig.root.updateMatrixWorld(true);
     if (i % 10) continue;
     const tree = surface(i);
-    const view = seePass(camera, shot, [tree]);
+    const view = seePass(camera, shot, [{ surface }], i);
     assert.equal(!!view.disc, i === 0);
     assert.ok(!possibleTouch(tree, shot.pos, shot.pos));
     mesh.computeBoundingSphere();
