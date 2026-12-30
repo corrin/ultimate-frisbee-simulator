@@ -10,7 +10,7 @@ import {
   interpolateArray,
 } from "d3";
 import { openPass, readPass } from "./read-pass.js";
-import { scoreRead, reads } from "./read-score.js";
+import { reviewTime, scoreRead, reads } from "./read-score.js";
 import { approaches, o10Start, throughApproach } from "./receiver-start.js";
 import { positionFrame } from "./approach-vector.js";
 import {
@@ -25,7 +25,8 @@ import { lookOptions } from "./early-look.js";
 import { jumpOptions, reviewJump } from "./receiver-jump.js";
 import early from "../examples/early-openings.json" with { type: "json" };
 import { pitch, recordedFrames } from "./motion-view.js";
-import { passEyes } from "./bodycam.js";
+import { passViewer, sideline } from "./bodycam.js";
+import { exposure, filmCamera } from "./field-view.js";
 import { pixels } from "./pass-camera.js";
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +58,7 @@ function fieldFrame(
   layer,
   active,
   current,
-  history,
+  result,
   track,
   estimates,
   selectPlayer,
@@ -65,6 +66,7 @@ function fieldFrame(
   focus,
 ) {
   const pitch = $("readPitch");
+  const { history } = result;
   const trail = history.slice(0, current + 1);
   const { players, disc } = history[current];
   const runner = players.find((p) => p.id === active);
@@ -73,7 +75,10 @@ function fieldFrame(
   const discTrail = trail.map((f) => ({ x: f.disc[0], y: f.disc[2] }));
   const compare = !focus && active === 10 && zoom;
   const close = (p) => p.id === active || (focus ?? [9, 10]).includes(p.id);
-  const showTag = compare && history[current].t >= track.at(-1).t - 1e-9;
+  const showTag =
+    compare &&
+    history[current].t < reviewTime(result) &&
+    history[current].t >= track.at(-1).t - 1e-9;
   const tagged = { x: atTag[0].discX, y: atTag[0].discY };
   const points = zoom
     ? [
@@ -228,6 +233,10 @@ export function readPanel() {
   const scores = $("readStatus"),
     toggle = $("readToggle");
   const layer = pitch("#readPitch");
+  const film = filmCamera();
+  const views = ["Field", "Zoom", "Side", "Eye", "Film"];
+  const exposed = (step = 0) =>
+    exposure(openings, hz, +clock.max, +clock.value, step);
   for (const [id, r] of Object.entries(reads)) plan.add(new Option(r.name, id));
   for (const [id, name] of Object.entries(approaches))
     approach.add(new Option(name, id));
@@ -243,6 +252,7 @@ export function readPanel() {
         passKey(c),
       ),
     );
+  sequence.value = "2-4";
   const selectedPass = () =>
     comparisons.find((c) => passKey(c) === sequence.value);
   const selectedSlice = () =>
@@ -259,8 +269,7 @@ export function readPanel() {
     animation,
     working = false,
     serial = 0,
-    eye = false,
-    zoom = true,
+    view = film.local ? "Film" : "Zoom",
     runKey;
   const controls = [
     mode,
@@ -315,6 +324,7 @@ export function readPanel() {
           ),
         );
       boundary.dataset.pass = sequence.value;
+      if (sequence.value === "2-4") boundary.value = "141";
     }
     for (const option of plan.options)
       option.disabled = airborne && !airPlans.includes(option.value);
@@ -348,8 +358,7 @@ export function readPanel() {
       busy ||
       !result ||
       result.history.at(-1).t < track.at(-1).t - 1e-9 ||
-      !!result.contact ||
-      !!result.shift;
+      reviewTime(result) <= track.at(-1).t;
     for (const id of [
       "readClock",
       "readToggle",
@@ -360,7 +369,12 @@ export function readPanel() {
       "readPlayer",
       "readField",
       "readZoom",
+      "readSide",
+      "readStop",
       "readEye",
+      "readFilm",
+      "readLens",
+      "readRings",
     ])
       $(id).disabled = busy || !result;
     if (!result?.decisions.length) {
@@ -373,6 +387,7 @@ export function readPanel() {
   }
   function renderLog() {
     const events = logs.get(+choice.value) ?? [];
+    $("readPulseHint").hidden = !events.length;
     const visible = events.filter((d) => d.visual.disc);
     $("readFirst").textContent = visible.length
       ? time(visible[0].delivered)
@@ -413,7 +428,8 @@ export function readPanel() {
   }
   function draw() {
     if (!result) return;
-    const index = +clock.value;
+    const shot = view === "Film" ? exposed() : undefined;
+    const index = shot?.tick ?? +clock.value;
     const { t } = result.history[index],
       id = +choice.value;
     const event = logs.get(id)?.findLast((e) => e.delivered <= t + 1e-9);
@@ -444,79 +460,108 @@ export function readPanel() {
             " · Wrist to disc centre " +
             distance(runner.wristGap);
     }
+    const halted = t >= reviewTime(result);
     $("readWho").textContent =
       label(who()) +
       " · " +
-      (event
-        ? "decision at " + time(event.delivered)
-        : "before first delivery");
-    $("readIntent").textContent = event
-      ? move(event.action)
-      : "Continue the opening run";
+      (halted && !event
+        ? "stopped before first delivery"
+        : event
+          ? "decision at " + time(event.delivered)
+          : "before first delivery");
+    $("readIntent").textContent =
+      halted && !event
+        ? "No decision"
+        : event
+          ? move(event.action)
+          : "Continue the opening run";
     $("readPacket").textContent = cue
       ? "Disc at " + cue.x + ", " + cue.y + " px · " + cue.span + " mrad"
       : event
         ? "Disc unidentified"
-        : "View pending";
+        : halted
+          ? "No observation delivered"
+          : "View pending";
     $("readDelay").textContent = event
       ? "Captured at " +
         time(event.captured) +
         ", delivered 0.10 s later. No calls."
-      : "The first sample reaches the player after 0.10 s.";
+      : halted
+        ? "The play ends before the first 0.10 s delay expires."
+        : "The first sample reaches the player after 0.10 s.";
     select("#readPulses")
       .selectAll("button")
       .attr("aria-pressed", (d) => d === event);
-    if (eye && event) {
+    let matched;
+    if (shot || view === "Side" || (view === "Eye" && event)) {
       try {
-        viewer ??= passEyes($("readScreen"));
-        viewer(result, Math.round(event.captured * hz), id);
+        viewer ??= passViewer($("readScreen"));
+        if (shot)
+          matched = film.draw(viewer, result, openings, track, id, shot);
+        else if (view === "Side")
+          viewer(result, index, id, sideline(result, index, id));
+        else viewer(result, Math.round(event.captured * hz), id);
       } catch (e) {
-        eye = false;
+        view = "Zoom";
         scores.textContent = "3D unavailable. Showing overhead.";
         console.warn(e);
       }
     }
+    const eye = view === "Eye",
+      zoom = view !== "Field";
     const showEye = !!(eye && event);
-    $("readField").setAttribute("aria-pressed", !eye && !zoom);
-    $("readZoom").setAttribute("aria-pressed", !eye && zoom);
-    $("readEye").setAttribute("aria-pressed", eye);
-    $("readPitch").toggleAttribute("hidden", showEye);
-    $("readScreen").hidden = !showEye;
+    const use3D = showEye || view === "Side" || view === "Film";
+    film.show(view === "Film");
+    for (const v of views)
+      $("read" + v).setAttribute("aria-pressed", view === v);
+    $("readPitch").toggleAttribute("hidden", use3D);
+    $("readScreen").hidden = !use3D;
     const cursor = $("readCursor").style;
     cursor.display = showEye && cue ? "block" : "none";
     if (showEye && cue) {
       cursor.left = ((cue.x + 0.5) * 100) / pixels.width + "%";
       cursor.top = ((cue.y + 0.5) * 100) / pixels.height + "%";
     }
-    if (!showEye)
+    if (!use3D)
       fieldFrame(
         layer,
         id,
         index,
-        result.history,
+        result,
         track,
         estimates,
         choose,
         zoom,
         focus,
       );
-    $("readKey").textContent = showEye
-      ? "Image from " +
-        time(event.captured) +
-        ". " +
-        (cue
-          ? "The ring marks the disc cue."
-          : "No complete disc cue in this image.")
-      : eye
-        ? "Overhead until the first observation arrives."
-        : "Disc height " +
-          distance(result.history[index].disc[1]) +
-          ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight." +
-          (!focus && id === 10 && zoom
-            ? t >= track.at(-1).t - 1e-9
-              ? " At frame 333 the rings mark the tracked player in white, the disc in gold and possible head positions in violet."
-              : " Violet dots show O10’s estimated head positions before the jump."
-            : "");
+    $("readKey").textContent =
+      matched ??
+      (view === "Side"
+        ? "Spectator view · " +
+          label(who()) +
+          " at +" +
+          time(t) +
+          ". " +
+          (result.contact?.ids.includes(id)
+            ? "The camera follows the pair under review."
+            : "The camera follows the runner and the disc.")
+        : showEye
+          ? "Image from " +
+            time(event.captured) +
+            ". " +
+            (cue
+              ? "The ring marks the disc cue."
+              : "No complete disc cue in this image.")
+          : eye
+            ? "Overhead until the first observation arrives."
+            : "Disc height " +
+              distance(result.history[index].disc[1]) +
+              ". White dashes trace the recorded run. Gold dots show shadow estimates. The gold line traces the simulated flight." +
+              (!focus && id === 10 && zoom
+                ? !halted && t >= track.at(-1).t - 1e-9
+                  ? " At frame 333 the rings mark the tracked player in white, the disc in gold and possible head positions in violet."
+                  : " Violet dots show O10’s estimated head positions before the jump."
+                : ""));
   }
   async function run() {
     stop();
@@ -602,7 +647,7 @@ export function readPanel() {
         "–" +
         ((check?.tag ?? 37) / 10).toFixed(1) +
         " s";
-      if (!regular) choice.value = String(check?.receiver ?? 10);
+      choice.value = String(check?.receiver ?? 10);
       focus = undefined;
       $("seeTag").hidden = !!slice;
       $("readApproach").textContent = slice
@@ -631,9 +676,13 @@ export function readPanel() {
                   ? " · Landing " + time(jump.land)
                   : " · Landing unresolved")
               : at.value
-                ? "Jump requested. Takeoff unresolved."
+                ? jump.stopped <= +at.value
+                  ? "Play stopped before the jump request at +" +
+                    time(+at.value) +
+                    "."
+                  : "Jump requested. Takeoff unresolved."
                 : "No jump requested.") +
-            " · Closest wrist " +
+            " Closest wrist " +
             distance(jump.minWrist) +
             " at " +
             time(jump.closest) +
@@ -643,7 +692,7 @@ export function readPanel() {
               : "")
           : "O10 uses the selected glance. The other 13 players check left after two misses. Compare the same flight and opening at both rates.";
       hz = rate;
-      if (!result.decisions.length) eye = false;
+      if (!result.decisions.length && view === "Eye") view = "Zoom";
       runKey = key();
       logs = group(result.decisions, (d) => d.id);
       const audit = airReview(result, track, request, check?.receiver ?? 10);
@@ -691,9 +740,7 @@ export function readPanel() {
           ".";
         const clear = throughApproach(
           result.history
-            .filter(
-              (f) => f.t < (result.contact?.t ?? result.shift?.t ?? Infinity),
-            )
+            .filter((f) => f.t < reviewTime(result))
             .slice(Math.round(((25 - frame) * rate) / 10))
             .map((f, i) => ({ ...f, t: i / rate })),
           runup,
@@ -728,14 +775,7 @@ export function readPanel() {
       $("readGap").textContent = distance(metrics.gap);
       const misses = estimates
         .filter(
-          (p) =>
-            p.t <= result.history.at(-1).t &&
-            p.t <
-              (result.contact?.t ??
-                result.shift?.t ??
-                result.ground ??
-                result.touch?.t ??
-                Infinity),
+          (p) => p.t <= result.history.at(-1).t && p.t < reviewTime(result),
         )
         .map((p) => {
           const tick = p.t * hz;
@@ -778,9 +818,18 @@ export function readPanel() {
       const stopped = "Stopped at +" + time(result.history.at(-1).t) + ". ";
       const names = (ids) =>
         ids.map((id) => label(players.find((p) => p.id === id))).join(" and ");
+      $("readStop").hidden =
+        !result.contact &&
+        !result.touch &&
+        !result.shift &&
+        result.ground == null;
       $("readEnd").textContent = result.contact
         ? stopped +
-          "Player contact requires review for " +
+          (result.contact.kind === "Body intersection"
+            ? "Simulated bodies intersect for "
+            : result.contact.kind === "Review contact"
+              ? "Player clearance needs review for "
+              : "Player contact requires review for ") +
           names(result.contact.ids) +
           "."
         : result.shift
@@ -805,19 +854,22 @@ export function readPanel() {
     }
   }
   choice.onchange = () => choose(choice.value);
-  $("readField").onclick = () => {
-    eye = false;
-    zoom = false;
-    draw();
-  };
-  $("readZoom").onclick = () => {
-    eye = false;
-    zoom = true;
-    draw();
-  };
-  $("readEye").onclick = () => {
-    eye = true;
-    draw();
+  $("readRings").onchange = $("readLens").onchange = draw;
+  for (const v of views)
+    $("read" + v).onclick = () => {
+      view = v;
+      draw();
+    };
+  $("readStop").onclick = () => {
+    stop();
+    view = "Side";
+    clock.value = clock.max;
+    choose(
+      result.contact?.ids[0] ??
+        result.touch?.ids[0] ??
+        result.shift?.id ??
+        +choice.value,
+    );
   };
   clock.oninput = () => {
     stop();
@@ -829,7 +881,8 @@ export function readPanel() {
   ])
     $(id).onclick = () => {
       stop();
-      clock.value = +clock.value + (step * hz) / 20;
+      clock.value =
+        view === "Film" ? exposed(step).tick : +clock.value + (step * hz) / 20;
       draw();
     };
   toggle.onclick = () => {
@@ -837,17 +890,19 @@ export function readPanel() {
     if (+clock.value === +clock.max) clock.value = 0;
     const from = +clock.value;
     toggle.textContent = "Pause";
+    let displayed;
     animation = timer((ms) => {
       clock.value = Math.min(+clock.max, from + Math.round((ms * hz) / 4000));
-      draw();
+      const tick = view === "Film" ? exposed().tick : +clock.value;
+      if (tick !== displayed) draw();
+      displayed = tick;
       if (+clock.value === +clock.max) stop();
     });
   };
   $("readRun").onclick = run;
   $("seeTag").onclick = () => {
     stop();
-    eye = false;
-    zoom = true;
+    view = "Zoom";
     clock.value = clock.max;
     choose(10);
   };

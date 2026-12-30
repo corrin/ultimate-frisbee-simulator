@@ -1,7 +1,7 @@
 # A disc and its shadow over the UFA field
 
 **The early shadow helps locate the flight. The reception is unresolved.**
-[Inspect D9's view](../Play.html#read) or compare the [64 fitted throws](clip5-fits.csv).
+[Inspect the stop](../Play.html#read) or compare the [64 fitted throws](clip5-fits.csv).
 Using the disc and its shadow brings the forehand's late position RMS
 from 4.39 m to 0.42 m against the reconstructed observations. It still
 misses O10's recorded position by 3.28 m in the horizontal plane at the
@@ -103,8 +103,9 @@ all fitted paths is less than 0.60 mm.
 Start the 14 athletes on track frame 25, after the last fitting
 frame. [Four starts](../examples/clip5-airborne.json) contain only
 disc position, velocity, orientation and body angular velocity.
-The viewer scores the 28 remaining estimates from frame 297 after
-the play. The last available pair precedes the tag by about 0.30 s.
+The independent flight check uses 28 remaining estimates from frame
+297. The viewer scores only those before a stop. The last available
+pair precedes the tag by about 0.30 s.
 The [three-position opening](player-history.md) fits each runner's
 positions at frames 23–25, without exported velocities. The initial
 request comes from the slope at frame 25. Each motor prepares for
@@ -142,32 +143,9 @@ future motion. A request to reach cannot establish control.
 
 ### Paired results
 
-All [48 runs](paired-read.csv) reach 1.20 s without a contact flag,
-ground strike or possible touch. Each run has 322 decisions with
-a two-sample delay. The audio channels are empty. At 120 Hz the
-averages cover 12 non-opening tracking frames. Gap error is mean
-absolute separation error between D9 and O10. The recorded final
-gap is 0.708 m.
+All [48 replays](paired-read.csv) stop on the same intersection between D8 and O14. At 120 Hz that occurs four steps after opening (0.033 s), at 240 Hz seven steps (0.029 s). D9 receives no view before the stop. Withhold every full-team tactical comparison for this opening, including the historical short-memory results. The first later tracking sample at 0.10 s lies outside the measured interval.
 
-| Flight and response | D9 / O10 views | D9 / O10 pursuits | Mean player error (m) | Final gap (m) | Gap error (m) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Forehand with shadow, coast | 15 / 0 | 0 / 0 | 1.163 | 2.066 | 0.509 |
-| Forehand with shadow, check left | 21 / 0 | 10 / 0 | 1.143 | 2.323 | 0.502 |
-| Forehand from disc only, check left | 22 / 0 | 0 / 0 | 1.163 | 2.066 | 0.509 |
-| Backhand with shadow, check left | 17 / 6 | 9 / 0 | 1.113 | 2.296 | 0.447 |
-| Backhand from disc only, check left | 21 / 0 | 12 / 0 | 1.206 | 4.591 | 1.182 |
-
-D9 first requests a reach at 0.55 s in both paired forehand runs
-with a left check. The two isolated paths stay within 0.013 m.
-With the team at 120 Hz D9 finishes 3.27 m from the recorded
-position and O10 2.49 m away. The final gap is worse than coasting.
-On the paired backhand the first pursuit differs by 0.05 s between
-rates and the final gap by 0.603 m. On the disc-only backhand the
-differences grow to 0.15 s and 0.662 m. The short-memory rule also
-fails to reproduce a consistent paired backhand response, although
-the disc-only backhand is less sensitive with that rule. The
-[regression](../play/read-pass.test.js) covers the forehand. No
-response qualifies for a tactical ranking or an inferred reception.
+[D9 alone](../play/read-pass.test.js) requests a reach at 0.55 s in both paired forehand runs with a left check. The isolated paths stay within 0.10 m. In a separate D9–O10 pair test, changing flights changes D9’s observations while O10’s delayed views and actions still match. These are checks on the observation and response mechanism. They give no full-team spacing, reception or strategy result.
 
 ## Reproduce
 
