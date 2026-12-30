@@ -2,7 +2,6 @@ import {
   csvFormat,
   extent,
   group,
-  least,
   line,
   select,
   timer,
@@ -10,6 +9,7 @@ import {
   interpolateArray,
 } from "d3";
 import { openPass, readPass } from "./read-pass.js";
+import { cutRoles, matchPair, mockCuts, cutReview } from "./cut-in-flight.js";
 import { reviewTime, scoreRead, reads } from "./read-score.js";
 import { approaches, o10Start, throughApproach } from "./receiver-start.js";
 import { positionFrame } from "./approach-vector.js";
@@ -217,8 +217,10 @@ export function readPanel() {
     approachFrames = ARC_PREFIX;
   let track = reference.slice(7),
     estimates,
+    route,
     jump;
   const plan = $("readPlan"),
+    cuts = $("readCuts"),
     mode = $("readModeChoice"),
     sequence = $("readPassChoice"),
     boundary = $("readAirFrame"),
@@ -238,6 +240,8 @@ export function readPanel() {
   const exposed = (step = 0) =>
     exposure(openings, hz, +clock.max, +clock.value, step);
   for (const [id, r] of Object.entries(reads)) plan.add(new Option(r.name, id));
+  for (const [id, name] of Object.entries(cutRoles))
+    cuts.add(new Option(name, id));
   for (const [id, name] of Object.entries(approaches))
     approach.add(new Option(name, id));
   plan.value = "left";
@@ -282,6 +286,7 @@ export function readPanel() {
     at,
     sequence,
     boundary,
+    cuts,
   ];
   const startFrame = () =>
     mode.value === "airborne"
@@ -298,6 +303,7 @@ export function readPanel() {
           flight.value,
           plan.value,
           speed.value,
+          ...(cuts.value === "free" ? [] : [cuts.value]),
         ].join("-")
       : mode.value === "regular"
         ? [flight.value, plan.value, speed.value, approach.value].join("-")
@@ -314,6 +320,7 @@ export function readPanel() {
       airborne = mode.value === "airborne",
       bidding = mode.value === "jump";
     sequence.parentElement.hidden = boundary.parentElement.hidden = !airborne;
+    cuts.parentElement.hidden = !airborne;
     if (airborne && boundary.dataset.pass !== sequence.value) {
       boundary.replaceChildren();
       for (const s of slices.filter((s) => passKey(s) === sequence.value))
@@ -461,6 +468,19 @@ export function readPanel() {
             distance(runner.wristGap);
     }
     const halted = t >= reviewTime(result);
+    const command = route?.(t)?.get(id);
+    const movement = $("readCutRequest");
+    movement.hidden = !command || halted;
+    movement.textContent =
+      command && !halted
+        ? "Script sets movement · request " +
+          command.speed.toFixed(2) +
+          " m/s towards (" +
+          command.x.toFixed(2) +
+          ", " +
+          command.y.toFixed(2) +
+          ") m. The player still controls gaze and reach."
+        : "";
     $("readWho").textContent =
       label(who()) +
       " · " +
@@ -601,8 +621,20 @@ export function readPanel() {
         : regular
           ? pitches[type]
           : early[frame][type];
+      const pair = slice
+        ? matchPair(request.players, check.receiver)
+        : undefined;
+      const script =
+        slice && cuts.value !== "free"
+          ? mockCuts(
+              sequenceFrames.slice(frame, check.tag + 1),
+              pair,
+              cuts.value,
+            )
+          : undefined;
       const trial = await readPass(openPass(request, disc), {
         ...config,
+        cutRequest: script,
         bake: true,
         progress: async (t) => {
           if (stamp !== serial) throw Error("Cancelled");
@@ -627,6 +659,8 @@ export function readPanel() {
             .filter((s) => regular || s.video >= 298)
             .map((s) => ({ ...s, t: s.t + (25 - frame) / 10 }));
       jump = bidding ? reviewJump(trial, request, track) : undefined;
+      route = script;
+      $("readScript").hidden = !script;
       result = bidding
         ? {
             ...trial,
@@ -707,12 +741,34 @@ export function readPanel() {
         ? audit.metrics
         : scoreRead(result, track, request).metrics;
       if (slice) {
-        const cutter = players.find((p) => p.id === check.receiver);
-        const defender = least(
-          players.filter((p) => p.team !== cutter.team),
-          (p) => Math.hypot(cutter.x - p.x, cutter.y - p.y),
-        );
-        focus = [cutter.id, defender.id];
+        focus = [pair.receiver, pair.defender];
+        if (script) {
+          const names = [...script(0).keys()]
+            .map((id) => label(players.find((p) => p.id === id)))
+            .join(" and ");
+          const compare = cutReview(audit.rows, pair, metrics.through);
+          $("readScript").textContent =
+            "Scripted movement for " +
+            names +
+            " uses later recorded positions. The log shows each player’s own decisions." +
+            (compare.common
+              ? " At +" +
+                time(compare.common) +
+                ", O" +
+                pair.receiver +
+                " is " +
+                distance(compare.receiveLast) +
+                " from the track and D" +
+                pair.defender +
+                " is " +
+                distance(compare.defendLast) +
+                " from the track. Their gap is " +
+                distance(compare.gap) +
+                " against " +
+                distance(compare.recordedGap) +
+                " recorded."
+              : " No later sample can be scored.");
+        }
         $("receiverError").textContent =
           "Largest opening velocity error across 14 runners · " +
           metrics.maxMiss.toFixed(3) +

@@ -68,11 +68,13 @@
 <label hidden>Jump request<select id="readJumpAt"><option value="">No jump</option><option value="0.7">At +0.70 s</option><option value="0.8" selected>At +0.80 s</option><option value="0.9">At +0.90 s</option></select></label>
 <label>Flight inferred from early footage<select id="readFlight"><option value="forehand">Disc + shadow · Forehand</option><option value="backhand">Disc + shadow · Backhand</option><option value="forehandImage">Disc alone · Forehand</option><option value="backhandImage">Disc alone · Backhand</option></select></label>
 <label>When the disc is hidden<select id="readPlan"></select></label>
+<label hidden>Scripted cuts<select id="readCuts" aria-describedby="readScript"></select></label>
 <label>O10’s moving start<select id="readStartO10"></select></label>
 <label>Physics rate<select id="readHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
 <button id="readRun">Run play</button>
 <span id="readStatus" role="status"></span>
 </div>
+<p id="readScript" class="scan" hidden></p>
 <article>
 <section>
 <div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="false">All 14</button><button id="readZoom" aria-pressed="true">Close-up</button><button id="readSide" aria-pressed="false">Sideline</button><button id="readEye" aria-pressed="false">Through eyes</button><button id="readFilm" aria-pressed="false">Match camera</button></span></div>
@@ -98,6 +100,7 @@
 </section>
 <aside>
 <small id="readWho">Player view</small><h2 id="readIntent">Waiting for a sighting</h2>
+<p id="readCutRequest" class="scan" hidden></p>
 <div><p id="readPacket" class="scan"></p><p id="readDelay">Each player receives their own view after 0.10 s. There are no calls in this drill.</p></div>
 <div class="numbers">
 <span>First cue delivered<b id="readFirst">—</b></span><span>Pursuit requests<b id="readPursue">—</b></span>
@@ -117,6 +120,7 @@
 <p>The eyes sample the centre and both edges of the disc at 20 Hz. Another player’s hand can hide it. If all three points are visible, the player receives the centre in pixels and apparent width in milliradians after 0.1 s. Two consecutive views at least 9 milliradians wider than the narrowest sighting suggest an approach. A drop of 9 from the peak or losing sight ends that cue. The player pursues at 32 and requests a reach at 100. These thresholds are assumptions.</p>
 <p>When scanning, players look over the selected shoulder after two missed views. “Only D9 checks right” keeps everyone else checking left. “Only O10 checks left” leaves everyone else watching ahead.</p>
 <p>Close-up shows the selected player, D9 and O10 in the O10 comparisons. All four passes shows the selected player, the recorded receiver and their closest opponent at the opening. Gap compares the receiver to the nearest opponent at the last scored sample. Short lines indicate velocity. All 14 players affect sight and contact in every view. Mean path error covers all players every 0.1 s after the opening. A possible touch, collision, support shift or ground hit stops the run. No possession is awarded. These trials cannot rank tactics.</p>
-<table><thead><tr><th>Time</th><th>Player</th><th>View</th><th>Movement</th></tr></thead><tbody id="readLog"></tbody></table>
+<p><a href="reports/cut-in-flight.md">Scripted cuts</a> use the recorded receiver and the nearest opponent at the opening. An outside script requests a speed and a target every half second based on where the player went in the recording. The motor can miss the request. The players never see the script. Their decisions below still control gaze and reach. Select <b>Visual responses only</b> to let them control their own movement.</p>
+<table><thead><tr><th>Time</th><th>Player</th><th>View</th><th>Decision</th></tr></thead><tbody id="readLog"></tbody></table>
 </details>
 </div>
