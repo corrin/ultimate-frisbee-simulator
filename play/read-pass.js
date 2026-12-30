@@ -248,6 +248,7 @@ export async function readPass(
     duration = 1.2,
     bake = false,
     jumpRequest,
+    cutRequest,
     inspectJump = false,
     inspectSurfaces,
     screen = "bounds",
@@ -414,10 +415,33 @@ export async function readPass(
     const jumper = jumpRequest?.(t);
     if (jumper !== undefined && !players.some((p) => p.id === jumper))
       throw Error("Unknown jumper");
+    const cuts = cutRequest?.(t);
+    if (cuts) {
+      for (const [id, cut] of cuts) {
+        if (
+          !players.some((p) => p.id === id) ||
+          ![cut.x, cut.y, cut.speed].every(Number.isFinite) ||
+          cut.speed < 0
+        )
+          throw Error("Invalid mock cut");
+      }
+    }
     team.advance(
-      roster.map(({ order }) =>
-        order.id === jumper ? { ...order, action: { kind: "jump" } } : order,
-      ),
+      roster.map(({ order }) => {
+        const { id } = order;
+        const cut = cuts?.get(id);
+        const move = cut
+          ? {
+              id,
+              mode: "sprint",
+              targetX: cut.x,
+              targetZ: cut.y,
+              desiredSpeed: cut.speed,
+              arriveRadius: 0,
+            }
+          : order;
+        return id === jumper ? { ...move, action: { kind: "jump" } } : move;
+      }),
       dt,
     );
     simulate(disc, dt);
