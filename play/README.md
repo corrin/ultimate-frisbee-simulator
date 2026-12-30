@@ -1,5 +1,7 @@
 # Passing lane experiment
 
+[Compare the O9 camera angles](../Play.html#angles) · [How to restore the tested disc checkout](../SETUP.md#first-checkout) · [Grip checks](../reports/grip.md). The local integration branch requires the Git bundle described in setup. Use the main repository’s dependencies for simulator tests and the [separate worktree](../reports/gather.md) for the engine package suite.
+
 [Throwing motion](../Play.html#swing) compares O6's simulated swing to two CMU recordings. To refresh the sample data follow the [input instructions](../reports/swings.md#repeat-the-comparison) and run `python swings.py`, `node --test play/swing-poses.test.js`, `python -m pytest -q test_swings.py` and `npm run build`. The wrist peaks are retrospective measurements. Keep these samples out of player decisions and throw execution.
 
 Use **Compare O6’s pivot** in [Choose a slice](../Play.html#motion) to compare the opening steps. The [pivot tests](pivot.test.js) cover the first slide, the arm clock, order timing and unsupported throws. Run `node play/check-pivot.js` and `node --test play/pivot.test.js` for [the comparison](../reports/pivot.md).

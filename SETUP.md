@@ -4,12 +4,33 @@
 
 ## First checkout
 
+The current simulator uses two local disc branches for the running gather
+and a combined Windows checkout. [The gather trial](reports/gather.md)
+explains the changes. A GitHub-only checkout lacks these commits. The
+standalone Play.html needs no Git branches or submodules.
+
+On the development machine the submodules already exist. To restore a
+fresh copy, clone the simulator revision without recursive checkout.
+Put the verified `disc-simulator.bundle` in its `artifacts` directory.
+These commands assume a new working tree. Leave existing local changes
+in place and use a separate worktree for comparisons.
+
 ```powershell
-git clone --recurse-submodules https://github.com/corrin/ultimate-frisbee-simulator.git
-Set-Location ultimate-frisbee-simulator
+$bundle = (Resolve-Path artifacts/disc-simulator.bundle).Path
+git submodule init upstream/disc
+git clone --no-checkout --branch fix/contact-and-cut https://github.com/corrin/disc.git upstream/disc
+git submodule absorbgitdirs upstream/disc
+git -C upstream/disc bundle verify $bundle
+git -C upstream/disc fetch $bundle refs/heads/fix/simulator-windows:refs/heads/fix/simulator-windows refs/heads/fix/simulator-gather:refs/heads/fix/simulator-gather refs/heads/fix/gather-distance:refs/heads/fix/gather-distance
+git submodule update --init
+git submodule status
 ```
 
-For an existing clone, check for local work with `git status` in the simulator and each engine first. On a clean checkout use `git submodule update --init`. [The submodule list](.gitmodules) names each fork and branch. Git records the tested commits alongside the simulator.
+For an existing clone with the commits available, check for local work with
+`git status` in the simulator and each engine first. On a clean checkout use
+`git submodule update --init`. [The submodule list](.gitmodules) names each
+fork and integration branch. Git records the tested commits alongside the
+simulator. The update procedure below compares upstream changes separately.
 
 Two read-only data sources supply the tracking examples and an independent lab throw. The sparse checkouts omit the rest of each collection. Run each clone only when its directory is absent.
 
@@ -37,6 +58,10 @@ npm run build
 ```
 
 The replay verifies the downloaded [UFA feed](README.md#browser-replay) and generates `Ultimate.html`. Keep a verified `data/events.json` for offline reruns with `replay.py`. Video rendering also needs FFmpeg and desktop OpenGL. Some controller checks require the separate [MoCapAct](M01.md) and [Meta Motivo](README.md#historical-controller-benchmarks) installations. Use `.venvs/motivo/Scripts/python.exe -m unittest test_motivo_cut` for the latter.
+
+## O9 camera comparison
+
+Run the [two-camera reconstruction](reports/reception.md#reproduce-the-comparison) before refreshing wrist positions. With the saved camera and pose tables, `python wrist_window.py` and `python -m pytest -q test_wrist_window.py` need no recordings. Rebuild with `npm.cmd run build`. To compare the original images with the simulated play run `python field_view.py --local` and open `artifacts/Review.html#angles`. The standard build contains no original footage. Keep the fork’s own test dependencies in its [separate worktree](reports/gather.md).
 
 ## Where files belong
 
