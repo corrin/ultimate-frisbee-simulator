@@ -24,8 +24,8 @@ The engine [accumulates fatigue with distance](https://github.com/google-researc
 Use the archived soccer splits and the [analysis environment](engine.md) for charting. The game runs in an isolated Python 3.10 environment with its Windows wheel.
 
 ```powershell
-uv venv --python 3.10 .venv/grf
-uv pip install --python .venv/grf/Scripts/python.exe -r requirements-grf.txt
-.venv/grf/Scripts/python.exe football_gates.py
-.venv/load/Scripts/python.exe football_report.py
+uv venv --python 3.10 .venvs/grf
+uv pip install --python .venvs/grf/Scripts/python.exe -r requirements-grf.txt
+.venvs/grf/Scripts/python.exe football_gates.py
+.venvs/load/Scripts/python.exe football_report.py
 ```

@@ -59,17 +59,17 @@ Use the [Node setup](../play/README.md), the [SkillCorner checkout and Python en
 New-Item -ItemType Directory -Force data/reference/drills | Out-Null
 curl.exe -fsSL https://dataverse.no/api/access/datafile/7965 -o data/reference/sprints.tab
 curl.exe -fsSL https://dataverse.nl/api/access/datafile/457890 -o data/reference/drills/preprocessed_dataset.zip
-uv pip install --python .venv/football/Scripts/python.exe pyarrow==27.0.0
-.venv/football/Scripts/python.exe sidestep_drills.py
-.venv/football/Scripts/python.exe check_matches.py
+uv pip install --python .venvs/football/Scripts/python.exe pyarrow==27.0.0
+.venvs/football/Scripts/python.exe sidestep_drills.py
+.venvs/football/Scripts/python.exe check_matches.py
 node play/independent.js
 node play/straight.js
 node play/repeats.js
-.venv/load/Scripts/python.exe turn_report.py
+.venvs/load/Scripts/python.exe turn_report.py
 git clone https://github.com/cran/trackeR upstream/trackeR
 git -C upstream/trackeR checkout d76a22ec58a67d21850d7f81e862f0f542668590
-New-Item -ItemType Directory -Force .venv/Rlib | Out-Null
-'install.packages("zoo",lib=".venv/Rlib",repos="https://cloud.r-project.org",type="binary")' | & 'C:/Program Files/R/R-4.4.1/bin/Rscript.exe' -
+New-Item -ItemType Directory -Force .venvs/Rlib | Out-Null
+'install.packages("zoo",lib=".venvs/Rlib",repos="https://cloud.r-project.org",type="binary")' | & 'C:/Program Files/R/R-4.4.1/bin/Rscript.exe' -
 & 'C:/Program Files/R/R-4.4.1/bin/Rscript.exe' shuttle_capacity.R
 npm test
 ```

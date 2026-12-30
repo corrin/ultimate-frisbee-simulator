@@ -29,9 +29,9 @@ $files=$d.files | Where-Object { $_.name -notlike 'DFL_03*' }
 $urls=$files | ForEach-Object { "https://huggingface.co/datasets/pysport/idsse-data/resolve/a715a38dfbaf5f58e431727c2b78d174101a703c/$($_.name)" }
 curl.exe --parallel --parallel-max 4 --output-dir $dir --remote-name-all --retry 2 --max-time 240 -fsSL $urls
 $files | ForEach-Object { if((Get-FileHash (Join-Path $dir $_.name) -Algorithm MD5).Hash -ne $_.computed_md5){throw $_.name}; Write-Output $_.id }
-uv venv .venv/football --python 3.12
-uv pip install --python .venv/football/Scripts/python.exe kloppy==3.19.1 pandas==3.1.2 numpy==2.5.5
-.venv/football/Scripts/python.exe football_cuts.py
+uv venv .venvs/football --python 3.12
+uv pip install --python .venvs/football/Scripts/python.exe kloppy==3.19.1 pandas==3.1.2 numpy==2.5.5
+.venvs/football/Scripts/python.exe football_cuts.py
 node play/cuts.js
 ```
 
@@ -44,9 +44,9 @@ Use the raw files linked from the [Alfheim dataset](https://datasets.simula.no/a
 ```powershell
 New-Item -ItemType Directory -Force data/reference/Alfheim | Out-Null
 $urls=@('2013-11-03_tromso_stromsgodset_raw_first.csv','2013-11-03_tromso_stromsgodset_raw_second.csv','2013-11-07_tromso_anji_raw_first.csv','2013-11-07_tromso_anji_raw_second.csv','2013-11-28_tromso_tottenham_raw.csv') | ForEach-Object { $date=$_.Substring(0,10); "https://datasets.simula.no/downloads/alfheim/$date/zxy/$_" }
-$urls | Set-Content -Encoding ascii .venv/zxy.txt
-uv pip install --python .venv/football/Scripts/python.exe aria2==0.0.1b0
-.venv/football/Scripts/aria2c.exe -i .venv/zxy.txt -d data/reference/Alfheim --file-allocation=none -x 4 -s 4 -k 2M
+$urls | Set-Content -Encoding ascii data/reference/zxy.txt
+uv pip install --python .venvs/football/Scripts/python.exe aria2==0.0.1b0
+.venvs/football/Scripts/aria2c.exe -i data/reference/zxy.txt -d data/reference/Alfheim --file-allocation=none -x 4 -s 4 -k 2M
 ```
 
 ## Independent motor check

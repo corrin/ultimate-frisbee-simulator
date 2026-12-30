@@ -116,9 +116,9 @@ Keep the run instruction. Mean incoming speed is 4.74 m/s simulated versus 3.49 
 For the [workload comparison](cut-load.csv), run the CUTS.md development commands and then run the following.
 
 ```powershell
-uv venv .venv/load --python 3.12
-uv pip install --python .venv/load/Scripts/python.exe floodlight==1.2.0
-.venv/load/Scripts/python.exe cut_load.py
+uv venv .venvs/load --python 3.12
+uv pip install --python .venvs/load/Scripts/python.exe floodlight==1.2.0
+.venvs/load/Scripts/python.exe cut_load.py
 ```
 
 [Floodlight](https://floodlight.readthedocs.io/en/latest/modules/models/kinetics.html) estimates metabolic power from positions. Use the same 10 Hz central differences on both tracks, excluding two samples on each edge. Median per-drill mean power is 50.15 W/kg simulated versus 14.30 W/kg from tracking. These estimates are sensitive to derivatives, interpolation, tracking noise and the stationary start. They are neither measured energy expenditure nor remaining capacity. Do not convert the ratio to a stamina penalty.

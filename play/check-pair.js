@@ -8,15 +8,14 @@ import { cover } from "./run.js";
 import { standing, settled } from "./disc.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
-const git = (...args) =>
-  execFileSync("git", ["-C", "upstream/ultimate-sim", ...args], {
-    encoding: "utf8",
-  }).trim();
-if (
-  git("rev-parse", "HEAD") !== "f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e" ||
-  git("status", "--porcelain", "--", "src")
-)
-  throw Error("Expected clean pinned Cutting Lab");
+execFileSync("git", [
+  "diff",
+  "--exit-code",
+  "--ignore-submodules=none",
+  "HEAD",
+  "--",
+  "upstream/ultimate-sim",
+]);
 for (const [prefix, engine] of [
   ["", standing],
   ["settled-", settled],

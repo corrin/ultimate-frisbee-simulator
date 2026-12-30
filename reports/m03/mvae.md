@@ -31,13 +31,13 @@ Use Python 3.11.9, the repository's pinned requirements and the separate M01 gra
 ```powershell
 git clone https://github.com/electronicarts/character-motion-vaes.git upstream/character-motion-vaes
 git -C upstream/character-motion-vaes checkout --detach 3417d5b7a897d0cb222218d3bb320e76e8119274
-uv venv .venv/mvae --python 3.11
-$python = (Resolve-Path .venv/mvae/Scripts/python.exe).Path
+uv venv .venvs/mvae --python 3.11
+$python = (Resolve-Path .venvs/mvae/Scripts/python.exe).Path
 uv pip install --python $python -r upstream/character-motion-vaes/requirements.txt scipy pytest
 Push-Location upstream/character-motion-vaes
 & $python -m pytest -q tests
 Pop-Location
 & $python square_mvae.py
-.venv/cut/Scripts/python.exe square_lane.py
+.venvs/cut/Scripts/python.exe square_lane.py
 .venv/Scripts/python.exe -m pytest -q test_cut_frames.py
 ```

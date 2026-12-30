@@ -4,20 +4,15 @@ import { execFileSync } from "node:child_process";
 import { challengers, scoreReceptions, summary } from "./contact-score.js";
 import { passage } from "./recording.js";
 import { compareContact, referenceContacts } from "./contact-order.js";
-for (const [name, commit] of [
-  ["disc", "5a1853074076aaf2768f99a95d404efb41d3d00c"],
-  ["ultimate-sim", "f7a2c193130e01f2bc6bd22e7f5e0e8cf28fcc8e"],
-]) {
-  const git = (...args) =>
-    execFileSync("git", ["-C", "upstream/" + name, ...args], {
-      encoding: "utf8",
-    }).trim();
-  if (
-    git("rev-parse", "HEAD") !== commit ||
-    git("status", "--porcelain", "--", "src")
-  )
-    throw Error("Expected pinned " + name);
-}
+execFileSync("git", [
+  "diff",
+  "--exit-code",
+  "--ignore-submodules=none",
+  "HEAD",
+  "--",
+  "upstream/disc",
+  "upstream/ultimate-sim",
+]);
 const read = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
 const flags = read("ufa-flags");

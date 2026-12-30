@@ -23,13 +23,22 @@ function pairGap(players) {
   return Math.hypot(defender.x - cutter.x, defender.y - cutter.y);
 }
 
-// The comparison uses recorded positions on their original 10 Hz clock.
-// There is no interpolation beyond a stop, even for a possible touch.
-export function trackRead({ history, contact, shift }, recording, spacing) {
+// A stop frame is available for inspection only. It may coincide with
+// a 10 Hz tracking sample even when the 240 Hz replay ends between samples.
+export function reviewTime({ contact, shift, touch, ground }) {
+  return Math.min(
+    contact?.t ?? Infinity,
+    shift?.t ?? Infinity,
+    touch?.t ?? Infinity,
+    ground ?? Infinity,
+  );
+}
+
+export function trackRead(result, recording, spacing) {
   const rows = [];
-  const disputed = contact?.t ?? shift?.t ?? Infinity;
+  const disputed = reviewTime(result);
   let last;
-  for (const f of history) {
+  for (const f of result.history) {
     if (f.t >= disputed) break;
     last = f;
     const i = Math.round(10 * f.t);
@@ -62,7 +71,7 @@ export function trackRead({ history, contact, shift }, recording, spacing) {
 export function scoreRead(result, recording, request) {
   const { history, decisions, contact, ground, touch, shift } = result;
   const { rows, last } = trackRead(result, recording, pairGap);
-  if (!rows.length && !((contact?.t ?? shift?.t) === 0))
+  if (!rows.length && reviewTime(result) !== 0)
     throw Error("Missing clear play");
   const end = rows.at(-1)?.t;
   const scored = rows.filter((r) => r.t > 0);

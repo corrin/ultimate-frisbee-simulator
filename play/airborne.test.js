@@ -4,6 +4,8 @@ import starts from "../examples/airborne-openings.json" with { type: "json" };
 import checks from "../examples/airborne-checks.json" with { type: "json" };
 import { passage } from "./recording.js";
 import { openPass, readPass } from "./read-pass.js";
+import { renderQuaternion } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { Quaternion } from "three";
 import {
   airborneRequest,
   airForecast,
@@ -146,4 +148,53 @@ test("the second pass stops for a possible touch without giving O6 possession", 
     metrics.path,
   );
   assert.deepEqual(result.history[0].disc, flight.position);
+});
+
+test("O6's possible touch on a track exposure ends scoring before that exposure", async () => {
+  const { start, request, reference, check } = setup(5, 2, 66);
+  const world = openPass(request, start.fits.forehand.disc);
+  const play = await readPass(world, {
+    duration: 0.4,
+    policy: "left",
+    inspectSurfaces: [6],
+    bake: true,
+  });
+  assert.deepEqual(play.touch, { t: 0.3, ids: [6] });
+  for (const [i, frame] of play.history.entries()) {
+    const pose = play.surfaces[i].disc;
+    assert.deepEqual(
+      frame.rim,
+      renderQuaternion({ orient: pose }, new Quaternion()).toArray(),
+    );
+  }
+  const scored = airReview(play, reference, request, check.receiver);
+  assert.equal(scored.metrics.through, 0.2);
+  assert.equal(scored.rows.length, 42);
+  assert.equal(scored.metrics.stopped, 0.3);
+  assert.ok(play.decisions.every((d) => d.delivered < 0.3));
+  const landing = { ...play, touch: undefined, ground: 0.3 };
+  assert.equal(
+    airReview(landing, reference, request, check.receiver).metrics.through,
+    0.2,
+  );
+});
+
+test("D8 and O14 intersect on entry despite separate collision circles", async () => {
+  const { start, request } = setup(5, 1, 21);
+  const world = openPass(request, start.fits.forehand.disc);
+  world.start.players = world.start.players.filter(
+    (p) => p.id === 8 || p.id === 14,
+  );
+  const play = await readPass(world, { duration: 0, inspectSurfaces: [8, 14] });
+  assert.deepEqual(play.contact, {
+    t: 0,
+    kind: "Body intersection",
+    ids: [8, 14],
+  });
+  assert.deepEqual(play.decisions, []);
+  const [a, b] = play.history[0].players;
+  const gap =
+    Math.hypot(a.x - b.x, a.y - b.y) -
+    play.surfaces[0].bodies.reduce((sum, p) => sum + p.radius, 0);
+  assert.ok(gap > 0.017 && gap < 0.018);
 });

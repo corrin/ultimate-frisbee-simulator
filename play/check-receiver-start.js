@@ -4,7 +4,7 @@ import flights from "../examples/clip5-airborne.json" with { type: "json" };
 import cameras from "../examples/o10-starts.json" with { type: "json" };
 import { passage } from "./recording.js";
 import { openPass, readPass } from "./read-pass.js";
-import { scoreRead } from "./read-score.js";
+import { reviewTime, scoreRead } from "./read-score.js";
 import { o10Start, approaches, throughApproach } from "./receiver-start.js";
 
 const prefix = passage({ source: "2_5", start: 21, end: 25 });
@@ -44,9 +44,7 @@ for (const method of Object.keys(approaches)) {
             start.vx - issued.vx,
             start.vy - issued.vy,
           );
-          const clear = trial.history.filter(
-            (f) => f.t < (trial.contact?.t ?? trial.shift?.t ?? Infinity),
-          );
+          const clear = trial.history.filter((f) => f.t < reviewTime(trial));
           const O10 =
             clear.length === trial.history.length &&
             clear.at(-1).t === reference.at(-1).t

@@ -1,5 +1,5 @@
 # The monitor only reads completed shuttle traces. It has no control over movement.
-library(zoo, lib.loc = ".venv/Rlib")
+library(zoo, lib.loc = ".venvs/Rlib")
 source("upstream/trackeR/R/Wprime.R")
 samples <- read.csv("data/reference/shuttle-speed.csv")
 # Group estimates from the two tests in https://www.scielo.br/j/rbce/a/DW4wcxJjL3Yp8TD7r8fZ3gv/

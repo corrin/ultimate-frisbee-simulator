@@ -119,7 +119,7 @@ opencv-python-headless 5.1.0.95. Omit the video argument to use the saved
 cap marks. The video and model weights stay outside the repository.
 
 ```sh
-python d10_camera.py .venv/q4r.mp4
+python d10_camera.py data/reference/video/q4r.mp4
 node play/check-d10.js
 python -m pytest -q test_d10_camera.py
 node --test play/d10.test.js
@@ -128,9 +128,9 @@ npm run build
 
 The optional pose comparison uses the unmodified soccer pipeline
 2d4febdffa5e5492f5b6194297918a2caa25811a under
-`upstream/soccer-broadcast-pose`. Run `python d10_pose.py .venv/q4r.mp4`
+`upstream/soccer-broadcast-pose`. Run `python d10_pose.py data/reference/video/q4r.mp4`
 with its src directory on PYTHONPATH and the two checked weights under
-[.venv/weights](../d10_pose.py). The local WSL run used Python 3.10.22,
+[data/weights](../d10_pose.py). The local WSL run used Python 3.10.22,
 NumPy 1.26.4, OpenCV 4.11.0.86, PyTorch 2.1.0+cu121, MMCV 2.1.0,
 MMEngine 0.10.7, MMDetection 3.3.0, MMPose 1.3.2, rtmlib 0.0.16
 and ONNX Runtime 1.23.2 on CPU for body7. Both calls use the authors'
