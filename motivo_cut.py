@@ -80,14 +80,18 @@ def field_velocity(rotation, v):
     return rotation.inv().apply([*v[:2], 0])[:2]
 
 
-def inspect_step(env, action):
+def inspect_step(env, action, *, sample=None):
     # HumEnv's 30 Hz observation omits transient contacts. Read each solver
     # load on a duplicate and verify both paths agree before keeping the step.
     clone = copy.copy(env.data)
     clone.ctrl[:] = action
     first_hit = None
     for i in range(env.action_repeat):
+        if sample is not None:
+            incoming = clone.qvel[:3].copy()
         mj.mj_step(env.model, clone)
+        if sample is not None:
+            sample(env.model, clone, incoming)
         if i == 0:
             stance = list(turf(env.model, clone))
         if first_hit is None:
