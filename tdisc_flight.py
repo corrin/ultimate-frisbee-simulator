@@ -69,6 +69,10 @@ def trajectory(state, times, markers=False):
     disc.initial_conditions.update(
         zip(disc.ordered_coordinate_names, state, strict=True)
     )
+    # SciPy has no sampled columns on a zero-duration flight. The
+    # release is the initial plate pose in TDisc coordinates.
+    if len(times) == 1 and times[0] == 0:
+        return [(None, [*state[:3], *state[6:10]])]
     if markers:
         # TDisc's rot includes spin phase. The solver's bare quaternions
         # only specify the moving disc plane. Use every 100 Hz exposure.

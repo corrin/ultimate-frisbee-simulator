@@ -35,6 +35,21 @@ def test_low_pass_lands_before_first_scoring_exposure(fly):
     np.testing.assert_allclose(later, full[1:], atol=1e-9)
 
 
+@pytest.mark.parametrize("fly", [frispy_air, ultrastar_air])
+def test_single_release_sighting_and_embedded_rim(fly):
+    pose = Rotation.from_euler("XYZ", [-1.2, 0.1, -2.3])
+    state = (np.array([84.2, 1.22, 39.0]), np.array([-9., 3., 7.]),
+             pose, np.array([1., -1., -31.]))
+    times = np.array([0.])
+    path, start, ground = fly(state, times)
+    np.testing.assert_allclose(path, [state[0]], atol=1e-12)
+    np.testing.assert_allclose(start[0].as_matrix(), pose.as_matrix(), atol=1e-12)
+    assert ground is None
+    low = (np.array([84.2, 0.005, 39.0]), *state[1:])
+    path, start, ground = fly(low, times)
+    assert path.shape == (0, 3) and len(start) == 0 and ground == 0
+
+
 def test_wobbling_pose_across_engine_axes():
     attitude = Rotation.from_euler("XYZ", [-1.1, 0.2, -2.6])
     state = (
