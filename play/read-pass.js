@@ -4,6 +4,7 @@ import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import {
   createDiscState,
   discNormal,
+  renderQuaternion,
   FIXED_DT,
   isFiniteState,
   simulate,
@@ -288,6 +289,7 @@ export async function readPass(
       t,
       disc: disc.pos.toArray(),
       normal: discNormal(disc).toArray(),
+      rim: renderQuaternion(disc).toArray(),
       players: players.map((p) => ({
         id: p.id,
         team: p.team,
