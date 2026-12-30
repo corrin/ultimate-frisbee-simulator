@@ -44,6 +44,10 @@ async function review(start, ids, flight, hz, duration, policy = "left") {
     dt: 1 / hz,
     inspectSurfaces: ids,
   });
+  return surfaceReview(result, start, ids, flight, hz, policy);
+}
+
+export function surfaceReview(result, start, ids, flight, hz, policy) {
   const pair = ids.length === 2;
   const { clip, pass, frame } = start;
   const clock = [];
@@ -151,7 +155,44 @@ async function moving() {
   }
 }
 
-if (import.meta.main && process.argv[2] === "--moving") {
+async function scripted(group) {
+  const { rehearse } = await import("./rehearse.js");
+  const filename = group === "whole" ? "whole-play" : group;
+  const plans = JSON.parse(readFileSync("examples/" + filename + ".json", "utf8"));
+  for (const plan of plans) for (const hz of [120, 240]) {
+    const { clip, number: pass } = plan;
+    const seen = await rehearse(plan, { hz });
+    const stop = seen.contact ?? seen.touch;
+    if (!stop) continue;
+    const pair = stop.ids;
+    const run = await rehearse(plan, { hz, inspectSurfaces: pair });
+    const flag = seen.touch ? run.touch : run.contact;
+    if (flag?.t !== stop.t || flag.ids.join(" ") !== pair.join(" "))
+      throw Error("Disputed play did not reproduce");
+    const trial = surfaceReview(run, { clip, pass, frame: plan.frame }, pair,
+      "single launch", hz, group === "whole" ? "cuts" : group === "cued" ? "cue" : group);
+    if (!process.stdout.write(JSON.stringify(trial) + "\n"))
+      await once(process.stdout, "drain");
+  }
+}
+
+async function beforeRelease() {
+  const { comparePivots, pivotDuel } = await import("./pivot-duel.js");
+  for (const [name, match] of comparePivots()) {
+    const ids = [8, 14];
+    const key = { clip: match.clip, pass: match.number, frame: match.frame - match.lead };
+    for (const { row, run } of await pivotDuel(match, { inspectSurfaces: ids })) {
+      const trial = surfaceReview(run, key, ids, "pivot", row.hz, name);
+      if (!process.stdout.write(JSON.stringify(trial) + "\n")) await once(process.stdout, "drain");
+    }
+  }
+}
+
+if (import.meta.main && process.argv[2] === "--pivot") {
+  await beforeRelease();
+} else if (import.meta.main && ["--whole", "--cued", "--registered", "--facing", "--chase"].includes(process.argv[2])) {
+  await scripted(process.argv[2].slice(2));
+} else if (import.meta.main && process.argv[2] === "--moving") {
   await moving();
 } else if (import.meta.main) {
   const trial = process.argv.slice(2);

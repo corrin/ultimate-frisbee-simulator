@@ -1,0 +1,2938 @@
+[
+  {
+    "clip": 5,
+    "number": 1,
+    "frame": 14,
+    "choice": 0,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          66.68539591492423,
+          31.9680488683576,
+          0.32783609587816503,
+          0.6174443246265627,
+          0.3017531969958833,
+          0.13503947296464577,
+          -0.26915379171828985,
+          0.029612380994977667
+        ],
+        "spin": 0.9999999999999637,
+        "atBound": true,
+        "worst": 0.20924745208263001,
+        "peak3D": 0.20924745208263001,
+        "peakRay": 0.20924745139368559,
+        "rms": 0.17347244505204035
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          66.68539573363867,
+          31.968048896935027,
+          0.3278362382798465,
+          0.6174443574165934,
+          0.3017532390378826,
+          0.13503932398357363,
+          -0.2691538982077921,
+          0.0296125614770934
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.20924745211814685,
+        "peak3D": 0.20924745211814685,
+        "peakRay": 0.20924745138570963,
+        "rms": 0.17347243325864675
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "grounded peak probe",
+        "shot": [
+          66.49395584615473,
+          32.22883046871063,
+          0.3495866949401684,
+          0.4876603512175639,
+          0.20938590903711643,
+          0.11725275103136915,
+          0.05202910602472654,
+          0.03461243565852916
+        ],
+        "spin": 0.9999999999991305,
+        "atBound": true,
+        "worst": 0.36922328565264634,
+        "peak3D": 0.36922328565264634,
+        "peakRay": 0.30155664747415056,
+        "rms": 0.14759090007946718
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "grounded peak probe",
+        "shot": [
+          66.49395625741796,
+          32.2288297119608,
+          0.3495863275721366,
+          0.487660525200629,
+          0.2093859032467899,
+          0.11725287855399211,
+          0.05202881183002858,
+          0.03461231457478814
+        ],
+        "spin": 0.9999999999999766,
+        "atBound": true,
+        "worst": 0.36922338988358605,
+        "peak3D": 0.36922338988358605,
+        "peakRay": 0.3015566027174804,
+        "rms": 0.14759090007949655
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "invalid launch seed"
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "invalid launch seed"
+      }
+    ],
+    "controls": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          66.70117729074143,
+          32.04090623766274,
+          0.19382792925036463,
+          0.5929579055035276,
+          0.2919656937122785,
+          0.20016108612186187,
+          -0.21307707015245586,
+          -0.04212291490283175
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.2075317819158469,
+        "peak3D": 0.2075317819158469,
+        "peakRay": null,
+        "rms": 0.17406667663009845
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          66.70117180731849,
+          32.04089931864836,
+          0.19384433129563627,
+          0.5929612147021449,
+          0.2919668696212415,
+          0.20015091056676323,
+          -0.2130858757613571,
+          -0.04211156530350223
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.20753177280496354,
+        "peak3D": 0.20753177280496354,
+        "peakRay": null,
+        "rms": 0.17406680541975225
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Iteration limit reached",
+        "shot": [
+          66.56641218046424,
+          32.34995343314107,
+          0.08279162522940561,
+          0.4772886930870398,
+          0.2165959844151761,
+          0.30921786124887346,
+          -0.08907902217805401,
+          -0.1714186871275062
+        ],
+        "spin": 0.9999999999999998,
+        "atBound": true,
+        "worst": 0.21805279525373483,
+        "peak3D": 0.21805279525373483,
+        "peakRay": null,
+        "rms": 0.1777609458347302
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Iteration limit reached",
+        "shot": [
+          66.56641249185355,
+          32.34995432243813,
+          0.08279009910386471,
+          0.4772886269044002,
+          0.21659627607614151,
+          0.3092185041877264,
+          -0.08907978055595409,
+          -0.17141939261454867
+        ],
+        "spin": 0.9999999999999996,
+        "atBound": true,
+        "worst": 0.21805269673041616,
+        "peak3D": 0.21805269673041616,
+        "peakRay": null,
+        "rms": 0.17776102996923313
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "invalid launch seed"
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "invalid launch seed"
+      }
+    ],
+    "cuts": [
+      {
+        "id": 1,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.004165632553278719,
+            "worst": 0.06605404420473922,
+            "time": 1.8,
+            "observed": 0.06605404420473922,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.004165632553278719,
+            "worst": 0.06301218934519788,
+            "time": 2.0,
+            "observed": 0.06301218934519788,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 2,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0001736113396452217,
+            "worst": 0.01958629539825574,
+            "time": 1.95,
+            "observed": 0.017900126466585668,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0001736113396452217,
+            "worst": 0.024572210492815327,
+            "time": 2.1,
+            "observed": 0.024572210492815327,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 3,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 4.467922175704457e-05,
+            "worst": 0.03951206409027275,
+            "time": 1.5,
+            "observed": 0.03951206409027275,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 4.467922175704457e-05,
+            "worst": 0.03938411724062651,
+            "time": 1.5,
+            "observed": 0.03938411724062651,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 4,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0004280555748152086,
+            "worst": 0.0385390197668675,
+            "time": 0.4,
+            "observed": 0.0385390197668675,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0004280555748152086,
+            "worst": 0.03994818006840092,
+            "time": 0.4,
+            "observed": 0.03994818006840092,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 5,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0011364470981680569,
+            "worst": 0.01421456833148871,
+            "time": 0.6416666666666667,
+            "observed": 0.006346030139627848,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0011364470981680569,
+            "worst": 0.024594314049415714,
+            "time": 2.1625,
+            "observed": 0.01973487584369551,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 6,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.008527987956159673,
+            "worst": 0.06025419825199853,
+            "time": 0.5583333333333333,
+            "observed": 0.0561335623154802,
+            "interrupted": {
+              "t": 0.3000000000000001,
+              "side": "L",
+              "gap": 0.03145635021536744
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 0.008527987956159673,
+            "worst": 0.07438438720521895,
+            "time": 0.5625,
+            "observed": 0.07071166026015763,
+            "interrupted": {
+              "t": 0.30000000000000016,
+              "side": "L",
+              "gap": 0.04218547922934212
+            }
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 6,
+        "choice": "keep moving 1",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.022161504342876785,
+            "worst": 0.06699924736371012,
+            "time": 0.1,
+            "observed": 0.06699924736371012,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.022161504342876785,
+            "worst": 0.07489143213126138,
+            "time": 0.5625,
+            "observed": 0.07016950879723936,
+            "interrupted": null
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": true
+      },
+      {
+        "id": 6,
+        "choice": "keep moving 1.5",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.008527983153531848,
+            "worst": 0.06025324597589371,
+            "time": 0.5583333333333333,
+            "observed": 0.05613235444177244,
+            "interrupted": {
+              "t": 0.3000000000000001,
+              "side": "L",
+              "gap": 0.031456324844941326
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 0.008527983153531848,
+            "worst": 0.07438341880440363,
+            "time": 0.5625,
+            "observed": 0.07071048492510965,
+            "interrupted": {
+              "t": 0.30000000000000016,
+              "side": "L",
+              "gap": 0.042185423932226226
+            }
+          }
+        ],
+        "status": "`xtol` termination condition is satisfied.",
+        "chosen": false
+      },
+      {
+        "id": 7,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00012225766965913011,
+            "worst": 0.028753941884401595,
+            "time": 1.9,
+            "observed": 0.028753941884401595,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00012225766965913011,
+            "worst": 0.03660737550675452,
+            "time": 1.9,
+            "observed": 0.03660737550675452,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 8,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0063748388908750125,
+            "worst": 0.11367855531567385,
+            "time": 1.625,
+            "observed": 0.11162904642801395,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0063748388908750125,
+            "worst": 0.11099894961303824,
+            "time": 1.625,
+            "observed": 0.10885828982572822,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 9,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.010763536755706012,
+            "worst": 0.08640041342229927,
+            "time": 2.3,
+            "observed": 0.08640041342229927,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.010763536755706012,
+            "worst": 0.10839486663898487,
+            "time": 2.3,
+            "observed": 0.10839486663898487,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 9,
+        "choice": "minimax",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.08056750395259196,
+            "worst": 0.08067775947676584,
+            "time": 1.9083333333333334,
+            "observed": 0.08056750395259196,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.08056750395259196,
+            "worst": 0.08466468793469714,
+            "time": 1.2625,
+            "observed": 0.08056750395259196,
+            "interrupted": null
+          }
+        ],
+        "status": "Iteration limit reached",
+        "chosen": true
+      },
+      {
+        "id": 10,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.002876105349357591,
+            "worst": 0.10679664223232083,
+            "time": 2.2,
+            "observed": 0.10679664223232083,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.002876105349357591,
+            "worst": 0.12861135889967104,
+            "time": 2.2,
+            "observed": 0.12861135889967104,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 10,
+        "choice": "minimax",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.09242439099901904,
+            "worst": 0.09468122064813769,
+            "time": 0.5583333333333333,
+            "observed": 0.09242439099901904,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.09242439099901904,
+            "worst": 0.09603399249819036,
+            "time": 0.5583333333333333,
+            "observed": 0.09244191691934599,
+            "interrupted": null
+          }
+        ],
+        "status": "Iteration limit reached",
+        "chosen": true
+      },
+      {
+        "id": 11,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.018626213907891178,
+            "worst": 0.031601775669446525,
+            "time": 0.3,
+            "observed": 0.031601775669446525,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.018626213907891178,
+            "worst": 0.03290078055152477,
+            "time": 0.3,
+            "observed": 0.03290078055152477,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 12,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 9.581792225472038e-05,
+            "worst": 0.018697059972109083,
+            "time": 1.8,
+            "observed": 0.018697059972109083,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 9.581792225472038e-05,
+            "worst": 0.0347470362717163,
+            "time": 1.9458333333333333,
+            "observed": 0.030514215173087108,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 13,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00907301749972444,
+            "worst": 0.057858681233647576,
+            "time": 0.8,
+            "observed": 0.057858681233647576,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00907301749972444,
+            "worst": 0.07227804658597797,
+            "time": 1.0166666666666666,
+            "observed": 0.07047381186314333,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 14,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.004695925875483865,
+            "worst": 0.11080751485552784,
+            "time": 1.6,
+            "observed": 0.11080751485552784,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.004695925875483865,
+            "worst": 0.11628501895373797,
+            "time": 1.7,
+            "observed": 0.11628501895373797,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      }
+    ]
+  },
+  {
+    "clip": 2,
+    "number": 4,
+    "frame": 137,
+    "choice": 0,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.86689439913481,
+          40.48983931042946,
+          1.5692112629483077,
+          2.4951503558359467,
+          0.09130099386011647,
+          0.22711804208873482,
+          0.29032079979603337,
+          -0.14312540709350244
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06344523129145213,
+        "peak3D": 0.06344522995326332,
+        "peakRay": 0.06344523129145213,
+        "rms": 0.04224155380759822
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.86689431496193,
+          40.48983926095271,
+          1.5692111297609397,
+          2.49515032943338,
+          0.09130100174892679,
+          0.22711812615318605,
+          0.2903209831339965,
+          -0.1431254827496117
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.06344523152298706,
+        "peak3D": 0.06344523013079147,
+        "peakRay": 0.06344523152298706,
+        "rms": 0.04224154383459192
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.85423636766195,
+          40.47256618668144,
+          1.5547045455108115,
+          2.480535235122662,
+          0.01920937586361995,
+          0.2284363756960482,
+          0.28739418776943804,
+          -0.11136997451889011
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06682720175556792,
+        "peak3D": 0.06682720175556792,
+        "peakRay": 0.06682719276746521,
+        "rms": 0.04854897027847277
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.85423630941729,
+          40.47256614761798,
+          1.5547045337398444,
+          2.480535149320846,
+          0.019209358819751932,
+          0.22843638371739886,
+          0.2873945168075055,
+          -0.11136989118345378
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06682720115675446,
+        "peak3D": 0.06682720115675446,
+        "peakRay": 0.06682719286076493,
+        "rms": 0.048548874533887294
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.8714097289709,
+          40.49213396053527,
+          1.5632796726822271,
+          2.500035617247405,
+          0.7617130161050845,
+          0.23545240172001067,
+          0.2597796434045037,
+          -0.17638957986564222
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06498925715002112,
+        "peak3D": 0.06498925715002112,
+        "peakRay": 0.06498925710460061,
+        "rms": 0.04381663256684084
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.87140955766195,
+          40.49213388048379,
+          1.5632793255804085,
+          2.5000355971428134,
+          0.7617131063981848,
+          0.23545265198610335,
+          0.2597802098094633,
+          -0.1763898496778557
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.06498925718425774,
+        "peak3D": 0.06498925718425774,
+        "peakRay": 0.06498925712486037,
+        "rms": 0.04381665179265068
+      }
+    ],
+    "controls": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.8667353217501,
+          40.49176101968542,
+          1.5702063561993915,
+          2.49648295252756,
+          0.0910556030717747,
+          0.22803883197127775,
+          0.2796033693503373,
+          -0.14583368301917243
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.0625616245919217,
+        "peak3D": 0.0625616245919217,
+        "peakRay": null,
+        "rms": 0.040694941217461464
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.86673525102681,
+          40.4917609705136,
+          1.5702062548039195,
+          2.4964829198461627,
+          0.09105560694448873,
+          0.2280388847238654,
+          0.27960356942361414,
+          -0.14583370738993218
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06256162430592405,
+        "peak3D": 0.06256162430592405,
+        "peakRay": null,
+        "rms": 0.04069492647941885
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.8588396541777,
+          40.485641571685306,
+          1.575678833036021,
+          2.486637150652576,
+          0.016093164340278097,
+          0.21974689312361964,
+          0.2549070350142694,
+          -0.10696262330296066
+        ],
+        "spin": 0.9981155289208055,
+        "atBound": false,
+        "worst": 0.060003354727088745,
+        "peak3D": 0.060003354727088745,
+        "peakRay": null,
+        "rms": 0.046944663365998805
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.85883957279881,
+          40.48564142351799,
+          1.5756788431222082,
+          2.4866370402609514,
+          0.016093162586056545,
+          0.21974672727466446,
+          0.25490741571395426,
+          -0.1069623557248401
+        ],
+        "spin": 0.9981190904841327,
+        "atBound": false,
+        "worst": 0.06000335583621098,
+        "peak3D": 0.06000335583621098,
+        "peakRay": null,
+        "rms": 0.04694463134448695
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.87130931328456,
+          40.49321904973799,
+          1.5630013842684913,
+          2.500897149528572,
+          0.762166225359121,
+          0.23676924617946385,
+          0.25459680669120466,
+          -0.17917669025483188
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06456480954389983,
+        "peak3D": 0.06456480954389983,
+        "peakRay": null,
+        "rms": 0.043388117368968394
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          82.8713096148093,
+          40.493219239664064,
+          1.5630019255556886,
+          2.5008972368337186,
+          0.7621660913822844,
+          0.23676891009477147,
+          0.2545957759500371,
+          -0.179176359467277
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.06456480947946094,
+        "peak3D": 0.06456480947946094,
+        "peakRay": null,
+        "rms": 0.04338811093808867
+      }
+    ],
+    "cuts": [
+      {
+        "id": 1,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.1139507655086484e-05,
+            "worst": 0.007132202147820771,
+            "time": 0.3416666666666667,
+            "observed": 8.820245855907849e-05,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.1139507655086484e-05,
+            "worst": 0.00859427869316075,
+            "time": 0.3416666666666667,
+            "observed": 0.0018099365442006306,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "Both `ftol` and `xtol` termination conditions are satisfied.",
+          "Both `ftol` and `xtol` termination conditions are satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 2,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 8.49602817117442e-06,
+            "worst": 0.011207649123345879,
+            "time": 0.95,
+            "observed": 0.002243856900333117,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 8.49602817117442e-06,
+            "worst": 0.0120613237009151,
+            "time": 0.9541666666666667,
+            "observed": 0.0034156903441626726,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 3,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.07723936986091491,
+            "worst": 0.09050003512087568,
+            "time": 0.8,
+            "observed": 0.09050003512087568,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.07723936986091491,
+            "worst": 0.08723910491663456,
+            "time": 0.8,
+            "observed": 0.08723910491663456,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 4,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.1232744711501283e-05,
+            "worst": 0.010341306873824372,
+            "time": 0.65,
+            "observed": 0.001229716682953147,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.1232744711501283e-05,
+            "worst": 0.014225467415340975,
+            "time": 0.6541666666666667,
+            "observed": 0.0064717739586018525,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 5,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.07728144869332763,
+            "worst": 0.09133822416067479,
+            "time": 0.7666666666666667,
+            "observed": 0.0903432303907647,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.07728144869332763,
+            "worst": 0.09557714347856888,
+            "time": 0.7708333333333334,
+            "observed": 0.09423106608109962,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 6,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.0098386539005902e-05,
+            "worst": 0.012089132172111534,
+            "time": 0.65,
+            "observed": 0.00041091940870730513,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.0098386539005902e-05,
+            "worst": 0.011122958691951962,
+            "time": 0.4375,
+            "observed": 0.0051468595268047476,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 7,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.003775018220622486,
+            "worst": 0.12723176486031215,
+            "time": 1.3,
+            "observed": 0.12723176486031215,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.003775018220622486,
+            "worst": 0.13231454937911744,
+            "time": 1.3,
+            "observed": 0.13231454937911744,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 8,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 8.067991299375027e-06,
+            "worst": 0.014010394470587858,
+            "time": 1.05,
+            "observed": 0.01152668048328173,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 8.067991299375027e-06,
+            "worst": 0.01818978156251326,
+            "time": 1.0541666666666667,
+            "observed": 0.014352554003444193,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 9,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0018851503269843703,
+            "worst": 0.08414758470251521,
+            "time": 1.1,
+            "observed": 0.08414758470251521,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0018851503269843703,
+            "worst": 0.0955302347418313,
+            "time": 1.1,
+            "observed": 0.0955302347418313,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 10,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.2865761955174341e-05,
+            "worst": 0.012083604508246961,
+            "time": 1.15,
+            "observed": 0.004916865284241622,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.2865761955174341e-05,
+            "worst": 0.013705023008929146,
+            "time": 1.15,
+            "observed": 0.0050450390248903375,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 11,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0040804914597826775,
+            "worst": 0.1273071626037153,
+            "time": 1.3,
+            "observed": 0.1273071626037153,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0040804914597826775,
+            "worst": 0.1261445968045528,
+            "time": 1.3,
+            "observed": 0.1261445968045528,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 12,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 3.5996199652474145e-05,
+            "worst": 0.013031712523450334,
+            "time": 0.85,
+            "observed": 0.005370478650223332,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 3.5996199652474145e-05,
+            "worst": 0.014009971896065019,
+            "time": 0.85,
+            "observed": 0.004959663600262097,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 13,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0001016563149425388,
+            "worst": 0.01869291444110058,
+            "time": 0.9,
+            "observed": 0.01869291444110058,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0001016563149425388,
+            "worst": 0.02116755449523572,
+            "time": 0.9,
+            "observed": 0.02116755449523572,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 14,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 2.6598170674586218e-05,
+            "worst": 0.013687561412467571,
+            "time": 0.35,
+            "observed": 0.002599905189387745,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 2.6598170674586218e-05,
+            "worst": 0.015048990138116782,
+            "time": 0.3541666666666667,
+            "observed": 0.003516610844771577,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      }
+    ]
+  },
+  {
+    "clip": 5,
+    "number": 2,
+    "frame": 63,
+    "choice": 5,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.83808178214744,
+          41.09636949842963,
+          0.9353999519571871,
+          -3.5392664193394943,
+          3.8794588571735515e-17,
+          0.2641579888442295,
+          0.9999999999999999,
+          0.725630267523418
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.2003341436426831,
+        "peak3D": 0.2003341436426831,
+        "peakRay": 0.17662665259730467,
+        "rms": 0.15626299245220485
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.83807784326247,
+          41.09636541977749,
+          0.935394183192737,
+          -3.5392678945167115,
+          0.0,
+          0.26416044623968704,
+          1.0,
+          0.7256323551362336
+        ],
+        "spin": 0.9999999871566879,
+        "atBound": true,
+        "worst": 0.20033411328530057,
+        "peak3D": 0.20033411328530057,
+        "peakRay": 0.1766274209676908,
+        "rms": 0.15626284522560654
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          90.1130538831681,
+          41.146479754173676,
+          1.138921072291407,
+          -3.482286662663316,
+          0.0,
+          0.010312838884709723,
+          1.0,
+          0.8779950090752427
+        ],
+        "spin": 0.9999999999999997,
+        "atBound": true,
+        "worst": 0.3064633366126941,
+        "peak3D": 0.3064633366126941,
+        "peakRay": 0.2740342688839602,
+        "rms": 0.25899473674041695
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          90.1130525822436,
+          41.1464736387301,
+          1.1389193621735088,
+          -3.4822878206622176,
+          2.575862180498824e-16,
+          0.01031346039635409,
+          0.9999999999999993,
+          0.877998878443503
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.3064633410554028,
+        "peak3D": 0.3064633410554028,
+        "peakRay": 0.27403089199251773,
+        "rms": 0.25899429113314504
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.39279573845485,
+          41.591104788945,
+          1.0593414096444642,
+          -2.9880744250558604,
+          0.12602327756046683,
+          0.42515182138853014,
+          -0.4396391991989279,
+          -0.33318876397833663
+        ],
+        "spin": 0.9555400189750064,
+        "atBound": false,
+        "worst": 0.08270632716132686,
+        "peak3D": 0.08270632650249427,
+        "peakRay": 0.08270632716132686,
+        "rms": 0.060143379216112534
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.3927672429356,
+          41.59109330048576,
+          1.0593350365785168,
+          -2.988075630016573,
+          0.1260139981616269,
+          0.4251574597201722,
+          -0.439649972250298,
+          -0.3331816842304256
+        ],
+        "spin": 0.955531030749133,
+        "atBound": false,
+        "worst": 0.08270631952240522,
+        "peak3D": 0.08270631939707583,
+        "peakRay": 0.08270631952240522,
+        "rms": 0.060145701301838404
+      }
+    ],
+    "controls": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.83807767917547,
+          41.09636428608662,
+          0.9353942282418505,
+          -3.539268285331066,
+          0.0,
+          0.2641604936984604,
+          1.0,
+          0.7256330597505682
+        ],
+        "spin": 0.9999999999999999,
+        "atBound": true,
+        "worst": 0.20033411245693555,
+        "peak3D": 0.20033411245693555,
+        "peakRay": null,
+        "rms": 0.162156712624189
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "The maximum number of function evaluations is exceeded.",
+        "peak": "Iteration limit reached",
+        "shot": [
+          89.98338352840227,
+          41.42435187005803,
+          1.330347944353486,
+          -3.1339156006242552,
+          2.3051979193285966e-15,
+          -0.1413439004044886,
+          0.03123134880545281,
+          0.6336347787185727
+        ],
+        "spin": 0.9999081907865381,
+        "atBound": true,
+        "worst": 0.203818077489781,
+        "peak3D": 0.203818077489781,
+        "peakRay": null,
+        "rms": 0.1764555870752281
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`xtol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.94993066470593,
+          41.4941087126609,
+          1.204644510023541,
+          -3.1325860580835805,
+          1.5441652895198542e-15,
+          0.07589630290450963,
+          1.0,
+          1.2481030476471628
+        ],
+        "spin": 7.398146703619199e-15,
+        "atBound": true,
+        "worst": 0.13980931563010085,
+        "peak3D": 0.13980931563010085,
+        "peakRay": null,
+        "rms": 0.11161320811451356
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          89.94993102870826,
+          41.49410773217627,
+          1.2046461213332365,
+          -3.1325857949762606,
+          1.1289013044176012e-15,
+          0.0758957899863049,
+          1.0,
+          1.2481035801064402
+        ],
+        "spin": 6.8393368136916626e-15,
+        "atBound": true,
+        "worst": 0.13980931042214823,
+        "peak3D": 0.13980931042214823,
+        "peakRay": null,
+        "rms": 0.11161324404306704
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Iteration limit reached",
+        "shot": [
+          89.39925041705412,
+          41.58109041621915,
+          1.0272994509513693,
+          -2.995746300526836,
+          0.15374732833379554,
+          0.4382222146364625,
+          -0.43736474241095025,
+          -0.3665578770784632
+        ],
+        "spin": 0.9325861448775863,
+        "atBound": false,
+        "worst": 0.08264582172576052,
+        "peak3D": 0.08264582172576052,
+        "peakRay": null,
+        "rms": 0.06017753741490191
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Iteration limit reached",
+        "shot": [
+          89.3990711534676,
+          41.581332296596074,
+          1.027943598452868,
+          -2.995546504014328,
+          0.1529315576090949,
+          0.437936041200507,
+          -0.43746583352031576,
+          -0.36561585170152905
+        ],
+        "spin": 0.9333195941669522,
+        "atBound": false,
+        "worst": 0.08264444075279008,
+        "peak3D": 0.08264444075279008,
+        "peakRay": null,
+        "rms": 0.06015882393333519
+      }
+    ],
+    "cuts": [
+      {
+        "id": 1,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 2.298474694497856e-05,
+            "worst": 0.014995789472655842,
+            "time": 0.45,
+            "observed": 0.0003121218026059184,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 2.298474694497856e-05,
+            "worst": 0.013431145508394061,
+            "time": 0.35,
+            "observed": 0.004420383702901422,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 2,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 4.156216624031048e-05,
+            "worst": 0.014233848298408345,
+            "time": 0.15,
+            "observed": 0.00015199759156898769,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 4.156216624031048e-05,
+            "worst": 0.01589018256264138,
+            "time": 0.15,
+            "observed": 0.0060316393706731555,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`ftol` termination condition is satisfied.",
+          "Both `ftol` and `xtol` termination conditions are satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 3,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.6291279622240513e-05,
+            "worst": 0.013508974319767468,
+            "time": 0.25,
+            "observed": 0.00020533005850850467,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.6291279622240513e-05,
+            "worst": 0.016700224639779087,
+            "time": 0.25,
+            "observed": 0.007050258552995678,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`ftol` termination condition is satisfied.",
+          "`ftol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 4,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 9.259726202360878e-05,
+            "worst": 0.02224030715334636,
+            "time": 0.7,
+            "observed": 0.02224030715334636,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 9.259726202360878e-05,
+            "worst": 0.020433824181002293,
+            "time": 0.7,
+            "observed": 0.020433824181002293,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 5,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.0010058361643025e-05,
+            "worst": 0.013888804035288945,
+            "time": 0.24166666666666667,
+            "observed": 0.004373051422425442,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.0010058361643025e-05,
+            "worst": 0.017003529722229585,
+            "time": 0.65,
+            "observed": 0.0071358747214168025,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 6,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.2679090697436427e-05,
+            "worst": 0.012916519553229396,
+            "time": 0.55,
+            "observed": 0.0008219207777035325,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.2679090697436427e-05,
+            "worst": 0.015406874544274642,
+            "time": 0.55,
+            "observed": 0.00395711885348356,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 7,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00012983883080132247,
+            "worst": 0.012719553309420858,
+            "time": 0.4,
+            "observed": 0.012719553309420858,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00012983883080132247,
+            "worst": 0.018402180372984293,
+            "time": 0.6708333333333333,
+            "observed": 0.01592095377042649,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 8,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.049871734971893955,
+            "worst": 0.11077992696761019,
+            "time": 0.2,
+            "observed": 0.11077992696761019,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.049871734971893955,
+            "worst": 0.10904995323508634,
+            "time": 0.4,
+            "observed": 0.10904995323508634,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 8,
+        "choice": "minimax",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.09499835562183803,
+            "worst": 0.09499835562183803,
+            "time": 0.0,
+            "observed": 0.09499835562183803,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.09499835562183803,
+            "worst": 0.09499835572753391,
+            "time": 0.4,
+            "observed": 0.09499835572753391,
+            "interrupted": null
+          }
+        ],
+        "status": "Optimization terminated successfully",
+        "chosen": true
+      },
+      {
+        "id": 9,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00010888460000422962,
+            "worst": 0.013163906255551376,
+            "time": 0.5416666666666666,
+            "observed": 0.00459598749616061,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00010888460000422962,
+            "worst": 0.0144544605252849,
+            "time": 0.5458333333333333,
+            "observed": 0.00477140865149029,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 10,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 4.03274666096122e-05,
+            "worst": 0.009368479288501494,
+            "time": 0.55,
+            "observed": 0.0019116791279275085,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 4.03274666096122e-05,
+            "worst": 0.013325618505020698,
+            "time": 0.75,
+            "observed": 0.005051001834423804,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`ftol` termination condition is satisfied.",
+          "Both `ftol` and `xtol` termination conditions are satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 11,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.003785019990672683,
+            "worst": 0.01385457886657691,
+            "time": 0.125,
+            "observed": 0.010491511579491453,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.003785019990672683,
+            "worst": 0.017869187249859645,
+            "time": 0.5583333333333333,
+            "observed": 0.010760620249154217,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 12,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.000157774782475261,
+            "worst": 0.012958944892318344,
+            "time": 0.45,
+            "observed": 0.003921805984857135,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.000157774782475261,
+            "worst": 0.01805978013642331,
+            "time": 0.45416666666666666,
+            "observed": 0.006915674035894378,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 13,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00013145541203406146,
+            "worst": 0.013113023427928994,
+            "time": 0.05,
+            "observed": 0.0058616633626379045,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00013145541203406146,
+            "worst": 0.016727529803098495,
+            "time": 0.7583333333333333,
+            "observed": 0.009192599408659356,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 14,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.004458593240618347,
+            "worst": 0.023162129493902145,
+            "time": 0.5,
+            "observed": 0.023162129493902145,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.004458593240618347,
+            "worst": 0.024574797273927952,
+            "time": 0.5,
+            "observed": 0.024574797273927952,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      }
+    ]
+  },
+  {
+    "clip": 5,
+    "number": 4,
+    "frame": 117,
+    "choice": 5,
+    "attempts": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.71075331985075,
+          34.94889950120664,
+          1.3129652932684388,
+          1.39068209282975,
+          0.005878339766429732,
+          -0.10073971965123012,
+          -0.48828902410942315,
+          0.16964504253036403
+        ],
+        "spin": 1.6813132090798e-17,
+        "atBound": true,
+        "worst": 0.06484322854043613,
+        "peak3D": 0.06484322854043613,
+        "peakRay": 0.04655631572146386,
+        "rms": 0.04205754927296962
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.71075313870108,
+          34.94889870013791,
+          1.3129668019385234,
+          1.3906823879820756,
+          0.0058787711874442984,
+          -0.10074082465381569,
+          -0.4882893906180614,
+          0.169646390245618
+        ],
+        "spin": 9.581095482305095e-17,
+        "atBound": true,
+        "worst": 0.0648432286041646,
+        "peak3D": 0.0648432286041646,
+        "peakRay": 0.046556358394139206,
+        "rms": 0.0420576444193846
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.66289478304863,
+          34.82204519466625,
+          1.4163343939284687,
+          1.3279565577272465,
+          1.40699411387161e-14,
+          -0.2333558577965908,
+          0.03214075897114932,
+          0.31710668520193774
+        ],
+        "spin": 2.6821596991929193e-13,
+        "atBound": true,
+        "worst": 0.0870288169430991,
+        "peak3D": 0.0870288169430991,
+        "peakRay": 0.08702881276481993,
+        "rms": 0.06367059499035407
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.66289501568119,
+          34.82204501888284,
+          1.416334232323673,
+          1.3279567831769201,
+          1.6829731306726472e-14,
+          -0.2333557842284731,
+          0.03214021380618022,
+          0.3171066436260468
+        ],
+        "spin": 3.2284623206072785e-13,
+        "atBound": true,
+        "worst": 0.08702881682676988,
+        "peak3D": 0.08702881682676988,
+        "peakRay": 0.08702881279332202,
+        "rms": 0.06367055174007558
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.74078393733859,
+          34.90594327222456,
+          1.3381339303664,
+          1.4469399924743287,
+          0.6350719000469438,
+          -0.1202153435264338,
+          -0.7794920154054495,
+          0.20325346365322566
+        ],
+        "spin": 0.0,
+        "atBound": true,
+        "worst": 0.06387305457828435,
+        "peak3D": 0.06387305457828435,
+        "peakRay": 0.05523423896428832,
+        "rms": 0.0433771119765367
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.74078981208523,
+          34.90595384988697,
+          1.3381256691658254,
+          1.4469366088704025,
+          0.6350611336411782,
+          -0.12020837823730103,
+          -0.7794815991066901,
+          0.20324342021011405
+        ],
+        "spin": 0.0,
+        "atBound": true,
+        "worst": 0.06387305236261273,
+        "peak3D": 0.06387305236261273,
+        "peakRay": 0.05523382156086276,
+        "rms": 0.04337654795400201
+      }
+    ],
+    "controls": [
+      {
+        "style": "forehand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.7112366349756,
+          34.949077902953064,
+          1.3129061077197826,
+          1.390775019303265,
+          0.0057952105415085475,
+          -0.10061062508909073,
+          -0.4884259396560267,
+          0.16951304129982442
+        ],
+        "spin": 0.0,
+        "atBound": true,
+        "worst": 0.06484326904000692,
+        "peak3D": 0.06484326904000692,
+        "peakRay": null,
+        "rms": 0.04313182075177112
+      },
+      {
+        "style": "forehand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.71123607542818,
+          34.949074854468485,
+          1.312911873169475,
+          1.3907761981025502,
+          0.005796684726623011,
+          -0.10061440500359813,
+          -0.4884279536025507,
+          0.16951757743096535
+        ],
+        "spin": 1.5413716438451437e-16,
+        "atBound": true,
+        "worst": 0.06484327484394638,
+        "peak3D": 0.06484327484394638,
+        "peakRay": null,
+        "rms": 0.0431320328898358
+      },
+      {
+        "style": "backhand",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.66128651046239,
+          34.82779441241599,
+          1.4200230244066645,
+          1.3396961416347235,
+          0.0,
+          -0.2390186462320058,
+          -0.06384520254314514,
+          0.32935371397419083
+        ],
+        "spin": 1.0,
+        "atBound": true,
+        "worst": 0.08250744815896904,
+        "peak3D": 0.08250744815896904,
+        "peakRay": null,
+        "rms": 0.058360102671798045
+      },
+      {
+        "style": "backhand",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.64001682978642,
+          34.83670053608361,
+          1.4241661570541564,
+          1.310336075777945,
+          0.0,
+          -0.2418759303249748,
+          0.06958183144513737,
+          0.32239778950745734
+        ],
+        "spin": 1.779908307763535e-13,
+        "atBound": true,
+        "worst": 0.08235332093870805,
+        "peak3D": 0.08235332093870805,
+        "peakRay": null,
+        "rms": 0.05822727793535342
+      },
+      {
+        "style": "push",
+        "seed": 0.16,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.72693184753311,
+          34.930202430438925,
+          1.3280215478619926,
+          1.416455383790403,
+          0.6039406530751676,
+          -0.11137804989632155,
+          -0.644389685456079,
+          0.17520053647224876
+        ],
+        "spin": 0.36730596796846643,
+        "atBound": false,
+        "worst": 0.06440885130520162,
+        "peak3D": 0.06440885130520162,
+        "peakRay": null,
+        "rms": 0.043510598605263
+      },
+      {
+        "style": "push",
+        "seed": 0.45,
+        "status": "airborne",
+        "leastSquares": "`ftol` termination condition is satisfied.",
+        "peak": "Optimization terminated successfully",
+        "shot": [
+          83.72692959915133,
+          34.930200573920324,
+          1.3280245886577515,
+          1.4164550986044813,
+          0.6039435314835551,
+          -0.11138148289822415,
+          -0.6443861659316766,
+          0.17520436342997636
+        ],
+        "spin": 0.3673213697754212,
+        "atBound": false,
+        "worst": 0.06440885326451773,
+        "peak3D": 0.06440885326451773,
+        "peakRay": null,
+        "rms": 0.043510787816952334
+      }
+    ],
+    "cuts": [
+      {
+        "id": 1,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00012373421310159515,
+            "worst": 0.026980290905046757,
+            "time": 0.6,
+            "observed": 0.026980290905046757,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00012373421310159515,
+            "worst": 0.02531107480476651,
+            "time": 0.7416666666666667,
+            "observed": 0.02504593599774537,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 2,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.026217002216899397,
+            "worst": 0.6420984693095265,
+            "time": 1.0,
+            "observed": 0.6420984693095265,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.026217002216899397,
+            "worst": 0.663504558063113,
+            "time": 1.0,
+            "observed": 0.663504558063113,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 2,
+        "choice": "minimax",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.42375442634573035,
+            "worst": 0.42976368816157284,
+            "time": 0.03333333333333333,
+            "observed": 0.42375442634573035,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.42375442634573035,
+            "worst": 0.4305489247005031,
+            "time": 0.03333333333333333,
+            "observed": 0.4237556989114116,
+            "interrupted": null
+          }
+        ],
+        "status": "Iteration limit reached",
+        "chosen": true
+      },
+      {
+        "id": 3,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.005139481935650408,
+            "worst": 0.026062756781677777,
+            "time": 0.7,
+            "observed": 0.026062756781677777,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.005139481935650408,
+            "worst": 0.02476628093963399,
+            "time": 0.7,
+            "observed": 0.02476628093963399,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 4,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 9.937659351213037e-05,
+            "worst": 0.013487352223217279,
+            "time": 0.15,
+            "observed": 0.0006072448349867392,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 9.937659351213037e-05,
+            "worst": 0.017577160108999738,
+            "time": 0.45,
+            "observed": 0.005777505576499185,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 5,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 5.445652180584174e-05,
+            "worst": 0.01414307288495804,
+            "time": 0.3333333333333333,
+            "observed": 0.013821769721664824,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 5.445652180584174e-05,
+            "worst": 0.01966971390237809,
+            "time": 0.5625,
+            "observed": 0.01619052825756698,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 6,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.085082073129985e-05,
+            "worst": 0.010907772234579902,
+            "time": 0.8416666666666667,
+            "observed": 6.068633388506211e-05,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.085082073129985e-05,
+            "worst": 0.012642531930696562,
+            "time": 0.8458333333333333,
+            "observed": 0.0037921113984298563,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "Both `ftol` and `xtol` termination conditions are satisfied.",
+          "Both `ftol` and `xtol` termination conditions are satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 7,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.0005115445619468774,
+            "worst": 0.01468942784501494,
+            "time": 0.15,
+            "observed": 0.01074649682914345,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.0005115445619468774,
+            "worst": 0.022916673214125636,
+            "time": 0.975,
+            "observed": 0.020517240841193427,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 8,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 5.2349361471871e-05,
+            "worst": 0.01831216455017975,
+            "time": 0.6666666666666666,
+            "observed": 0.010436204032434218,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 5.2349361471871e-05,
+            "worst": 0.017433564577050566,
+            "time": 0.6666666666666666,
+            "observed": 0.010377416762796902,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 9,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.008257430769983287,
+            "worst": 0.04048738210589851,
+            "time": 0.5,
+            "observed": 0.04048738210589851,
+            "interrupted": {
+              "t": 0.22499999999999998,
+              "side": "L",
+              "gap": 0.05963262581851587
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 0.008257430769983287,
+            "worst": 0.048528381935799836,
+            "time": 0.775,
+            "observed": 0.046899503174098696,
+            "interrupted": {
+              "t": 0.22500000000000028,
+              "side": "L",
+              "gap": 0.07024425836737144
+            }
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 9,
+        "choice": "keep moving 1",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.00469662893707467,
+            "worst": 0.04123234731542961,
+            "time": 0.5,
+            "observed": 0.04123234731542961,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.00469662893707467,
+            "worst": 0.03573372161120668,
+            "time": 0.7708333333333334,
+            "observed": 0.035420176448764336,
+            "interrupted": null
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": true
+      },
+      {
+        "id": 9,
+        "choice": "keep moving 1.5",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.005785480145869453,
+            "worst": 0.04146198361157637,
+            "time": 0.5,
+            "observed": 0.04146198361157637,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.005785480145869453,
+            "worst": 0.03740738736547099,
+            "time": 0.1,
+            "observed": 0.03740738736547099,
+            "interrupted": null
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": false
+      },
+      {
+        "id": 10,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 8.670218031712332e-06,
+            "worst": 0.011961120093431381,
+            "time": 0.25,
+            "observed": 0.00041677640175285304,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 8.670218031712332e-06,
+            "worst": 0.015183542418690401,
+            "time": 0.44583333333333336,
+            "observed": 0.009823762694199743,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 11,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.01968166474765392,
+            "worst": 0.08036878222207097,
+            "time": 0.3,
+            "observed": 0.08036878222207097,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.01968166474765392,
+            "worst": 0.09580525350562974,
+            "time": 0.7,
+            "observed": 0.09580525350562974,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": true
+      },
+      {
+        "id": 12,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 6.64843098549179e-05,
+            "worst": 0.012975081343961359,
+            "time": 0.5583333333333333,
+            "observed": 0.006109757011357796,
+            "interrupted": {
+              "t": 0.9083333333333325,
+              "side": "L",
+              "gap": 0.21937475530598732
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 6.64843098549179e-05,
+            "worst": 0.015506381091606585,
+            "time": 0.5583333333333333,
+            "observed": 0.006274402070148976,
+            "interrupted": {
+              "t": 0.9083333333333313,
+              "side": "L",
+              "gap": 0.2284455662567599
+            }
+          }
+        ],
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 12,
+        "choice": "keep moving 1",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 5.9416846646844946e-05,
+            "worst": 0.014508230564171028,
+            "time": 0.44166666666666665,
+            "observed": 0.006204135446746657,
+            "interrupted": {
+              "t": 0.9083333333333325,
+              "side": "L",
+              "gap": 0.167576977270298
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 5.9416846646844946e-05,
+            "worst": 0.014410332884353559,
+            "time": 0.5541666666666667,
+            "observed": 0.006148583513465226,
+            "interrupted": {
+              "t": 0.9041666666666647,
+              "side": "L",
+              "gap": 0.17820330306530824
+            }
+          }
+        ],
+        "status": "`xtol` termination condition is satisfied.",
+        "chosen": false
+      },
+      {
+        "id": 12,
+        "choice": "keep moving 1.5",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 7.845477486810285e-05,
+            "worst": 0.02176583726405712,
+            "time": 0.5583333333333333,
+            "observed": 0.017061164939833996,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 7.845477486810285e-05,
+            "worst": 0.024092877914218862,
+            "time": 0.5625,
+            "observed": 0.016774440144372644,
+            "interrupted": null
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": true
+      },
+      {
+        "id": 13,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 8.71083409002641e-06,
+            "worst": 0.011453638575304287,
+            "time": 0.95,
+            "observed": 0.0007188731692876257,
+            "interrupted": {
+              "t": 0.24166666666666664,
+              "side": "R",
+              "gap": 0.011009868842567204
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 8.71083409002641e-06,
+            "worst": 0.012813835151919887,
+            "time": 0.85,
+            "observed": 0.004881137875994166,
+            "interrupted": {
+              "t": 0.23750000000000032,
+              "side": "R",
+              "gap": 0.013723763204618333
+            }
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": false
+      },
+      {
+        "id": 13,
+        "choice": "keep moving 1",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.009657643355335695,
+            "worst": 0.02131214716187887,
+            "time": 0.058333333333333334,
+            "observed": 0.016863478096632366,
+            "interrupted": {
+              "t": 0.12499999999999999,
+              "side": "R",
+              "gap": 0.3113926799086435
+            }
+          },
+          {
+            "rate": 240,
+            "opening": 0.009657643355335695,
+            "worst": 0.02291818247868955,
+            "time": 0.0625,
+            "observed": 0.018789400102363928,
+            "interrupted": {
+              "t": 0.06666666666666667,
+              "side": "R",
+              "gap": 0.4351983332754818
+            }
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": false
+      },
+      {
+        "id": 13,
+        "choice": "keep moving 1.5",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 0.02170283999802833,
+            "worst": 0.034757774524532936,
+            "time": 0.24166666666666667,
+            "observed": 0.03316678894867286,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 0.02170283999802833,
+            "worst": 0.03651096701905602,
+            "time": 0.07916666666666666,
+            "observed": 0.03526640327960929,
+            "interrupted": null
+          }
+        ],
+        "status": "The maximum number of function evaluations is exceeded.",
+        "chosen": true
+      },
+      {
+        "id": 14,
+        "choice": "direction",
+        "trials": [
+          {
+            "rate": 120,
+            "opening": 1.4474692090423217e-05,
+            "worst": 0.019422927494384623,
+            "time": 0.5,
+            "observed": 0.019422927494384623,
+            "interrupted": null
+          },
+          {
+            "rate": 240,
+            "opening": 1.4474692090423217e-05,
+            "worst": 0.026458616150994516,
+            "time": 0.6041666666666666,
+            "observed": 0.026418823733218886,
+            "interrupted": null
+          }
+        ],
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "chosen": true
+      }
+    ]
+  }
+]

@@ -82,12 +82,13 @@ export function handlerSwing(choice, type) {
     if (t >= release / 10 - 0.65) samples.push(pose(t, bones));
   });
   plan.start.preparation.onStride = trace.onStride;
-  const { attempts, shifts, contact } = executeSlice(plan, {
+  const { attempts, shifts, contact, cutExits } = executeSlice(plan, {
     observe: trace.observe,
     releaseSupport: trace.releaseSupport,
   });
   const blocked =
-    attempts[0].blocked ?? (shifts || contact ? "Support or contact" : null);
+    attempts[0].blocked ?? (shifts || contact ? "Support or contact" :
+      cutExits.length ? "Cut impulse" : null);
   return { dt: standing.dt, choice, type, key: release / 10, blocked, samples };
 }
 

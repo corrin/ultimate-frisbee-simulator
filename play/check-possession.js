@@ -244,6 +244,7 @@ for (const cue of ["base", ...Array.from({ length: 18 }, (_, i) => i / 10)]) {
       changed,
       contact,
       shifts: g.shiftedPlants.length,
+      cutImpulses: g.cutExits.length,
       meanP95: mean(g.rows, (r) => r.p95),
       firstMiss,
       recordedGap: g.observed,

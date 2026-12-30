@@ -1,8 +1,9 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Vector3 } from "three";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
-import { discNormal } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { aeroProbe, discNormal } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { gripRelease, heldPlane } from "./hands.js";
 import { launchPass } from "./handoff.js";
 import { capturePass, contest, possessionReview } from "./contest.js";
@@ -27,6 +28,7 @@ test("the requested bank cannot rotate the disc out of either hand", () => {
       };
       const a = new DiscRuntime(),
         b = new DiscRuntime();
+      b.wind.set(0.4, 0, -1.2);
       const diagnostic = launchPass(a, request, grip);
       const held = launchPass(b, request, grip, true);
       assert.ok(diagnostic.normalChange > 1);
@@ -35,6 +37,11 @@ test("the requested bank cannot rotate the disc out of either hand", () => {
       assert.ok(b.state.pos.equals(pos));
       assert.ok(b.state.vel.equals(a.state.vel));
       assert.ok(b.state.omega.equals(a.state.omega));
+      const probe = aeroProbe(b.state, b.wind);
+      assert.equal(b.state.alpha, probe.alpha);
+      assert.equal(b.state.airspeed, probe.airspeed);
+      assert.equal(b.state.spin, b.state.omega.z);
+      assert.equal(b.state.t, 0);
       assert.throws(
         () => launchPass(b, request, undefined, true),
         /Missing throwing grip/,
@@ -52,8 +59,8 @@ test("the requested bank cannot rotate the disc out of either hand", () => {
 
 test("O7's angle jump can manufacture an apparent completion", () => {
   const start = passage(play)[0];
-  const control = capturePass(start, play, gripRelease);
-  const candidate = capturePass(start, play, heldPlane);
+  const control = capturePass(start, aroundO11, gripRelease);
+  const candidate = capturePass(start, aroundO11, heldPlane);
   const draw = contest(control, 394065380);
   assert.equal(draw.holder, 2);
   assert.equal(possessionReview(control, draw, 1.1), undefined);

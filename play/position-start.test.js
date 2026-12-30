@@ -117,9 +117,9 @@ test("the sprint start can put D10 and O11 into contact beside the sideline", ()
       if (e.pivot && ![10, 11].includes(e.pivot.holder)) e.pivot = {};
     }
     assert.deepEqual(executeSlice(plan).contact, all.contact);
-    if (method === "stride3" || method === "stride45") {
+    if (["stride", "stride3", "stride45"].includes(method)) {
       assert.deepEqual(all.contact.ids, [10, 11]);
-      assert.ok(Math.abs(all.contact.t - 38 / 120) < 1e-9);
+      assert.ok(Math.abs(all.contact.t - 37 / 120) < 1e-9);
       assert.ok(all.contact.distance < 0.64);
     } else assert.equal(all.contact, undefined);
   }

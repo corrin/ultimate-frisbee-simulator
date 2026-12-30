@@ -47,6 +47,9 @@ export function pairedTurns({ clip, frame, id, defense, tracking }) {
         contact: contact?.t,
         first: contact?.ids.join("/"),
         shifts,
+        cutExits: run.cutExits.length,
+        firstExit: run.cutExits[0]?.t,
+        review: !!(tracking || contact || shifts || run.cutExits.length),
         recordedEntry: recorded.cutter,
         entry: simulated.cutter,
         closestToTarget: min(tracks[0], (p) => {

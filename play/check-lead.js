@@ -152,6 +152,8 @@ export function transfer(
       tracking,
       contact: result.contact?.t,
       shifts: result.shifts,
+      cutExits: result.cutExits.length,
+      firstExit: result.cutExits[0]?.t,
       entry: simulated.cutter,
       gapError: Math.abs(simulated.gap - recorded.gap),
       defenseP95: mean(

@@ -120,7 +120,7 @@ test("the Q2/2 frame 252 request exceeds the simulated speed of O5", () => {
   );
 });
 
-test("two runners reproduce the contact change 5 ticks into clip 6 frame 62", () => {
+test("two runners reproduce the shift in contact time at clip 6 frame 62", () => {
   const track = input(6);
   const pair = (p) => [8, 12].includes(p.id);
   for (const choice of ["stride", "five", "seven"]) {
@@ -134,11 +134,9 @@ test("two runners reproduce the contact change 5 ticks into clip 6 frame 62", ()
     }
     const { contact } = executeSlice(plan);
     assert.deepEqual(contact, team);
-    if (choice === "seven") {
-      assert.deepEqual(contact.ids, [8, 12]);
-      assert.equal(contact.t, 5 / 120);
-      assert.ok(contact.distance < 0.64);
-    } else assert.equal(contact, undefined);
+    assert.deepEqual(contact.ids, [8, 12]);
+    assert.equal(contact.t, (choice === "seven" ? 2 : 3) / 120);
+    assert.ok(contact.distance < 0.64);
   }
 });
 

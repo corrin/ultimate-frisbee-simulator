@@ -62,6 +62,7 @@ export function score(reference, result) {
   const shiftedPlants = result.plants.filter(
     (p) => p.t <= reference[last].t && p.shift > 0,
   );
+  const cutExits = (result.cutExits ?? []).filter((p) => p.t <= reference[last].t);
   const consistent =
     event.kind === "Offensive reach" &&
     event.ids[0] === receiver &&
@@ -73,7 +74,9 @@ export function score(reference, result) {
     predicted,
     consistent,
     shiftedPlants,
+    cutExits,
     flagged:
+      cutExits.length > 0 ||
       shiftedPlants.length > 0 ||
       !consistent ||
       Math.abs(predicted - observed) > 0.5 ||

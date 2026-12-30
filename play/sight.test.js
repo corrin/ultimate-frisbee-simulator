@@ -1,3 +1,4 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import { withGrip } from "./hands.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -44,7 +45,7 @@ test("hidden release timing cannot affect a cutter before visual delivery", () =
 });
 
 test("the lane issues a single cut after the first visible flight sample", () => {
-  const a = run(start, play, engine);
+  const a = run(start, aroundO11, engine);
   const orders = a.log.filter((row) => row.order);
   assert.equal(orders.length, 1);
   assert.equal(orders[0].captured, 1.3);
@@ -54,7 +55,7 @@ test("the lane issues a single cut after the first visible flight sample", () =>
 
 test("D1 reacts to a visible reversal on the next upstream plant in either order", () => {
   const def = reactive("round", undefined, true);
-  const turn = { ...play, moves: [...play.moves, [0.6, 2, 47, 18, "sprint"]] };
+  const turn = { ...aroundO11, moves: [...aroundO11.moves, [0.6, 2, 47, 18, "sprint"]] };
   const result = run(start, turn, def);
   const reversed = run(
     { ...start, players: start.players.toReversed() },

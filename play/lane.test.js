@@ -13,6 +13,7 @@ import { pauseFrame, sprintStart } from "./o9.js";
 import play from "../examples/lane.json" with { type: "json" };
 import bends from "../examples/bend-orders.json" with { type: "json" };
 import { route, bend } from "./bends.js";
+import { aroundO11, assistedChase } from "./lane-fixtures.js";
 import { watchCover, catchScreen } from "./contact.js";
 
 const reference = passage(play);
@@ -45,13 +46,26 @@ test("a sprint through a stationary thrower cannot cross the pivot", () => {
   assert.ok(closest < 1);
 });
 
+test("D5 meets O11 before the throw across all cover times", () => {
+  for (const movement of [standing, arrival]) {
+    for (let i = 0; i < 18; i++) {
+      const result = run(start, cover(play, i / 10), movement);
+      assert.equal(result.event.kind, "Review contact");
+      assert.deepEqual(result.event.ids, [5, 11]);
+      assert.equal(result.event.t, 0.65);
+      assert.ok(result.event.t < play.pass.at);
+      assert.equal(score(reference, result).consistent, false);
+    }
+  }
+});
+
 test("contact before reach blocks a lane outcome even between replay samples", () => {
   const outcomes = Array.from({ length: 18 }, (_, i) =>
-    run(start, cover(play, i / 10), standing),
+    run(start, cover(aroundO11, i / 10), standing),
   );
   assert.equal(
     outcomes.map((r) => r.event.kind[0]).join(""),
-    "RRRRRRDDRROOOOOOOO",
+    "RRRRRRRRRROOOOOOOO",
   );
   for (const result of outcomes.filter(
     (r) => r.event.kind === "Review contact",
@@ -75,19 +89,19 @@ test("an impact signal survives separation within a single step", () => {
       };
     },
   };
-  const result = run(start, play, engine);
+  const result = run(start, aroundO11, engine);
   assert.equal(result.event.kind, "Review contact");
   assert.equal(result.event.t, standing.dt);
-  assert.deepEqual(result.diagnosticReach, run(start, play, standing).event);
+  assert.deepEqual(result.diagnosticReach, run(start, aroundO11, standing).event);
 });
 
 test("review keeps pre-throw picks distinct from conditional receiving fouls", () => {
-  for (const i of [0, 1, 2, 3, 4, 5, 8, 9]) {
-    const scenario = cover(play, i / 10);
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    const scenario = cover(aroundO11, i / 10);
     const result = run(start, scenario, standing, { inspect: true });
     const { review, event, impacts } = result;
     assert.equal(event.kind, "Review contact");
-    assert.equal(impacts.length, i === 5 ? 2 : 1);
+    assert.equal(impacts.length, 1);
     assert.equal(impacts[0].t, event.t);
     const j = review.ticks.findIndex((f) => f.t === event.t);
     assert.ok(j > 0);
@@ -97,13 +111,13 @@ test("review keeps pre-throw picks distinct from conditional receiving fouls", (
       [1, 2],
     );
     assert.deepEqual(review.pickMatchups, []);
-    if (i < 6) assert.equal(review.catchScreen, undefined);
+    if (i < 8) assert.equal(review.catchScreen, undefined);
     else {
       assert.equal(review.catchScreen.ifIncomplete, "foul");
       assert.equal(review.catchScreen.receiver, 2);
       assert.equal(
         Math.round(review.catchScreen.age * 1000),
-        i === 8 ? 142 : 25,
+        i === 8 ? 192 : 25,
       );
     }
     assert.deepEqual(result.frames, run(start, scenario, standing).frames);
@@ -306,9 +320,9 @@ test("turn grader preserves the side of a cut and flags a stop", () => {
 });
 
 test("arrival taper improves the run but leaves errors above the screen", () => {
-  const result = run(start, play, arrival);
+  const result = run(start, aroundO11, arrival);
   const grade = score(reference, result);
-  const before = score(reference, original);
+  const before = score(reference, run(start, aroundO11));
   assert.ok(grade.consistent && grade.flagged);
   for (const id of [1, 2])
     assert.ok(
@@ -331,15 +345,16 @@ test("lead-in carries actual movement across the scoring boundary", () => {
 
 test("O9's sprint carries through the start without adding a waypoint", () => {
   const pause = passage({ ...play, start: pauseFrame, end: pauseFrame })[0];
-  const baseline = run(start, play, standing);
+  const baseline = run(start, aroundO11, standing);
   for (const isolated of [true, false]) {
-    const { initial, scenario } = sprintStart(play, start, pause, isolated);
+    const input = isolated ? aroundO11 : play;
+    const { initial, scenario } = sprintStart(input, start, pause, isolated);
     assert.equal(initial.t, -0.5);
     assert.deepEqual(
       scenario.moves.filter((m) => m[0] < 0),
       [[-0.5, 9, 55, 20, "sprint"]],
     );
-    assert.equal(scenario.moves.length, play.moves.length);
+    assert.equal(scenario.moves.length, input.moves.length);
     const result = run(initial, scenario, standing);
     const player = result.frames[0].players.find((p) => p.id === 9);
     assert.ok(player.speed > 0 && player.stamina < 100);
@@ -381,13 +396,14 @@ test("a lane order cannot grant an active bid", () => {
     standingReach([d], { ...disc, height: 0, ground: true }, thrower, 0.2).kind,
     "Ground",
   );
-  const late = cover(play, 0.9);
+  const late = cover(aroundO11, 0.8);
   const full = run(start, late, arrival),
     passive = run(start, late, standing);
   assert.equal(full.event.kind, "Review contact");
   assert.deepEqual(full.event, passive.event);
-  assert.equal(full.diagnosticReach.kind, "Contested");
-  assert.deepEqual(passive.diagnosticReach.ids, [2]);
+  assert.equal(full.diagnosticReach.kind, "Defensive reach");
+  assert.equal(passive.diagnosticReach.kind, "Contested");
+  assert.deepEqual(passive.diagnosticReach.ids, [1, 2]);
 });
 
 test("recorded transfer and the failed baseline remain visible", () => {
@@ -395,7 +411,10 @@ test("recorded transfer and the failed baseline remain visible", () => {
   assert.equal(start.holder, 7);
   assert.equal(reference.at(-1).holder, 2);
   assert.equal(play.moves.length, 14);
-  assert.equal(original.event.kind, "Ground");
+  assert.equal(original.event.kind, "Review contact");
+  assert.deepEqual(original.event.ids, [3, 10]);
+  assert.equal(original.diagnosticReach.kind, "Ground");
+  assert.equal(run(start, play, assistedChase).event.kind, "Ground");
   const result = score(reference, original);
   assert.ok(result.flagged && !result.consistent);
   assert.ok(Math.abs(result.observed - 2.75) < 0.01);
@@ -459,7 +478,10 @@ test("changing first reach leaves flight untouched until the event", () => {
     ...components,
     firstReach: () => undefined,
   });
-  assert.equal(other.event.kind, "Unresolved");
+  assert.deepEqual(other.event, original.event);
+  assert.equal(other.diagnosticReach, undefined);
+  const alone = run(start, play, { ...assistedChase, firstReach: () => undefined });
+  assert.equal(alone.event.kind, "Unresolved");
   assert.deepEqual(other.frames.slice(0, 29), original.frames.slice(0, 29));
   assert.throws(() => run(start, { ...play, pass: { ...play.pass, id: 1 } }));
   const players = components.lineup(start).read();

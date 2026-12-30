@@ -12,7 +12,7 @@ export const paceTrials = new Map([
 ]);
 export const challengers = [
   "lab",
-  "hard",
+  "visual",
   "stopAll",
   "labDefense",
   "labSpeed",
@@ -42,6 +42,7 @@ function reception(runs) {
     ),
     missed: runs.some((r) => r.entry == null),
     contact: runs.some((r) => r.contact != null),
+    cut: runs.some((r) => r.cutImpulses == null) ? null : runs.some((r) => r.cutImpulses > 0),
     plant: runs.some((r) => r.shifts == null)
       ? "unknown"
       : runs.some((r) => r.shifts > 0)
@@ -98,9 +99,11 @@ export function scoreReceptions(rows, challenger = "lab") {
       candidateContact: b.contact,
       discPlant: a.plant,
       candidatePlant: b.plant,
+      discCut: a.cut,
+      candidateCut: b.cut,
       review:
-        tracking ||
-        [a, b].some((r) => r.unstable || r.contact || r.plant !== "clear"),
+        tracking || challenger === "visual" ||
+        [a, b].some((r) => r.unstable || r.contact || r.plant !== "clear" || r.cut !== false),
     };
   });
 }

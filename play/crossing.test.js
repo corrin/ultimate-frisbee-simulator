@@ -40,10 +40,12 @@ test("D5 can cross without granting O6 a clean reception", () => {
     assert.equal(data.length, 6);
     for (const row of data) {
       assert.equal(row.clearAt, crossing(run.tracks).clearAt);
-      assert.equal(row.clearAt, wide ? 0.9 : null);
+      assert.equal(row.clearAt, wide ? 0.8 : null);
       assert.equal(row.recordedClearAt, 0.8);
       assert.equal(row.gap, run.simulated.gap);
-      assert.equal(row.entry, wide ? 1.5 : null);
+      assert.equal(row.entry, 1.8);
+      assert.ok(row.contact < row.entry);
+      assert.equal(row.cutImpulses, run.cutExits.length);
       assert.equal(row.contact, run.contact.t);
     }
   }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { accumulateSeparation } from "../upstream/disc/src/sim/move/Separation.ts";
-import { lineup, standing } from "./disc.js";
+import { lineup, separationControl, standing } from "./disc.js";
 import { matchup } from "./spacing.js";
 import { passage } from "./recording.js";
 import play from "../examples/o6-contact.json" with { type: "json" };
@@ -38,12 +38,12 @@ function correction(players) {
 }
 
 test("O6 receives identical soft corrections from identical pre-contact states", () => {
-  const runner = (players, hardOnly) =>
-    lineup({ players, hardOnly }, true, (_, bodies) => bodies, play.receiver);
-  const a = runner(play.players, false),
-    b = runner([...play.players].reverse(), false);
+  const runner = (create, players) =>
+    create({ players }, true, (_, bodies) => bodies, play.receiver);
+  const a = runner(separationControl, play.players),
+    b = runner(separationControl, [...play.players].reverse());
   // Before first engagement the hard-only run exposes the positions entering separation.
-  const c = runner(play.players, true);
+  const c = runner(lineup, play.players);
   const receiver = (r) => r.read().find((p) => p.id === play.receiver);
   for (let tick = 1; tick <= play.ticks; tick++) {
     for (const team of [a, b, c]) {

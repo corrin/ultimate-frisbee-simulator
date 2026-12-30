@@ -45,9 +45,10 @@ def shots(*, airspeed=False):
         settings = json.loads(motor.stdout.readline())
         settings["airspeed"] = airspeed
 
-        def fly(style, spin, shot, times, half=False):
+        def fly(style, spin, shot, times, half=False, *, hand="R", normals=False):
             if (
-                not np.isfinite(shot[4])
+                hand not in ("R", "L")
+                or not np.isfinite(shot[4])
                 or shot[4] < 0
                 or (not airspeed and shot[4] > 1)
             ):
@@ -61,6 +62,8 @@ def shots(*, airspeed=False):
                         "times": list(times),
                         "half": half,
                         "airspeed": airspeed,
+                        "hand": hand,
+                        "normals": normals,
                     },
                     allow_nan=False,
                 ),

@@ -36,25 +36,40 @@ The four early landings are backhand hypotheses at frames 17, 18, 19 and 140. Fi
 
 ## What actually reaches the tag?
 
-[All 528 outcomes](airborne-slices.csv) include two step sizes, two spin hypotheses and four responses per start. The same status and last scored 10 Hz sample occur at both rates in every one of the 264 comparisons. A disputed tick remains visible, but the [score](../play/read-score.js) ends strictly before it. No outcome awards a catch.
+[All 528 outcomes](airborne-slices.csv) include two step sizes, two spin
+hypotheses and four responses per start. Both rates give the same stop
+category in all 264 comparisons. Two pairs differ in their last scored
+10 Hz sample. [Scoring](../play/read-score.js) ends before the disputed
+tick. No outcome awards a catch.
 
 | Last event | Trials |
 |---|---:|
-| Player clearance warning from circles | 256 |
+| Clearance or impact review | 288 |
 | Additional posed player intersection | 112 |
 | Disc touch under review | 56 |
-| Ground | 40 |
-| Clear through the comparison | 64 |
+| Cut impulse | 14 |
+| Ground | 12 |
+| Clear through the comparison | 46 |
 
-Nineteen openings stop immediately (304 trials). The [surface review](body-clearance.md) identifies three openings where the bodies intersect despite separate circles. D8 and O14 account for 256 player stops, D3 and O5 for 96, D9 and O10 for 16. Only **two** openings run to the tag for all launches and responses at both step sizes, clip 2 frame 141 and clip 5 frame 123. Four more reach it under one hypothesis, frame 17 forehand, frames 120 and 121 backhand and frame 122 forehand.
+Nineteen openings stop immediately (304 trials). D8 and O14 account for
+256 player stops, D3 and O5 for 112, D9 and O10 for 16 and players 11
+and 12 for 16. Only clip 5 frame 123 reaches the tag for all launches
+and responses at both rates. See the [surface review](body-clearance.md)
+and the [shared physics test](whole-play.md).
 
-There are still 50 rate pairs where the precise stop time changes, by up to 0.025 s. Sight counts differ in 68, pursuit counts in 13 and reach counts in two. The receiver's first pursuit differs in 12 cases, including two with pursuit at just one rate. First reach differs in five, including one that disappears. The common status masks genuine differences in execution.
+The precise stop time differs in 49 rate pairs. Sight counts differ in
+73, pursuit counts in nine and reach counts in three. The receiver's
+first pursuit differs in 11 cases and first reach in six.
 
 ## Decision comparison
 
-Each complete launch at each rate gives a common comparison against holding course. In 16 such comparisons, every visual strategy improves both team path and nearest-opponent spacing error in just the four cases from frame 141. Check left ties in the remaining 12. Watch ahead ties in ten and worsens both in two. Check right ties in six, worsens both in five and trades worse path for better spacing once.
-
-On the frame 141 forehand, O9's first pursuit is at 0.55 s at 120 Hz and 0.60 s at 240 Hz with Check left. O9 finishes 1.43 and 1.64 m from the tracked position. Holding course gives 2.38 m at both rates. The 120 Hz team mean error changes from 0.506 to 0.492 m and mean absolute spacing error from 0.450 to 0.439 m. The effect does not transfer across passes. O10 misses the tracked endpoint by **9.34 m** in the frame 17 forehand at either rate. Keep the control and withhold all tactical rankings.
+On the frame 141 forehand O9 starts pursuit at 0.55 s at 120 Hz and
+0.60 s at 240 Hz with Check left. O9 is 1.78 and 1.89 m from the track
+at +0.70 s. Both runs then stop for a cut impulse. At 120 Hz the step
+changes velocity by 0.210 m/s at +0.717 s. The coasting control covers
+0.90 s and ends 2.38 m from the reference. These endpoints refer to
+different times. On clip 5 frame 17 the coasting forehand misses O10's
+endpoint by 9.34 m at both rates. Withhold tactical rankings.
 
 ## Reproduce
 

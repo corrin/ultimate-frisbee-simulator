@@ -1,8 +1,10 @@
-import { AttachedBindMode, Box3, Vector3 } from "three";
+import { AttachedBindMode, Box3, Quaternion, Vector3 } from "three";
 import { touchesGrass } from "./disc-volume.js";
+import { airborneDisc } from "./observed-flight.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
+import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
+import { seatDisc } from "./grip.js";
 import {
-  createDiscState,
   discNormal,
   renderQuaternion,
   FIXED_DT,
@@ -10,6 +12,7 @@ import {
   simulate,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { coast, lineup } from "./disc.js";
+import { cutOrder } from "./cut-orders.js";
 import { laneRig, playerPose } from "./lane-rig.js";
 import { leavingStance, checkView } from "./pivot-step.js";
 import { openingLineup } from "./motion.js";
@@ -41,7 +44,7 @@ const policies = {
   coast: keepRunning,
 };
 
-export function openPass({ players }, flight) {
+function teamStart(players) {
   if (
     players.length !== 14 ||
     !players.every(
@@ -54,7 +57,17 @@ export function openPass({ players }, flight) {
     players.filter((p) => p.team === 1).length !== 7
   )
     throw Error("Incomplete 7-on-7 opening");
-  const { start } = openingLineup({ players }, "stride3");
+  return openingLineup({ players }, "stride3").start;
+}
+
+export function openPossession(players, holder) {
+  if (!players.some((p) => p.id === holder && p.team === 0))
+    throw Error("Unknown thrower");
+  return { start: { ...teamStart(players), holder } };
+}
+
+export function openPass({ players }, flight) {
+  const start = teamStart(players);
   const { position, velocity, orient, omega } = flight;
   if (
     ![position, velocity, orient, omega].every(
@@ -121,13 +134,15 @@ function playerPad({ skinnedMesh: mesh, measure }) {
   return pad;
 }
 
-function prepare(p, policy) {
+export function prepareRunner(p, policy) {
   if (!Object.hasOwn(policies, policy)) throw Error("Unknown response");
   const rig = laneRig(p);
   const anim = new Animator({ detail: 0.65 });
   const handle = anim.add(rig, p, { id: p.id });
   return {
     handle,
+    anchor: (position, normal) => anim.discAnchor(p.id, position, normal),
+    seat: () => seatDisc(anim, p.id),
     pose: (dt) => {
       const step = leavingStance(handle);
       anim.update(dt);
@@ -142,6 +157,22 @@ function prepare(p, policy) {
     memory: {},
     order: null,
     decide: policies[policy],
+  };
+}
+
+// These are observations for the filming and handoff checks only. All
+// landmarks use the rig's world coordinates in metres, with Y up.
+function passLandmarks({ rig, handle, anchor }) {
+  const pos = new Vector3(), normal = new Vector3();
+  if (!anchor(pos, normal)) throw Error("Missing disc anchor");
+  const location = (name) => rig.bones[name].getWorldPosition(new Vector3()).toArray();
+  return {
+    grip: pos.toArray(), normal: normal.toArray(),
+    hand: handle.handed === -1 ? "R" : "L",
+    ...Object.fromEntries([
+      "pelvis", "head", "upperArm_L", "upperArm_R", "foreArm_L", "foreArm_R",
+      "hand_L", "hand_R", "thigh_L", "thigh_R", "shin_L", "shin_R", "foot_L", "foot_R",
+    ].map((name) => [name, location(name)])),
   };
 }
 
@@ -225,7 +256,7 @@ function finishJumps(team, players, roster, ground, dt, steps, before, screen) {
       reviewContact(bodies, t, before) ??
       (hit && { t, ids: [hit.a, hit.b] }) ??
       playerContact(roster, players, tick, t, screen);
-    const shift = team.takePlants().find((p) => p.shift > 0);
+    const shift = team.takePlants().find((p) => p.shift > 0) ?? team.takeCutExits()[0];
     landing.push({
       t,
       players: players.map((p) => jumpMotion(t, p)),
@@ -247,9 +278,14 @@ export async function readPass(
     dt = FIXED_DT,
     duration = 1.2,
     bake = false,
+    cuts,
+    windup,
+    receive,
     jumpRequest,
     inspectJump = false,
     inspectSurfaces,
+    finalSurfaceOnly = false,
+    inspectBody = false,
     screen = "bounds",
     progress,
   } = {},
@@ -258,16 +294,18 @@ export async function readPass(
     throw Error("Unknown player surface check");
   if (
     ![FIXED_DT, FIXED_DT / 2].includes(dt) ||
-    !(duration >= 0 && duration <= 2) ||
+    !(duration >= 0 && duration <= (cuts ? 3 : 2)) ||
     Math.abs(duration / dt - Math.round(duration / dt)) > 1e-6
   )
     throw Error("Invalid pass clock");
-  const disc = createDiscState();
-  disc.pos.fromArray(flight.position);
-  disc.vel.fromArray(flight.velocity);
-  disc.orient.fromArray(flight.orient);
-  disc.omega.fromArray(flight.omega);
-  if (!isFiniteState(disc)) throw Error("Invalid disc state");
+  if (cuts && (variation || jumpRequest || typeof cuts !== "function"))
+    throw Error("A ground cut rehearsal requires one script for the whole team");
+  if (receive && (!cuts || typeof receive !== "function"))
+    throw Error("Scripted reception requires the external coach");
+  if (windup && (!cuts || start.holder == null || flight || receive))
+    throw Error("A windup requires an exclusive possession");
+  const held = windup ? new DiscRuntime() : undefined;
+  const disc = held ? held.state : airborneDisc(flight);
   if (variation && !start.players.some((p) => p.id === variation.id))
     throw Error("Unknown player");
   // The first view is taken at the end of the incoming stride. Each runner
@@ -275,12 +313,15 @@ export async function readPass(
   const players = [],
     roster = [];
   function onStride(p) {
-    const runner = prepare(
+    const runner = prepareRunner(
       p,
       variation?.id === p.id ? variation.policy : policy,
     );
     players.push(p);
     roster.push(runner);
+    // A pivot rehearsal starts in possession. Seat the plate only after the
+    // carrier's arm has gone through the same incoming stride as the legs.
+    if (held && p.id === start.holder) runner.handle.carrying = true;
     return runner.pose;
   }
   const team = lineup(
@@ -291,6 +332,9 @@ export async function readPass(
     true,
   );
   for (const [i, a] of roster.entries()) a.order = coast(players[i]);
+  const handler = held && roster[players.findIndex((p) => p.id === start.holder)];
+  const plate = handler?.seat();
+  let pivot;
   const screens =
     screen === "full" ? roster.map(({ surface }) => ({ surface })) : roster;
   const steps = Math.round(duration / dt),
@@ -309,6 +353,12 @@ export async function readPass(
       if (tick) a.pose(dt);
       a.rig.root.updateMatrixWorld(true);
     }
+    if (held) {
+      pivot ??= team.pivot(start.holder);
+      held.hold(start.holder, plate.getWorldPosition(new Vector3()),
+        plate.getWorldDirection(new Vector3()));
+      if (!tick) previous.copy(disc.pos);
+    }
     const bodies = team.read();
     const hits = team.takeHits();
     contact ??=
@@ -318,18 +368,45 @@ export async function readPass(
     before = bodies;
     for (const plant of team.takePlants())
       if (plant.shift > 0) shift ??= { t, ...plant };
+    for (const exit of team.takeCutExits()) shift ??= { t, ...exit };
     if (touchesGrass(disc)) ground = t;
     if (!contact && !shift && ground === undefined) {
       const sweep = discSweep(previous, disc.pos);
       const near = players.filter(
         (p, i) =>
+          (!held || p.id !== start.holder) &&
           (!screens[i].bounds || sweep.intersectsBox(screens[i].bounds)) &&
           possibleTouch(roster[i].surface(tick), previous, disc.pos),
       );
       if (near.length) touch = { t, ids: near.map((p) => p.id) };
     }
     const stopped = contact || shift || touch || ground !== undefined;
-    if (tick % sample === 0 && !stopped) {
+    if (cuts && !stopped && tick < steps) {
+      const due = cuts(tick);
+      if (due.size !== players.length) throw Error("Incomplete cut rehearsal");
+      for (const [i, p] of players.entries()) {
+        const { aim, face } = due.get(p.id);
+        roster[i].order = cutOrder(p, aim, face);
+      }
+      if (windup) {
+        const action = windup(tick);
+        if (action.face) [handler.order.faceX, handler.order.faceZ] = action.face;
+        if (action.charge) handler.handle.setCharge(action.charge);
+        if (action.swing) handler.handle.release(action.swing);
+      }
+      const cue = receive?.(tick);
+      if (cue) {
+        const actor = roster[players.findIndex((p) => p.id === cue.id)];
+        if (!actor) throw Error("Missing receiver");
+        if (cue.face) [actor.order.faceX, actor.order.faceZ] = cue.face;
+        if (cue.reach) {
+          const aim = new Vector3(...cue.reach);
+          actor.handle.gaze = aim;
+          actor.handle.reachFor(aim, new Vector3(...cue.incoming), cue.kind);
+        }
+      }
+    }
+    if (!cuts && tick % sample === 0 && !stopped) {
       for (const [i, a] of roster.entries()) {
         const camera = fieldOfView(a.rig);
         const visual = seePass(camera, disc, screens, tick);
@@ -354,6 +431,15 @@ export async function readPass(
     const frame = {
       t,
       disc: disc.pos.toArray(),
+      ...(held && {
+        held: start.holder, pivot, blocked: team.releaseBlock(start.holder, pivot),
+        mount: plate.getWorldQuaternion(new Quaternion()).toArray(),
+      }),
+      ...(cuts && !held && {
+        discVelocity: disc.vel.toArray(),
+        orientation: disc.orient.toArray(),
+        omega: disc.omega.toArray(),
+      }),
       normal: discNormal(disc).toArray(),
       rim: renderQuaternion(disc).toArray(),
       players: players.map((p) => ({
@@ -367,7 +453,9 @@ export async function readPass(
       })),
     };
     history.push(frame);
-    if (inspectSurfaces) {
+    if (inspectBody)
+      frame.landmarks = new Map(players.map((p, i) => [p.id, passLandmarks(roster[i])]));
+    if (inspectSurfaces && (!finalSurfaceOnly || stopped || tick === steps)) {
       surfaces.push({
         t,
         disc: disc.orient.clone(),
@@ -420,7 +508,7 @@ export async function readPass(
       ),
       dt,
     );
-    simulate(disc, dt);
+    if (!held) simulate(disc, dt);
     if (!isFiniteState(disc)) throw Error("Nonfinite flight");
   }
   return {

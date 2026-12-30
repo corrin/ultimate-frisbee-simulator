@@ -50,10 +50,10 @@ for (const { clip, end, passes } of windows) {
         /successive/,
       );
       if (clip === 5) {
-        assert.deepEqual(full.contact.ids, [6, 10]);
-        assert.ok(Math.abs(full.contact.t - 6.6) < 1e-8);
+        assert.deepEqual(full.contact.ids, [8, 14]);
+        assert.equal(full.contact.t, 297 / 120);
         const first = full.states.find((p) => p.id === 10 && p.frame === 37);
-        assert.ok(first.positionError > 4.34 && first.positionError < 4.35);
+        assert.ok(first.positionError > 4.49 && first.positionError < 4.50);
         const firstOnly = replaySlice(source, 0, 37, 0, "history", schedule[0]);
         assert.deepEqual(firstOnly.states, full.states.slice(0, 38 * 14));
       }
@@ -61,16 +61,21 @@ for (const { clip, end, passes } of windows) {
   );
 }
 
-test("the clip 5 return contact depends on a tenth of a second of pivot time", () => {
+test("O6 and O10 meet after a separate opening collision in the full roster", () => {
   const players = passage({ source: "2_5", start: 0, velocities: true });
-  const run = (frame) =>
-    replaySlice(players, 0, 71, 0, "history", [14, frame]).contact;
-  assert.equal(run(62), undefined);
+  const pair = (p) => p.id === 6 || p.id === 10;
   for (const [release, tick] of [
-    [63, 792],
-    [65, 783],
+    [62, 785],
+    [63, 782],
+    [65, 779],
   ]) {
-    const event = run(release);
+    const plan = scriptSlice(players, 0, 71, "history", [14, release]);
+    const first = executeSlice(plan).contact;
+    assert.deepEqual(first.ids, [8, 14]);
+    assert.equal(first.t, 297 / 120);
+    plan.start.players = plan.start.players.filter(pair);
+    for (const row of plan.events) if (row.orders) row.orders = row.orders.filter(pair);
+    const event = executeSlice(plan).contact;
     assert.deepEqual(event.ids, [6, 10]);
     assert.ok(Math.abs(event.t * 120 - tick) < 1e-8);
   }
@@ -91,7 +96,9 @@ test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
     assert.ok(o6(candidate).velocityError < 0.46);
     assert.ok(o6(candidate).positionError < 0.66);
     assert.equal(candidate.shifts, 0);
-    assert.equal(candidate.contact, undefined);
+    assert.deepEqual(candidate.contact, control.contact);
+    assert.deepEqual(candidate.contact.ids, [8, 14]);
+    assert.equal(candidate.contact.t, 297 / 120);
     assert.equal(
       candidate.team.releaseBlock(6, candidate.team.pivot(6)),
       "Unavailable thrower",
@@ -113,7 +120,7 @@ test("selecting a later slice preserves every player's motion through a pivot ch
   const o6 = part.find((r) => r.id === 6);
   assert.deepEqual([o6.vx, o6.vy], [-4.35, 4.13]);
   assert.ok(o6.simVx < -3 && o6.simVy > 1.6);
-  assert.ok(o6.velocityError > 2.7 && o6.velocityError < 2.71);
+  assert.ok(o6.velocityError > 2.697 && o6.velocityError < 2.698);
 });
 
 test("clip-edge tracking estimates remain distinct from the motor's cold start", () => {
@@ -185,7 +192,8 @@ test("moving openings preserve motor history across a cut and release", () => {
   assert.ok(runner.velocityError < 0.001 && runner.positionError < 0.001);
   assert.deepEqual(run(21, 37).states, full.states.slice(21 * 14));
   assert.deepEqual(run(0, 0).states, full.states.slice(0, 14));
-  assert.equal(full.contact, undefined);
+  assert.deepEqual(full.contact.ids, [8, 14]);
+  assert.ok(Math.abs(full.contact.t - 239 / 120) < 1e-12);
   assert.equal(full.attempts[0].blocked, undefined);
   const missing = structuredClone(source[0]);
   delete missing.players[0].vx;

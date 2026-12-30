@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { capturePass, catchSeeds } from "./contest.js";
 import { pairTrace, pairContest } from "./pair.js";
 import { cover } from "./run.js";
-import { standing, settled } from "./disc.js";
+import { standing, settled, separationControl } from "./disc.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
 execFileSync("git", [
@@ -23,14 +23,23 @@ for (const [prefix, engine] of [
   const rows = [],
     seeds = catchSeeds(256);
   for (const i of [-1, ...range(7, 11)]) {
-    const frames = pairTrace(
-      capturePass(passage(play)[0], i < 0 ? play : cover(play, i / 10), engine),
-    );
-    if (i === 9 && engine === standing) {
+    const plan = i < 0 ? play : cover(play, i / 10);
+    const start = passage(play)[0];
+    const trace = capturePass(start, plan, engine);
+    const frames = pairTrace(trace);
+    if ((i === 8 || i === 9) && engine === standing) {
       const seed = 394065380;
-      assert.deepEqual(pairContest(frames, seed).attempts, ["def"]);
-      assert.deepEqual(pairContest(frames, seed, 6).attempts, ["cut"]);
-      assert.deepEqual(pairContest(frames, seed, 6, 4).attempts, ["def"]);
+      assert.deepEqual(trace.contact.ids, [5, 11]);
+      for (const args of [[], [6], [6, 4]])
+        assert.deepEqual(pairContest(frames, seed, ...args).attempts, [i === 8 ? "def" : "cut"]);
+      if (i === 9) {
+        const visual = pairTrace(capturePass(start, plan, {
+          ...standing, lineup: (p) => separationControl(p, true),
+        }));
+        assert.deepEqual(pairContest(visual, seed).attempts, ["def"]);
+        assert.deepEqual(pairContest(visual, seed, 6).attempts, ["cut"]);
+        assert.deepEqual(pairContest(visual, seed, 6, 4).attempts, ["def"]);
+      }
     }
     let native;
     for (const stride of [1, 2, 4, 6])
@@ -48,6 +57,8 @@ for (const [prefix, engine] of [
         const count = (type) => runs.filter((r) => r.type === type).length;
         rows.push({
           key: i < 0 ? "base" : i / 10,
+          contact: trace.contact?.t,
+          cutImpulse: trace.firstCutExit,
           hz: 120 / stride,
           offset,
           n: runs.length,

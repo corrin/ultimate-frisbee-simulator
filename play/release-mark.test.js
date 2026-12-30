@@ -1,3 +1,4 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import play from "../examples/lane.json" with { type: "json" };
@@ -137,7 +138,7 @@ test("a lane pass into D8 cannot generate a catch draw or later control", () => 
   };
   const plan = {
     ...play,
-    moves: play.moves.filter((m) => m[1] !== 8),
+    moves: aroundO11.moves.filter((m) => m[1] !== 8),
     pass: { ...play.pass, aim: [48, pivot.y], power: 1 },
   };
   const trace = capturePass(setup, plan, heldPlane);

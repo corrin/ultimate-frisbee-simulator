@@ -1,5 +1,26 @@
 # Ultimate Frisbee Simulator
 
+**Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Reconstruct a throw](reports/throw-orders.md)**
+
+The [immediate test](WHOLE-PLAY.md) gives an external coach the full recording. Every
+player and the disc must stay within the error budget throughout play.
+Contact, release and measurement uncertainty can still block a result.
+The older demos and tactical comparisons are diagnostic.
+
+For the [D1 chase](reports/chase.md), choose clip 2, O12 to O9, then **D1 ·
+Show camera estimate**. The button switches between two reconstructions at the
+same tick. The game camera labels the selected runner. D1 is several metres
+closer to O9 in the second version. The measured separation remains uncertain.
+
+For the turn comparison, open **Physics review**, choose clip 2, O12 to O9 and
+select **O11**. At 120 Hz use **Next shirt view** three times from
+release to reach tick 28. Toggle **Running orders**. At this exposure
+the difference from the [filmed shirt direction](reports/facing.md)
+falls from 173° to 11.5°. The [camera checks](reports/track-depth.md)
+explain why matching the positions alone leaves some velocities unresolved.
+[Add the original recordings locally](reports/field-view.md#optional-private-copy-with-both-images)
+to view the game and simulation together.
+
 Can a defender close the throwing lane by starting a cut half a second earlier? This Ultimate Frisbee simulator reconstructs 7-on-7 play from sparse commands inferred from real match tracking. You can change one defender's decision, follow the play through a player's eyes and compare the result with the recording.
 
 **Looking for maintainers.** If you'd like to lead development or take on part of the simulator, [start a conversation](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Project%20handover).

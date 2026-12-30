@@ -187,7 +187,7 @@ def ultrastar_passes():
         raise RuntimeError("UltraStar prediction failed")
 
 
-def ultrastar_air(state, times, worker=None):
+def ultrastar_air(state, times, worker=None, *, markers=False):
     position, velocity, attitude, omega = state
     initial = [
         *LAB.apply(position),
@@ -195,7 +195,7 @@ def ultrastar_air(state, times, worker=None):
         *(LAB * attitude).as_quat(),
         *omega.tolist(),
     ]
-    request = json.dumps([initial, times.tolist()], allow_nan=False)
+    request = json.dumps([initial, times.tolist(), markers], allow_nan=False)
     if worker is None:
         samples = json.loads(
             subprocess.check_output(

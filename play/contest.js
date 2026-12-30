@@ -53,6 +53,7 @@ export function capturePass(start, scenario, engine = standing, samplePlayers) {
     samples,
     contact: result.review ? result.event : undefined,
     impacts: result.impacts,
+    firstCutExit: result.cutExits[0]?.t,
     firstShift: result.plants.find((p) => p.shift > 0)?.t,
     releaseTime: result.releaseTime,
   };
@@ -63,6 +64,7 @@ export function possessionReview(trace, r, at = Infinity) {
   const until = Math.min(at, r.t ?? Infinity);
   if (trace.contact?.t <= until) return "contact";
   if (trace.firstShift <= until) return "foot shift";
+  if (trace.firstCutExit <= until) return "cut impulse";
   if (r.reason === RELEASE_REVIEW && r.t <= at) return r.reason;
   if (r.t <= at && r.call) return "call";
   if (r.outcome === "unresolved" && at === Infinity) return "no ruling";

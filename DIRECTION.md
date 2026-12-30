@@ -6,6 +6,14 @@ The long-term experiment is autonomous seven-a-side Ultimate. A person can follo
 
 ## What we know today
 
+The [shared physics test](reports/whole-play.md) suspends tactical
+comparisons. One [fitted release](reports/throw-orders.md) drives
+each flight. A mock coach can see the recording. No participant
+receives the comparison, future instructions or privileged observations.
+[Turn cues](reports/facing.md) reduce the number of reversals on the
+separate film views from 15 to 5 out of 70. The [camera-depth comparison](reports/track-depth.md)
+shows why the published tracks need independent position checks.
+
 The parked replay reproduces player tracks and throw endpoints. It gives us a way to inspect evidence, test isolation of observations and catch data errors. It cannot tell us what caused a player to turn or whether a different decision would have worked. The eye-level video uses future frames to aim its camera. Keep its estimates out of training inputs.
 
 ## Constraints on every experiment
@@ -24,9 +32,13 @@ Decide how much detail to simulate when working on a particular play. Movement, 
 
 Keep scripted intent and reactive behaviour distinct. A scheduled cut can proceed while the disc is hidden. A correction attributed to seeing the release must wait for that observation. Holding intent and other cues fixed, changing an unseen release must leave the cutter’s observations and actions identical until a visible difference reaches them. Test a clear sightline as the positive control. Inferred poses, gaze and timing remain assumptions unless measured independently.
 
-## Resume the campaign
+## Current priority
 
-Follow the first unchecked row in the [master plan](MILESTONES.md). Each session delivers one capability or a test that can reject a specific assumption. The [reconstruction benchmark](RECONSTRUCTION.md) measures how closely sparse decisions reproduce recorded play. A scenario file stands in for future agents. The first campaign ends with a recorded possession and one defensive variation. The checks below guide movement and perception work within that sequence.
+Follow the [whole-play physics plan](WHOLE-PLAY.md). Give an external coach
+the entire recording, run every player and the disc together, and test the
+largest error throughout the play. The [milestone checklist](MILESTONES.md)
+records earlier experiments. Defer the [sparse command test](RECONSTRUCTION.md)
+and the following decision tests until the physical comparison holds.
 
 1. Infer a few instructions from the recording offline. Let the engine run with no access to future decisions or recorded paths. Score positions and interactions on the original clock.
 2. Freeze the extraction method and model before scoring held-out clips. A target inferred using later frames cannot be used to claim prediction. Use a second match before claiming transfer.

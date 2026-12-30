@@ -29,9 +29,12 @@ function opening(pose, type) {
     if (pose === "swing" || pose === "arm") gesture(t, anim);
   });
 
-  const { attempts, contact, shifts } = executeSlice(script, trace);
+  const { attempts, contact, shifts, cutExits } = executeSlice(script, trace);
   const { thrower, blocked } = attempts[0];
-  if (blocked || contact || shifts) throw Error("Opening pass requires review");
+  const releaseAt = frame / 10;
+  if (blocked || contact?.t <= releaseAt || shifts ||
+      cutExits.some((e) => e.id === thrower && e.t <= releaseAt))
+    throw Error("Opening pass requires review");
   const grip = trace.grips.get(frame);
   const handler = trace.samples[frame * ticks].find((p) => p.id === thrower);
   const site = frames[tag].players.find((p) => p.id === receiver);
@@ -42,7 +45,11 @@ function opening(pose, type) {
     .clone()
     .sub(trace.held[frame * ticks - 1].pos)
     .divideScalar(standing.dt);
-  return { trace, grip, handler, request, hand, velocity };
+  return {
+    trace, grip, handler, request, hand, velocity,
+    contactAt: contact && contact.t - releaseAt,
+    cutFault: cutExits[0] && { id: cutExits[0].id, t: cutExits[0].t - releaseAt },
+  };
 }
 const poses = ["carry", "face", "arm", "swing"];
 const openings = new Map();
@@ -63,7 +70,7 @@ console.log(
 for await (const line of createInterface({ input: process.stdin })) {
   const { type, action, half, pose, keepPlane, times, checkReach } =
     JSON.parse(line);
-  const { trace, grip, handler, request, hand, velocity } = openings.get(
+  const { trace, grip, handler, request, hand, velocity, contactAt, cutFault } = openings.get(
     pose + type,
   );
   let shot = request;
@@ -89,7 +96,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const path = [];
   let reach;
   const inspect = ({ pos, t }) => {
-    if (reach) return;
+    if (reach || t >= contactAt) return;
     const i = Math.round(t / standing.dt);
     const players = trace.samples[frame * ticks + i];
     const event = standing.firstReach(
@@ -116,6 +123,8 @@ for await (const line of createInterface({ input: process.stdin })) {
       grip: grip.toArray(),
       path,
       ground,
+      contactAt,
+      cutFault,
       reach,
       action: [
         Math.atan2(shot.aim.z, shot.aim.x),

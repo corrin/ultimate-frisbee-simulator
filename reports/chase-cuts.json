@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "options": [
+      {
+        "id": 1,
+        "choice": "lineups",
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "trials": [
+          {
+            "hz": 120,
+            "opening": 6.659032624999204e-05,
+            "worst": 0.011878406923369476,
+            "at": 1.3333666666666668,
+            "observed": 0.011878406923369476,
+            "velocity": 0.22707184876575884,
+            "interval": 12,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "opening": 6.659032624999204e-05,
+            "worst": 0.012561957819312866,
+            "at": 1.2333666666666667,
+            "observed": 0.012561957819312866,
+            "velocity": 0.22184175998986594,
+            "interval": 12,
+            "interrupted": null
+          }
+        ],
+        "chosen": true
+      }
+    ],
+    "facing": [],
+    "selected": [
+      {
+        "hz": 120,
+        "worst": 0.011878406923369476,
+        "at": 1.3333666666666668,
+        "speed": 0.22707184876575884,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "worst": 0.012561957819312866,
+        "at": 1.2333666666666667,
+        "speed": 0.22184175998986594,
+        "interrupted": null
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "options": [
+      {
+        "id": 4,
+        "choice": "lineups",
+        "status": [
+          "`xtol` termination condition is satisfied.",
+          "`xtol` termination condition is satisfied."
+        ],
+        "trials": [
+          {
+            "hz": 120,
+            "opening": 4.7743311437318744e-05,
+            "worst": 0.01810806863564615,
+            "at": 0.6333666666666666,
+            "observed": 0.01810806863564615,
+            "velocity": 0.17010085047309548,
+            "interval": 6,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "opening": 4.7743311437318744e-05,
+            "worst": 0.014662526690486899,
+            "at": 1.2833333333333334,
+            "observed": 0.013811414038851824,
+            "velocity": 0.186568762756124,
+            "interval": 6,
+            "interrupted": null
+          }
+        ],
+        "chosen": true
+      }
+    ],
+    "facing": [],
+    "selected": [
+      {
+        "hz": 120,
+        "worst": 0.01810806863564615,
+        "at": 0.6333666666666666,
+        "speed": 0.17010085047309548,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "worst": 0.014662526690486899,
+        "at": 1.2833333333333334,
+        "speed": 0.186568762756124,
+        "interrupted": null
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "options": [
+      {
+        "id": 6,
+        "choice": "lineups",
+        "status": [
+          "The maximum number of function evaluations is exceeded.",
+          "The maximum number of function evaluations is exceeded."
+        ],
+        "trials": [
+          {
+            "hz": 120,
+            "opening": 0.0005206848905359003,
+            "worst": 0.019935614881711024,
+            "at": 0.9333666666666667,
+            "observed": 0.019935614881711024,
+            "velocity": 0.30898683410179184,
+            "interval": 5,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "opening": 0.0005206848905359003,
+            "worst": 0.023377968153563727,
+            "at": 0.9333666666666667,
+            "observed": 0.023377968153563727,
+            "velocity": 0.3056168362895078,
+            "interval": 5,
+            "interrupted": null
+          }
+        ],
+        "chosen": true
+      }
+    ],
+    "facing": [
+      {
+        "attempt": "full turn",
+        "status": "The maximum number of function evaluations is exceeded.",
+        "results": [
+          {
+            "hz": 120,
+            "peak": 0.08681746575892765,
+            "speed": 0.7106015595607438,
+            "error": 2.3636043473826476,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "peak": 0.09545924103556605,
+            "speed": 0.7055254236245432,
+            "error": 2.398625853816611,
+            "interrupted": null
+          }
+        ]
+      },
+      {
+        "attempt": "late turn",
+        "status": "The maximum number of function evaluations is exceeded.",
+        "results": [
+          {
+            "hz": 120,
+            "peak": 0.05089742504328652,
+            "speed": 0.48703080976306234,
+            "error": 59.67753760568513,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "peak": 0.055135142824422285,
+            "speed": 0.47789147579711694,
+            "error": 59.813220950589866,
+            "interrupted": null
+          }
+        ]
+      },
+      {
+        "attempt": "20 Hz turn",
+        "status": "The maximum number of function evaluations is exceeded.",
+        "results": [
+          {
+            "hz": 120,
+            "peak": 0.07739054009034717,
+            "speed": 0.6055118887450637,
+            "error": 9.25424840570696,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "peak": 0.08581686139310303,
+            "speed": 0.6275487464058794,
+            "error": 9.205663535609716,
+            "interrupted": null
+          }
+        ]
+      },
+      {
+        "attempt": "20 Hz pace",
+        "status": "Iteration limit reached",
+        "results": [
+          {
+            "hz": 120,
+            "peak": 0.07484966906647295,
+            "speed": 0.47266344115986203,
+            "error": 15.192936836390373,
+            "interrupted": null
+          },
+          {
+            "hz": 240,
+            "peak": 0.08179566282145237,
+            "speed": 0.472583471338501,
+            "error": 15.186424803619246,
+            "interrupted": null
+          }
+        ]
+      }
+    ],
+    "selected": [
+      {
+        "hz": 120,
+        "worst": 0.07484966906647295,
+        "at": 0.9333666666666667,
+        "speed": 0.47266344115986203,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "worst": 0.08179566282145237,
+        "at": 1.0875,
+        "speed": 0.472583471338501,
+        "interrupted": null
+      }
+    ]
+  }
+]

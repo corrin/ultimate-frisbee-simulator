@@ -1,0 +1,16 @@
+{
+  "clip": 2,
+  "pass": 4,
+  "left": "uf1.mp4",
+  "sha256": "12aabef65f6e7ed04adde8ffe31afd36d6c6491f4200eeaad0ecd9f01ae7daa9",
+  "display": {
+    "left": {"window": [1496,480,272,17], "change": [285,286]},
+    "right": {"window": [82,400,272,12], "change": [145,145]}
+  },
+  "leavesAndReturns": [
+    {"id": 1, "exit": [266,274,280], "entry": [1294,1295,1302]},
+    {"id": 4, "exit": [762,770,774], "entry": [1190,1194,1200]},
+    {"id": 6, "exit": [748,758,762], "entry": [1180,1182,1190]}
+  ],
+  "control": 9
+}

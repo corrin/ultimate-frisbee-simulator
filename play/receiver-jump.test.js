@@ -48,19 +48,23 @@ test("an external O10 jump request carries only the current order", async () => 
   }
 });
 
-test("D9 and airborne O10 stop at first contact on the 240 Hz backhand", async () => {
+for (const [hz, tick] of [[120, 91], [240, 230]])
+test("D9's cut invalidates the two-player jump trial at " + hz + " Hz", async () => {
   const opening = openPass(request, openings.backhand);
   opening.start.players = opening.start.players.filter(
     (p) => p.id === 9 || p.id === 10,
   );
-  const result = await readPass(opening, jumpOptions("firstRight", 0.8, 240));
-  assert.deepEqual(result.contact.ids, [9, 10]);
-  assert.equal(result.contact.kind, "Body intersection");
-  assert.equal(result.contact.t, 237 * (1 / 240));
-  assert.ok(result.contact.t < 245 / 240);
-  assert.equal(result.history.at(-1).t, result.contact.t);
+  const result = await readPass(opening, jumpOptions("firstRight", 0.8, hz));
+  assert.equal(result.contact, undefined);
+  assert.equal(result.shift.id, 9);
+  assert.equal(result.shift.kind, "Cut impulse");
+  assert.ok(result.shift.delta > 0.2);
+  assert.equal(result.shift.t, tick * (1 / hz));
+  assert.equal(result.jumps.at(-1).find((p) => p.id === 10).airborne, hz === 240);
+  assert.ok(result.shift.t < 237 / 240);
+  assert.equal(result.history.at(-1).t, result.shift.t);
   assert.equal(result.jumps.length, result.history.length);
-  assert.ok(result.decisions.every((d) => d.delivered < result.contact.t));
+  assert.ok(result.decisions.every((d) => d.delivered < result.shift.t));
   assert.equal(result.ground, undefined);
   assert.equal(result.touch, undefined);
   assert.deepEqual(result.landing, []);

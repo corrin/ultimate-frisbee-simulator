@@ -107,14 +107,23 @@ def captures(*case):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--moving",
         action="store_true",
         help="Review all moving warnings from the four UFA passes",
     )
-    moving = parser.parse_args().moving
+    group.add_argument("--whole", action="store_true", help="Inspect the scripted pass stops")
+    group.add_argument("--cued", action="store_true", help="Inspect selected run-ups and reaches")
+    group.add_argument("--registered", action="store_true", help="Inspect camera-timed cuts")
+    group.add_argument("--facing", action="store_true", help="Inspect turns suggested by the UFA film")
+    group.add_argument("--chase", action="store_true", help="Inspect the midfield camera comparison")
+    group.add_argument("--pivot", action="store_true", help="Check D8 and O14 before O10 releases")
+    flags = parser.parse_args()
+    moving = flags.moving
+    args = [f"--{k}" for k, chosen in vars(flags).items() if chosen]
     rows = []
-    for row in captures(*(["--moving"] if moving else [])):
+    for row in captures(*args):
         rows.append(row)
         if row["stopped"]:
             print(
@@ -138,9 +147,32 @@ if __name__ == "__main__":
                 ],
                 flush=True,
             )
-    if not rows or (moving and sum(r["stopped"] for r in rows) != 120):
+    if not rows:
         raise ValueError("Incomplete review of UFA starts")
+    if moving:
+        identity = ("clip", "pass", "frame", "flight", "hz", "policy")
+        with (ROOT / "reports/airborne-slices.csv").open(newline="") as stream:
+            expected = [
+                tuple(r[k] for k in identity)
+                for r in csv.DictReader(stream)
+                if r["status"] in ("contact", "touch review") and float(r["stopped"]) > 0
+            ]
+        reviewed = [tuple(str(r[k]) for k in identity) for r in rows if r["stopped"]]
+        if reviewed != expected or len(expected) != len(set(expected)):
+            raise ValueError("Missing, duplicate or unexpected moving contact")
     path = "reports/body-moving.csv" if moving else "reports/body-clearance.csv"
+    if flags.whole:
+        path = "reports/whole-contact.csv"
+    if flags.cued:
+        path = "reports/cued-contact.csv"
+    if flags.registered:
+        path = "reports/registered-contact.csv"
+    if flags.facing:
+        path = "reports/facing-contact.csv"
+    if flags.chase:
+        path = "reports/chase-contact.csv"
+    if flags.pivot:
+        path = "reports/pivot-contact.csv"
     with (ROOT / path).open("w", newline="") as stream:
         output = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         output.writeheader()

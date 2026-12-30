@@ -26,11 +26,20 @@ def test_o10_approach_and_receiver_drill_have_separate_controls_offline():
         assert page.input_value("#readPassChoice") == "2-4"
         assert page.input_value("#readAirFrame") == "141"
         assert page.input_value("#readPlayer") == "9"
-        assert "1.43 m" in page.inner_text("#readVerdict")
+        with (ROOT / "reports/airborne-slices.csv").open() as report:
+            trial = next(r for r in csv.DictReader(report) if (
+                r["clip"], r["frame"], r["flight"], r["hz"], r["policy"]
+            ) == ("2", "141", "forehand", "120", "left"))
+        assert trial["reason"] == "Cut impulse" and trial["support"] == "9"
+        assert float(trial["through"]) == 0.7 < float(trial["stopped"])
+        assert f'O9 is {float(trial["receiverEnd"]):.2f} m' in page.inner_text("#readVerdict")
+        assert "Review cut exit for O9" in page.inner_text("#readEnd")
         assert page.is_hidden("#seeTag")
         assert page.is_hidden("#readMovie")
         assert page.locator("#ufaFootage").count() == 0
-        assert page.locator("#readPulses button").count() == 17
+        pulses = page.locator("#readPulses button")
+        assert pulses.count() == 13
+        assert page.locator("#readLog tr").count() == pulses.count()
         with page.expect_download() as download:
             page.click("#readStartSave")
         with download.value.path().open(newline="") as stream:

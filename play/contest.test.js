@@ -1,3 +1,4 @@
+import { aroundO11, assisted } from "./lane-fixtures.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
 import { gripRelease, gripStops, withGrip } from "./hands.js";
 import { defenses } from "./cover-order.js";
@@ -18,12 +19,12 @@ import { cover, run, withLeadIn } from "./run.js";
 import play from "../examples/lane.json" with { type: "json" };
 
 const start = passage(play)[0];
-const pass = (delay) => capturePass(start, cover(play, delay));
+const pass = (delay) => capturePass(start, cover(play, delay), assisted);
 
 test("O2's stop request improves the recorded lane without moving the other runners", () => {
   const ref = passage(play);
-  const base = run(start, play, standing);
-  const result = run(start, play, settled);
+  const base = run(start, aroundO11, standing);
+  const result = run(start, aroundO11, settled);
   const grade = score(ref, result);
   assert.ok(grade.consistent && grade.flagged);
   assert.ok(Math.abs(grade.predicted - grade.observed) < 0.03);
@@ -33,10 +34,10 @@ test("O2's stop request improves the recorded lane without moving the other runn
     const others = (frame) => frame.players.filter((p) => p.id !== 2);
     assert.deepEqual(others(f), others(base.frames[i]));
   }
-  const trace = capturePass(start, play, settled);
+  const trace = capturePass(start, aroundO11, settled);
   assert.equal(contest(trace, 394065380).t, result.event.t);
   const poseFrames = [];
-  const replay = run(start, play, {
+  const replay = run(start, aroundO11, {
     ...settled,
     lineup: (s) =>
       settled.lineup(s, (t, players) => {
@@ -53,7 +54,7 @@ test("O2's stop request improves the recorded lane without moving the other runn
 
 test("stopping O2 removes receiver shifts but exposes contact in eleven cover runs", () => {
   const runs = Array.from({ length: 18 }, (_, i) =>
-    run(start, cover(play, i / 10), settled),
+    run(start, cover(aroundO11, i / 10), settled),
   );
   assert.equal(runs.filter((r) => r.review).length, 11);
   assert.equal(
@@ -64,11 +65,11 @@ test("stopping O2 removes receiver shifts but exposes contact in eleven cover ru
 });
 
 test("a catch or drop at midfield leaves the original first reach and contact history intact", () => {
-  const trace = capturePass(start, play);
+  const trace = capturePass(start, aroundO11);
   const catchTrial = contest(trace, 394065380);
   assert.equal(catchTrial.holder, 2);
   assert.equal(catchTrial.outcome, "completion");
-  assert.equal(catchTrial.t, run(start, play, standing).event.t);
+  assert.equal(catchTrial.t, run(start, aroundO11, standing).event.t);
   const dead = structuredClone(trace);
   dead.samples.find((s) => s.t === catchTrial.t).disc.ground = true;
   const stopped = contest(dead, catchTrial.seed);
@@ -85,7 +86,7 @@ test("a catch or drop at midfield leaves the original first reach and contact hi
   );
 });
 
-test("a late collision changes upstream block and drop rulings without clearing review", () => {
+test("with spacing assistance a late collision changes upstream block and drop rulings without clearing review", () => {
   const trace = pass(0.8);
   const before = JSON.stringify(trace);
   const block = contest(pass(0.7), 116230672);
@@ -111,7 +112,7 @@ test("a late collision changes upstream block and drop rulings without clearing 
     );
 });
 
-test("changing only retry timing changes the resolution of the same 13.8 s switch", () => {
+test("with spacing assistance changing only retry timing changes the resolution of the same 13.8 s switch", () => {
   const trace = pass(0.8);
   const seed = 274050053;
   const full = contest(trace, seed),
@@ -149,7 +150,7 @@ test("the throw order cannot alter the approach or assign a catch", () => {
 });
 
 test("the same D1 reach can become a block or O2 completion before any contact", () => {
-  const plan = cover(pacedLane(passage(play), play), 0.5);
+  const plan = cover(pacedLane(passage(play), aroundO11), 0.5);
   for (const players of [start.players, start.players.toReversed()]) {
     const trace = capturePass({ ...start, players }, plan, gripRelease);
     const native = contest(trace, 274050053);
@@ -158,10 +159,10 @@ test("the same D1 reach can become a block or O2 completion before any contact",
     assert.equal(slower.outcome, "completion");
     assert.equal(slower.holder, 2);
     assert.deepEqual(native.rolls[0], slower.rolls[0]);
-    assert.equal(
-      possessionReview(trace, slower),
-      "disc angle jumps at release",
-    );
+    assert.ok(trace.firstCutExit > plan.pass.at && trace.firstCutExit < native.t);
+    assert.equal(possessionReview(trace, slower, plan.pass.at), "disc angle jumps at release");
+    assert.equal(possessionReview(trace, native), "cut impulse");
+    assert.equal(possessionReview(trace, slower), "cut impulse");
     assert.equal(retrySensitive(trace, native), true);
   }
 });

@@ -33,9 +33,9 @@ export function leavingStance(actor) {
 
 export function checkView(fault) {
   if (fault)
-    throw Error(
+    throw Object.assign(Error(
       "Player " +
         fault.id +
         " needs foot contact review before a view or touch",
-    );
+    ), { stanceFault: fault });
 }

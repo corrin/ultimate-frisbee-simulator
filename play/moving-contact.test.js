@@ -18,7 +18,7 @@ const gap = ([a, b]) => Math.hypot(a.x - b.x, a.y - b.y);
 const recording = passage({ ...play, start: prefix.start });
 const start = { ...recording[0], t: (prefix.start - play.start) / 10 };
 
-test("D10's inferred jog delays contact until the reach and still excludes the draw", () => {
+test("D10's inferred jog avoids overlap but a cut impulse excludes the draw", () => {
   const lead = defensiveLead(recording.slice(0, 11), prefix);
   assert.deepEqual(
     lead.moves,
@@ -27,14 +27,16 @@ test("D10's inferred jog delays contact until the reach and still excludes the d
   assert.throws(() => defensiveLead(recording, prefix), /one second/);
   const input = withLeadIn(play, lead);
   const result = run(start, input, gripRelease);
-  assert.equal(result.event.kind, "Review contact");
-  assert.deepEqual(result.event.ids, [3, 10]);
-  assert.equal(result.event.t, result.diagnosticReach.t);
+  assert.equal(result.event.kind, "Offensive reach");
+  assert.deepEqual(result.event.ids, [2]);
+  assert.equal(result.review, undefined);
+  assert.equal(result.cutExits[0].id, 5);
+  assert.equal(result.cutExits[0].t, 20 / 120);
   const trace = capturePass(start, input, gripRelease);
   const draw = contest(trace, 394065380);
   assert.equal(draw.holder, 2);
   assert.equal(draw.t, result.event.t);
-  assert.equal(possessionReview(trace, draw), "contact");
+  assert.equal(possessionReview(trace, draw), "cut impulse");
 });
 
 test("the frame 131 gap warning coincides with excessive approach speed", () => {
@@ -44,7 +46,7 @@ test("the frame 131 gap warning coincides with excessive approach speed", () => 
   assert.equal(run.recordedSpeed.toFixed(2), "3.34");
   assert.equal(run.speed.toFixed(2), "5.56");
   assert.equal(stops.speed, run.speed);
-  assert.equal(jog.speed.toFixed(2), "3.89");
+  assert.equal(jog.speed.toFixed(2), "3.72");
   assert.ok(run.headingError < 2 && jog.headingError < 2);
 });
 
@@ -55,9 +57,11 @@ test("clip 3 frame 174 retains entry but loses spacing on the turn", () => {
   );
   for (const r of [run, jog]) {
     assert.equal(r.entry, 1.5);
-    assert.equal(r.contact, undefined);
+    assert.ok(r.cutExits > 0);
     assert.equal(r.shifts, 0);
   }
+  assert.equal(run.contact, undefined);
+  assert.equal(jog.contact, 83 / 120);
   assert.ok(jog.defenseP95 < run.defenseP95);
   assert.equal(run.gapError.toFixed(3), "0.119");
   assert.equal(jog.gapError.toFixed(3), "0.778");
@@ -83,7 +87,7 @@ function isolated(players, stops, dt, ticks, input = plan) {
   return { path, impacts };
 }
 
-test("O2 misses the direct route before traffic changes the path", () => {
+test("O2 misses the direct route by the same amount with and without traffic", () => {
   assert.deepEqual(cutterLead(recording.slice(0, 11), prefix, 2), prefix);
   const cutter = (players) => players.find((p) => p.id === 2);
   const full = [];
@@ -97,11 +101,7 @@ test("O2 misses the direct route before traffic changes the path", () => {
     full.length - 1,
   );
   const changes = full.map((p, i) => gap([p, path[i][0]]));
-  assert.equal(
-    changes.findIndex((d) => d > 0),
-    201,
-  );
-  assert.ok(max(changes) < 0.002);
+  assert.equal(max(changes), 0);
   const errors = recording
     .slice(10)
     .map((f, i) => gap([cutter(f.players), path[(i + 10) * 12][0]]));
@@ -127,7 +127,7 @@ test("the O2 turn meets D1 in isolation and the recorded D1 bend clears it", () 
       assert.equal(full.event.kind, "Offensive reach");
       assert.deepEqual(full.event.ids, [2]);
     } else {
-      assert.equal(impacts[0], 205);
+      assert.equal(impacts[0], 191);
       assert.deepEqual(full.event.ids, [1, 2]);
       assert.equal(
         Math.round((full.event.t - start.t) / gripStops.dt),
@@ -170,22 +170,22 @@ test("O3 and D10 collide without traffic despite recorded clearance", () => {
     );
     const tick146 = Math.round((146 - prefix.start) / (10 * engine.dt));
     for (const trace of [full, path]) {
-      assert.equal(gap(trace[tick146]).toFixed(3), braking ? "1.245" : "0.697");
+      assert.equal(gap(trace[tick146]).toFixed(3), braking ? "1.245" : "0.630");
       if (braking) {
-        assert.ok(min(trace, gap) > 0.98);
+        assert.equal(min(trace, gap).toFixed(4), "0.9195");
       } else {
-        assert.equal(minIndex(trace, gap), 314);
-        assert.equal(min(trace, gap).toFixed(4), "0.6374");
+        assert.equal(minIndex(trace, gap), 312);
+        assert.equal(min(trace, gap).toFixed(4), "0.6300");
       }
     }
     if (braking) {
       assert.deepEqual(impacts, []);
       assert.equal(result.review, undefined);
     } else {
-      assert.deepEqual(impacts, [314]);
+      assert.deepEqual(impacts, [312]);
       assert.equal(result.event.kind, "Review contact");
       assert.deepEqual(result.event.ids, [3, 10]);
-      assert.equal(result.event.t, start.t + 314 * engine.dt);
+      assert.equal(result.event.t, start.t + 312 * engine.dt);
       assert.ok(result.event.t < result.diagnosticReach.t);
     }
   }

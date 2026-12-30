@@ -49,20 +49,20 @@ The downloaded archive SHA-256 is `ea918082b500a5d158e9d3aa39039df04cd42e25f5c02
 
 ## Matching the passing lane
 
-**Reject the three challengers.** Even the best positional result increases mean player error by 1.14 m. The captured arms bend more, but their stride often conflicts with the existing player's supporting foot. Keep the single live renderer and withhold any claims about a block or catch.
+**Reject the three challengers.** Even the best positional result increases mean player error by 1.16 m. The captured arms bend more, but their stride often conflicts with the existing player's supporting foot. Keep the single live renderer and withhold any claims about a block or catch.
 
 | Replay query | Mean path p95 (m) | Players with lower error than live | Players drifting over 0.5 m | Elbow p05 | Opposite foot / comparable |
 |---|---:|---:|---:|---:|---:|
-| Live disc | 2.234 | | | 16.6 degrees | |
-| KangEngine spring | 3.659 | 3/13 | 12/13 | 44.3 degrees | 151/390 |
-| KangEngine constant | 3.371 | 4/13 | 12/13 | 57.2 degrees | 151/336 |
-| Constant goal with lane hips and toes | 5.415 | 0/13 | 13/13 | 87.0 degrees | 129/222 |
+| Live disc | 2.223 | | | 16.6 degrees | |
+| KangEngine spring | 3.648 | 4/13 | 12/13 | 44.3 degrees | 135/385 |
+| KangEngine constant | 3.383 | 3/13 | 12/13 | 57.2 degrees | 148/320 |
+| Constant goal with lane hips and toes | 5.398 | 0/13 | 13/13 | 87.0 degrees | 130/223 |
 
 [Inputs and results](matched-lane.csv) cover 13 off-disc players in the default passage at 60 Hz, 109 samples each. O7 stays out of the running test. The [published example](https://github.com/gudegi/KangEngine/blob/b8d05607a560032ccfaa627f40d4c5b638553b5d/python/examples/animation/motion_matching_lafan.py) builds six mirrored and original clips, 58,902 candidate frames and 27 features from a single actor. The first query uses its trajectory spring. The second uses the controller's constant-velocity goal. The third passes the live rig's pelvis and toe positions and their backward differences to the external pose interface. The last query expresses the same constant velocity goal relative to the lane player's heading. Each trial starts with the package default pose and uses its native search, transition smoothing and root placement.
 
 Only current simulation feedback drives the matcher. The [scoring test](../play/matched-lane.test.js) places each displacement at the recorded start for comparison with the 19 UFA positions, computes each player's p95 error, then averages across players. Drift compares playback to the simulated path at 60 Hz using the same origin. Neither path is corrected. These results measure animation compatibility on a single passage. They cannot rank autonomous policies.
 
-Elbow p05 uses the same 128 offensive arm samples selected by live speed from 4 to under 5 m/s. A matched clip can itself be moving slower. One of the six reference recordings shares the source performance with the matcher, so this is a development screen. Of 816 live plant samples after the first frame, count a side comparison only if KangEngine's FootContactModule detects exactly one toe down. The detectors use different criteria. Disagreements block direct arm substitution without establishing which detector is right. No test here resolves sprinting, defensive shuffles or hand contact across a full game.
+Elbow p05 uses the same 128 offensive arm samples selected by live speed from 4 to under 5 m/s. A matched clip can itself be moving slower. One of the six reference recordings shares the source performance with the matcher, so this is a development screen. Of 814 live plant samples after the first frame, count a side comparison only if KangEngine's FootContactModule detects exactly one toe down. The detectors use different criteria. Disagreements block direct arm substitution without establishing which detector is right. No test here resolves sprinting, defensive shuffles or hand contact across a full game.
 
 ### Reproduce the challenger
 

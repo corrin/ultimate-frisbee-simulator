@@ -1,3 +1,4 @@
+import { assistedStop } from "./lane-fixtures.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { reviewContact, cover } from "./run.js";
@@ -39,9 +40,13 @@ test("only events through the ruling and current replay time can dispute possess
   assert.equal(possessionReview({ firstShift: 1.7 }, r), "foot shift");
   assert.equal(possessionReview({}, { ...r, call: "strip" }), "call");
 });
-test("D1's half-second switch leaves the seeded interception disputed", () => {
+test("the spacing assist changes a disputed D1 completion into an interception", () => {
   const trace = capturePass(passage(play)[0], cover(play, 0.5), settled);
-  const raw = contest(trace, 394065380);
+  const trial = contest(trace, 394065380);
+  assert.equal(trial.outcome, "completion");
+  assert.equal(possessionReview(trace, trial), "contact");
+  const comparison = capturePass(passage(play)[0], cover(play, 0.5), assistedStop);
+  const raw = contest(comparison, 394065380);
   assert.equal(raw.outcome, "interception");
-  assert.equal(possessionReview(trace, raw), "contact");
+  assert.equal(possessionReview(comparison, raw), "contact");
 });

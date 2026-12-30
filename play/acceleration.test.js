@@ -38,5 +38,6 @@ test("clip 5 O10 has no prehistory at the start of the approach", () => {
   );
   assert.equal(trace[0].history, null);
   assert.ok(trace[5].observed > 3.48);
-  assert.ok(Math.abs(trace.at(-1).error - 4.3832) < 0.0001);
+  assert.ok(Math.abs(trace.at(-1).error - 4.39954) < 0.00001);
+  assert.ok(Math.abs(trace.at(-1).error - trace.at(-1).lag) < 1e-10);
 });

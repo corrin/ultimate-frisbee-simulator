@@ -87,7 +87,7 @@ export function playMatchup(
         : undefined,
     braking === "native" ? players[0].id : undefined,
   );
-  const { frames, contact, shifts, shifted } = runApproach(
+  const { frames, contact, shifts, shifted, cutExits } = runApproach(
     runner,
     pair
       .map(({ order, cue }, i) => ({
@@ -123,6 +123,7 @@ export function playMatchup(
     contact,
     shifts,
     shifted,
+    cutExits,
     error: errors.at(-1),
     p95: quantile(errors, 0.95),
   };

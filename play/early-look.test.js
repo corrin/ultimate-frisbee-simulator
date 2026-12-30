@@ -79,7 +79,9 @@ test("all 80 glance comparisons respect D8 and O14 contact", () => {
       assert.ok(r.requestMiss < 1e-10);
       assert.equal(r.status, "contact");
       assert.equal(r.contactPair, "8 14");
-      assert.equal(r.reason, "Body intersection");
+      assert.equal(r.reason, r.frame === 18 ? "Review contact" : "Body intersection");
+      if (r.frame === 18)
+        assert.equal(r.contact, r.hz === 120 ? 20 / 120 : 39 / 240);
       if (r.frame !== 18) {
         assert.equal(r.seen, 0);
         assert.equal(r.path, null);
@@ -98,11 +100,14 @@ test("changing the first check affects only O10 at delivery and never advances t
     duration: 0.2,
   });
   const logs = group(run.decisions, (d) => d.id);
+  assert.deepEqual(run.contact.ids, [8, 14]);
+  assert.equal(run.contact.t, 20 / 120);
   assert.equal(logs.size, 14);
   for (const [id, entries] of logs) {
     const memory = {};
     const rule = id === 10 ? firstRight : checkLeft;
-    assert.equal(entries.length, 3);
+    assert.equal(entries.length, 2);
+    assert.ok(entries.every((d) => d.delivered < run.contact.t));
     for (const { action, visual, audible, delivered, captured } of entries) {
       assert.ok(Math.abs(delivered - captured - 0.1) < 1e-9);
       assert.deepEqual(Object.keys(visual), ["disc"]);

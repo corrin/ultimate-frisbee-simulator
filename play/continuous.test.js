@@ -28,7 +28,7 @@ test("the continuous comparison retains every eligible 1.5 s control", () => {
   }
 });
 
-test("clip 5 permits one extra frame and only the frozen request restores O6 timing", () => {
+test("clip 5's extra approach frame exposes D9 and O10 before either O6 arrival", () => {
   const key = { clip: 5, frame: 71, id: 6, holder: 10 };
   assert.equal(stableLead(key), 16);
   assert.equal(approaches(key, [], 17, "team")[0].excluded, "pivot");
@@ -39,7 +39,8 @@ test("clip 5 permits one extra frame and only the frozen request restores O6 tim
   assert.equal(frozen.entry, frozen.recorded);
   assert.equal(longer.entry, 1.8);
   for (const r of [frozen, longer]) {
-    assert.equal(r.contact, undefined);
+    assert.equal(r.first, "9/10");
+    assert.equal(r.contact, -176 * (1 / 120));
     assert.ok(r.initialError > 1.9 && r.initialError < original.initialError);
   }
 });
@@ -51,7 +52,9 @@ test("clip 3 distinguishes contact during the approach from an initial overlap",
   assert.equal(frozen.first, "4/7");
   assert.ok(frozen.contact > -2.2 && frozen.contact < 0);
   const longer = sprint(approaches(key, [], 22, "team"));
-  assert.equal(longer.contact, undefined);
+  assert.equal(longer.first, "4/7");
+  assert.equal(longer.contact, -151 * (1 / 120));
+  assert.ok(longer.contact > frozen.contact);
   assert.equal(longer.entry, 1.8);
   assert.ok(longer.initialError > 3.6);
 });

@@ -13,6 +13,7 @@ from scipy.spatial.transform import Rotation
 from airborne_slices import EARLY_PAIRS, ROOT, pass_timing
 from camera_flight import FILM, field_calibration
 from pass_clock import CAMERAS
+from pass_sightlines import WINDUP, unpaired
 from receiver_shadow import reception_pairs
 from return_flight import lighting, observations
 
@@ -44,6 +45,14 @@ def field_view():
                 int(n): [x, y] for n, x, y, *_ in marks if np.isfinite([x, y]).all()
             },
         }
+        disc = views[f"{clip}-{number}"]["disc"]
+        if (clip, number) == (5, 1):
+            disc.update({int(n): [u, v] for n, u, v in unpaired((clip, number))})
+        if (clip, number) == (5, 2):
+            n, u, v, _ = np.loadtxt(WINDUP, delimiter=",", skiprows=1)[-1]
+            if n != movie["release"][1]:
+                raise ValueError("O10 release sighting uses a different exposure")
+            disc[int(n)] = [u, v]
     return {
         "size": FILM["size"],
         "rate": FILM["rate"],
@@ -60,12 +69,8 @@ def film_windows(geometry):
     for play in json.loads((ROOT / "examples/airborne-checks.json").read_text()):
         clip = play["clip"]
         view = geometry["passes"][f"{clip}-{play['pass']}"]
-        first = min(map(int, play["from"]))
-        begin, end = [
-            view["video"] + round((f - view["track"]) * num / (10 * den))
-            for f in (first, play["tag"])
-        ]
-        yield clip, begin, end
+        last = view["video"] + round((play["tag"] - view["track"]) * num / (10 * den))
+        yield clip, view["video"], last
 
 
 def local_stills(geometry, directory):
@@ -118,7 +123,9 @@ def local_review(geometry, directory):
     local = player.replace(
         slot,
         f'<script id="ufaFootage" type="application/json">{footage}</script>{slot}',
-    ).replace('href="reports/', 'href="../reports/')
+    ).replace('href="reports/', 'href="../reports/').replace(
+        'href="WHOLE-PLAY.md"', 'href="../WHOLE-PLAY.md"'
+    )
     path = ROOT / "artifacts/Review.html"
     path.parent.mkdir(exist_ok=True)
     path.write_text(local, encoding="utf8", newline="\n")

@@ -3,6 +3,7 @@ import { motionPanel } from "./motion-view.js";
 import { cutPanel } from "./cut-view.js";
 import { flightPanel } from "./flight-view.js";
 import { readPanel } from "./read-view.js";
+import { physicsPanel } from "./physics-view.js";
 import { swingPanel } from "./swing-view.js";
 import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
@@ -39,6 +40,7 @@ function trial(plan) {
     releaseReview: releaseReview(trace.attempt),
     contact: trace.contact,
     firstShift: trace.firstShift,
+    firstCutExit: trace.firstCutExit,
   };
 }
 function possessionAt(result, at, i) {
@@ -1259,6 +1261,7 @@ function compareReceivers(load = false) {
             [
               r.unstable && "Order",
               r.contact && "Contact",
+              r.cut === null ? "Cut unknown" : r.cut && "Cut impulse",
               r.shifted === null ? "Feet unknown" : r.shifted && "Foot shift",
             ]
               .filter(Boolean)
@@ -1292,6 +1295,11 @@ function compareReceivers(load = false) {
         row("#ffd68d", "Tracking review · " + flagged.map(label).join(", "));
     }
     const first = replay.shifted[0];
+    if (replay.cutExits.length) {
+      const cut = replay.cutExits[0];
+      row("#ffd68d", "Review · " + label(cut.id) + " loses " + cut.delta.toFixed(2) +
+        " m/s in one step at " + cut.t.toFixed(3) + " s. Withhold the result.");
+    }
     if (contact || shifts)
       row(
         "#ffd68d",
@@ -1472,6 +1480,7 @@ compare();
 $("time").value = 0;
 show(false);
 const replays = {
+  physics: physicsPanel(),
   lane: { stop: pause },
   motion: motionPanel(),
   cut: cutPanel(),
@@ -1491,7 +1500,7 @@ for (const key of Object.keys(replays)) {
   $(key + "Mode").onclick = () => openReplay(key);
   if (location.hash === "#" + key) openReplay(key);
 }
-if (!location.hash && $("ufaFootage")) openReplay("read");
+if (!location.hash) openReplay("physics");
 
 if (location.hash === "#recovery") {
   $("delay").value = 0.5;

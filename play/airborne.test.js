@@ -107,7 +107,7 @@ test("D8 and O14 stop the play before a cue even when O11 cannot reach sprint sp
   assert.equal(rows.length, 0);
   assert.equal(metrics.status, "contact");
   assert.equal(metrics.path, undefined);
-  assert.equal(metrics.cleanStart, false);
+  assert.equal(metrics.matchedRequest, false);
   const missed = runners.filter((p) => p.speedMiss > 0.01);
   assert.equal(missed.length, 1);
   assert.equal(missed[0].id, 11);

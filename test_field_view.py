@@ -12,10 +12,10 @@ from field_view import LENS, ROOT, field_view, film_windows
 def test_four_passes_include_every_required_exposure():
     lens = field_view()
     assert list(film_windows(lens)) == [
-        (5, 273, 333),
-        (2, 410, 440),
-        (5, 419, 434),
-        (5, 582, 603),
+        (5, 264, 333),
+        (2, 401, 440),
+        (5, 410, 434),
+        (5, 573, 603),
     ]
     saved = json.loads(LENS.read_text())
     for key in ("f", "position", "orientation", "rms"):

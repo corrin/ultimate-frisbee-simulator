@@ -44,6 +44,8 @@ for (const { clip, frame, id, flagged, variant } of csvParse(
           braking,
           contact: run.contact?.t,
           shifts: run.shifts,
+          cutExits: run.cutExits.length,
+          firstExit: run.cutExits[0]?.t,
           recorded: run.recorded.cutter,
           entry: run.simulated.cutter,
           closest: min(track, (p) => distance(p, point)),
@@ -59,7 +61,7 @@ for (const { clip, frame, id, flagged, variant } of csvParse(
       }
   }
   const review =
-    flagged || cases.some((c) => c.tracking || c.contact != null || c.shifts);
+    flagged || cases.some((c) => c.tracking || c.contact != null || c.shifts || c.cutExits);
   const shared = cases.length === 12 && !review;
   rows.push(...cases.map((c) => ({ ...c, review, shared })));
 }

@@ -63,9 +63,35 @@ function settleOrder(formatter, p, order, dt) {
   return { ...order, desiredSpeed, arriveRadius };
 }
 
-export function lineup(start, arrival = false, present, settleId, untaperedId) {
+export function lineup(...args) {
+  return makeTeam(false, ...args);
+}
+
+// Locomotion's visual spacing translates both hips and planted feet without
+// changing velocity. Only offline comparisons can use that behaviour.
+export function separationControl(...args) {
+  return makeTeam(true, ...args);
+}
+
+// A cutter can ask to sprint while watching the disc. Locomotion's
+// directional classifier calls every forward gait "run" (78% cap).
+// Preserve a sprint request only in that class. resolveMode is internal
+// to the upstream TS class, so exercise all three cases on engine updates.
+function moveRunner(motor, p, order, dt) {
+  if (!p.anchored && order.mode === "sprint" && order.faceX !== undefined && order.faceZ !== undefined) {
+    const move = motor.intentToDesired(p, order);
+    if (move.dir) {
+      const gait = motor.resolveMode(p, { ...move, mode: "auto" }, move.dir.x, move.dir.z);
+      if (gait !== "run") move.mode = gait;
+    }
+    return motor.step(p, move, dt);
+  }
+  return motor.stepIntent(p, order, dt);
+}
+
+function makeTeam(separate, start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
-  if (start.hardOnly) motor.separate = false;
+  motor.separate = separate;
   const settleIds = new Set(
     Array.isArray(settleId) ? settleId : settleId == null ? [] : [settleId],
   );
@@ -75,6 +101,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const hits = [];
   const steps = new Set();
   const plants = [];
+  const cutExits = [];
   const support = new Map();
   let holder = start.holder,
     locked,
@@ -107,7 +134,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       const pose = onStride?.(p);
       for (let i = 0; i < ticks; i++) {
         if (p.air.airborne) motor.step(p, {}, FIXED_DT);
-        else motor.stepIntent(p, order, FIXED_DT);
+        else moveRunner(motor, p, order, FIXED_DT);
         pose?.(FIXED_DT);
       }
     }
@@ -188,6 +215,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     planted: (id) => steps.has(id),
     takeHits: () => hits.splice(0),
     takePlants: () => plants.splice(0),
+    takeCutExits: () => cutExits.splice(0),
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
@@ -206,6 +234,8 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : null,
         );
       }
+      const planted = motor.players.filter((p) => p.state === "cut")
+        .map((p) => ({ p, vx: p.vel.x, vy: p.vel.z }));
       for (const p of motor.players) {
         // Locomotion.stepAir adds horizontal thrust for any desired direction,
         // even from an idle target. Only ground contact permits a new cut.
@@ -220,7 +250,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
           order.desiredSpeed !== undefined ||
           order.id === untaperedId
         ) {
-          motor.stepIntent(p, order, dt);
+          moveRunner(motor, p, order, dt);
           continue;
         }
         const body = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
@@ -234,8 +264,17 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : typeof arrival === "function"
               ? arrival(body, order, p.team)
               : null;
-        motor.stepIntent(p, intent ?? arrivalOrder(p, order), dt);
+        moveRunner(motor, p, intent ?? arrivalOrder(p, order), dt);
       }
+      // Locomotion.endCut removes speed in one step, independently of
+      // dt. Inspect the change before any possible player impact.
+      for (const { p, vx, vy } of planted)
+        if (p.state !== "cut")
+          cutExits.push({
+            kind: "Cut impulse", id: p.id, dt, vx, vy,
+            afterX: p.vel.x, afterY: p.vel.z,
+            delta: Math.hypot(p.vel.x - vx, p.vel.z - vy),
+          });
       motor.resolveCollisions(dt);
       inspectPivot();
     },

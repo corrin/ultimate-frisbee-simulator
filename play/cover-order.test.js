@@ -16,19 +16,20 @@ test("D1 cover timing and first reach survive reversed registration", () => {
     assert.equal(runs.length, 19);
     assert.equal(runs[0].key, "base");
     assert.equal(runs[0].reach, "Offensive reach 2");
-    assert.ok(!runs[0].review);
+    assert.ok(runs[0].review);
     for (const r of runs) {
       assert.equal(r.unstable, false);
       assert.equal(r.change, 0);
       assert.equal(r.reach, r.reverse);
       assert.equal(r.time, r.reverseTime);
+      assert.equal(r.pair, "5 11");
+      assert.equal(r.firstContact, 0.65);
+      assert.ok(r.firstContact < r.time);
+      assert.equal(r.reach, "Offensive reach 2");
     }
-    assert.equal(runs.filter((r) => r.contact && r.review).length, 11);
+    assert.equal(runs.filter((r) => r.contact && r.review).length, 19);
     if (name === "champion") {
-      const flip = runs.find((r) => r.key === 0.3);
-      assert.equal(flip.reach, "Defensive reach 1");
-      assert.equal(flip.time, 1.6);
-      assert.ok(flip.review);
+      assert.equal(runs.filter((r) => r.cutImpulses > 0).length, 9);
     }
   }
 });

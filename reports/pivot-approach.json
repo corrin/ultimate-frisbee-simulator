@@ -1,0 +1,464 @@
+[
+  {
+    "id": 1,
+    "choice": "lineups",
+    "status": [
+      "`xtol` termination condition is satisfied.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 7.665004672509631e-06,
+        "worst": 0.02153509641661589,
+        "at": 0.03336666666666667,
+        "observed": 0.02153509641661589,
+        "velocity": 0.2875604363683996,
+        "interval": 0,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 7.665004672509631e-06,
+        "worst": 0.021870128698133554,
+        "at": 0.03336666666666667,
+        "observed": 0.021870128698133554,
+        "velocity": 0.2896981307792682,
+        "interval": 0,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 2,
+    "choice": "lineups",
+    "status": [
+      "`xtol` termination condition is satisfied.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.00014477692726750754,
+        "worst": 0.019105860039553356,
+        "at": 0.03336666666666667,
+        "observed": 0.019105860039553356,
+        "velocity": 0.15745543689674718,
+        "interval": 0,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 0.00014477692726750754,
+        "worst": 0.018256846634163545,
+        "at": 0.03336666666666667,
+        "observed": 0.018256846634163545,
+        "velocity": 0.1761724440801095,
+        "interval": 0,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 3,
+    "choice": "lineups",
+    "status": [
+      "`xtol` termination condition is satisfied.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 5.559869160891033e-06,
+        "worst": 0.01064531772489862,
+        "at": 1.3333666666666668,
+        "observed": 0.01064531772489862,
+        "velocity": 0.15257941528212626,
+        "interval": 5,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 5.559869160891033e-06,
+        "worst": 0.012504304737545593,
+        "at": 1.1333666666666669,
+        "observed": 0.012504304737545593,
+        "velocity": 0.14833276237365298,
+        "interval": 5,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 4,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "The maximum number of function evaluations is exceeded."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 7.072368789798931e-05,
+        "worst": 0.016756621842338358,
+        "at": 1.2333666666666667,
+        "observed": 0.016756621842338358,
+        "velocity": 0.30536520037773335,
+        "interval": 11,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 7.072368789798931e-05,
+        "worst": 0.019310631696311503,
+        "at": 1.2333666666666667,
+        "observed": 0.019310631696311503,
+        "velocity": 0.2977144984729506,
+        "interval": 11,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 5,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 9.068687271005096e-06,
+        "worst": 0.023184296441747833,
+        "at": 1.3333666666666668,
+        "observed": 0.023184296441747833,
+        "velocity": 0.3061313438909467,
+        "interval": 12,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 9.068687271005096e-06,
+        "worst": 0.027262978461787497,
+        "at": 1.3333666666666668,
+        "observed": 0.027262978461787497,
+        "velocity": 0.29769930749519363,
+        "interval": 12,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 6,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "The maximum number of function evaluations is exceeded."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.006230810170943839,
+        "worst": 0.016399798857906576,
+        "at": 0.23336666666666667,
+        "observed": 0.016399798857906576,
+        "velocity": 0.19912250235973944,
+        "interval": 2,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 0.006230810170943839,
+        "worst": 0.01708272284995088,
+        "at": 1.0333666666666668,
+        "observed": 0.01708272284995088,
+        "velocity": 0.21087576647196427,
+        "interval": 2,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 7,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 8.705973965594033e-05,
+        "worst": 0.029387791786078154,
+        "at": 0.03336666666666667,
+        "observed": 0.029387791786078154,
+        "velocity": 0.511300478873004,
+        "interval": 3,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 8.705973965594033e-05,
+        "worst": 0.03389524767426468,
+        "at": 1.3333666666666668,
+        "observed": 0.03389524767426468,
+        "velocity": 0.4920147237801804,
+        "interval": 3,
+        "interrupted": null
+      }
+    ],
+    "chosen": false
+  },
+  {
+    "id": 7,
+    "choice": "velocity",
+    "status": "Optimization terminated successfully",
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 7.121869182280786e-05,
+        "worst": 0.04223976523121493,
+        "at": 0.6166666666666667,
+        "observed": 0.04138972556625808,
+        "velocity": 0.4229511764025835,
+        "interval": 3,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 7.121869182280786e-05,
+        "worst": 0.05019781179539451,
+        "at": 0.6208333333333333,
+        "observed": 0.04955783239225167,
+        "velocity": 0.4229511919503799,
+        "interval": 5,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 8,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "The maximum number of function evaluations is exceeded."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.05912806778575078,
+        "worst": 0.2483331521613557,
+        "at": 0.1333666666666667,
+        "observed": 0.2483331521613557,
+        "velocity": 2.09655374953696,
+        "interval": 2,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 0.05912806778575078,
+        "worst": 0.24970316810793997,
+        "at": 0.6333666666666666,
+        "observed": 0.24970316810793997,
+        "velocity": 2.1221844260837046,
+        "interval": 2,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 9,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "`xtol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.0012094096980251512,
+        "worst": 0.02017536435545188,
+        "at": 0.1333666666666667,
+        "observed": 0.02017536435545188,
+        "velocity": 0.18768355353748262,
+        "interval": 11,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 0.0012094096980251512,
+        "worst": 0.017532252856953787,
+        "at": 1.2333666666666667,
+        "observed": 0.017532252856953787,
+        "velocity": 0.19214121210991794,
+        "interval": 11,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 10,
+    "choice": "lineups",
+    "status": [
+      "Both `ftol` and `xtol` termination conditions are satisfied.",
+      "Both `ftol` and `xtol` termination conditions are satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 8.237995458281414e-06,
+        "worst": 0.010182901434488615,
+        "at": 1.3333666666666668,
+        "observed": 0.010182901434488615,
+        "velocity": 0.07024658933113187,
+        "interval": 2,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 8.237995458281414e-06,
+        "worst": 0.008321552519184339,
+        "at": 1.2791666666666666,
+        "observed": 0.006468220513204633,
+        "velocity": 0.065696281640659,
+        "interval": 2,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 11,
+    "choice": "lineups",
+    "status": [
+      "`ftol` termination condition is satisfied.",
+      "`ftol` termination condition is satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 3.7177588450424144e-05,
+        "worst": 0.013959756852329851,
+        "at": 0.7333666666666666,
+        "observed": 0.013959756852329851,
+        "velocity": 0.1530836979838836,
+        "interval": 9,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 3.7177588450424144e-05,
+        "worst": 0.01608078632818632,
+        "at": 0.7333666666666666,
+        "observed": 0.01608078632818632,
+        "velocity": 0.14829932007055863,
+        "interval": 9,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 12,
+    "choice": "lineups",
+    "status": [
+      "Both `ftol` and `xtol` termination conditions are satisfied.",
+      "Both `ftol` and `xtol` termination conditions are satisfied."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 7.428547793970066e-06,
+        "worst": 0.011275021981885782,
+        "at": 0.33336666666666664,
+        "observed": 0.011275021981885782,
+        "velocity": 0.14500732531387162,
+        "interval": 12,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 7.428547793970066e-06,
+        "worst": 0.014412893085772415,
+        "at": 0.7333666666666666,
+        "observed": 0.014412893085772415,
+        "velocity": 0.13994515705618088,
+        "interval": 12,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 13,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "The maximum number of function evaluations is exceeded."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 1.9120662349500933e-05,
+        "worst": 0.012034721949786012,
+        "at": 1.2333666666666667,
+        "observed": 0.012034721949786012,
+        "velocity": 0.2112739331955656,
+        "interval": 11,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 1.9120662349500933e-05,
+        "worst": 0.013300327480485515,
+        "at": 1.1333666666666669,
+        "observed": 0.013300327480485515,
+        "velocity": 0.20396598854109882,
+        "interval": 11,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  },
+  {
+    "id": 14,
+    "choice": "lineups",
+    "status": [
+      "The maximum number of function evaluations is exceeded.",
+      "The maximum number of function evaluations is exceeded."
+    ],
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.023070119332721815,
+        "worst": 0.06365470967169057,
+        "at": 0.4333666666666667,
+        "observed": 0.06365470967169057,
+        "velocity": 1.1392760711078975,
+        "interval": 1,
+        "interrupted": null
+      },
+      {
+        "hz": 240,
+        "opening": 0.023070119332721815,
+        "worst": 0.059378607797805065,
+        "at": 0.23336666666666667,
+        "observed": 0.059378607797805065,
+        "velocity": 1.1402180151654413,
+        "interval": 1,
+        "interrupted": null
+      }
+    ],
+    "chosen": true
+  }
+]

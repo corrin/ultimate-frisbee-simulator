@@ -1,3 +1,4 @@
+import { aroundO11, assistedStop } from "./lane-fixtures.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { overlap, control, laneSpace } from "./control.js";
@@ -105,7 +106,7 @@ test("control, a brief touch and overlapping reaches survive registration revers
     const space = laneSpace();
     const trace = capturePass(
       { ...start, players },
-      play,
+      aroundO11,
       settled,
       space.sample,
     );
@@ -116,7 +117,7 @@ test("control, a brief touch and overlapping reaches survive registration revers
     const contested = capturePass(
       { ...start, players },
       cover(play, 0.6),
-      settled,
+      assistedStop,
       defense.sample,
     );
     assert.equal(control(contested, 0.05).kind, "unresolved");
