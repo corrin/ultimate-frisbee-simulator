@@ -84,6 +84,7 @@ function stadium(scene) {
   scene.add(sun, sun.target, new T.HemisphereLight(0xe2f4ff, 0xffebcb, 1.75));
   scene.background = new T.Color(0x9ccff1);
   scene.fog = new T.FogExp2(0xd9edfa, 0.011);
+  return { sun, stands };
 }
 
 function poseRunner(rig, f, g = f, mix = 0) {
@@ -98,28 +99,98 @@ function poseRunner(rig, f, g = f, mix = 0) {
   );
 }
 
-export function passEyes(canvas, lineup) {
+// The broadcast view uses the opening line of play so the camera stays on
+// one side even as the disc passes the runner. It feeds only the replay.
+export function sideline(result, tick, id) {
+  const marker = result.contact?.ids.includes(id)
+    ? result.contact.ids.find((p) => p !== id)
+    : undefined;
+  const runner = (f, key) => {
+    const p = f.players.find((p) => p.id === key);
+    return new T.Vector3(p.x, 1, p.y);
+  };
+  const other = (f) =>
+    marker == null ? new T.Vector3().fromArray(f.disc) : runner(f, marker);
+  const first = result.history[0];
+  const axis = other(first).sub(runner(first, id));
+  const side = new T.Vector3(-axis.z, 0, axis.x);
+  if (!side.lengthSq()) side.z = 1;
+  const frame = result.history[tick];
+  const player = runner(frame, id);
+  const target = other(frame);
+  const midpoint = player.clone().lerp(target, 0.5);
+  const camera = new T.PerspectiveCamera(
+    33,
+    pixels.width / pixels.height,
+    0.05,
+    180,
+  );
+  const range = Math.max(5.3, 3.2 + 1.04 * player.distanceTo(target));
+  camera.position.copy(midpoint).addScaledVector(side.normalize(), range);
+  camera.position.y += range * 0.26;
+  camera.lookAt(midpoint);
+  return camera;
+}
+
+export function passViewer(canvas, width = pixels.width, shadows = true) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-  renderer.setSize(pixels.width, pixels.height, false);
+  renderer.setSize(width, (width * pixels.height) / pixels.width, false);
+  renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene();
-  stadium(scene);
-  const players = new Map(lineup.map((p) => [p.id, athlete(scene, p).rig]));
+  const { sun, stands } = stadium(scene);
+  if (shadows) {
+    renderer.shadowMap.enabled = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, {
+      left: -17,
+      right: 17,
+      top: 17,
+      bottom: -17,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+  // UFATrack numbers can switch teams and heights between clips.
+  const rosters = new Map();
   const plate = new T.Mesh(
     plateGeometry,
     new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 }),
   );
   scene.add(plate);
-  return (result, tick, id) => {
+  plate.castShadow = true;
+  return (result, tick, id, spectator, sunlight) => {
+    const key = JSON.stringify(result.lineup);
+    if (!rosters.has(key)) {
+      const group = new T.Group();
+      const players = new Map(
+        result.lineup.map((p) => [p.id, athlete(group, p).rig]),
+      );
+      scene.add(group);
+      rosters.set(key, { group, players });
+    }
+    for (const [k, team] of rosters) team.group.visible = k === key;
+    const { players } = rosters.get(key);
     for (const [key, rig] of players)
       poseRunner(rig, result.poses[tick].get(key));
     const frame = result.history[tick];
     plate.position.fromArray(frame.disc);
-    plate.quaternion.setFromUnitVectors(
-      T.Object3D.DEFAULT_UP,
-      new T.Vector3().fromArray(frame.normal),
-    );
-    const camera = fieldOfView(players.get(id));
+    plate.quaternion.fromArray(frame.rim);
+    const camera = spectator ?? fieldOfView(players.get(id));
+    // The UFA camera sits outside the game stadium on a field with open sidelines.
+    stands.visible = !sunlight;
+    scene.fog.density = sunlight ? 0.002 : 0.011;
+    if (shadows) {
+      const p = frame.players.find((p) => p.id === id);
+      sun.target.position.set(p.x, 0, p.y);
+      if (sunlight) {
+        // The fitted shadow displacement is in field metres per metre of height.
+        sun.position
+          .set(-sunlight[0], 1, -sunlight[1])
+          .setLength(43)
+          .add(sun.target.position);
+      } else sun.position.set(p.x - 21, 35, p.y - 16);
+    }
     renderer.render(scene, camera);
+    return camera;
   };
 }
 

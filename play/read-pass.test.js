@@ -6,6 +6,7 @@ import { positionFrame } from "./approach-vector.js";
 import { openPass, readPass } from "./read-pass.js";
 import { scoreRead } from "./read-score.js";
 import starts from "../examples/clip5-airborne.json" with { type: "json" };
+import early from "../examples/early-openings.json" with { type: "json" };
 import { checkLeft } from "./read-player.js";
 
 const frames = passage({ source: "2_5", start: 25, end: 37, velocities: true });
@@ -40,12 +41,23 @@ test("the camera start has no later observations, score fields or intended recei
 });
 
 test("all 14 read a camera pass with private delayed sightings and no future steering", async () => {
-  const result = await readPass(openPass(incoming, forehand), {
+  const frames = passage({
+    source: "2_5",
+    start: 18,
+    end: 20,
+    velocities: true,
+  });
+  const incoming = positionFrame(
+    passage({ source: "2_5", start: 16, end: 18 }),
+    2,
+  );
+  const result = await readPass(openPass(incoming, early[18].forehand), {
     policy: "left",
     bake: true,
+    duration: 0.2,
   });
   const { decisions, history, poses, ground, touch } = result;
-  assert.equal(history.length, 145);
+  assert.equal(history.length, 25);
   assert.equal(poses.length, history.length);
   assert.equal(poses[0].size, 14);
   assert.equal(ground, undefined);
@@ -54,7 +66,7 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
   assert.equal(logs.size, 14);
   for (const log of logs.values()) {
     const memory = {};
-    assert.equal(log.length, 23);
+    assert.equal(log.length, 3);
     assert.equal(log[0].delivered, 0.1);
     for (const { action, visual, audible, delivered, captured } of log) {
       assert.ok(Math.abs(delivered - captured - 0.1) < 1e-10);
@@ -65,7 +77,8 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
       assert.deepEqual(action, checkLeft(visual, audible, memory));
     }
   }
-  assert.ok(logs.get(9).some((d) => d.action.reach));
+  assert.ok(decisions.some((d) => d.visual.disc));
+  assert.ok(decisions.some((d) => !d.visual.disc));
   const original = structuredClone(history);
   const later = structuredClone(frames);
   later.at(-1).players[0].x += 10;
@@ -79,12 +92,39 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
     assert.ok(Math.hypot(p.vx - expected.vx, p.vy - expected.vy) < 1e-8);
     assert.ok(Math.hypot(p.x - expected.x, p.y - expected.y) < 1e-8);
   }
-  assert.equal(score.rows.length, 13 * 14);
+  assert.equal(score.rows.length, 3 * 14);
 });
 
-test("different flights cannot change a blind cutter's decisions until a visible difference arrives", async () => {
-  const a = await readPass(openPass(incoming, forehand), { duration: 0.25 });
-  const b = await readPass(openPass(incoming, backhand), { duration: 0.25 });
+test("D8 and O14 intersect before any cue on the frame 25 start", async () => {
+  for (const [hz, tick] of [
+    [120, 4],
+    [240, 7],
+  ]) {
+    const trial = await readPass(openPass(incoming, forehand), { dt: 1 / hz });
+    assert.deepEqual(trial.contact, {
+      kind: "Body intersection",
+      ids: [8, 14],
+      t: tick * (1 / hz),
+    });
+    assert.equal(trial.history.length, tick + 1);
+    assert.deepEqual(trial.decisions, []);
+    const { metrics } = scoreRead(trial, frames, incoming);
+    assert.equal(metrics.path, undefined);
+    assert.equal(metrics.o10Position, undefined);
+    assert.equal(metrics.gap, undefined);
+  }
+});
+
+test("isolated D9 sees a changed pass before a blind O10 can react", async () => {
+  const pair = (flight) => {
+    const opening = openPass(incoming, flight);
+    opening.start.players = opening.start.players.filter((p) =>
+      [9, 10].includes(p.id),
+    );
+    return readPass(opening, { duration: 0.25 });
+  };
+  const a = await pair(forehand);
+  const b = await pair(backhand);
   const log = (r, id) => r.decisions.filter((d) => d.id === id);
   assert.ok(log(a, 10).length > 1 && log(a, 10).every((d) => !d.visual.disc));
   assert.deepEqual(log(a, 10), log(b, 10));

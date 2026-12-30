@@ -22,6 +22,14 @@ import { pixels, verticalFov } from "./pass-camera.js";
 import { plateGeometry } from "./disc-volume.js";
 const up = new Vector3(0, 1, 0);
 const faceForward = new Quaternion().setFromAxisAngle(up, Math.PI);
+const field = new Matrix4();
+
+// Both athletes' triangles are already posed in field coordinates.
+export function bodyOverlap(first, second) {
+  return first.bvhcast(second, field, {
+    intersectsTriangles: (a, b) => a.intersectsTriangle(b),
+  });
+}
 
 // The visible disc cylinder can intersect a sleeve, torso or arm.
 // Mesh overlap cannot tell us whether the player controls the disc.
@@ -55,13 +63,13 @@ export function athleteSurface(mesh) {
 
 // Keep the entire disc inside the swept volume, including its edge.
 // An intersection is a reason to review, never proof of possession.
+export function discSweep(from, to) {
+  return new Capsule(from, to, Math.hypot(DISC.radius, DISC.halfHeight));
+}
+
 export function possibleTouch(tree, from, to) {
+  const volume = discSweep(from, to);
   const path = new Line3(from, to);
-  const volume = new Capsule(
-    from,
-    to,
-    Math.hypot(DISC.radius, DISC.halfHeight),
-  );
   return tree.shapecast({
     intersectsBounds: (box) => volume.intersectsBox(box),
     intersectsTriangle: (tri) =>
@@ -92,7 +100,7 @@ export function fieldOfView(rig) {
 
 // Treat the disc as identified only when the centre and both sides of a
 // diameter are on screen and unobscured. Depth stays outside the observation.
-export function seePass(camera, state, surfaces) {
+export function seePass(camera, state, screens, tick) {
   const { width, height } = pixels;
   const centre = state.pos;
   const rim = discNormal(state).cross(centre.clone().sub(camera.position));
@@ -117,8 +125,15 @@ export function seePass(camera, state, surfaces) {
     const hit = ray.intersectObject(plate, false)[0];
     if (
       !hit ||
-      surfaces.some((s) =>
-        s.raycastFirst(ray.ray, DoubleSide, ray.near, hit.distance),
+      screens.some(
+        ({ bounds, surface }) =>
+          (!bounds || ray.ray.intersectsBox(bounds)) &&
+          surface(tick).raycastFirst(
+            ray.ray,
+            DoubleSide,
+            ray.near,
+            hit.distance,
+          ),
       )
     )
       return;

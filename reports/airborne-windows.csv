@@ -1,0 +1,51 @@
+clip,pass,frame,pairs,through,ambiguous,later,scoreFrom,status
+5,1,15,0,,0,53,268,short history
+5,1,16,1,268,2,50,271,short history
+5,1,17,4,271,1,48,274,eligible
+5,1,18,6,274,2,45,277,eligible
+5,1,19,9,277,2,42,280,eligible
+5,1,20,12,280,1,40,285,eligible
+5,1,21,13,281,1,39,286,eligible
+5,1,22,15,286,2,36,289,eligible
+5,1,23,18,289,2,33,292,eligible
+5,1,24,21,292,2,30,295,eligible
+5,1,25,24,295,2,27,298,eligible
+5,1,26,27,298,2,24,301,eligible
+5,1,27,30,301,2,21,304,eligible
+5,1,28,33,304,2,18,307,eligible
+5,1,29,36,307,2,15,310,eligible
+5,1,30,39,310,2,12,313,eligible
+5,1,31,42,313,2,9,316,eligible
+5,1,32,45,316,2,6,319,eligible
+5,1,33,48,319,2,3,322,eligible
+5,1,34,51,322,2,0,,no later pair
+5,1,35,53,324,0,0,,no later pair
+5,1,36,53,324,0,0,,possible arrival
+2,4,138,0,,3,27,406,short history
+2,4,139,2,404,4,24,409,short history
+2,4,140,5,407,4,21,412,eligible
+2,4,141,8,410,4,18,415,eligible
+2,4,142,11,413,4,15,418,eligible
+2,4,143,14,416,3,13,422,eligible
+2,4,144,17,419,1,12,424,eligible
+2,4,145,18,422,3,9,427,eligible
+2,4,146,20,425,4,6,430,eligible
+2,4,147,23,428,4,3,433,eligible
+2,4,148,26,431,4,0,,no later pair
+2,4,149,29,434,1,0,,possible arrival
+5,2,64,0,,1,11,414,short history
+5,2,65,1,413,3,8,417,short history
+5,2,66,4,416,2,6,420,eligible
+5,2,67,6,419,2,4,424,eligible
+5,2,68,8,421,1,3,426,eligible
+5,2,69,9,424,3,0,,possible arrival
+5,2,70,12,428,0,0,,possible arrival
+5,4,118,0,,3,16,578,short history
+5,4,119,2,576,3,14,584,short history
+5,4,120,5,579,0,14,584,eligible
+5,4,121,5,579,3,11,587,eligible
+5,4,122,7,585,4,8,590,eligible
+5,4,123,10,588,4,5,593,eligible
+5,4,124,13,591,4,2,596,eligible
+5,4,125,16,594,3,0,,no later pair
+5,4,126,19,597,0,0,,possible arrival

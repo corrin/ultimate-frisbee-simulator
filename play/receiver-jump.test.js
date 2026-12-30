@@ -55,7 +55,9 @@ test("D9 and airborne O10 stop at first contact on the 240 Hz backhand", async (
   );
   const result = await readPass(opening, jumpOptions("firstRight", 0.8, 240));
   assert.deepEqual(result.contact.ids, [9, 10]);
-  assert.equal(result.contact.t, 245 / 240);
+  assert.equal(result.contact.kind, "Body intersection");
+  assert.equal(result.contact.t, 237 * (1 / 240));
+  assert.ok(result.contact.t < 245 / 240);
   assert.equal(result.history.at(-1).t, result.contact.t);
   assert.equal(result.jumps.length, result.history.length);
   assert.ok(result.decisions.every((d) => d.delivered < result.contact.t));
@@ -64,7 +66,7 @@ test("D9 and airborne O10 stop at first contact on the 240 Hz backhand", async (
   assert.deepEqual(result.landing, []);
 });
 
-test("all jumps retain the matched ground control and withhold the tag after a collision", () => {
+test("D8 and O14 stop the full roster before any of the jump requests", () => {
   const runs = csvParse(
     readFileSync("reports/receiver-jump.csv", "utf8"),
     autoType,
@@ -79,37 +81,32 @@ test("all jumps retain the matched ground control and withhold the tag after a c
     );
     const control = trial.find((r) => r.jumpAt === null);
     assert.equal(control.takeoff, null);
-    assert.equal(control.tagLift, 0);
+    assert.equal(control.tagLift, null);
     for (const r of trial) {
       assert.ok(r.openingMiss < 1e-10);
       assert.equal(r.possibleTouch, null);
       assert.equal(r.shift, null);
       assert.equal(r.rising, false);
       assert.equal(r.spans, r.airtimeSamples);
-      if (r === control) continue;
-      assert.ok(r.takeoff > r.jumpAt && r.takeoff < r.jumpAt + 0.15);
-      assert.equal(r.airChange, 0);
-      if (r.flight === "backhand" && r.hz === 240) {
-        assert.equal(r.contactPair, "9 10");
-        assert.equal(r.stopped, r.contact);
-        assert.ok(r.through < r.stopped && r.stopped < 1.2);
-        for (const key of [
-          "ground",
-          "land",
-          "tagPosition",
-          "tagWrist",
-          "tagLift",
-          "tagDisc",
-          "discHeight",
-        ])
-          assert.equal(r[key], null);
-      } else {
-        assert.equal(r.landState, "landing");
-        assert.ok(r.land > r.lastAir);
-        assert.equal(r.through, 1.2);
-        assert.ok(r.tagPosition > control.tagPosition);
-        if (r.flight === "forehand") assert.ok(r.minWrist < control.minWrist);
-      }
+      assert.equal(r.contactPair, "8 14");
+      assert.equal(r.reason, "Body intersection");
+      assert.equal(r.stopped, r.contact);
+      assert.equal(r.stopped, control.stopped);
+      assert.ok(r.through < r.stopped && r.stopped < 0.1);
+      for (const key of [
+        "takeoff",
+        "airChange",
+        "path",
+        "gapError",
+        "ground",
+        "land",
+        "tagPosition",
+        "tagWrist",
+        "tagLift",
+        "tagDisc",
+        "discHeight",
+      ])
+        assert.equal(r[key], null);
     }
   }
 });

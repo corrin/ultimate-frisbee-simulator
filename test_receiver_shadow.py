@@ -22,11 +22,34 @@ def test_o10_approach_and_receiver_drill_have_separate_controls_offline():
         )
         assert not errors
         assert page.locator("#receiverStart").count() == 1
+        assert page.input_value("#readModeChoice") == "airborne"
+        assert page.input_value("#readPassChoice") == "2-4"
+        assert page.input_value("#readAirFrame") == "141"
+        assert page.input_value("#readPlayer") == "9"
+        assert "1.43 m" in page.inner_text("#readVerdict")
+        assert page.is_hidden("#seeTag")
+        assert page.is_hidden("#readMovie")
+        assert page.locator("#ufaFootage").count() == 0
+        assert page.locator("#readPulses button").count() == 17
+        with page.expect_download() as download:
+            page.click("#readStartSave")
+        with download.value.path().open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        assert len(rows) == 15
+        assert [int(row["id"]) for row in rows[:-1]] == list(range(1, 15))
+        assert rows[-1]["player"] == "disc"
+        page.select_option("#readModeChoice", "regular")
         assert page.input_value("#readStartO10") == "positions"
-        assert "0.8 s" in page.inner_text("#receiverError")
-        page.click("#seeTag")
+        page.click("#readRun")
+        page.wait_for_function(
+            "document.querySelector('#readStatus').textContent.match(/Simulated|Cannot run/)"
+        )
+        assert "D8 and O14" in page.inner_text("#readEnd")
+        assert "stopped" in page.inner_text("#receiverError")
+        assert page.is_visible("#seeTag") and page.is_disabled("#seeTag")
+        assert page.is_disabled("#readEye") and page.is_disabled("#readSave")
         assert page.locator(".head-site").count() == 9
-        assert page.locator(".tag-site").count() == 5
+        assert page.locator(".tag-site").count() == 0
         assert page.input_value("#readPlayer") == "10"
         assert not errors
         browser.close()
@@ -100,23 +123,26 @@ def test_receiver_starts_hold_the_other_thirteen_players_and_flights_constant():
                 for key, value in ref.items():
                     if key not in {"strategy", "type"}:
                         assert base[key] == value
-                for (method, view), r in group.items():
+                for r in group.values():
                     assert float(r["velocityMiss"]) < 1e-10
-                    assert r["clearFrames"] == "8"
-                    assert float(r["through"]) == pytest.approx(1.2)
+                    assert r["clearFrames"] == "0"
+                    assert float(r["through"]) == 0
+                    assert r["contactPair"] == "8 14"
+                    assert r["reason"] == "Body intersection"
+                    assert 0 < float(r["contact"]) < 0.1
                     assert not any(
-                        r[k] for k in ("contact", "shift", "ground", "touch")
+                        r[k]
+                        for k in (
+                            "endX",
+                            "endY",
+                            "gapError",
+                            "headGap",
+                            "trackGap",
+                            "displacementGap",
+                            "displacementSameView",
+                            "shift",
+                            "ground",
+                            "touch",
+                        )
                     )
-                    if method == "head":
-                        assert (
-                            float(r["trackGap"]) < float(base["trackGap"])
-                        ) == view.endswith("-264")
-                        assert float(r["gapError"]) > float(base["gapError"])
-                    if method in {"motion", "both"}:
-                        assert float(r["displacementGap"]) > float(
-                            base["displacementGap"]
-                        )
-                        assert float(r["displacementSameView"]) > float(
-                            group["head", view]["displacementSameView"]
-                        )
                     assert r["o10Pursue"] == "0" and not r["o10FirstMove"]

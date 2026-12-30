@@ -4,7 +4,7 @@ import flights from "../examples/clip5-airborne.json" with { type: "json" };
 import cameras from "../examples/o10-starts.json" with { type: "json" };
 import { passage } from "./recording.js";
 import { openPass, readPass } from "./read-pass.js";
-import { scoreRead } from "./read-score.js";
+import { reviewTime, scoreRead } from "./read-score.js";
 import { o10Start, approaches, throughApproach } from "./receiver-start.js";
 
 const prefix = passage({ source: "2_5", start: 21, end: 25 });
@@ -44,15 +44,14 @@ for (const method of Object.keys(approaches)) {
             start.vx - issued.vx,
             start.vy - issued.vy,
           );
-          const end = trial.history.at(-1);
-          const O10 = end.players.find((p) => p.id === 10);
-          const same = throughApproach(trial.history, targets.get(view)).slice(
-            1,
-          );
-          const primary = throughApproach(
-            trial.history,
-            targets.get("fixed"),
-          ).slice(1);
+          const clear = trial.history.filter((f) => f.t < reviewTime(trial));
+          const O10 =
+            clear.length === trial.history.length &&
+            clear.at(-1).t === reference.at(-1).t
+              ? clear.at(-1).players.find((p) => p.id === 10)
+              : undefined;
+          const same = throughApproach(clear, targets.get(view)).slice(1);
+          const primary = throughApproach(clear, targets.get("fixed")).slice(1);
           scores.push({
             method,
             view,
@@ -72,8 +71,8 @@ for (const method of Object.keys(approaches)) {
             headSameView: mean(same, (d) => d.headGap),
             displacementSameView: mean(same, (d) => d.displacementGap),
             trackGap: mean(primary, (d) => d.trackGap),
-            endX: O10.x,
-            endY: O10.y,
+            endX: O10?.x,
+            endY: O10?.y,
             ...metrics,
           });
         }

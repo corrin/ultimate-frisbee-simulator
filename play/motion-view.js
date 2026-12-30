@@ -337,6 +337,15 @@ function plot(layer, result, i, selected, side, focus, mark) {
   return pass;
 }
 
+export async function recordedFrames(clip, scrimmage) {
+  const data = await fetch(
+    "data:application/gzip;base64," + (scrimmage?.data ?? TRACKS[clip - 1]),
+  );
+  return new Response(
+    data.body.pipeThrough(new DecompressionStream("gzip")),
+  ).json();
+}
+
 export function motionPanel() {
   const tracks = TRACKS;
   const nagoya = SCRIMMAGES;
@@ -751,13 +760,7 @@ export function motionPanel() {
     $("sliceResult").hidden = true;
     $("sliceSetup").textContent = "Loading sequence " + requested + "…";
     try {
-      const data = await fetch(
-        "data:application/gzip;base64," +
-          (incoming?.data ?? tracks[requested - 1]),
-      );
-      const decoded = await new Response(
-        data.body.pipeThrough(new DecompressionStream("gzip")),
-      ).json();
+      const decoded = await recordedFrames(requested, incoming);
       if (serial !== requestNumber) return;
       const fromScrimmage = !!sequence;
       sequence = incoming;

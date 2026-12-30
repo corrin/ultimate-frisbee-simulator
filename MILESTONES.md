@@ -42,9 +42,11 @@
 - [x] [Check D10's apparent reversal against the camera](reports/d10-camera.md). Free runs take no future targets. Changing both start position and velocity reduces the later cap gap on one disputed run. Withhold contact conclusions.
 - [x] [Let all 14 players react to a flying disc](reports/read-pass.md) through their own delayed views. Discard the initial comparisons because the opening pose and one-pixel changes affect pursuit.
 - [x] [Measure O6's airborne pass against its shadow](reports/shadow-pass.md). Over 30 unused frames the forehand's position RMS is 0.42 m versus 4.39 m from the disc alone. Its 3.28 m miss at the reception still blocks possession.
-- [x] [Compare O10’s start and apparent reach across nine calibrations](reports/receiver-shadow.md). The camera velocity increases the displacement error in all 144 matched trials. The three candidate shadows cannot establish a legal catch.
-- [x] [Start all 14 runners earlier and compare O10’s shoulder checks](reports/early-look.md). The first right glance creates a pursuit that depends on the simulation rate. No possible touch in 80 runs.
-- [x] [Request a jump without giving O10 the disc location](reports/receiver-jump.md). Eighteen jumps reach landing. Six stop for contact review. No jump establishes a catch.
+- [x] [Compare O10’s start and apparent reach across nine calibrations](reports/receiver-shadow.md). Three candidate shadows leave the catch unresolved. D8 and O14 intersect before the first decision in all 232 runs.
+- [x] [Compare earlier starts and O10’s shoulder checks](reports/early-look.md). Only the frame 18 trials reach a decision before contact. The isolated right glance depends on the simulation rate.
+- [x] [Request a jump without giving O10 the disc location](reports/receiver-jump.md). All 32 full-team plays stop before the request. Keep the isolated jump and landing checks separate.
+- [x] [Start a flying disc at 33 instants across four passes](reports/airborne-slices.md). Of 462 player velocities, 461 match their request within 0.01 m/s. Only two instants reach the cutoff with every response, rate and fitted flight. [Watch the replay](reports/in-flight.mp4).
+- [x] [Inspect the posed surfaces at a stop](reports/body-clearance.md). O6 can touch the rim without establishing possession. Off-disc contact invalidates the frame 25 tactical comparisons.
 - [x] [Check for a block during release](reports/release-mark.md). At 1.442 s the first forehand enters D5's reach. Continuing it through the defender invalidates the pass.
 - [x] [Align ten passes to the two camera clocks](reports/pass-clock.md). Keep ambiguous releases and disputed positions out of possession labels.
 - [x] [Check the release presets against observed throws](reports/release-limits.md). Both skilled groups' mean forehand spin exceeds the command range.

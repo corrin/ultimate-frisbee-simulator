@@ -1,9 +1,10 @@
-import { Line3, Vector3 } from "three";
+import { AttachedBindMode, Box3, Vector3 } from "three";
 import { touchesGrass } from "./disc-volume.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import {
   createDiscState,
   discNormal,
+  renderQuaternion,
   FIXED_DT,
   isFiniteState,
   simulate,
@@ -15,6 +16,8 @@ import { openingLineup } from "./motion.js";
 import { reviewContact } from "./run.js";
 import {
   athleteSurface,
+  bodyOverlap,
+  discSweep,
   fieldOfView,
   possibleTouch,
   seePass,
@@ -89,6 +92,35 @@ function execute(p, h, decision, { camera, visual }) {
   return order;
 }
 
+// The disc rig's padded joint box is only a way to rule out a distant
+// player. Each weighted vertex must fit within the pad of each joint
+// carrying it. A nonnegative blend stays inside that same field box.
+function playerPad({ skinnedMesh: mesh, measure }) {
+  if (mesh.bindMode !== AttachedBindMode || mesh.morphTargetInfluences?.length)
+    return;
+  const pad = measure.upperArm + measure.foreArm;
+  if (!Number.isFinite(pad)) return;
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  const point = new Vector3(),
+    offset = new Vector3();
+  for (let v = 0; v < position.count; v++) {
+    point.fromBufferAttribute(position, v).applyMatrix4(mesh.bindMatrix);
+    let total = 0;
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(v, k);
+      if (weight === 0) continue;
+      if (!(weight > 0)) return;
+      total += weight;
+      const joint = skinIndex.getComponent(v, k);
+      offset.copy(point).applyMatrix4(mesh.skeleton.boneInverses[joint]);
+      // Leave at least a centimetre for float rounding in UFA coordinates.
+      if (!(offset.length() < pad - 0.01)) return;
+    }
+    if (Math.abs(total - 1) > 1e-6) return;
+  }
+  return pad;
+}
+
 function prepare(p, policy) {
   if (!Object.hasOwn(policies, policy)) throw Error("Unknown response");
   const rig = laneRig(p);
@@ -102,12 +134,62 @@ function prepare(p, policy) {
       checkView(step?.());
     },
     rig,
+    bounds: new Box3(),
+    pad: playerPad(rig),
+    joints: rig.skeleton.bones.map(() => new Vector3()),
     surface: athleteSurface(rig.skinnedMesh),
     queue: [],
     memory: {},
     order: null,
     decide: policies[policy],
   };
+}
+
+const unitScale = new Vector3(1, 1, 1);
+function runnerBounds(runner, tick, screen) {
+  const { rig, joints, pad, bounds } = runner;
+  if (
+    screen !== "full" &&
+    pad &&
+    !rig.root.parent &&
+    rig.root.scale.equals(unitScale) &&
+    Math.abs(rig.root.quaternion.lengthSq() - 1) < 1e-6 &&
+    rig.skeleton.bones.every((bone, i) => {
+      joints[i].setFromMatrixPosition(bone.matrixWorld);
+      return (
+        bone.scale.equals(unitScale) &&
+        Math.abs(bone.quaternion.lengthSq() - 1) < 1e-6
+      );
+    })
+  ) {
+    bounds.setFromPoints(joints).expandByScalar(pad);
+    if (
+      screen === "verify" &&
+      !bounds.containsBox(runner.surface(tick).getBoundingBox(new Box3()))
+    )
+      throw Error("Player extends beyond the joint box");
+    return;
+  }
+  if (screen === "verify") throw Error("Cannot verify the disc rig");
+  runner.surface(tick).getBoundingBox(bounds);
+}
+
+function playerContact(roster, players, tick, t, screen) {
+  for (const runner of roster) runnerBounds(runner, tick, screen);
+  for (const [i, a] of roster.entries()) {
+    for (let j = i + 1; j < roster.length; j++) {
+      const b = roster[j];
+      if (
+        a.bounds.intersectsBox(b.bounds) &&
+        bodyOverlap(a.surface(tick), b.surface(tick))
+      )
+        return {
+          kind: "Body intersection",
+          ids: [players[i].id, players[j].id],
+          t,
+        };
+    }
+  }
 }
 
 function jumpMotion(t, p) {
@@ -124,7 +206,7 @@ function jumpMotion(t, p) {
 }
 
 // The disc can land before the runner. Stop scoring the play at the ground.
-function finishJumps(team, players, roster, ground, dt, steps, before) {
+function finishJumps(team, players, roster, ground, dt, steps, before, screen) {
   const landing = [];
   let tick = Math.round(ground / dt);
   while (
@@ -133,11 +215,16 @@ function finishJumps(team, players, roster, ground, dt, steps, before) {
   ) {
     team.advance([], dt);
     const t = ++tick * dt;
-    for (const a of roster) a.pose(dt);
+    for (const a of roster) {
+      a.pose(dt);
+      a.rig.root.updateMatrixWorld(true);
+    }
     const bodies = team.read();
     const hit = team.takeHits()[0];
     const contact =
-      reviewContact(bodies, t, before) ?? (hit && { t, ids: [hit.a, hit.b] });
+      reviewContact(bodies, t, before) ??
+      (hit && { t, ids: [hit.a, hit.b] }) ??
+      playerContact(roster, players, tick, t, screen);
     const shift = team.takePlants().find((p) => p.shift > 0);
     landing.push({
       t,
@@ -162,9 +249,13 @@ export async function readPass(
     bake = false,
     jumpRequest,
     inspectJump = false,
+    inspectSurfaces,
+    screen = "bounds",
     progress,
   } = {},
 ) {
+  if (!["bounds", "verify", "full"].includes(screen))
+    throw Error("Unknown player surface check");
   if (
     ![FIXED_DT, FIXED_DT / 2].includes(dt) ||
     !(duration >= 0 && duration <= 2) ||
@@ -200,9 +291,12 @@ export async function readPass(
     true,
   );
   for (const [i, a] of roster.entries()) a.order = coast(players[i]);
+  const screens =
+    screen === "full" ? roster.map(({ surface }) => ({ surface })) : roster;
   const steps = Math.round(duration / dt),
     sample = Math.round(0.05 / dt);
   const history = [],
+    surfaces = [],
     poses = [],
     jumps = [],
     decisions = [];
@@ -219,27 +313,26 @@ export async function readPass(
     const hits = team.takeHits();
     contact ??=
       reviewContact(bodies, t, before) ??
-      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
+      (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined) ??
+      playerContact(roster, players, tick, t, screen);
     before = bodies;
     for (const plant of team.takePlants())
       if (plant.shift > 0) shift ??= { t, ...plant };
     if (touchesGrass(disc)) ground = t;
-    const path = new Line3(previous, disc.pos);
-    const near = players.filter((p, i) => {
-      const point = path.closestPointToPoint(p.pos, true, new Vector3());
-      return (
-        point.distanceTo(p.pos) < 2 * p.attr.height &&
-        possibleTouch(roster[i].surface(tick), previous, disc.pos)
+    if (!contact && !shift && ground === undefined) {
+      const sweep = discSweep(previous, disc.pos);
+      const near = players.filter(
+        (p, i) =>
+          (!screens[i].bounds || sweep.intersectsBox(screens[i].bounds)) &&
+          possibleTouch(roster[i].surface(tick), previous, disc.pos),
       );
-    });
-    if (!contact && !shift && ground === undefined && near.length)
-      touch = { t, ids: near.map((p) => p.id) };
+      if (near.length) touch = { t, ids: near.map((p) => p.id) };
+    }
     const stopped = contact || shift || touch || ground !== undefined;
     if (tick % sample === 0 && !stopped) {
-      const screens = roster.map((a) => a.surface(tick));
       for (const [i, a] of roster.entries()) {
         const camera = fieldOfView(a.rig);
-        const visual = seePass(camera, disc, screens);
+        const visual = seePass(camera, disc, screens, tick);
         a.queue.push({ camera, visual });
         if (a.queue.length <= 2) continue;
         const exposed = a.queue.shift();
@@ -262,6 +355,7 @@ export async function readPass(
       t,
       disc: disc.pos.toArray(),
       normal: discNormal(disc).toArray(),
+      rim: renderQuaternion(disc).toArray(),
       players: players.map((p) => ({
         id: p.id,
         team: p.team,
@@ -273,6 +367,26 @@ export async function readPass(
       })),
     };
     history.push(frame);
+    if (inspectSurfaces) {
+      surfaces.push({
+        t,
+        disc: disc.orient.clone(),
+        bodies: inspectSurfaces.map((id) => {
+          const i = players.findIndex((p) => p.id === id);
+          if (i < 0) throw Error("Unknown player for surface review");
+          const { geometry } = roster[i].surface(tick);
+          const mesh = roster[i].rig.skinnedMesh;
+          return {
+            id,
+            radius: players[i].radius,
+            index: geometry.index,
+            position: geometry.attributes.position.clone(),
+            skin: mesh.geometry.attributes,
+            joints: mesh.skeleton.bones.map((b) => b.name),
+          };
+        }),
+      });
+    }
     if (inspectJump)
       jumps.push(
         players.map((p, i) => {
@@ -311,6 +425,7 @@ export async function readPass(
   }
   return {
     history,
+    surfaces,
     decisions,
     contact,
     shift,
@@ -320,7 +435,7 @@ export async function readPass(
     jumps,
     landing:
       inspectJump && ground !== undefined && !contact && !shift
-        ? finishJumps(team, players, roster, ground, dt, steps, before)
+        ? finishJumps(team, players, roster, ground, dt, steps, before, screen)
         : [],
     lineup: players.map(({ id, team, attr }) => ({
       id,

@@ -23,17 +23,22 @@ function pairGap(players) {
   return Math.hypot(defender.x - cutter.x, defender.y - cutter.y);
 }
 
-// The comparison uses recorded positions on their original 10 Hz clock.
-// There is no interpolation beyond a stop, even for a possible touch.
-export function scoreRead(
-  { history, decisions, contact, ground, touch, shift },
-  recording,
-  request,
-) {
+// A stop frame is available for inspection only. It may coincide with
+// a 10 Hz tracking sample even when the 240 Hz replay ends between samples.
+export function reviewTime({ contact, shift, touch, ground }) {
+  return Math.min(
+    contact?.t ?? Infinity,
+    shift?.t ?? Infinity,
+    touch?.t ?? Infinity,
+    ground ?? Infinity,
+  );
+}
+
+export function trackRead(result, recording, spacing) {
   const rows = [];
-  const disputed = contact?.t ?? shift?.t ?? Infinity;
+  const disputed = reviewTime(result);
   let last;
-  for (const f of history) {
+  for (const f of result.history) {
     if (f.t >= disputed) break;
     last = f;
     const i = Math.round(10 * f.t);
@@ -41,8 +46,6 @@ export function scoreRead(
     const reference = recording[i]?.players;
     if (reference?.length !== 14 || f.players.length !== 14)
       throw Error("Missing observation at " + i);
-    const gap = pairGap(f.players),
-      referenceGap = pairGap(reference);
     for (const p of f.players) {
       const r = reference.find((q) => q.id === p.id);
       if (!r || ![r.x, r.y, r.vx, r.vy].every(Number.isFinite))
@@ -56,16 +59,23 @@ export function scoreRead(
         refVy: r.vy,
         positionError: Math.hypot(p.x - r.x, p.y - r.y),
         velocityError: Math.hypot(p.vx - r.vx, p.vy - r.vy),
-        gap,
-        referenceGap,
+        gap: spacing(f.players, p),
+        referenceGap: spacing(reference, r),
         discDistance: Math.hypot(p.x - f.disc[0], p.y - f.disc[2]),
       });
     }
   }
-  if (!rows.length) throw Error("Disputed contact in the starting lineup");
-  const end = rows.at(-1).t;
-  const final = rows.filter((r) => r.t === end);
+  return { rows, last };
+}
+
+export function scoreRead(result, recording, request) {
+  const { history, decisions, contact, ground, touch, shift } = result;
+  const { rows, last } = trackRead(result, recording, pairGap);
+  if (!rows.length && reviewTime(result) !== 0)
+    throw Error("Missing clear play");
+  const end = rows.at(-1)?.t;
   const scored = rows.filter((r) => r.t > 0);
+  const final = scored.filter((r) => r.t === end);
   const looks = (id) => decisions.filter((d) => d.id === id && d.visual.disc);
   const moves = (id) =>
     decisions.filter((d) => d.id === id && d.action.move === "pursue");
@@ -76,6 +86,8 @@ export function scoreRead(
     metrics: {
       through: end,
       contact: contact?.t,
+      contactPair: contact?.ids.join(" "),
+      reason: contact?.kind,
       shift: shift?.t,
       ground,
       touch: touch?.t,
@@ -104,14 +116,14 @@ export function scoreRead(
       p95: quantile(scored, 0.95, (r) => r.positionError),
       endPosition: mean(final, (r) => r.positionError),
       endVelocity: mean(final, (r) => r.velocityError),
-      o10Position: sites.positionError,
-      d9Position: defense.positionError,
-      gap: sites.gap,
-      observedGap: sites.referenceGap,
+      o10Position: sites?.positionError,
+      d9Position: defense?.positionError,
+      gap: sites?.gap,
+      observedGap: sites?.referenceGap,
       gapError: mean(scored, (r) => Math.abs(r.gap - r.referenceGap)),
-      o10Disc: sites.discDistance,
-      d9Disc: defense.discDistance,
-      discHeight: last.disc[1],
+      o10Disc: sites?.discDistance,
+      d9Disc: defense?.discDistance,
+      discHeight: last?.disc[1],
     },
   };
 }
