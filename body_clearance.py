@@ -1,5 +1,6 @@
 """Test each recorded pair of runners and O6's contact with the return pass."""
 
+import argparse
 import csv
 import json
 import subprocess
@@ -65,7 +66,10 @@ def inspect(trial):
             )
         last = tick == len(trial["clock"]) - 1
         yield {
-            **{key: trial[key] for key in ["clip", "pass", "frame", "flight", "hz"]},
+            **{
+                key: trial[key]
+                for key in ["clip", "pass", "frame", "flight", "hz", "policy"]
+            },
             "players": " ".join(map(str, trial["ids"])),
             "tick": tick,
             "t": step["t"],
@@ -102,8 +106,15 @@ def captures(*case):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--moving",
+        action="store_true",
+        help="Review all moving warnings from the four UFA passes",
+    )
+    moving = parser.parse_args().moving
     rows = []
-    for row in captures():
+    for row in captures(*(["--moving"] if moving else [])):
         rows.append(row)
         if row["stopped"]:
             print(
@@ -127,7 +138,10 @@ if __name__ == "__main__":
                 ],
                 flush=True,
             )
-    with (ROOT / "reports/body-clearance.csv").open("w", newline="") as stream:
+    if not rows or (moving and sum(r["stopped"] for r in rows) != 120):
+        raise ValueError("Incomplete review of UFA starts")
+    path = "reports/body-moving.csv" if moving else "reports/body-clearance.csv"
+    with (ROOT / path).open("w", newline="") as stream:
         output = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         output.writeheader()
         output.writerows(rows)

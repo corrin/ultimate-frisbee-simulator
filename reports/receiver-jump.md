@@ -10,23 +10,14 @@ Check through the tag before looking at the recovery. Report the earliest possib
 
 ## Recorded comparison
 
-In [Read the pass](../Play.html#read), select **O10’s jump**. Keep **Right on first miss** and the paired forehand. Compare **No jump** with **At +0.80 s**. Use **Inspect frame 333** to see the estimated head positions. The jump request comes from the outside script. **Through eyes** displays the view at capture, 0.10 s before a decision. Neither the command nor the head estimates appear in a player's observations.
+All [32 full-team starts](receiver-jump.csv) stop when D8 and O14 intersect, at tick 4 of 120 Hz or tick 7 of 240 Hz. No view is delivered. None of the 24 scheduled jump requests reaches the motor. The last usable wrist sample is at 0.025 s. Leave the comparison against eight no-jump controls, the reception and any landing unscored. Discard any full-team jump results after that stop.
 
-The [32 replays](receiver-jump.csv) contain 8 controls and 24 jump attempts. No possible disc touch is reported. In the forehand trials, jumping helps O10 get closer to the disc. In every jump that reaches the tag without a collision, O10 also ends up **farther from the tracked player** than in its matched control. At the tag, the tracker itself differs from the [shadow estimate](receiver-shadow.md). Keep both discrepancies visible.
-
-| Forehand request | Closest wrist (m) | Hip lift at tag (m) | Position miss at tag (m) | Mean spacing error (m) |
-|---|---:|---:|---:|---:|
-| None | 1.43–1.49 | 0 | 2.49 | 0.50–0.51 |
-| 0.70 s | 0.61–0.66 | 0.78–0.80 | 2.83–2.84 | 0.13–0.14 |
-| 0.80 s | 0.59–0.66 | 0.70–0.72 | 2.73 | 0.19 |
-| 0.90 s | 0.56–0.62 | 0.52–0.54 | 2.64–2.65 | 0.28 |
-
-The two 0.90 s forehands with the first-miss right check are the only runs where O10 requests a reach. Both requests occur at 1.10 s. A wrist near the disc is not a grip. [Arm motion near a stop](https://github.com/gsiener/disc/issues/68), hand anatomy and body contact still require independent checks.
-
-All 18 unobstructed jumps enter the landing state. In those jumps the hip rises 0.79–0.80 m above the standing reference. This is a motor output. Vertical speed falls and horizontal speed is constant throughout the uninterrupted airborne samples. The landing check can extend past disc impact, with no additional disc decisions or scoring.
+In [Read the pass](../Play.html#read), select **O10’s jump**, run the play and choose **Inspect stop** to see the affected pair. The independently measured [head and shadow positions](receiver-shadow.md) still describe the video. They cannot place a simulated hand.
 
 ## Collision regression
 
-At 240 Hz all six backhand jumps end in D9–O10 contact review between 0.94 and 1.10 s. At 120 Hz all six reach the tag. The [minimal case](../play/receiver-jump.test.js) needs only those two players, the frame 25 position start, paired backhand, first-miss right check and a jump request at 0.80 s. At tick 245 the body centres come to 0.637 m and the solver changes the airborne velocity. Retain the frame, withhold the collision tick from scoring and stop. No decisions, landing assumptions or tag statistics can follow. Discard measurements beyond that event. Contact is unresolved at this resolution. Do not recommend a jump or a shoulder rule.
+The [isolated controls](../play/receiver-jump.test.js) separate motor behaviour from the full play. O10 alone on the paired forehand at 240 Hz receives the scripted order at 0.80 s, jumps and enters the landing state after the disc grounds. The airborne horizontal velocity stays constant. The same O10 without a request has the identical history through 0.80 s.
+
+With just D9 and O10, the frame 25 paired backhand, first-miss right check and a jump request at 0.80 s, the surfaces meet at tick 237 of 240 Hz (0.9875 s). Stop there. Waiting for the collision circles at tick 245 would include an invalid interval. Neither test can establish a legal reception or a tactical advantage.
 
 Use the [early look environment](early-look.md) with the same disc commit. Run `node play/check-receiver-jump.js`, `node --test play/receiver-jump.test.js play/early-look.test.js play/read-pass.test.js` and `npm run build`. The trial has no random selection.

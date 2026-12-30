@@ -1,6 +1,9 @@
 import { BufferGeometry, Matrix4, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { maxIndex } from "d3";
+import { autoType, csvParse, maxIndex } from "d3";
+import { readFileSync } from "node:fs";
+import { once } from "node:events";
+import checks from "../examples/airborne-checks.json" with { type: "json" };
 import { renderQuaternion } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import starts from "../examples/airborne-openings.json" with { type: "json" };
 import { passage } from "./recording.js";
@@ -33,10 +36,10 @@ function approach({ clip, frame }) {
   );
 }
 
-async function review(start, ids, flight, hz, duration) {
+async function review(start, ids, flight, hz, duration, policy = "left") {
   const world = openPass(approach(start), start.fits[flight].disc);
   const result = await readPass(world, {
-    policy: "left",
+    policy,
     duration,
     dt: 1 / hz,
     inspectSurfaces: ids,
@@ -109,6 +112,7 @@ async function review(start, ids, flight, hz, duration) {
     ids,
     flight,
     hz,
+    policy,
     contact: result.contact?.ids,
     touch: result.touch?.ids,
     ground: result.ground,
@@ -121,7 +125,35 @@ async function review(start, ids, flight, hz, duration) {
   };
 }
 
-if (import.meta.main) {
+async function moving() {
+  const cases = csvParse(
+    readFileSync("reports/airborne-slices.csv", "utf8"),
+    autoType,
+  );
+  for (const r of cases) {
+    if (!(r.stopped > 0) || !["touch review", "contact"].includes(r.status))
+      continue;
+    const match = (s) => s.clip === r.clip && s.pass === r.pass;
+    const start = starts.find((s) => match(s) && s.frame === r.frame);
+    const ids = String(r.contact ?? r.touched)
+      .split(" ")
+      .map(Number);
+    const duration = (checks.find(match).tag - start.frame) / 10;
+    const trial = await review(start, ids, r.flight, r.hz, duration, r.policy);
+    const flagged = r.status === "contact" ? trial.contact : trial.touch;
+    if (
+      flagged?.join(" ") !== ids.join(" ") ||
+      trial.clock.at(-1).t !== r.stopped
+    )
+      throw Error("Different participants or stop in airborne review");
+    if (!process.stdout.write(JSON.stringify(trial) + "\n"))
+      await once(process.stdout, "drain");
+  }
+}
+
+if (import.meta.main && process.argv[2] === "--moving") {
+  await moving();
+} else if (import.meta.main) {
   const trial = process.argv.slice(2);
   for (const s of starts) {
     const { clip, pass, frame } = s;
