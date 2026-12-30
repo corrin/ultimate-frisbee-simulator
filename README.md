@@ -30,11 +30,13 @@ Use **Compare O6’s pivot** for a [close-up of the step around the mark](report
 
 Choose **Throwing motion** to [step through a swing](Play.html#swing) beside either of two motion captures. Select **Last wrist step** and jump between **Wrist peak** and **O6 cue**. The [measured releases](reports/swings.md) show where the simulation needs more work.
 
-Select **Read the pass** to [watch D9 contest a flying disc](Play.html#read). Switch between **Close-up**, **All 14** and **Through eyes**. Compare the gold flight with the dots estimated from [the disc and its shadow](reports/shadow-pass.md). Try fitting the disc alone. Each player reacts to their own delayed view. The recorded paths and later shadow estimates are for comparison.
+**[Watch the 41-second demo](reports/in-flight.mp4)** or open [Read the pass](Play.html#read) locally. Clip 2, pass 4 starts at 14.1 s. Select **Sideline** to follow O9, then **Through eyes** to inspect the earlier image behind each decision. **Close-up** compares the simulated flight with later [disc and shadow estimates](reports/airborne-slices.md). White dashes trace the recorded run. O9 misses the tracked endpoint by 1.43 m on the default forehand.
 
-Change **O10’s moving start** to compare the camera and tracking estimates before the jump. The [receiver check](reports/receiver-shadow.md) keeps the other 13 runners and the flight the same. The overlapping shadows near the catch allow several interpretations.
+Choose **Match camera** to compare the simulated disc with its measured image position. Use **−** and **+** to step one exposure. The [private replay](reports/field-view.md) can show both images side by side when the original recordings are available. Clip 5, pass 1, frame 17 shows the largest visible failure in the demo. O10 runs towards the sideline instead of turning downfield.
 
-Under **Comparison**, try [O10’s first look](reports/early-look.md) from 2.1 s. Compare the forehand at both physics rates. In [O10’s jump](reports/receiver-jump.md) try the backhand at 240 Hz with a 0.80 s jump request. The replay stops for review when O10 and D9 meet.
+In **All four passes**, try clip 5, pass 2 at 6.6 s with the paired backhand. Select **Run play**, then **Inspect stop**. The rim touches O6’s left thumb in the [surface check](reports/body-clearance.md). Control is unresolved. For an off-disc stop, select clip 5, pass 1 at 1.8 s. O14’s shoe meets D8’s shin. **Save openings CSV** exports all 14 requested and achieved velocities along with the airborne disc state.
+
+Under **Comparison**, [O10’s first look](reports/early-look.md), [O10’s jump](reports/receiver-jump.md) and the [moving starts](reports/receiver-shadow.md) let you inspect blocked trials. At the 2.5 s opening, D8 and O14 intersect before the first view can be delivered. The recording alone admits several interpretations of O10’s reach.
 
 ## What the simulation can tell you
 

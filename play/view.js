@@ -1491,6 +1491,7 @@ for (const key of Object.keys(replays)) {
   $(key + "Mode").onclick = () => openReplay(key);
   if (location.hash === "#" + key) openReplay(key);
 }
+if (!location.hash && $("ufaFootage")) openReplay("read");
 
 if (location.hash === "#recovery") {
   $("delay").value = 0.5;
