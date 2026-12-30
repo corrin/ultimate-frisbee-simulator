@@ -11,8 +11,8 @@ import {
   isFiniteState,
   simulate,
 } from "../upstream/disc/src/sim/DiscPhysics.ts";
-import { coast, lineup } from "./disc.js";
-import { cutOrder } from "./cut-orders.js";
+import { coast, lineup, unopposedStrides } from "./disc.js";
+import { cutOrder, defensiveForce } from "./cut-orders.js";
 import { laneRig, playerPose } from "./lane-rig.js";
 import { leavingStance, checkView } from "./pivot-step.js";
 import { openingLineup } from "./motion.js";
@@ -134,11 +134,12 @@ function playerPad({ skinnedMesh: mesh, measure }) {
   return pad;
 }
 
-export function prepareRunner(p, policy) {
+export function prepareRunner(p, policy, force = 0) {
   if (!Object.hasOwn(policies, policy)) throw Error("Unknown response");
   const rig = laneRig(p);
   const anim = new Animator({ detail: 0.65 });
   const handle = anim.add(rig, p, { id: p.id });
+  handle.marking = defensiveForce(p.team, force);
   return {
     handle,
     anchor: (position, normal) => anim.discAnchor(p.id, position, normal),
@@ -287,6 +288,7 @@ export async function readPass(
     finalSurfaceOnly = false,
     inspectBody = false,
     screen = "bounds",
+    trial,
     progress,
   } = {},
 ) {
@@ -304,6 +306,10 @@ export async function readPass(
     throw Error("Scripted reception requires the external coach");
   if (windup && (!cuts || start.holder == null || flight || receive))
     throw Error("A windup requires an exclusive possession");
+  if (trial && (!cuts || windup || variation || jumpRequest ||
+      typeof trial.review !== "function" || typeof trial.individual !== "boolean" ||
+      start.players.length !== 14 || start.holder != null))
+    throw Error("The contact comparison requires fourteen scripted runners and one free disc");
   const held = windup ? new DiscRuntime() : undefined;
   const disc = held ? held.state : airborneDisc(flight);
   if (variation && !start.players.some((p) => p.id === variation.id))
@@ -316,6 +322,7 @@ export async function readPass(
     const runner = prepareRunner(
       p,
       variation?.id === p.id ? variation.policy : policy,
+      start.preparation.forces?.get(p.id),
     );
     players.push(p);
     roster.push(runner);
@@ -324,7 +331,8 @@ export async function readPass(
     if (held && p.id === start.holder) runner.handle.carrying = true;
     return runner.pose;
   }
-  const team = lineup(
+  const createTeam = trial?.individual ? unopposedStrides : lineup;
+  const team = createTeam(
     {
       ...start,
       preparation: { ...start.preparation, onStride },
@@ -361,10 +369,23 @@ export async function readPass(
     }
     const bodies = team.read();
     const hits = team.takeHits();
+    const circle = reviewContact(bodies, t, before);
     contact ??=
-      reviewContact(bodies, t, before) ??
+      (trial?.individual ? undefined : circle) ??
       (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined) ??
       playerContact(roster, players, tick, t, screen);
+    if (trial) {
+      const result = await trial.review({ roster, bodies, tick, t, disc, circle });
+      if (result?.tick !== tick || result.pairs !== 105 || !Array.isArray(result.warnings))
+        throw Error("Incomplete moving-surface review");
+      for (const { ids } of result.warnings) {
+        if (ids.length < 1 || ids.length > 2 || new Set(ids).size !== ids.length ||
+            ids.some((id) => !bodies.some((p) => p.id === id)))
+          throw Error("Invalid contact participants");
+        if (ids.length === 1) touch ??= { t, ids };
+        else contact ??= { t, ids, kind: "Moving surfaces" };
+      }
+    }
     before = bodies;
     for (const plant of team.takePlants())
       if (plant.shift > 0) shift ??= { t, ...plant };
@@ -399,6 +420,7 @@ export async function readPass(
         const actor = roster[players.findIndex((p) => p.id === cue.id)];
         if (!actor) throw Error("Missing receiver");
         if (cue.face) [actor.order.faceX, actor.order.faceZ] = cue.face;
+        if (cue.jump) actor.order.action = { kind: "jump" };
         if (cue.reach) {
           const aim = new Vector3(...cue.reach);
           actor.handle.gaze = aim;
@@ -513,6 +535,7 @@ export async function readPass(
   }
   return {
     history,
+    ...(trial && { trial: trial.individual ? "surface" : "circles" }),
     surfaces,
     decisions,
     contact,
@@ -522,7 +545,7 @@ export async function readPass(
     poses,
     jumps,
     landing:
-      inspectJump && ground !== undefined && !contact && !shift
+      inspectJump && !trial && ground !== undefined && !contact && !shift
         ? finishJumps(team, players, roster, ground, dt, steps, before, screen)
         : [],
     lineup: players.map(({ id, team, attr }) => ({

@@ -18,7 +18,7 @@ export function views(groups = ["team", "check", "d8", "pivot"]) {
 
 export function photographed(plan, phase, hz, run, sights, warning) {
   const { clip, number: pass } = plan;
-  const release = cameras.find((c) => c.clip === clip).passes[pass - 1].release[1];
+  const release = plan.releaseVideo ?? cameras.find((c) => c.clip === clip).passes[pass - 1].release[1];
   const start = (plan.lead ?? 0) / 10;
   const end = run.contact || run.touch || run.shift || run.ground !== undefined ?
     run.history.length - 2 : run.history.length - 1;

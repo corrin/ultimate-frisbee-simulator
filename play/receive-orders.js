@@ -3,9 +3,9 @@ import { openingFlight } from "./throw-order.js";
 import { measuredFlight } from "./observed-flight.js";
 import cameras from "../examples/pass-cameras.json" with { type: "json" };
 
-export function arrivalBracket({ clip, number }) {
+export function arrivalBracket({ clip, number, releaseVideo }) {
   const film = cameras.find((p) => p.clip === clip).passes[number - 1];
-  return film.arrival.map((n) => (n - film.release[1]) * 1001 / 30000);
+  return film.arrival.map((n) => (n - (releaseVideo ?? film.release[1])) * 1001 / 30000);
 }
 
 // Before the test the coach knows the chosen throw. Aim once for its

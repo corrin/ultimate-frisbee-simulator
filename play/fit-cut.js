@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 import { Vector3 } from "three";
 import { bodyHeading } from "./field-view.js";
 import { lineup } from "./disc.js";
-import { cutOrder } from "./cut-orders.js";
+import { cutOrder, defensiveForce, requestTime } from "./cut-orders.js";
 import { cutApproach, openingLineup } from "./motion.js";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { laneRig } from "./lane-rig.js";
@@ -12,12 +12,14 @@ import { GAIT_MIN_SPEED } from "../upstream/disc/src/sim/move/Gait.ts";
 // Single-runner trials isolate attainable cuts. Only the shared 7-on-7
 // execution can test contact, space around the disc or the team result.
 function tryCut({ id, team, start, cuts, hz, verify, dense, moving, rate = 120, hold,
-  runInTicks, approachFace, faces, shirtTicks }) {
+  runInTicks, approachFace, faces, shirtTicks, force = 0, jumpAt }) {
   const [x, y, vx, vy] = start;
   const player = { id, team, x, y, vx, vy, approachFace };
   const opening = runInTicks === undefined ? openingLineup({ players: [player] }, "stride3").start :
     cutApproach(player, runInTicks);
   if (faces && faces.length !== cuts.length) throw Error("Missing facing orders");
+  if (jumpAt !== undefined && (hold || !requestTime(jumpAt, cuts.length / hz)))
+    throw Error("Invalid jump on a cut");
   if (hold) {
     if (team !== 0 || !Number.isInteger(hold) || hold < 1 || hold > cuts.length)
       throw Error("Bad pivot interval");
@@ -34,6 +36,7 @@ function tryCut({ id, team, start, cuts, hz, verify, dense, moving, rate = 120, 
       const animator = new Animator({ detail: 0.65 });
       const rig = laneRig(loco);
       const actor = animator.add(rig, loco, { id: loco.id });
+      actor.marking = defensiveForce(team, force);
       const joint = (side) => rig.bones["upperArm_" + side].getWorldPosition(new Vector3()).toArray();
       shoulders = () => bodyHeading(joint("L"), joint("R"));
       stance = (dt) => {
@@ -51,10 +54,13 @@ function tryCut({ id, team, start, cuts, hz, verify, dense, moving, rate = 120, 
   if (!Number.isInteger(ticks)) throw Error("Off-clock cut");
   const path = [];
   const stalls = [];
+  const leaps = [];
   const sample = () => {
     const [p] = runner.catchBodies();
     if (shirtTicks?.includes(path.length)) shirt.push(shoulders());
     path.push([p.pos.x, p.pos.z]);
+    if (verify && jumpAt !== undefined)
+      leaps.push([p.air.airborne, p.pos.y - p.groundY - p.hipHeight, p.vel.x, p.vel.z]);
   };
   sample();
   let plant;
@@ -64,7 +70,10 @@ function tryCut({ id, team, start, cuts, hz, verify, dense, moving, rate = 120, 
       const [p] = runner.catchBodies();
       if (moving)
         slow = Math.max(slow, moving * GAIT_MIN_SPEED - Math.hypot(p.vel.x, p.vel.z));
-      runner.advance([cutOrder(p, cut, faces?.[index])], dt);
+      const order = cutOrder(p, cut, faces?.[index]);
+      if (jumpAt !== undefined && index * ticks + tick === Math.round(jumpAt * rate))
+        order.action = { kind: "jump" };
+      runner.advance([order], dt);
       if (hold && index < hold) plant ??= runner.pivot(id);
       if (verify) {
         elapsed += dt;
@@ -85,7 +94,7 @@ function tryCut({ id, team, start, cuts, hz, verify, dense, moving, rate = 120, 
     if (!verify && !dense) sample();
   }
   if (moving) return { path, stalls };
-  return verify ? { path, interrupted, ...(shirtTicks && { shirt }) } : path;
+  return verify ? { path, interrupted, ...(leaps.length && { leaps }), ...(shirtTicks && { shirt }) } : path;
 }
 
 for await (const line of createInterface({ input: process.stdin }))

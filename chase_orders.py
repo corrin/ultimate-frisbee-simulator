@@ -18,10 +18,11 @@ from facing_review import wrap
 from track_clock import ROOT, runners
 
 
-def chase_reference():
+def chase_reference(launch=None):
     first, published, _ = pass_track(2, 4)
-    clock, measured, teams, _ = player_clock(2, 4)
-    samples = np.arange(first - 1, first + len(published) + 1)
+    clock, measured, teams, initial = player_clock(2, 4, launch=launch)
+    stop = first + len(published) + 1
+    samples = np.arange(stop - len(measured), stop)
     squad = measured.copy()
     rows = []
     for player, bracket in journeys():
@@ -33,7 +34,7 @@ def chase_reference():
         for i, frame in enumerate(samples[:-1]):
             rows.append(dict(frame=frame, id=player, originalX=measured[i, k, 0],
                              originalY=measured[i, k, 1], x=squad[i, k, 0], y=squad[i, k, 1]))
-    guess = make_interp_spline(clock, squad, k=1)(np.arange(len(squad) - 1) / 10)
+    guess = make_interp_spline(clock, squad, k=1)(np.arange(len(initial)) / 10)
     return (clock, squad, teams, guess), rows
 
 

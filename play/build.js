@@ -16,8 +16,11 @@ import { defensiveLead } from "./pace-orders.js";
 import airborne from "../examples/clip5-airborne.json" with { type: "json" };
 import attempts from "../examples/registered.json" with { type: "json" };
 import turns from "../examples/facing.json" with { type: "json" };
+import openings from "../examples/opening.json" with { type: "json" };
 import chases from "../examples/chase.json" with { type: "json" };
 import { comparison } from "./check-whole.js";
+import { recordedPass, surfacePlan } from "./sweep-records.js";
+import { receptionFilm } from "./project-strides.js";
 
 execFileSync("git", [
   "diff",
@@ -33,8 +36,14 @@ const revision = execFileSync("git", ["rev-parse", "HEAD:upstream/disc"], {
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
-const reviews = (report) => ["facing", "registered", "chase"].flatMap((method) =>
-  results(method + "-" + report).map((r) => ({ ...r, method })));
+const { engine, checks } = JSON.parse(readFileSync("reports/surface-reviews.json", "utf8"));
+if (engine !== revision || !checks.includes("wider") || new Set(checks).size !== checks.length)
+  throw Error("The moving-surface reviews require a matching engine and a complete running control");
+const sweeps = checks.flatMap((method) => [120, 240].map((hz) => recordedPass(method, hz)));
+const reviews = (report) => ["facing", "registered", "chase", "opening"].flatMap((method) =>
+  results(method + "-" + report).map((r) => ({ ...r, method }))).concat(
+  sweeps.flatMap((r) => report === "play" ? r.summary : r.runners),
+);
 const chaseGuide = ["check", "pursuit", "pursuit-check"].flatMap((name) =>
   results(name + "-poses").filter((p) => p.model === "soccer" && p.clip === 2 &&
     p.video >= 399 && p.video <= 438)
@@ -46,7 +55,11 @@ const evidence = attempts.map((plan) => {
   const chase = chases.find((p) => p.clip === plan.clip && p.number === plan.number);
   if (chase && JSON.stringify(plan.launch) !== JSON.stringify(chase.launch))
     throw Error("The camera comparison must use the same throw");
-  return { plan, facing, ...comparison(plan), chase,
+  const opening = openings.find((p) => p.clip === plan.clip && p.number === plan.number);
+  return { plan, facing, ...comparison(plan), chase, opening,
+    ...(opening && Object.fromEntries(checks.map((method) => [method, surfacePlan(method)]))),
+    earlyTrack: opening && comparison(opening, "opening").track,
+    earlyPublished: opening && comparison(opening).track,
     chaseTrack: chase && comparison(chase, "chase").track };
 });
 import { receptionCard } from "./reception-card.js";
@@ -131,9 +144,13 @@ const bundle = await build({
   define: {
     PLAY_EVIDENCE: JSON.stringify(evidence),
     PLAY_RESULTS: JSON.stringify(reviews("play")),
+    SURFACE_RECORDS: JSON.stringify({
+      120: await receptionFilm(sweeps, 120, results("turf")),
+      240: await receptionFilm(sweeps, 240, results("turf")),
+    }),
     PLAY_SPEEDS: JSON.stringify(reviews("players")),
     CHASE_GUIDE: JSON.stringify(chaseGuide),
-    SHIRT_ANGLES: JSON.stringify(["facing", "chase"].flatMap((source) =>
+    SHIRT_ANGLES: JSON.stringify(["facing", "chase", "opening"].flatMap((source) =>
       results(source + "-angles").filter((r) => r.supported && r.before != null && r.after != null)
         .map((r) => ({ ...r, source })))),
     DEFENSIVE_LEAD: JSON.stringify(defensiveLead(lead, prefix)),
@@ -269,6 +286,7 @@ writeFileSync(
   "Play.html",
   read("play/index.html")
     .replace("PHYSICS_PANEL", () => read("play/physics.html"))
+    .replace("STEREO_PANEL", () => read("play/stereo.html"))
     .replace("MOTION_PANEL", () => read("play/motion.html"))
     .replace("CUT_PANEL", () => read("play/cut.html"))
     .replace("FLIGHT_PANEL", () => read("play/flight.html"))

@@ -2,9 +2,17 @@
 
 **An order can repeat a flight exactly inside the same engine. A recording can
 support several orders.** [Open the local replay](../Play.html#physics),
-choose a pass and scroll to **Replay one throw**. Select a fitted order, play
+choose a pass and scroll to **Replay one throw**. Use **Measurements → Team reference** for the orders on this page. Select a fitted order, play
 it at quarter speed and use **Save order**. **Load order** can run it again
-from the same point or from the selected point on a different pass.
+from the team reference point. The **Disc and shadow** comparison uses
+the full midpoint fit's starting point for loaded files. Switching the
+reference can change the launch site and time even for the same file.
+
+**Coverage limit.** The results below cover the original windows only.
+The [earlier sightings and shadow checks](sun-flight.md) challenge all
+four team orders. Including two extra pairs at 401 and 402 raises the
+O12 peak on this same 3D test from 6.3 to 15.8 cm. Including 574 raises
+the peak on clip 5 pass 4 from 6.4 to 22.7 cm.
 
 The comparison separates three questions.
 
@@ -31,7 +39,7 @@ types of observations.
 | 5 · 2 | 12 + 3 | O10 push | 7.88 m/s | +319 rpm | 8.3 cm | 8.2 cm |
 | 5 · 4 | 19 + 6 | O10 push | 11.45 m/s | +191 rpm | 6.4 cm | 8.1 cm |
 
-These are **fits** to all sightings in still air, at the middle of the
+These are **fits** to the original sightings in still air, at the middle of the
 release brackets, assuming a right-handed release. The team starts from
 a fitted release site. No measured hand velocity or release orientation
 was available. Three game orders reach a spin limit. The minimax fit

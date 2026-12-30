@@ -35,14 +35,15 @@ export function compareTurns(plan, hz, rows, baseline, revised) {
   const start = lens.passes[clip + "-" + number].video;
   const camera = lens.rate[1] / lens.rate[0];
   return rows.filter((r) => r.clip === clip && r.pass === number).map((r) => {
-    const t = (r.video - start) * camera;
+    const reference = (r.video - start) * camera;
+    const t = (r.video - (plan.releaseVideo ?? start)) * camera;
     const tick = Math.round(t * hz);
-    if (Math.round(t * 120) !== r.tick120) throw Error("Wrong camera exposure");
-    const readBody = (run) => {
-      const body = run[tick]?.landmarks.get(r.id);
+    if (Math.round(reference * 120) !== r.tick120) throw Error("Wrong camera exposure");
+    const readBody = (run, frame) => {
+      const body = run[frame]?.landmarks.get(r.id);
       return body ? signed(bodyHeading(body.upperArm_L, body.upperArm_R)) : null;
     };
-    const before = readBody(baseline), after = readBody(revised);
+    const before = readBody(baseline, Math.round(reference * hz)), after = readBody(revised, tick);
     if (hz === 120 && (before == null || Math.abs(signed(before - r.filmedWith)) > 1e-5))
       throw Error("The rendered shoulders and the replay disagree");
     const cued = !!plan.orders.find((p) => p.id === r.id).faces;

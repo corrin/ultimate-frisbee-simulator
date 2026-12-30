@@ -84,10 +84,16 @@ export function isolatedThrow(launch, evidence, hz, inspectTick) {
   const exposures = [], ticks = [];
   const { ground } = passExposures(state, evidence.map((s) => s.t), 1 / hz,
     (disc, landed) => {
-      const { t, video, target, depth } = evidence[exposures.length];
-      const miss = landed ? null :
+      const { t, video, target, depth, plate, shade, image } = evidence[exposures.length];
+      const point = landed ? null :
         depth ? disc.pos.distanceTo(target) : target.distanceToPoint(disc.pos);
-      exposures.push({ t, video, depth, miss, measured: depth ? target.y : null,
+      const seen = (ray) => !landed && ray ? ray.distanceToPoint(disc.pos) : null;
+      const light = !plate && !shade ? {} : {
+        point: depth ? point : null, plate: seen(plate), shade: seen(shade),
+        image: !landed && image ? disc.pos.distanceTo(image) : null,
+      };
+      const miss = landed ? null : Math.max(point, light.plate ?? 0, light.shade ?? 0);
+      exposures.push({ t, video, depth, miss, ...light, measured: depth ? target.y : null,
         height: landed ? null : disc.pos.y });
     }, (d) => {
       ticks.push({ t: d.t, height: d.pos.y });

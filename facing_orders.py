@@ -35,7 +35,7 @@ def face_order(actor, sightings, release=False, first=False):
     ])
 
 
-def shape_cut(run, actor, track, space=0.645):
+def shape_cut(run, actor, track, space=0.645, *, within_track=False):
     """Fit directions for a mark and cutter who have to make room for each other."""
     clock, squad, _, guess = track
     player = actor["id"]
@@ -60,13 +60,19 @@ def shape_cut(run, actor, track, space=0.645):
         # Only the search shares the cost of a contradictory pair of marks.
         # Evaluation counts all of the error against each player.
         budget = np.maximum(0.095, (space - np.min(gap, axis=1)) / 2)
+        desired = (space - gap[ind, rival]) / 2
+        if within_track:
+            # Request separation only up to the individual error budget.
+            # Body intersections are judged on the resulting poses.
+            budget = 0.095
+            desired = np.minimum(desired, budget)
         checks[rate] = (time, np.searchsorted(time, clock[1:-1]), expected[:, player - 1],
-                        ind, side, gap[ind, rival], budget)
+                        ind, side, desired, budget)
 
     def residual(q):
         trial = issue(actor, q)
         terms = [0.03 * (q - seed)]
-        for rate, (time, raw, target, ind, side, gap, budget) in checks.items():
+        for rate, (time, raw, target, ind, side, desired, budget) in checks.items():
             path = run(dict(trial, rate=rate, dense=True))
             t = np.arange(len(path)) / rate
             miss = make_interp_spline(t, path, k=1)(time) - target
@@ -79,7 +85,7 @@ def shape_cut(run, actor, track, space=0.645):
                     - np.sum(travel * requested, axis=1))
             terms.append(0.05 * np.maximum(0, turn))
             drift = np.diff(miss[raw], axis=0)
-            room = np.sum(miss[ind] * side, axis=1) + (gap - space) / 2
+            room = np.sum(miss[ind] * side, axis=1) - desired
             terms.extend([miss.ravel(), drift.ravel(),
                           np.maximum(0, norm(drift, axis=1) - 0.047) * 15,
                           16 * np.maximum(0, norm(miss, axis=1) - budget),

@@ -1,12 +1,13 @@
 import { openPass, openPossession, readPass } from "./read-pass.js";
+import { defensiveForce, requestTime } from "./cut-orders.js";
 import { cutApproach } from "./motion.js";
 import { openingFlight } from "./throw-order.js";
 
 // One simulated clock covers the entire throw. The mock coach sees the
 // recording offline. At a tick only the current cut reaches the runner.
 function runPlay({ orders, flight, launch, reception }, {
-  hz = 120, bake = false, inspectSurfaces, inspectBody, finalSurfaceOnly, throughTick, progress,
-}, alone, pivot) {
+  hz = 120, bake = false, inspectJump, inspectSurfaces, inspectBody, finalSurfaceOnly, throughTick, progress,
+}, alone, pivot, trial) {
   if (![120, 240].includes(hz) || !Array.isArray(orders) || orders.length !== 14)
     throw Error("Expected 14 sets of directions and a supported physics clock");
   const count = orders[0].cuts?.length;
@@ -33,7 +34,11 @@ function runPlay({ orders, flight, launch, reception }, {
   const opening = pivot ? openPossession(players, pivot.id) :
     openPass({ players }, openingFlight({ launch, flight }));
   const { start } = opening;
-  for (const { id, runInTicks } of orders) {
+  for (const { id, team, runInTicks, force } of orders) {
+    if (force !== undefined) {
+      start.preparation.forces ??= new Map();
+      start.preparation.forces.set(id, defensiveForce(team, force));
+    }
     if (runInTicks === undefined) continue;
     const approach = cutApproach(players.find((p) => p.id === id), runInTicks);
     const index = start.players.findIndex((p) => p.id === id);
@@ -45,21 +50,23 @@ function runPlay({ orders, flight, launch, reception }, {
   const selected = (p) => !alone || p.id === (pivot ?? reception).id;
   if (alone) start.players = start.players.filter(selected);
   if (reception) {
-    const { id, turnAt, reachAt, face, reach, incoming, kind } = reception;
+    const { id, turnAt, reachAt, jumpAt, face, reach, incoming, kind } = reception;
     const vector = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
+    const requests = jumpAt === undefined ? [turnAt, reachAt] : [turnAt, reachAt, jumpAt];
     if (!players.some((p) => p.id === id) ||
       ![undefined, "pancake", "rim", "sky", "scoop", "trail"].includes(kind) ||
-      ![turnAt, reachAt].every((s) => Number.isFinite(s) && s >= 0 && s < count / rate &&
-        Math.abs(s * 120 - Math.round(s * 120)) < 1e-8) ||
+      !requests.every((s) => requestTime(s, count / rate)) ||
       (face && !vector(face, 2)) || !vector(reach, 3) || !vector(incoming, 3))
       throw Error("Invalid reception attempt");
   }
   return readPass(opening, {
     dt: 1 / hz,
+    trial,
     duration: end / hz,
     progress,
     bake,
     inspectSurfaces,
+    inspectJump,
     finalSurfaceOnly,
     inspectBody,
     windup: pivot?.request,
@@ -70,6 +77,7 @@ function runPlay({ orders, flight, launch, reception }, {
     },
     receive: reception && ((tick) => ({
       id: reception.id,
+      jump: reception.jumpAt !== undefined && tick === Math.round(reception.jumpAt * hz),
       face: tick >= Math.round(reception.turnAt * hz) ? reception.face : undefined,
       ...(tick >= Math.round(reception.reachAt * hz) &&
         { reach: reception.reach, incoming: reception.incoming, kind: reception.kind }),
@@ -79,6 +87,14 @@ function runPlay({ orders, flight, launch, reception }, {
 
 export function rehearse(plan, options = {}) {
   return runPlay(plan, options, false);
+}
+
+// This experiment compares two contact screens on the same airborne play.
+// The ordinary rehearsal never accepts a replacement for its contact rules.
+export function compareStrides(plan, { hz, inspectBody, inspectJump, bake, throughTick, progress }, trial) {
+  if (typeof trial?.review !== "function" || typeof trial.individual !== "boolean")
+    throw Error("Missing moving-surface review");
+  return runPlay(plan, { hz, inspectBody, inspectJump, bake, throughTick, progress }, false, null, trial);
 }
 
 export function rehearsePivot(orders, id, request, options = {}) {

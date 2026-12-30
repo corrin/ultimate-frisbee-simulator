@@ -32,6 +32,7 @@
 #physStages .shirt:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:currentColor}
 #physicsPanel .guides{display:flex;align-items:center}
 #physStatus{min-height:1.55em;font-size:14px;color:var(--muted)}
+#physCatch:not([hidden]){display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#ffdb86}
 #physNotice{border-left:3px solid var(--gold);padding:8px 14px;margin:0;color:#ffe4a9;background:#332e25;border-radius:0 6px 6px 0}
 #physicsPanel .legend{color:#c0d1db;font-size:13px;justify-content:space-between}
 #physicsPanel .trace{width:100%;background:#0e212e;margin:12px 0 2px;border-radius:6px;cursor:crosshair}
@@ -72,6 +73,14 @@
 #throwReview .filters{margin:14px 0}
 #throwReview .filters select{max-width:100%}
 #throwReview .filters label{min-width:0}
+#throwReview .filters input[type=checkbox]{width:auto;flex:none;margin:0}
+#throwReview .filters label.toggle{display:flex;gap:6px;align-items:center;padding-bottom:9px}
+#throwReview .filters label[hidden]{display:none}
+#throwReview #throwLimits{color:#c5d4e0}
+#throwReview #throwAudit td{white-space:nowrap}
+#throwReview #throwAudit button{text-align:left}
+#throwReview #throwAudit h3{font-size:16px}
+@media(max-width:530px){#throwReview #throwAudit :is(th,td){padding:6px 3px;font-size:12px}#throwReview #throwAudit button{font-size:12px;padding:6px 4px}}
 #throwLoadStatus{color:#ffdf9c}
 #throwReview .transfer{margin-top:18px;background:#10212d;border-radius:9px;padding:12px}
 #throwReview .transfer h3{margin:0}
@@ -117,11 +126,21 @@
       <option value="facing">With turn cues</option>
       <option value="registered">Without turn cues</option>
       <option value="chase" id="physEstimate" hidden>Camera estimate + turns</option>
+      <option value="opening" id="physOpening" hidden>Earlier release · camera + turns</option>
+      <option value="wider" hidden>Surface test · O9 runs</option>
+      <option value="jump" hidden>Surface test · O9 jumps</option>
+      <option value="sky" hidden>Surface test · camera route + jump</option>
     </select></label>
     <label>Physics<select id="physHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
   </div>
 </header>
 <p id="physNotice"></p>
+<p id="physSpace" hidden></p>
+<div id="physCatch" hidden>
+  <button type="button" id="physArrival">See O9 at the catch</button>
+  <span id="physLeap"></span>
+  <span id="physTurf"></span>
+</div>
 <div class="tools" id="physComparison" hidden>
   <button id="physChase">D1 · Show camera estimate</button>
   <span id="physSeparation"></span>
@@ -156,7 +175,7 @@
   <input id="physScrub" type="range" min="0" max="1" step="1" value="0" aria-label="Physics tick from release">
  </div>
  <div class="scoring">
-  <div class="legend"><span class="off">━ Largest player miss</span><span class="sample">━ Disc centre</span><span class="measured">● Sightline minimum</span><span>┄ 10 cm test</span></div>
+  <div class="legend"><span class="off">━ Largest player miss</span><span class="sample">━ Disc centre</span><span class="measured">● Sightline minimum</span><span style="color:#ff9d81">◇ Disc and shadow</span><span>┄ 10 cm test</span></div>
   <svg id="physTrace" class="trace" role="img" aria-label="Peak miss in centimetres at every live tick through the end of the comparison"></svg>
   <div class="legend"><span>Release</span><span>Shaded time is unscored</span><span id="physEnd"></span></div>
   <div class="totals">
@@ -182,6 +201,7 @@
   <div>
     <small>Coverage</small>
     <p id="physSpan"></p><p id="physFirst"></p>
+    <p id="physEvidence"></p>
     <button id="physJump">Go to first miss</button>
   </div>
   <p><button id="physDownload">Save live states · CSV</button></p>
@@ -191,18 +211,24 @@
 <summary>Replay one throw from the release point</summary>
 <p id="throwReadout"></p>
 <div class="filters">
+  <label>Measurements<select id="throwBasis">
+    <option value="lines">Disc and shadow</option>
+    <option value="archive">Team reference</option>
+  </select></label>
   <label>Throw order<select id="throwChoice"></select></label>
-  <label>Release point<select id="throwSite">
+  <label id="throwSiteLabel">Release point<select id="throwSite">
     <option value="shared">Same point · refit the order</option>
     <option value="transfer">Same point · keep the order</option>
     <option value="separate">Fit each point separately</option>
   </select></label>
+  <label class="toggle" id="throwShadowLabel"><input id="throwShadow" type="checkbox" checked> Show shadow</label>
   <button id="throwStart">Throw at ¼ speed</button>
   <button id="throwSave">Save order · JSON</button>
   <button id="throwLoad">Load order</button>
   <input id="throwFile" type="file" accept=".json,application/json" hidden>
 </div>
 <p id="throwLoadStatus" role="status"></p>
+<p id="throwLimits"></p>
 <div id="throwNumbers" class="figures"></div>
 <div id="throwMovie" hidden>
   <img id="throwStill" alt="Game camera at the selected disc exposure">
@@ -218,11 +244,17 @@
   <svg id="throwHeight" viewBox="0 0 520 210" role="img" aria-label="Simulated height at each physics step and measured height at each paired exposure"></svg>
   <svg id="throwError" viewBox="0 0 520 210" role="img" aria-label="Miss in centimetres at each camera exposure against the 10 centimetre test"></svg>
 </div>
-<div class="legend"><span id="throwObserved">○ Visible disc</span><span class="sample">━ Game</span><span id="throwSecond">┄ TDisc</span><span class="off">● Disc with shadow</span><span class="measured">◇ Disc sightline only</span><span>┄ 10 cm test</span></div>
+<div class="legend"><span id="throwObserved">○ Recording</span><span class="sample">━ Game</span><span id="throwSecond">┄ TDisc</span><span id="throwShadeKey">Dashed rings · shadow</span><span class="off">● Disc with shadow</span><span class="measured">◇ One sightline</span><span>┄ 10 cm test</span></div>
 <p id="throwOrigin"></p>
-<div class="transfer">
+<div class="transfer" id="throwAudit">
+  <h3>Can the first part of the flight predict the rest?</h3>
+  <p id="throwCutoff"></p>
+  <table><thead><tr><th>Order</th><th>Fitted part</th><th>Later frames</th></tr></thead><tbody id="throwTests"></tbody></table>
+  <p>In the local footage, a white ring marks the filmed disc. A dashed white ring marks its shadow on the grass. The gold rings follow the simulated throw. The error plot uses the largest distance to the camera line, the sunlight line or their estimated midpoint. The height plot uses only pairs. <a href="reports/sun-flight.md">How the two estimates differ</a>.</p>
+</div>
+<div class="transfer" id="throwTransfer">
   <h3>Same launch, two flight models</h3>
-  <p>Pick a row to replay its release. Both models start with the same position, velocity, tilt and spin in that row. The table shows the worst miss across all sightings, or the first landing if the flight ends early.</p>
+  <p>Pick a row to replay its release. Both models start with the same position, velocity, tilt and spin in that row. The table gives the worst miss against the team reference or the first landing. Choose <b>Disc and shadow</b> to include additional observations around the release.</p>
   <table><thead><tr><th>Fitted for</th><th>Game · 120 Hz</th><th>TDisc · UltraStar</th></tr></thead><tbody id="throwCompare"></tbody></table>
   <p id="throwCross"></p>
 </div>
@@ -231,7 +263,7 @@
 <details open><summary>Compare both physics rates</summary>
 <table><thead><tr><th>Clip · pass</th><th>Hz</th><th>Shared 3D time</th><th>Player peak</th><th>Disc peak</th><th>Stop</th></tr></thead>
 <tbody id="physProof"></tbody></table>
-<p>Peaks cover only the shared interval with depth estimates. The first unresolved contact, possible touch or support fault ends scoring. The grey tail stays unscored even when the recorded play continues.</p>
+<p>Peaks cover only the shared interval with the team’s depth estimates. The disc column excludes the additional release measurements in <b>Disc and shadow</b>. The first unresolved contact, possible touch or support fault ends scoring. The grey tail stays unscored even when the recorded play continues.</p>
 </details>
 <details class="methods"><summary>What this test can establish</summary>
 <p>An external coach sees the full recording and chooses a starting run, direction and speed orders, one throw and, on the two returns, a reach. The motor receives only the current request. A single throw order determines the flight from a fitted release point. This test does not establish hand release, control after contact or independent decision making.</p>
@@ -240,6 +272,6 @@
 <p>For O12 to O9, the <b>D1</b> button switches between the published lineups and a second estimate for D1, D4 and O6. The same throw and the other eleven players’ orders stay in place. The camera estimate tests whether part of each cut was averaged with a straight run when the left camera lost sight of the player. Depth and true separation remain uncertain. <a href="reports/chase.md">See the two camera checks</a>.</p>
 <p>Use <b>Locate selected runner</b> in the game camera to follow one shirt. The simulation label follows the head of the 3D player. The recording label connects estimated head sightings, which can drift or switch players when shirts overlap.</p>
 <p>Position between track samples and between paired disc sightings is interpolated. The 10 cm maximum is a provisional engineering test. Camera timing, the definition of player position and view calibration remain uncertain. Velocity errors compare two displacement vectors over the same 100 ms interval. A small position error can hide a large velocity error.</p>
-<p><a href="WHOLE-PLAY.md">Experiment design and limits</a> &nbsp; <a href="reports/facing.md">Turn tests</a> &nbsp; <a id="physPassLink" href="reports/facing-play.csv">Pass measurements</a> &nbsp; <a id="physSpeedsLink" href="reports/facing-players.csv">All opening velocities</a></p>
+<p><a href="WHOLE-PLAY.md">Experiment design and limits</a> &nbsp; <a href="reports/opening.md">Earlier release</a> &nbsp; <a href="reports/sweeps.md">Surface test</a> &nbsp; <a href="reports/sky.md">O9’s jump</a> &nbsp; <a href="reports/lineup-limits.md">Player spacing</a> &nbsp; <a href="reports/facing.md">Turn tests</a> &nbsp; <a id="physPassLink" href="reports/facing-play.csv">Pass measurements</a> &nbsp; <a id="physSpeedsLink" href="reports/facing-players.csv">All opening velocities</a></p>
 </details>
 </div>

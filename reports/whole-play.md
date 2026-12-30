@@ -9,6 +9,12 @@ uses a provisional 10 cm maximum for each player and the disc. A gap, doubtful
 contact, unverified delivery or missing velocity can block a result even if
 every observed centre is close.
 
+**Disc coverage.** The [disc and shadow comparison](sun-flight.md)
+rechecks these team orders with additional exposures and a second estimate
+of depth. Each misses 10 cm before contact. Orange diamonds show this
+check separately. On O12's pass the first miss is at the opening tick.
+Keep the original comparisons below as diagnostics.
+
 ## How far can each run get?
 
 These are the last scored ticks with [turn cues](facing.md) at 120 and 240 Hz. The two error
@@ -28,8 +34,10 @@ a large velocity error.
 · [Original line-ups](facing-lineups.csv) · [Every tick](facing-clock.csv)
 · [Disc exposures](facing-exposures.csv) · [Throw orders and flight checks](throw-orders.md)
 
-For clip 5 pass 2, all 14 simulated centres and the disc fit the provisional
-position budget through 0.608 s at both clocks. There are 12 paired disc
+Using only the team reference for clip 5 pass 2, all 14 simulated centres
+and the disc fit the provisional position budget through 0.608 s at both
+clocks. The disc and shadow check reaches 32.0 cm during this interval.
+The team reference has 12 paired disc
 observations and 3 additional sightlines. A sightline gives only a lower
 bound on the distance. There are six complete team observations before
 the first contact check, and the first is 33.37 ms after release. D8's

@@ -11,18 +11,20 @@ export function bodyHeading(left, right) {
   const degrees = MathUtils.radToDeg(Math.atan2(right[2] - left[2], right[0] - left[0]));
   return degrees - 90;
 }
-export function fieldLens() {
+export function fieldLens(optics = lens) {
+  if (optics.size[0] !== width || optics.size[1] !== height || !(optics.f > 0))
+    throw Error("Mismatched UFA field lens");
   const camera = new PerspectiveCamera(
-    MathUtils.radToDeg(2 * Math.atan(height / (2 * lens.f))),
+    MathUtils.radToDeg(2 * Math.atan(height / (2 * optics.f))),
     width / height,
     0.05,
     200,
   );
   // UFATrack's right-handed z points down. The game uses y up.
-  camera.position.fromArray(lens.position).applyAxisAngle(axis, Math.PI / 2);
+  camera.position.fromArray(optics.position).applyAxisAngle(axis, Math.PI / 2);
   camera.quaternion
     .setFromAxisAngle(axis, Math.PI / 2)
-    .multiply(new Quaternion(...lens.orientation).invert())
+    .multiply(new Quaternion(...optics.orientation).invert())
     .multiply(new Quaternion().setFromAxisAngle(axis, Math.PI));
   camera.updateMatrixWorld();
   return camera;

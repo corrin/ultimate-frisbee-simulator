@@ -33,7 +33,7 @@ def flight_evidence(check):
 
 
 def trial(settings, fly, style, times, sites, power, rays=None, *, release_site=None,
-          spin_seed=0.8, bank_seed=0.0):
+          spin_seed=0.8, bank_seed=0.0, observations=None, points=True):
     # All measurements inform the throw. The disc engine receives one launch.
     initial = (sites[4] - sites[0]) / (times[4] - times[0])
     start = sites[0] - initial * times[0]
@@ -51,35 +51,52 @@ def trial(settings, fly, style, times, sites, power, rays=None, *, release_site=
     def shot_at(p):
         return p[:-1] if release_site is None else np.r_[release_site, p[:-1]]
 
+    if not points and observations is None:
+        raise ValueError("Missing plate and shadow lines")
     clock = times
     if rays is not None:
-        extra, origin, direction = rays
-        clock = np.sort(np.r_[times, extra])
-        positions, views = np.searchsorted(clock, times), np.searchsorted(clock, extra)
-        if np.any(np.diff(clock) <= 0):
+        if observations is not None:
+            raise ValueError("Use a single set of disc sightlines")
+        if np.any(np.diff(np.sort(np.r_[times, rays[0]])) <= 0):
             raise ValueError("Repeated camera exposure")
+        observations = rays
+    paired = len(times) if points else 0
+    count = paired
+    if observations is not None:
+        # The illuminated plate and its ground shadow have separate lines
+        # of sight but the game reaches their exposure only once.
+        moment, source, bearing = observations
+        if (not len(moment) or np.shape(moment) != (len(moment),) or
+                not np.isfinite(moment).all() or np.min(moment) < 0 or
+                np.shape(source) not in {(3,), (len(moment), 3)} or not np.isfinite(source).all() or
+                np.shape(bearing) != (len(moment), 3) or not np.allclose(norm(bearing, axis=1), 1)):
+            raise ValueError("Invalid disc or shadow sightline")
+        clock = np.union1d(clock, moment)
+        measured = np.searchsorted(clock, moment)
+        count += len(moment)
+    positions = np.searchsorted(clock, times)
 
     def offsets(p):
         shot = fly(style, p[-1], shot_at(p), clock)
         if shot.get("ground") is not None:
-            return np.full((len(clock), 3), np.inf)
+            return np.full((count, 3), np.inf)
         path = np.array(shot["path"])
         if path.shape != (len(clock), 3) or not np.isfinite(path).all():
             raise ValueError("Missing disc exposure")
-        if rays is None:
+        if observations is None:
             return path - sites
-        offset = path[views] - origin
-        depth = np.maximum(0, np.sum(offset * direction, axis=1))
-        return np.vstack((path[positions] - sites, offset - depth[:, None] * direction))
+        offset = path[measured] - source
+        depth = np.maximum(0, np.sum(offset * bearing, axis=1))
+        delta = offset - depth[:, None] * bearing
+        return np.vstack((path[positions] - sites, delta)) if points else delta
 
     def misses(p):
         return norm(offsets(p), axis=1)
 
     def room(q):
-        gaps = misses(q[:-1])
-        if not np.isfinite(gaps).all():
-            raise LandingDuringFit("Landed while minimizing the peak miss")
-        return q[-1] - gaps
+        # Ground before the final sighting makes this step infeasible.
+        # SLSQP can shorten the step while retaining the last airborne order.
+        return q[-1] - misses(q[:-1])
 
     if np.any(guess < low) or np.any(guess > high) or not np.isfinite(offsets(guess)).all():
         return {"status": "invalid launch seed"}
@@ -94,22 +111,19 @@ def trial(settings, fly, style, times, sites, power, rays=None, *, release_site=
     except LandingDuringFit:
         return {"status": "ground during fit"}
     best = fit.x
-    try:
-        peak = minimize(
-            lambda q: q[-1],
-            np.r_[best, max(misses(best))],
-            method="SLSQP",
-            bounds=list(zip([*low, 0], [*high, np.inf], strict=True)),
-            constraints=[{"type": "ineq", "fun": room}],
-            options={"maxiter": 60, "ftol": 1e-7},
-        )
-        # An iteration limit can still yield a runnable candidate. Rank only
-        # the actual resimulated path, never the optimizer's proposed bound.
-        if max(misses(peak.x[:-1])) < max(misses(best)):
-            best = peak.x[:-1]
-        result = str(peak.message)
-    except LandingDuringFit:
-        result = "grounded peak probe"
+    peak = minimize(
+        lambda q: q[-1],
+        np.r_[best, max(misses(best))],
+        method="SLSQP",
+        bounds=list(zip([*low, 0], [*high, np.inf], strict=True)),
+        constraints=[{"type": "ineq", "fun": room}],
+        options={"maxiter": 60, "ftol": 1e-7},
+    )
+    # An iteration limit can still yield a runnable candidate. Rank only
+    # the actual resimulated path, never the optimizer's proposed bound.
+    if max(misses(peak.x[:-1])) < max(misses(best)):
+        best = peak.x[:-1]
+    result = str(peak.message)
     miss = misses(best)
     return {
         "status": "airborne",
@@ -119,8 +133,8 @@ def trial(settings, fly, style, times, sites, power, rays=None, *, release_site=
         "spin": best[-1],
         "atBound": bool(np.any(np.isclose(best, low) | np.isclose(best, high))),
         "worst": max(miss),
-        "peak3D": max(miss[:len(times)]),
-        "peakRay": max(miss[len(times):], default=None),
+        "peak3D": max(miss[:paired], default=None),
+        "peakRay": max(miss[paired:], default=None),
         "rms": np.sqrt(np.mean(miss**2)),
     }
 

@@ -13,8 +13,8 @@ def test_four_passes_include_every_required_exposure():
     lens = field_view()
     assert list(film_windows(lens)) == [
         (5, 264, 333),
-        (2, 401, 440),
-        (5, 410, 434),
+        (2, 397, 441),
+        (5, 409, 434),
         (5, 573, 603),
     ]
     saved = json.loads(LENS.read_text())
@@ -24,6 +24,8 @@ def test_four_passes_include_every_required_exposure():
         other = saved["passes"][key]
         assert view["track"] == other["track"]
         assert view["video"] == other["video"]
+        assert view["trial"] == other["trial"]
+        assert json.loads(json.dumps(view["shadow"])) == other["shadow"]
         np.testing.assert_allclose(view["light"], other["light"], atol=1e-6)
         assert json.loads(json.dumps(view["disc"])) == other["disc"]
 

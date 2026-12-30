@@ -1,11 +1,18 @@
 # Ultimate Frisbee Simulator
 
-**Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Reconstruct a throw](reports/throw-orders.md)**
+**Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Disc and shadow](reports/sun-flight.md) · [Throw orders](reports/throw-orders.md)**
 
 The [immediate test](WHOLE-PLAY.md) gives an external coach the full recording. Every
 player and the disc must stay within the error budget throughout play.
 Contact, release and measurement uncertainty can still block a result.
 The older demos and tactical comparisons are diagnostic.
+
+For the release comparison, open **Physics review**, select **O12 to O9**
+and scroll to **Replay one throw**. Choose **Both lines + midpoint · early**.
+The shaded area shows how far the disc strays after the last sighting used
+to fit it. **Team release** checks the throw used by all fourteen runners.
+The [extended measurements](reports/sun-flight.md) challenge all four team
+launches, even before the first contested contact.
 
 For the [D1 chase](reports/chase.md), choose clip 2, O12 to O9, then **D1 ·
 Show camera estimate**. The button switches between two reconstructions at the

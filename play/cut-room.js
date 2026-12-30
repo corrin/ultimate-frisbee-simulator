@@ -1,4 +1,5 @@
 import { cross } from "d3";
+import { Matrix4 } from "three";
 import { cutApproach } from "./motion.js";
 import { lineup } from "./disc.js";
 import { reviewContact } from "./run.js";
@@ -8,13 +9,13 @@ import { cutOrder } from "./cut-orders.js";
 
 // Screen alternate entrances of a close pair before trying all fourteen.
 // A pair is discarded on first contact. Only the shared run can qualify.
-function enter({ id, team, start, cuts, hz, faces, approachFace }, ticks, rate) {
+function enter({ id, team, start, cuts, hz, faces, approachFace, force }, ticks, rate) {
   const [x, y, vx, vy] = start;
   const approach = cutApproach({ id, team, x, y, vx, vy, approachFace }, ticks);
   let athlete, rig;
   approach.preparation.onStride = (body) => {
     athlete = body;
-    rig = prepareRunner(athlete, "coast");
+    rig = prepareRunner(athlete, "coast", force);
     return rig.pose;
   };
   const field = lineup(approach, true);
@@ -39,6 +40,21 @@ function enter({ id, team, start, cuts, hz, faces, approachFace }, ticks, rate) 
 }
 
 export function cutRoom(pair, entrances, rate = 120, faceOrders) {
+  return screenPair(pair, entrances, rate, faceOrders, true);
+}
+
+// Screen individual run-ins using the posed endpoints. This shortlist
+// still needs continuous checks against all thirteen players and the disc.
+export function surfaceRoom(pair, entrances, rate, faceOrders) {
+  return screenPair(pair, entrances, rate, faceOrders, false);
+}
+
+export function closestApproach(pair, entries, rate) {
+  const entrances = [0, 1].map((i) => Array.from(new Set(entries.map((p) => p[i]))));
+  return screenPair(pair, entrances, rate, null, false, entries);
+}
+
+function screenPair(pair, entrances, rate, faceOrders, circles, entries) {
   if (
     pair.length !== 2 ||
     pair[0].id === pair[1].id ||
@@ -48,8 +64,8 @@ export function cutRoom(pair, entrances, rate = 120, faceOrders) {
     throw Error("Mismatched cut clocks");
   const runners = pair.map((p, i) => entrances[i].map((choice) => {
     try {
-      const { ticks, faces } = faceOrders ? faceOrders(p, choice) : { ticks: choice };
-      return { ...enter({ ...p, faces: faces ?? p.faces }, ticks, rate), choice };
+      const { ticks, faces, force } = faceOrders ? faceOrders(p, choice) : { ticks: choice };
+      return { ...enter({ ...p, faces: faces ?? p.faces, force: force ?? p.force }, ticks, rate), choice };
     } catch (err) {
       if (!err.stanceFault) throw err;
       return { choice, blocked: true };
@@ -57,7 +73,11 @@ export function cutRoom(pair, entrances, rate = 120, faceOrders) {
   }));
   const last = (pair[0].cuts.length * rate) / pair[0].hz;
   const results = [];
-  let live = cross(...runners);
+  const world = new Matrix4();
+  const smallest = new Map();
+  let live = entries
+    ? entries.map((p) => p.map((n, i) => runners[i].find((r) => r.choice === n)))
+    : cross(...runners);
   for (let tick = 0; tick <= last && live.length; tick++) {
     for (const r of new Set(live.flat())) {
       if (r.blocked) continue;
@@ -70,21 +90,35 @@ export function cutRoom(pair, entrances, rate = 120, faceOrders) {
       }
       r.current = r.read();
     }
-    live = live.filter(([a, b]) => {
+    live = live.filter((attempt) => {
+      const [a, b] = attempt;
       if (a.blocked || b.blocked) {
         results.push({ approach: [a.choice, b.choice], through: tick / rate, status: "support" });
         return false;
       }
-      const contact = reviewContact(
+      const contact = circles && reviewContact(
         [a.current, b.current],
         tick / rate,
         tick ? [a.before, b.before] : undefined,
       );
       const blocked = contact || bodyOverlap(a.surface(tick), b.surface(tick));
+      if (entries && !blocked) {
+        const limit = smallest.get(attempt)?.gap ?? Infinity;
+        const other = b.surface(tick);
+        other.geometry.boundsTree = other;
+        const rival = {};
+        const hit = a.surface(tick).closestPointToGeometry(other.geometry, world, {}, rival, 0, limit);
+        if (hit && hit.distance < limit) {
+          const across = rival.point.sub(hit.point);
+          smallest.set(attempt, { gap: hit.distance, closest: tick / rate,
+            dx: across.x, dy: across.z, rise: across.y });
+        }
+      }
       if (!blocked && tick !== last) return true;
       results.push({
         approach: [a.choice, b.choice],
         through: tick / rate,
+        ...(entries && !blocked && smallest.get(attempt)),
         status: contact ? "centre" : blocked ? "surface" : "clear",
       });
       return false;

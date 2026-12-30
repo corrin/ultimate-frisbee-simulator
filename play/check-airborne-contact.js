@@ -20,7 +20,7 @@ function surface(body) {
 
 // Report the largest skin weight on each intersecting triangle as a label
 // for review. The hand and wrist have several overlapping segments.
-function mainJoint(body, face) {
+export function mainJoint(body, face) {
   const vertices = [0, 1, 2].map((i) => body.index.getX(3 * face + i));
   const weights = body.joints.map(() => 0);
   const { skinIndex, skinWeight } = body.skin;
@@ -190,7 +190,7 @@ async function beforeRelease() {
 
 if (import.meta.main && process.argv[2] === "--pivot") {
   await beforeRelease();
-} else if (import.meta.main && ["--whole", "--cued", "--registered", "--facing", "--chase"].includes(process.argv[2])) {
+} else if (import.meta.main && ["--whole", "--cued", "--registered", "--facing", "--chase", "--opening"].includes(process.argv[2])) {
   await scripted(process.argv[2].slice(2));
 } else if (import.meta.main && process.argv[2] === "--moving") {
   await moving();

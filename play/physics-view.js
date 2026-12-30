@@ -1,8 +1,11 @@
 import { csvFormat, extent, forceCollide, forceSimulation, forceX, forceY, line, rollup, scaleLinear, select, timer } from "d3";
 import { MathUtils } from "three";
 import { rehearse } from "./rehearse.js";
+import { groundReview, surfaceFilm } from "./surface-film.js";
 import { target, wholeScore } from "./whole-score.js";
 import { liveStates } from "./whole-output.js";
+import { lineupLimits } from "./lineup-limits.js";
+import { sunSights, teamEvidence } from "./sun-throws.js";
 import { throwView } from "./throw-view.js";
 import { exposureTicks } from "./pass-clock.js";
 import { pitch } from "./motion-view.js";
@@ -11,6 +14,14 @@ import { passViewer, sideline } from "./bodycam.js";
 import lens from "../examples/field-view.json" with { type: "json" };
 
 const cases = PLAY_EVIDENCE;
+const reviews = SURFACE_RECORDS;
+const passes = ["wider", "jump", "sky"];
+const estimated = ["chase", "opening", ...passes];
+const catchHelp = {
+  wider: "O9 runs without a jump request and misses the high pass.",
+  jump: "O9 reaches up and asks to jump at 1.10 s on the same cut. The disc passes the receiver.",
+  sky: "O9 approaches along a route estimated from the head and shadow, then requests the same jump. The position score still uses O9’s published track.",
+};
 const results = PLAY_RESULTS;
 const speeds = PLAY_SPEEDS;
 const shirts = SHIRT_ANGLES;
@@ -29,6 +40,8 @@ const help = {
   "5-4": "D2 misses the recorded turn by over 40 cm. The disc still reaches O6, so arrival alone would hide the error.",
 };
 const stopLabel = (row) => {
+  if (!row.stop) return "No touch by tag";
+  if (!row.ids) return row.stop;
   const { plan } = cases.find((c) => key(c.plan) === key(row));
   const players = String(row.ids).split(" ").map((id) => name(plan.orders.find((p) => p.id === +id)));
   return row.stop + " · " + players.join(" and ");
@@ -48,7 +61,7 @@ function gameView() {
   const [W, H] = lens.size;
   const still = $("Still");
   let viewer;
-  return (view, result, s, tick, runner, miss, cropCentre) => {
+  return (view, result, s, tick, runner, miss, cropCentre, first) => {
     viewer ??= passViewer($("Screen"), 1120);
     const id = runner.id;
     $("FilmLabel").hidden = $("SimLabel").hidden = true;
@@ -62,8 +75,8 @@ function gameView() {
     const pass = lens.passes[key(s)];
     const period = lens.rate[1] / lens.rate[0];
     const frame = result.history[tick];
-    const n = pass.video + Math.round(frame.t / period);
-    const difference = Math.abs((n - pass.video) * period - frame.t);
+    const n = first + Math.round(frame.t / period);
+    const difference = Math.abs((n - first) * period - frame.t);
     // The comparison keeps both possible tracks in the same crop.
     const [cx, cy] = fieldPixels(full, cropCentre ??
       [runner.x - (miss?.dx ?? 0), 1, runner.y - (miss?.dy ?? 0)]);
@@ -86,7 +99,9 @@ function gameView() {
         tag.style.color = ink(runner);
       }
       ring($("SimLabel"), fieldPixels(full, frame.landmarks.get(id).head));
-      if (images && heads.has(id)) ring($("FilmLabel"), heads.get(id)(n));
+      const guides = heads.get(id);
+      if (images && guides && n >= guides.domain()[0] && n <= guides.domain().at(-1))
+        ring($("FilmLabel"), guides(n));
     }
     if (!images) return "Fitted game camera · Gold marks the simulated disc. Original footage is in the local Review file.";
     if (!images[s.clip]?.[n]) throw Error("Missing original exposure " + n);
@@ -106,11 +121,11 @@ function gameView() {
   };
 }
 
-function chart({ summary: s, ticks, exposures, lineups }, jump) {
+function chart({ summary: s, ticks, exposures, lineups }, jump, extra) {
   const svg = select("#physTrace").attr("viewBox", "0 0 680 108");
   svg.selectAll("*").remove();
   const x = scaleLinear([0, s.duration], [49, 670]);
-  const top = Math.max(0.14, s.playerPeak, s.jointDiscPeak, s.sharedRayPeak) * 1.12;
+  const top = Math.max(0.14, s.playerPeak, s.jointDiscPeak, s.sharedRayPeak, extra.peak ?? 0) * 1.12;
   const y = scaleLinear([0, top], [94, 4]);
   svg.append("rect").attr("x", x(s.through)).attr("width", 670 - x(s.through))
     .attr("height", 108).attr("fill", "#334555");
@@ -129,6 +144,11 @@ function chart({ summary: s, ticks, exposures, lineups }, jump) {
     .attr("r", 2.6).attr("fill", (d) => d.frame ? "#82e9d4" : d.depth ? gold : "#ddbaff")
     .append("title").text((d) => (d.frame ? "Lineup" : d.depth ? "Disc" : "Minimum sightline miss") +
       " · " + sec(d.t) + " · " + cm(d.playerError ?? d.miss));
+  svg.append("g").selectAll("path").data(extra.samples).join("path")
+    .attr("d", "M-3,0L0,-3L3,0L0,3Z").attr("fill", "none")
+    .attr("transform", (d) => "translate(" + x(d.t) + "," + y(d.miss) + ")")
+    .attr("stroke", "#ff9d81").attr("stroke-width", 1.5)
+    .append("title").text((d) => "Disc and shadow · frame " + d.video + " · " + cm(d.miss));
   const bar = svg.append("line").attr("y1", 4).attr("y2", 101).attr("stroke", "white");
   svg.on("click", (e) => {
     const rect = svg.node().getBoundingClientRect();
@@ -198,7 +218,7 @@ export function physicsPanel() {
   const view3d = gameView();
   const throws = throwView();
   const cache = new Map();
-  let method, photos, throwKey, centres;
+  let method, photos, throwKey, centres, firstVideo;
   let run, current, score, field, pointer, focused, trackDisc, playback, serial = 0;
   let index = 0, end = 0, ready = false, shutters = [];
   let view = document.getElementById("ufaFootage") ? "Film" : "Map";
@@ -215,7 +235,8 @@ export function physicsPanel() {
     ]).join("td").text((d) => d);
     for (const id of ["PassLink", "SpeedsLink"]) {
       const link = $(id);
-      link.setAttribute("href", link.getAttribute("href").replace(/(facing|registered|chase)-/, method + "-"));
+      const prefix = passes.includes(method) ? "sweep-" + method + "-2-4-" + s.hz + "-surface" : method;
+      link.setAttribute("href", "reports/" + prefix + (id === "PassLink" ? "-play.csv" : "-players.csv"));
     }
   }
 
@@ -245,6 +266,19 @@ export function physicsPanel() {
     const errors = new Map(tick?.errors.map((e) => [e.id, e]));
     const evidence = speeds.find((p) => p.method === method && isLive(p, s) && p.id === focused);
     const sampled = tick?.measuredLineup;
+    if (passes.includes(method)) {
+      const state = run.jumps[index].find((p) => p.id === 9);
+      const action = state.airborne ? "Airborne" : state.state === "jump" ? "Gather" : "Running";
+      const { low, ankle, stepL, stepR } = run.turf[index].find((p) => p.id === focused);
+      const distance = state.wristGap > 1 ? state.wristGap.toFixed(2) + " m" : cm(state.wristGap);
+      $("Leap").textContent = "O9 · " + action + " · rise " + cm(state.lift) +
+        " · closer wrist to disc centre " + distance + (!tick ? " · Under review" : "");
+      $("Turf").textContent = name(runner) + " · lowest point " + cm(Math.abs(low)) +
+        (low < 0 ? " below the turf" : " above the turf") + " · lower ankle " +
+        cm(Math.abs(ankle)) + (ankle < 0 ? " below" : " above") +
+        (index ? " · ankle travel this step " + cm(Math.max(stepL, stepR)) : "");
+      $("Turf").classList.toggle("error", low < 0);
+    }
     const over = tick == null;
     const guide = !over && tick.disc != null ? trackDisc(f.t) : null;
     $("Scrub").value = index;
@@ -274,7 +308,7 @@ export function physicsPanel() {
         " · Violet rings show tracks, coloured lines show motion and white ticks show facing. Gold is the disc.";
     } else {
       try {
-        message = view3d(view, run, s, index, runner, errors.get(focused), centres?.get(focused)?.(f.t));
+        message = view3d(view, run, s, index, runner, errors.get(focused), centres?.get(focused)?.(f.t), firstVideo);
       } catch (e) {
         console.warn(e);
         view = "Map";
@@ -284,7 +318,7 @@ export function physicsPanel() {
       }
     }
     if (!over && view === "Film" && shutters.includes(index)) {
-      const n = lens.passes[key(s)].video + shutters.indexOf(index);
+      const n = firstVideo + shutters.indexOf(index);
       const sample = score.exposures.find((v) => v.video === n && v.shared);
       if (sample) message += " Exposure " + n + " · " +
         (sample.depth ? "3D miss " : "minimum miss ") + cm(sample.miss) + ".";
@@ -312,7 +346,7 @@ export function physicsPanel() {
     if (photo) {
       const v = method === "registered" ? "before" : "after";
       const what = photo.set === "check" ?
-        (method === "chase" && focused === 6 ? "Development frame" : "Held-out frame") :
+        (estimated.includes(method) && focused === 6 ? "Development frame" : "Held-out frame") :
         "Fitting frame";
       $("Shoulders").textContent = what + " " + photo.video + " · shirt estimate " +
         Math.round(photo.estimate) + "°, simulated shoulders " + Math.round(photo[v]) +
@@ -354,44 +388,82 @@ export function physicsPanel() {
     const attempt = cases.find((p) => key(p.plan) === which);
     $("Estimate").hidden = $("Estimate").disabled = !attempt.chase;
     $("Comparison").hidden = !attempt.chase;
-    if (!attempt.chase && $("Method").value === "chase") $("Method").value = "facing";
+    $("Opening").hidden = $("Opening").disabled = !attempt.opening;
+    for (const name of passes) {
+      const opt = $("Method").querySelector('option[value="' + name + '"]');
+      opt.hidden = opt.disabled = !attempt[name];
+    }
+    if ((!attempt.chase && $("Method").value === "chase") ||
+        (["opening", ...passes].includes($("Method").value) && !attempt[$("Method").value])) $("Method").value = "facing";
     method = $("Method").value;
     const choice = which + "-" + method + "-" + hz;
     if (current === choice && ready) return render();
     const keep = score && key(score.summary) === which;
-    const start = keep ? Math.round(index * hz / score.summary.hz) : 0;
+    const trial = passes.includes(method);
+    const earlier = method === "opening" || trial;
+    $("Catch").hidden = !trial;
+    $("Arrival").disabled = true;
+    $("Leap").textContent = "";
+    $("Turf").textContent = "";
+    const plan = method === "registered" ? attempt.plan : attempt[method];
+    const first = plan.releaseVideo ?? lens.passes[which].video;
+    const shift = keep ? (firstVideo - first) * lens.rate[1] / lens.rate[0] : 0;
+    const inspect = Math.round((438 - first) * lens.rate[1] * hz / lens.rate[0]);
+    const start = keep ? Math.max(0, Math.round((index / score.summary.hz + shift) * hz)) :
+      trial && location.hash === "#catch" ? inspect : 0;
+    if (trial && !keep) view = "Film";
     if (!keep || hz !== score.summary.hz) cache.clear();
     ready = false;
-    const { check, chaseTrack } = attempt;
-    const fromFilm = method === "chase";
-    const track = fromFilm ? chaseTrack : attempt.track;
-    const plan = method === "registered" ? attempt.plan : attempt[method];
-    centres = chaseTrack && new Map([1, 4, 6].map((id) => [id,
+    const { check } = attempt;
+    const fromFilm = method === "chase" || earlier;
+    const chaseTrack = earlier ? attempt.earlyTrack : attempt.chaseTrack;
+    const published = earlier ? attempt.earlyPublished : attempt.track;
+    const track = fromFilm ? chaseTrack : published;
+    centres = chaseTrack && new Map([1, 4, 6, 9].map((id) => [id,
       scaleLinear().domain(track.map((r) => r.t)).range(chaseTrack.map((r, i) => {
         const a = r.players.find((p) => p.id === id);
-        const b = attempt.track[i].players.find((p) => p.id === id);
+        const b = published[i].players.find((p) => p.id === id);
         return [(a.x + b.x) / 2, 1, (a.y + b.y) / 2];
       })).clamp(true),
     ]));
     $("Chase").textContent = fromFilm ? "D1 · Show published track" : "D1 · Show camera estimate";
     $("Separation").textContent = "";
-    if (throwKey !== which + "-" + hz) {
+    if (throwKey !== which + "-" + hz + "-" + first) {
       throws.show(plan, check, hz);
-      throwKey = which + "-" + hz;
+      throwKey = which + "-" + hz + "-" + first;
     }
     const s = results.find((r) => r.method === method && key(r) === which && r.hz === hz);
-    photos = shirts.filter((r) => isLive(r, s) && r.source === (fromFilm ? "chase" : "facing")).sort((a, b) => a.tick - b.tick);
-    $("Notice").textContent = fromFilm ?
+    photos = shirts.filter((r) => isLive(r, s) && r.source === (fromFilm ? method : "facing")).sort((a, b) => a.tick - b.tick);
+    $("Notice").textContent = trial ?
+      "Experimental moving surfaces · O11 starts 1 cm wider. D1, D4 and O6 use camera estimates. " + catchHelp[method] :
+      earlier ?
+      "O12 starts at frame " + first + " with the disc already free. D1, D4 and O6 use the camera estimate. The hand release is unverified." : fromFilm ?
       "Camera estimate for D1, D4 and O6. Errors use these estimates. Depth remains uncertain." : help[which];
+    const clashes = lineupLimits(track, plan.frame - Number(plan.lineupLag > 0));
+    const tight = clashes.reduce((a, r) => !a || r.required > a.required ? r : a, null);
+    $("Space").hidden = !trial && !tight;
+    $("Space").textContent = trial ?
+      "Checking foot support across the lineup…" :
+      tight ? "Across the full reference, " + tight.a + " and " + tight.b +
+      " come within " + cm(tight.gap) + " at " + sec(tight.t) + ". With " + cm(tight.space) +
+      " required in the engine, at least one must miss by " + cm(tight.required) + " or more." : "";
     proof(s);
     $("Span").textContent = s.lineups + " of " + s.expectedLineups + " lineups · " +
       s.sharedExposures + " of " + s.exposures + " 3D disc sightings · " +
       s.sharedRays + " of " + s.rays + " additional sightlines.";
     $("First").textContent = s.firstBreach == null ?
-      "No position breach in the scored part. This pass is incomplete." :
-      "First miss above 10 cm · " + s.offender + " at " + sec(s.firstBreach) + ".";
+      (s.stop == null ? "Within 10 cm of the reference to the last lineup. The receiver misses the disc." :
+        "Within 10 cm of the team reference so far. The pass is incomplete.") :
+      "Team reference · first miss above 10 cm by " + s.offender + " at " + sec(s.firstBreach) + ".";
+    const extra = teamEvidence(plan, hz, s.through);
+    $("Evidence").textContent = "Disc and shadow check · " + cm(extra.peak) + " peak over " +
+      extra.count + " exposures." + (extra.first != null ? " Over 10 cm at " + sec(extra.first) + "." : "") +
+      (extra.before ? " The replay skips " + extra.before + " earlier sightings." : "") +
+      " Team release point · " + s.releaseGap.toFixed(2) + " m from " + s.thrower + " horizontally.";
     $("End").textContent = sec(s.duration);
-    $("Stop").textContent = (s.reviewAt != null && s.reviewAt < s.stopAt ?
+    $("Stop").textContent = s.stop == null ?
+      "No possible touch through the tag at " + sec(s.through) + ". O9 misses the disc." :
+      (s.reviewAt != null && s.reviewAt < s.stopAt ?
       "Possible contact between ticks at " + sec(s.reviewAt) + ". " : "") +
       stopLabel(s) + " at " + sec(s.stopAt) +
       ". Last scored tick at " + sec(s.through) + ".";
@@ -405,18 +477,20 @@ export function physicsPanel() {
     $("Field").style.display = "none";
     $("Stages").hidden = true;
     $("Nothing").hidden = false;
-    $("Nothing").textContent = "Preparing fourteen approach runs…";
-    $("Status").textContent = "Replaying the throw locally at " + hz + " Hz.";
+    $("Nothing").textContent = trial ? "Loading checked player poses…" : "Preparing fourteen approach runs…";
+    $("Status").textContent = (trial ? "Loading the contact review at " : "Replaying the throw locally at ") + hz + " Hz.";
     try {
       await new Promise(requestAnimationFrame);
-      const next = cache.get(choice) ?? await rehearse(plan, {
+      const options = {
         hz, bake: true, inspectBody: !!attempt.chase,
         progress: async (t) => {
           if (serial !== token) throw Error("Cancelled");
           $("Nothing").textContent = "Simulating all fourteen and the disc · " + sec(t);
           await new Promise(requestAnimationFrame);
         },
-      });
+      };
+      const next = cache.get(choice) ?? (trial ?
+        await surfaceFilm(reviews[hz], method, hz) : await rehearse(plan, options));
       if (serial !== token) return;
       const verified = wholeScore(plan, check, track, next, hz, s.reviewAt == null ? undefined : { t: s.reviewAt });
       const summary = verified.summary;
@@ -426,11 +500,20 @@ export function physicsPanel() {
       cache.set(choice, next);
       run = next;
       score = verified;
+      if (trial) {
+        const { below, lowest, worst } = groundReview(run.turf, s.through, hz);
+        const runner = run.history[worst.tick].players.find((p) => p.id === worst.id);
+        $("Space").textContent = "Position comparison only. " + below + " of 14 players have a shoe below the turf by up to " +
+          cm(-lowest) + ". " + name(runner) + "’s " + (worst.side === "L" ? "left" : "right") +
+          " ankle moves " + cm(worst.step) + " in one step at " + sec(worst.tick / hz) +
+          ". Clearance, release and possession remain unverified. The usual 64 cm rule stops play at the start.";
+      }
       current = choice;
-      end = score.ticks.length;
+      firstVideo = first;
+      end = score.ticks.length - Number(s.stop == null);
       shutters = exposureTicks(hz, end, lens.rate);
       index = Math.min(start, end);
-      if (!keep) focused = which === "2-4" ? 7 : which === "5-4" ? 2 : which === "5-1" ? 8 : s.receiver;
+      if (!keep) focused = trial ? 9 : which === "2-4" ? 7 : which === "5-4" ? 2 : which === "5-1" ? 8 : s.receiver;
       field = overhead(run, selectPlayer);
       const roster = [...run.history[0].players].sort((a, b) => a.team - b.team || a.id - b.id);
       const buttons = select("#physRoster").selectAll("button")
@@ -438,14 +521,26 @@ export function physicsPanel() {
         .on("click", (_, p) => selectPlayer(p.id));
       buttons.append("span").classed("off", (d) => !d.team).classed("def", (d) => d.team).text(name);
       buttons.append("b");
-      pointer = chart(score, locate);
-      trackDisc = scaleLinear().domain(check.pairs.map((p) => p.t - plan.frame / 10))
+      pointer = chart(score, locate, extra);
+      const paired = earlier && sunSights(plan, first).filter((row) => row.depth);
+      trackDisc = earlier ? scaleLinear().domain(paired.map((p) => p.t))
+        .range(paired.map((p) => [p.target.x, p.target.z])) :
+        scaleLinear().domain(check.pairs.map((p) => p.t - plan.frame / 10))
         .range(check.pairs.map((p) => [p.x, p.y]));
       $("Nothing").textContent = "Disputed state · switch to a camera for inspection";
       $("Scrub").max = end;
       for (const id of controls) $(id).disabled = false;
-      $("Jump").textContent = s.firstBreach == null ? "Inspect the stop" : "Inspect first miss";
-      $("Jump").onclick = () => locate(s.firstBreach == null ? end : Math.ceil(s.firstBreach * hz));
+      const breach = Math.min(s.firstBreach ?? Infinity, extra.first ?? Infinity);
+      $("Arrival").disabled = !trial;
+      $("Arrival").onclick = () => {
+        focused = 9;
+        view = "Film";
+        $("Zoom").value = "288";
+        locate(inspect);
+      };
+      $("Jump").textContent = Number.isFinite(breach) ? "Inspect first miss" :
+        s.stop == null ? "Inspect the last lineup" : "Inspect the stop";
+      $("Jump").onclick = () => locate(Math.min(end, Math.ceil(breach * hz)));
       ready = true;
       render();
     } catch (e) {
@@ -461,14 +556,14 @@ export function physicsPanel() {
     focused = 1;
     view = "Film";
     $("Zoom").value = "576";
-    $("Method").value = method === "chase" ? "facing" : "chase";
+    $("Method").value = estimated.includes(method) ? "facing" : "chase";
     show();
   };
   $("Download").onclick = () => {
     pause();
     const link = document.createElement("a");
     const data = liveStates(run, score).map((r) => ({ ...r, orders: method,
-      reference: method === "chase" ? "crossing estimate" : "published" }));
+      reference: estimated.includes(method) ? "crossing estimate" : "published" }));
     link.href = URL.createObjectURL(new Blob([csvFormat(data) + "\n"], { type: "text/csv" }));
     link.download = "UFA-" + current + "Hz.csv";
     link.click();

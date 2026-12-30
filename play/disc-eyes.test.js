@@ -30,6 +30,20 @@ const eye = () => {
   camera.updateMatrixWorld();
   return camera;
 };
+test("a moving screen carries its geometry bounds to the next disc sightline", () => {
+  const screen = new Mesh(new BoxGeometry(0.6, 1.8, 0.35));
+  const surface = athleteSurface(screen);
+  screen.position.set(2, 0.9, -3);
+  screen.updateMatrixWorld();
+  const mesh = surface(0).geometry;
+  assert.ok(mesh.boundingBox.containsPoint(screen.position));
+  screen.position.x = -1;
+  screen.updateMatrixWorld();
+  assert.equal(surface(1).geometry, mesh);
+  assert.ok(mesh.boundingBox.containsPoint(screen.position));
+  assert.ok(!mesh.boundingBox.containsPoint(new Vector3(2, 0.9, -3)));
+});
+
 test("a disc in front, behind or masked by a defender yields only the visible pixels", () => {
   const camera = eye();
   const screen = new Mesh(new BoxGeometry(0.65, 1, 0.25));

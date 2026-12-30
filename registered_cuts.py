@@ -18,10 +18,16 @@ from pass_clock import CAMERAS
 from track_clock import ROOT, runners
 
 
-def player_clock(clip, number, lead=0):
+def player_clock(clip, number, lead=0, *, launch=None):
     first, xy, teams = pass_track(clip, number)
     camera = next(c for c in CAMERAS if c["clip"] == clip)
-    launch = camera["passes"][number - 1]["release"][1]
+    end = first + len(xy)
+    if launch is None:
+        launch = camera["passes"][number - 1]["release"][1]
+    else:
+        first = int(np.ceil((launch - camera["offset"]) / 3))
+        if not 0 < first < end - 1:
+            raise ValueError("Incomplete roster for this throw time")
     lag = (camera["offset"] + 3 * first - launch) * RATE
     if not 0 <= lag < 0.1:
         raise ValueError("Release outside the UFA line-up interval")
@@ -29,8 +35,8 @@ def player_clock(clip, number, lead=0):
     # observations to form a starting guess, never to extend the score.
     if not isinstance(lead, int) or not 0 <= lead < first:
         raise ValueError("Missing UFA lead-in")
-    squad = runners(clip)[first - lead - 1:first + len(xy) + 1, :, :2]
-    clock = np.arange(-1, len(xy) + lead + 1) / 10 + lag
+    squad = runners(clip)[first - lead - 1:end + 1, :, :2]
+    clock = np.arange(-1, end - first + lead + 1) / 10 + lag
     guess = make_interp_spline(clock, squad, k=1)(np.arange(len(clock) - 2 + int(lag > 0)) / 10)
     return clock, squad, teams, guess
 

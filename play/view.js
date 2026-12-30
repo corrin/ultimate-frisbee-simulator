@@ -3,6 +3,7 @@ import { motionPanel } from "./motion-view.js";
 import { cutPanel } from "./cut-view.js";
 import { flightPanel } from "./flight-view.js";
 import { readPanel } from "./read-view.js";
+import { stereoPanel } from "./stereo-view.js";
 import { physicsPanel } from "./physics-view.js";
 import { swingPanel } from "./swing-view.js";
 import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
@@ -1481,6 +1482,7 @@ $("time").value = 0;
 show(false);
 const replays = {
   physics: physicsPanel(),
+  stereo: stereoPanel(),
   lane: { stop: pause },
   motion: motionPanel(),
   cut: cutPanel(),
@@ -1501,6 +1503,12 @@ for (const key of Object.keys(replays)) {
   if (location.hash === "#" + key) openReplay(key);
 }
 if (!location.hash) openReplay("physics");
+if (location.hash === "#catch") {
+  $("physPlay").value = "2-4";
+  $("physMethod").value = "wider";
+  $("physZoom").value = "288";
+  openReplay("physics");
+}
 
 if (location.hash === "#recovery") {
   $("delay").value = 0.5;

@@ -1,0 +1,88 @@
+<style>
+#stereoPanel{--gold:#ffce63;--mint:#8cead0;--dim:#b5cad7;font-variant-numeric:tabular-nums}
+#stereoPanel [hidden]{display:none}
+#stereoPanel header{margin:22px 0 12px}
+#stereoPanel select{background:#122430;color:#fff;padding:8px 10px;border:1px solid #4a6a7a;border-radius:7px;font:inherit;max-width:100%}
+#stereoPanel label{display:grid;font-size:14px;color:var(--dim);gap:4px}
+#stereoPanel .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+#stereoPanel .film,#stereoPanel .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#stereoPanel figure{margin:0;min-width:0;position:relative;overflow:hidden}
+#stereoPanel figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+#stereoPanel figcaption span{font-size:14px;color:var(--dim)}
+#stereoPanel .camera{isolation:isolate;position:relative;aspect-ratio:8/5;background:#163d3c;overflow:hidden;border-radius:10px}
+#stereoPanel .camera img,#stereoPanel .camera svg{position:absolute;inset:0;width:100%;height:100%;background:none;margin:0}
+#stereoPanel .camera img{object-fit:fill}
+#stereoPanel .camera .badge{position:absolute;bottom:9px;left:9px;font-size:13px;background:#071a28e0;color:#fff;border-radius:5px;padding:3px 8px}
+#stereoPanel .camera .prompt{position:absolute;top:9px;left:9px;font-size:13px;color:var(--gold);background:#071a28da;border-radius:4px;padding:2px 6px}
+#stereoPanel svg{margin:0;background:#102330}
+#stereoPanel .top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;color:var(--dim);font-size:14px}
+#stereoPanel .colour{display:inline-flex;align-items:center;gap:7px;margin-right:14px;color:white}
+#stereoPanel .colour:before{content:"";width:.65em;height:.65em;border-radius:50%;border:2px solid currentColor}
+#stereoPanel .gold{color:var(--gold)}
+#stereoPanel .scrub{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0 12px}
+#stereoPanel .scrub output{margin-left:auto;font-size:15px}
+#stereoPanel button{font-size:14px;padding:8px 12px}
+#stereoPanel button:disabled{opacity:.45}
+#stereoPanel :focus-visible{outline:2px solid var(--gold)}
+#stereoGo{background:var(--mint);color:#071f25;width:80px;font-weight:700}
+#stereoStep{display:block;width:100%;cursor:pointer;margin:10px 0 0}
+#stereoPanel .results{grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);margin-top:14px}
+#stereoPanel .results section{min-width:0}
+#stereoPanel table{font-size:14px;margin:8px 0 10px;width:100%;border-spacing:0}
+#stereoPanel td,#stereoPanel th{padding:5px 2px;text-align:right;white-space:nowrap}
+#stereoPanel td:first-child,#stereoPanel th:first-child{text-align:left}
+#stereoPanel th{color:var(--dim)}
+#stereoPanel td{border-top:1px solid #445463}
+#stereoPanel .actions{display:flex;gap:6px;flex-wrap:wrap}
+#stereoPanel a{color:var(--mint)}
+#stereoNote{color:#ffde99}
+#stereoPanel .summary{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+@media(max-width:860px){#stereoPanel .results{grid-template-columns:1fr}}
+@media(max-width:620px){#stereoPanel .film{grid-template-columns:1fr}#stereoPanel table{font-size:13px}#stereoPanel figcaption{margin-bottom:4px}#stereoPanel .scrub output{width:100%}}
+</style>
+<div id="stereoPanel" hidden>
+  <header>
+    <div><small>UFA · Q2 &nbsp; / &nbsp; Clip 1 · O2 to O9</small><h1>One throw, two cameras</h1></div>
+    <div class="controls">
+      <label>Fit with<select id="stereoFit"><option value="disc120">Game · 120 Hz</option><option value="TDisc">TDisc · UltraStar</option></select></label>
+      <label>Fit to<select id="stereoMethod">
+        <option value="depth">Both views + depth</option>
+        <option value="rays">Both sightlines</option>
+        <option value="left">Left camera only</option>
+        <option value="right">Right camera only</option>
+      </select></label>
+      <label>Use<select id="stereoRange"><option value="full">Whole flight</option><option value="early">First second</option></select></label>
+      <label>Replay in<select id="stereoHz"><option value="120">Game · 120 Hz</option><option value="240">Game · 240 Hz</option><option value="TDisc">TDisc · offline</option></select></label>
+    </div>
+  </header>
+  <div class="top"><div><span class="colour">Recorded disc</span><span class="colour gold">Simulated throw</span></div><span id="stereoPhase"></span></div>
+  <div class="film" id="stereoFilm"></div>
+  <input type="range" id="stereoStep" min="0" max="70" value="0" step="1" aria-label="Scrub the two cameras together">
+  <div class="scrub">
+    <button id="stereoGo">Play</button>
+    <button id="stereoBack" aria-label="Previous camera pair">−1</button><button id="stereoNext" aria-label="Next camera pair">+1</button>
+    <label><select id="stereoRate" aria-label="Review speed"><option value=".125">⅛ speed</option><option value=".25" selected>¼ speed</option><option value=".5">½ speed</option><option value="1">Real time</option></select></label>
+    <button id="stereoWorst">Peak 3D error</button><output id="stereoTime"></output>
+  </div>
+  <div class="results">
+    <section>
+      <div class="summary"><h2>Overhead</h2><span id="stereoSpace"></span></div>
+      <svg id="stereoMap" role="img" aria-label="Where the recorded disc and simulation cross the field in metres"></svg>
+      <div class="summary"><h2>Height</h2><span id="stereoHeight"></span></div>
+      <svg id="stereoArc" role="img" aria-label="Height from the two cameras against the simulated height over time"></svg>
+      <label style="display:block"><input type="checkbox" id="stereoTiming"> Check camera timing on the charts</label>
+      <p id="stereoKey"></p>
+    </section>
+    <section>
+      <h2>Largest miss</h2>
+      <table><thead><tr><th>Window</th><th>Left</th><th>Right</th><th>3D</th></tr></thead><tbody id="stereoScore"></tbody></table>
+      <p id="stereoNote"></p>
+      <h2>At release</h2>
+      <p id="stereoCommand"></p>
+      <div class="actions"><button id="stereoSave">Save order</button><button id="stereoLoad">Load order</button><button id="stereoReset" hidden>Restore fit</button></div>
+      <input type="file" id="stereoFile" accept=".json,application/json" hidden>
+      <p id="stereoFileStatus" role="status"></p>
+    </section>
+  </div>
+  <p>Each camera measures distance to a sightline. The 3D estimate combines 68 pairs and depends on lens calibration and timing. One launch drives the whole flight in still air. Changing the replay model keeps the same release. TDisc uses precomputed flights for the fitted orders. Neither release from the hand nor a catch is verified. <a href="reports/cross-field.md">Methods and limitations</a></p>
+</div>

@@ -64,13 +64,20 @@ function settleOrder(formatter, p, order, dt) {
 }
 
 export function lineup(...args) {
-  return makeTeam(false, ...args);
+  return makeTeam({}, ...args);
 }
 
 // Locomotion's visual spacing translates both hips and planted feet without
 // changing velocity. Only offline comparisons can use that behaviour.
 export function separationControl(...args) {
-  return makeTeam(true, ...args);
+  return makeTeam({ separate: true }, ...args);
+}
+
+// Offline surface trials use the motor's one-athlete collision list for
+// each stride. The moving-mesh review owns stops between athletes.
+export function unopposedStrides(start) {
+  if (start.holder != null) throw Error("An isolated stride cannot resolve a mark on a pivot");
+  return makeTeam({ individual: true }, start, true);
 }
 
 // A cutter can ask to sprint while watching the disc. Locomotion's
@@ -89,7 +96,7 @@ function moveRunner(motor, p, order, dt) {
   return motor.stepIntent(p, order, dt);
 }
 
-function makeTeam(separate, start, arrival = false, present, settleId, untaperedId) {
+function makeTeam({ separate = false, individual = false }, start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
   motor.separate = separate;
   const settleIds = new Set(
@@ -234,6 +241,11 @@ function makeTeam(separate, start, arrival = false, present, settleId, untapered
             : null,
         );
       }
+      // A gather or get-up can remove steering, but the speed remaining
+      // at the end of the motor step must account for the distance covered.
+      const committed = motor.players.filter((p) => !p.air.airborne &&
+        (p.state === "jump" || p.state === "layout" || p.state === "recovery"))
+        .map((p) => ({ p, state: p.state, x: p.pos.x, y: p.pos.z }));
       const planted = motor.players.filter((p) => p.state === "cut")
         .map((p) => ({ p, vx: p.vel.x, vy: p.vel.z }));
       for (const p of motor.players) {
@@ -266,6 +278,14 @@ function makeTeam(separate, start, arrival = false, present, settleId, untapered
               : null;
         moveRunner(motor, p, intent ?? arrivalOrder(p, order), dt);
       }
+      for (const { p, state, x, y } of committed) {
+        const dx = p.pos.x - x, dy = p.pos.z - y;
+        const lost = Math.hypot(dx - p.vel.x * dt, dy - p.vel.z * dt);
+        if (!(lost <= 1e-9)) {
+          const detail = { id: p.id, state, dt, dx, dy, vx: p.vel.x, vy: p.vel.z, lost };
+          throw new RangeError("Invalid committed stride " + JSON.stringify(detail));
+        }
+      }
       // Locomotion.endCut removes speed in one step, independently of
       // dt. Inspect the change before any possible player impact.
       for (const { p, vx, vy } of planted)
@@ -275,7 +295,9 @@ function makeTeam(separate, start, arrival = false, present, settleId, untapered
             afterX: p.vel.x, afterY: p.vel.z,
             delta: Math.hypot(p.vel.x - vx, p.vel.z - vy),
           });
-      motor.resolveCollisions(dt);
+      if (individual) {
+        for (const p of motor.players) motor.resolveCollisions(dt, [p]);
+      } else motor.resolveCollisions(dt);
       inspectPivot();
     },
     release(id) {

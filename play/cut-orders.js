@@ -18,3 +18,14 @@ export function cutOrder(p, aim, face) {
     ...(face && { faceX: face[0], faceZ: face[1] }),
   };
 }
+
+export function defensiveForce(team, force = 0) {
+  if (![-1, 0, 1].includes(force) || (force && team !== 1))
+    throw Error("Invalid defensive force");
+  return force;
+}
+
+export function requestTime(value, duration) {
+  return Number.isFinite(value) && value >= 0 && value < duration &&
+    Math.abs(value * 120 - Math.round(value * 120)) < 1e-8;
+}

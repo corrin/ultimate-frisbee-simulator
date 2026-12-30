@@ -36,9 +36,9 @@ export function comparison(plan, group) {
   const grid = passGrid(plan, check.tag);
   const track = passage({ source: "2_" + clip, start: frame - grid.pad, end: check.tag });
   for (const [i, row] of track.entries()) row.t = grid.rosterAt(i);
-  if (group === "chase") {
+  if (group === "chase" || group === "opening") {
     if (clip !== 2 || number !== 4) throw Error("Wrong throw for the midfield chase");
-    const rows = csvParse(readFileSync("examples/chase-reference.csv", "utf8"), autoType);
+    const rows = csvParse(readFileSync("examples/" + group + "-reference.csv", "utf8"), autoType);
     return { check, track: chaseLineups(track, frame - grid.pad, rows) };
   }
   return { check, track };
@@ -99,7 +99,7 @@ export function rosterErrors({ history }, { ticks, lineups, summary }) {
 }
 
 function attemptsFor(group) {
-  if (!["whole", "cued", "registered", "facing", "chase"].includes(group)) throw Error("Unknown comparison");
+  if (!["whole", "cued", "registered", "facing", "chase", "opening"].includes(group)) throw Error("Unknown comparison");
   return group === "whole" ? plans :
     JSON.parse(readFileSync("examples/" + group + ".json", "utf8"));
 }

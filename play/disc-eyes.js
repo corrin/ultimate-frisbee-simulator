@@ -54,8 +54,12 @@ export function athleteSurface(mesh) {
     mesh.skeleton?.update();
     geometry = baker.generate(geometry);
     if (!geometry.attributes.position.count) throw Error("No player surface");
-    if (tree) tree.refit();
-    else tree = new MeshBVH(geometry, { indirect: true });
+    if (tree) {
+      tree.refit();
+      // closestPointToGeometry prunes against the other skin's geometry
+      // box. A BVH refit alone leaves that box at the opening pose.
+      geometry.computeBoundingBox();
+    } else tree = new MeshBVH(geometry, { indirect: true });
     updated = tick;
     return tree;
   };

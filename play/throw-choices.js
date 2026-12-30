@@ -9,6 +9,16 @@ export function savedThrow(plan, file) {
   return { position: plan.launch.position, order };
 }
 
+export function saveOrder({ clip, number }, { order }) {
+  throwRequest(order);
+  const link = document.createElement("a");
+  const file = JSON.stringify(order, null, 2) + "\n";
+  link.href = URL.createObjectURL(new Blob([file], { type: "application/json" }));
+  link.download = "UFA-" + clip + "-" + number + "-" + order.hand + "-" + order.type + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 export function sameStateTrials(plan) {
   return transfers.filter((r) => r.clip === plan.clip && r.number === plan.number);
 }

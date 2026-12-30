@@ -1,0 +1,30 @@
+[
+  {
+    "clip":2, "pass":4, "file":"uf3.mp4", "trial":397,
+    "plate":[[394,1169,454],[397,1166,452],[399,1160,449],[401,1151,445],[403,1140,442],[406,1125,440]],
+    "shadow":[[394,1278,510],[397,1285,515],[399,1294,524],[401,1302,530],[403,1314,540],[406,1325,553]],
+    "plateOverlap":[399,400], "shadowOverlap":[],
+    "review":"Plate crosses O12’s white shirt at 399 and 400. Keep the separate shadow. The first distinct moving plate at 397 can still be in the hand."
+  },
+  {
+    "clip":5, "pass":1, "file":"q4r.mp4", "trial":264,
+    "plate":[[260,517,460],[261,516,469],[262,521,482],[263,528,486],[264,542,486],[265,557,486],[268,603,481]],
+    "shadow":[[263,545,509],[264,564,512],[268,642,524]],
+    "plateOverlap":[], "shadowOverlap":[263,264],
+    "review":"Both early shadow candidates overlap the runners at the mark. The apparent disc at 261 is in the windup."
+  },
+  {
+    "clip":5, "pass":2, "file":"q4r.mp4", "trial":409,
+    "plate":[[405,1378,465],[407,1373,461],[408,1369,458],[409,1364,454],[410,1359,451],[411,1353,447],[412,1345,443],[415,1326,437]],
+    "shadow":[[408,1463,503],[409,1473,505],[410,1483,508],[411,1491,511],[412,1497,515],[413,1502,518],[415,1507,522]],
+    "plateOverlap":[], "shadowOverlap":[408],
+    "review":"O10 accelerates the disc during the reach. Trial from 409. The hand may still be in contact."
+  },
+  {
+    "clip":5, "pass":4, "file":"q4r.mp4", "trial":573,
+    "plate":[[566,1065,425],[568,1062,428],[570,1064,434],[571,1071,436],[573,1085,438],[575,1100,439],[578,1124,440]],
+    "shadow":[[569,1138,487],[571,1161,491],[573,1186,496],[575,1208,500],[578,1239,505]],
+    "plateOverlap":[566,571,572], "shadowOverlap":[570,572],
+    "review":"O10 and the mark overlap. Keep the 572 candidates for inspection only. A small bright component at 573 and the pair at 574 test the flight."
+  }
+]

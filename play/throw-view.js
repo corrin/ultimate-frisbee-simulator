@@ -1,24 +1,34 @@
 import { axisBottom, axisLeft, line, max, scaleLinear, select, timer } from "d3";
 import { MathUtils, Vector3 } from "three";
-import { savedThrow, sameStateTrials, throwChoices } from "./throw-choices.js";
+import { saveOrder, savedThrow, sameStateTrials, throwChoices } from "./throw-choices.js";
 import { fittedLaunch, isolatedThrow, observations, releaseDetails } from "./throw-order.js";
 import { shutterFlight, throwCamera } from "./throw-camera.js";
+import { splitMiss, sunSights, timedReleases } from "./sun-throws.js";
 
 const el = (key) => document.getElementById("throw" + key);
 const degrees = (angle) => angle.toFixed(1) + "°";
-const cm = (d) => (100 * d).toFixed(1) + " cm";
+const cm = (d) => Number.isFinite(d) ? (100 * d).toFixed(1) + " cm" : "—";
 const gold = "#ffdb86";
 const green = "#84f0d8";
 
 // Both plots share the shutter clock. A single ray cannot locate the
 // centre in depth and therefore has no mark on the height plot.
-function arcPlot({ ticks, exposures }, error, reference) {
+function arcPlot({ ticks, exposures }, error, reference, through) {
   const canvas = select(error ? "#throwError" : "#throwHeight");
   canvas.selectAll("*").remove();
   const high = error ? Math.max(12, 100 * (max(exposures, (e) => e.miss) ?? 0)) :
     Math.max(max(ticks, (p) => p.height) ?? 0, max(exposures, (e) => e.measured),
       max(reference?.TDisc.height ?? []) ?? 0);
   const x = scaleLinear([0, exposures.at(-1).t], [45, 498]);
+  if (through != null) {
+    const cut = x(exposures.find((e) => e.video === through).t);
+    canvas.append("rect").attr("x", cut).attr("width", 498 - cut).attr("y", 32)
+      .attr("height", 142).attr("fill", "#bb9aff").attr("opacity", 0.15);
+    canvas.append("path").attr("d", "M" + cut + ",32V174").attr("stroke", "#cfbaff")
+      .attr("stroke-dasharray", "4 4");
+    canvas.append("text").attr("x", 498).attr("y", 21).attr("text-anchor", "end")
+      .attr("style", "fill:#d8c9ff").text("Later frames");
+  }
   const y = scaleLinear([0, high * 1.06], [174, 32]).nice(5);
   canvas.append("g").attr("transform", "translate(0 174)").call(axisBottom(x).ticks(6)
     .tickFormat((t) => t.toFixed(1) + " s"));
@@ -60,6 +70,7 @@ function arcPlot({ ticks, exposures }, error, reference) {
 
 export function throwView() {
   let play, selection, release, clock, replay, file;
+  const audit = () => el("Basis").value === "lines";
   const stop = () => {
     play?.stop();
     play = undefined;
@@ -67,12 +78,35 @@ export function throwView() {
   };
   function choose(id) {
     const { plan } = clock;
-    selection = throwChoices(plan, el("Site").value);
-    const trials = sameStateTrials(plan);
-    selection[0].trial = trials.find((r) => r.fit === "game");
-    const trial = trials.find((r) => r.fit === "TDisc");
-    selection.push({ id: "tdisc", launch: fittedLaunch(trial.order), label: "TDisc fit", trial });
-    if (file) selection.push({ id: "file", launch: savedThrow(plan, file), label: "Loaded" });
+    el("SiteLabel").hidden = el("Transfer").hidden = audit();
+    el("Audit").hidden = !audit();
+    el("ShadowLabel").hidden = !audit() || !document.getElementById("ufaFootage");
+    if (audit()) {
+      selection = timedReleases(plan);
+      const tests = selection.filter((r) => r.method);
+      const through = tests.find((r) => r.early).through;
+      el("Cutoff").textContent = "Early orders use observations through frame " + through +
+        ". The shaded part of each plot shows frames left out of the early fit. Full orders use all frames.";
+      const rows = select("#throwTests").selectAll("tr").data(tests).join("tr");
+      rows.selectAll("*").remove();
+      rows.append("th").attr("scope", "row").append("button").text((r) => r.label)
+        .on("click", (_, r) => { stop(); el("Choice").value = r.id; simulate(); });
+      rows.selectAll("td").data((r) => {
+        const { exposures, ground } = isolatedThrow(r.launch, sunSights(plan, r.video), clock.hz);
+        const { fit, later } = splitMiss(exposures, r.through);
+        return [cm(fit), ground != null ? "Ground" : cm(later)];
+      }).join("td").text((d) => d);
+    } else {
+      selection = throwChoices(plan, el("Site").value);
+      const trials = sameStateTrials(plan);
+      selection[0].trial = trials.find((r) => r.fit === "game");
+      const trial = trials.find((r) => r.fit === "TDisc");
+      selection.push({ id: "tdisc", launch: fittedLaunch(trial.order), label: "TDisc fit", trial });
+    }
+    if (file) {
+      const base = audit() ? selection[0] : plan;
+      selection.push({ id: "file", launch: savedThrow(base, file), video: base.video, label: "Loaded" });
+    }
     select("#throwChoice").selectAll("option").data(selection).join("option")
       .attr("value", (f) => f.id).text(({ label, launch: { order } }) =>
         (order.hand === "R" ? "Right " : "Left ") + order.type + (label ? " · " + label : ""));
@@ -85,8 +119,9 @@ export function throwView() {
     release = entry.launch;
     el("Site").disabled = entry.id === "file" || entry.id === "tdisc";
     el("LoadStatus").textContent = entry.id === "file" ?
-      "Your order runs from this replay’s release point. Only the throw parameters come from the file." : "";
-    const sight = observations(plan, check);
+      "Only the throw parameters come from your file. " +
+      (audit() ? "The full midpoint fit supplies the release site." : "The team replay supplies the release site.") : "";
+    const sight = audit() ? sunSights(plan, entry.video) : observations(plan, check);
     const result = isolatedThrow(release, sight, hz);
     const { ground, exposures, ticks } = result;
     const params = releaseDetails(release);
@@ -101,26 +136,46 @@ export function throwView() {
     numbers.selectAll("b").data(([, v]) => [v]).join("b").text((d) => d);
     const [x, h, y] = release.position;
     const offset = new Vector3(...release.position).distanceTo(new Vector3(...plan.launch.position));
+    const lead = audit() ? selection.find((r) => r.id === "team").video - entry.video : 0;
+    const when = lead > 0 ? Math.round(lead * 1001 / 30) + " ms before the team replay starts. " :
+      cm(offset) + " from the team release point. ";
     el("Origin").textContent = "Release at (" + x.toFixed(2) + ", " + y.toFixed(2) + ") m, " +
-      h.toFixed(2) + " m high · " + cm(offset) + " from the team replay. Heading runs from +x toward +y. " +
+      h.toFixed(2) + " m high · " + when + "Heading runs from +x toward +y. " +
       "Spin sign gives direction around the plate normal. The saved order excludes the starting position.";
     const peak = (depth) => max(exposures.filter((e) => e.depth === depth), (e) => e.miss);
-    el("Readout").textContent = ground == null ?
+    el("Readout").textContent = ground == null ? audit() ?
+      "Peak miss " + cm(max(exposures, (r) => r.miss)) + " · disc line " + cm(max(exposures, (r) => r.plate)) +
+      " · shadow line " + cm(max(exposures, (r) => r.shade)) + " · midpoint " + cm(max(exposures, (r) => r.point)) :
       "Peak 3D miss " + cm(peak(true)) + " · largest sightline miss " + cm(peak(false)) +
       " · " + exposures.length + " exposures at " + hz + " Hz physics" :
       "Ground at " + ground.toFixed(3) + " s · " + exposures.filter((e) => e.miss != null).length +
       " of " + exposures.length + " exposures reached.";
     const { trial } = entry;
+    select("#throwTests").selectAll("tr").classed("picked", (r) => r === entry);
+    if (audit()) {
+      const start = selection[0].video;
+      const earlier = sunSights(plan, start).length - sight.length;
+      const split = entry.early && splitMiss(exposures, entry.through);
+      const tail = split ? " Fit through frame " + entry.through + " · later peak " + cm(split.later) + "." : "";
+      el("Limits").textContent = "From frame " + entry.video + " · " + sight.length + " exposures" +
+        (entry.gap != null ? " · " + cm(entry.gap) + " horizontally from the tracked thrower" : "") +
+        "." + tail + (earlier ? " This order starts after " + earlier + " earlier sightings." : "") +
+        " The physical release is unverified.";
+    } else el("Limits").textContent = "Using the team’s observation window and image-derived positions. " +
+      "Switch to Disc and shadow for the extended checks.";
     el("Second").hidden = !trial;
     select("#throwCompare").selectAll("tr").classed("picked", (r) => r === trial);
     el("Cross").textContent = trial ?
       "The blue line joins TDisc’s heights at camera exposures, computed offline. " +
-      "The gold curve runs locally at " + hz + " Hz. Both fits use the whole recording." :
+      "The gold curve runs locally at " + hz + " Hz. Both fits use the team reference." :
       "The table compares the two reference releases. Select one to see TDisc’s height on the chart.";
-    const height = arcPlot(result, false, trial), error = arcPlot(result, true);
-    const views = shutterFlight(plan, release, exposures, trial, hz);
+    const cut = entry.early ? entry.through : null;
+    const height = arcPlot(result, false, trial, cut), error = arcPlot(result, true, null, cut);
+    const shade = audit() && el("Shadow").checked;
+    const views = shutterFlight(plan, release, exposures, trial, hz, entry.video, shade);
     const display = throwCamera(views, plan, (sample) => { height(sample); error(sample); });
     el("Observed").hidden = el("Movie").hidden;
+    el("ShadeKey").hidden = !shade || el("Movie").hidden;
     replay = (i) => {
       display(MathUtils.clamp(i, 0, views.length - 1));
       return i >= views.length - 1;
@@ -140,6 +195,13 @@ export function throwView() {
   el("Prev").onclick = () => { stop(); replay(+el("Frame").value - 1); };
   el("Next").onclick = () => { stop(); replay(+el("Frame").value + 1); };
   el("Site").onchange = () => { stop(); choose(el("Choice").value); };
+  el("Basis").onchange = () => { stop(); choose(); };
+  el("Shadow").onchange = () => {
+    const frame = +el("Frame").value;
+    stop();
+    simulate();
+    replay(frame);
+  };
   el("Load").onclick = () => el("File").click();
   el("File").onchange = async () => {
     const [picked] = el("File").files;
@@ -157,20 +219,14 @@ export function throwView() {
     }
     choose("file");
   };
-  el("Save").onclick = () => {
-    const link = document.createElement("a");
-    const file = JSON.stringify(release.order, null, 2) + "\n";
-    link.href = URL.createObjectURL(new Blob([file], { type: "application/json" }));
-    link.download = "UFA-" + clock.plan.clip + "-" + clock.plan.number + "-" +
-      release.order.hand + "-" + release.order.type + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  };
+  el("Save").onclick = () => saveOrder(clock.plan, release);
   return {
     stop,
     show(plan, check, hz) {
       stop();
       clock = { plan, check, hz };
+      el("Basis").disabled = plan.releaseVideo !== undefined;
+      if (el("Basis").disabled) el("Basis").value = "lines";
       el("Site").value = "shared";
       const rows = select("#throwCompare").selectAll("tr").data(sameStateTrials(plan)).join("tr");
       rows.selectAll("*").remove();

@@ -11,29 +11,37 @@ const el = (key) => document.getElementById("throw" + key);
 
 // Use the exact shutter time even when no disc can be distinguished.
 // The field camera and score do not supply forces during this flight.
-export function shutterFlight(plan, launch, exposures, trial, hz) {
+export function shutterFlight(plan, launch, exposures, trial, hz, opening, showShadow = false) {
   const view = lens.passes[plan.clip + "-" + plan.number];
+  const first = opening ?? view.video;
+  if (first !== view.video && first !== view.trial) throw Error("Unknown UFA release clock");
   const images = new Map(exposures.map((row, i) => [row.video, { ...row, i }]));
-  const times = range(exposures.at(-1).video - view.video + 1).map((i) => i * period);
+  if (images.size !== exposures.length || first > exposures[0].video)
+    throw Error("Incomplete UFA release coverage");
+  const times = range(exposures.at(-1).video - first + 1).map((i) => i * period);
   const { samples } = measuredFlight(openingFlight({ launch }), times, 1 / hz);
   return times.map((t, k) => {
-    const video = view.video + k;
+    const video = first + k;
     const check = images.get(video);
     const game = samples[k]?.slice(0, 3);
     const tdisc = check && trial?.TDisc.positions[check.i];
     const mark = view.disc[video];
-    if (check && (!mark || Math.abs(check.t - t) > 1e-8 ||
+    const shade = view.shadow[video];
+    if (check && ((!mark && !(shade && "shade" in check)) || (check.shade != null && !shade) ||
+        Math.abs(check.t - t) > 1e-8 ||
         (trial && Math.abs(trial.clock[check.i] - t) > 1e-8) ||
         (check.miss != null && (!game || Math.abs(game[1] - check.height) > 1e-7))))
       throw Error("Disc and recording use different clocks");
-    return { t, video, mark, game, tdisc, check,
+    const foot = showShadow && game ?
+      [game[0] + view.light[0] * game[1], 0, game[2] + view.light[1] * game[1]] : null;
+    return { t, video, mark, game, tdisc, check, foot, shade: showShadow ? shade : null,
       separation: game && tdisc ? new Vector3(...game).distanceTo(new Vector3(...tdisc)) : null };
   });
 }
 
 export function viewWindow(views, camera) {
-  const marks = views.flatMap(({ mark, game, tdisc }) => [
-    mark, ...[game, tdisc].filter(Boolean).map((p) => fieldPixels(camera, p)),
+  const marks = views.flatMap(({ mark, game, tdisc, foot, shade }) => [
+    mark, shade, ...[game, tdisc, foot].filter(Boolean).map((p) => fieldPixels(camera, p)),
   ]).filter((p) => p && p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H);
   const [left, right] = extent(marks, (p) => p[0]);
   const [top, bottom] = extent(marks, (p) => p[1]);
@@ -61,12 +69,14 @@ export function throwCamera(views, plan, draw) {
   graph.attr("viewBox", [x - 0.5, y - 0.5, width, height].join(" "));
   const projected = (position) => position && fieldPixels(camera, position);
   const tracks = [
+    { key: "foot", ink: "#ffcf5f", radius: 12, dash: "4 4" },
+    { key: "shade", ink: "#fff", radius: 8, dash: "4 4" },
     { key: "tdisc", ink: "#7dcfff", radius: 17, dash: "5 4" },
     { key: "game", ink: "#ffcf5f", radius: 12 },
     { key: "mark", ink: "#fff", radius: 8 },
   ].map((s) => ({
     ...s,
-    points: views.map((v) => s.key === "mark" ? v.mark : projected(v[s.key])),
+    points: views.map((v) => ["mark", "shade"].includes(s.key) ? v[s.key] : projected(v[s.key])),
     path: graph.append("path").attr("fill", "none").attr("stroke", s.ink)
       .attr("stroke-dasharray", s.dash ?? null).attr("stroke-width", 2)
       .attr("vector-effect", "non-scaling-stroke"),
@@ -83,6 +93,9 @@ export function throwCamera(views, plan, draw) {
     const view = views[index];
     const { t, video, game, check, separation } = view;
     const item = !game ? "Game flight ended" : !check ? "No scored sighting" :
+      "plate" in check ? [["Disc line", check.plate], ["Shadow line", check.shade],
+        ["Midpoint", check.point], ["Image fit", check.image]]
+        .filter(([, v]) => v != null).map(([k, v]) => k + " " + cm(v)).join(" · ") :
       (check.depth ? "3D miss " : "Minimum miss ") + cm(check.miss);
     el("At").textContent = "Frame " + video + " · " + t.toFixed(3) + " s · " + item +
       (separation == null ? "" : " · Models apart by " + cm(separation));

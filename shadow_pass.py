@@ -20,18 +20,18 @@ SAMPLES = np.r_[268:282, 285:325]
 FIT_THROUGH = FILM["fitThrough"]
 
 
-def centres(image, window, shadow):
+def centres(image, window, shadow, origin=(400, 350)):
     # A search window selects one connected region. A manual overlap check
     # also excludes the plate crossing a player's shadow at frame 272.
     threshold, min_area, dx, dy = (10, 10, 10, 5) if shadow else (28, 3, 5, 4)
     mask = cv2.threshold(image, threshold, 255, cv2.THRESH_BINARY)[1]
     _, _, stats, locations = cv2.connectedComponentsWithStats(mask)
     use = (stats[1:, cv2.CC_STAT_AREA] >= min_area) & (
-        np.abs(locations[1:] + [400, 350] - window) < [dx, dy]
+        np.abs(locations[1:] + origin - window) < [dx, dy]
     ).all(axis=1)
     if use.sum() != 1:
         return None
-    u, v = locations[1:][use][0] + [400, 350]
+    u, v = locations[1:][use][0] + origin
     return (
         round(float(u), 1),
         round(float(v), 1),
@@ -58,10 +58,11 @@ def measure_pass(path, reception=False):
     )
 
 
-def sightings(path, digest, checks, plate_boxes, shadow_boxes):
+def sightings(path, digest, checks, plate_boxes, shadow_boxes, bounds=(400, 350, 1760, 700)):
+    left, top, right, bottom = bounds
     with Path(path).open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != digest:
-            raise ValueError("Expected the matching original right camera file")
+            raise ValueError("Expected the matching original camera file")
     stream = cv2.VideoCapture(str(path))
     first = int(checks[0]) - 18
     stream.set(cv2.CAP_PROP_POS_FRAMES, first)
@@ -71,7 +72,7 @@ def sightings(path, digest, checks, plate_boxes, shadow_boxes):
             ok, img = stream.read()
             if not ok or img.shape[:2] != (1080, 1920):
                 raise ValueError("Missing UFA camera frame")
-            recent.append(cv2.cvtColor(img[350:700, 400:1760], cv2.COLOR_BGR2GRAY))
+            recent.append(cv2.cvtColor(img[top:bottom, left:right], cv2.COLOR_BGR2GRAY))
             if n not in checks:
                 continue
             background = np.median(list(recent)[:-1:2], axis=0).astype(np.uint8)
@@ -87,7 +88,7 @@ def sightings(path, digest, checks, plate_boxes, shadow_boxes):
                     continue
                 times, u, v = np.asarray(points).T
                 location = [np.interp(n, times, a) for a in (u, v)]
-                measurements.append(centres(pixels, location, dark))
+                measurements.append(centres(pixels, location, dark, (left, top)))
             yield n, *measurements
     finally:
         stream.release()

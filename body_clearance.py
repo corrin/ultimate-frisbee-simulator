@@ -47,6 +47,19 @@ def surface_pair(trial):
     return surface
 
 
+def check_motion(surface, prior, here):
+    endpoint = ipc.has_intersections(surface, here)
+    tight = additive = None
+    if prior is not None:
+        tight = not ipc.is_step_collision_free(
+            surface, prior, here, narrow_phase_ccd=ipc.TightInclusionCCD()
+        )
+        additive = not ipc.is_step_collision_free(
+            surface, prior, here, narrow_phase_ccd=ipc.AdditiveCCD()
+        )
+    return endpoint, tight, additive
+
+
 def inspect(trial):
     surface = surface_pair(trial)
     prior = None
@@ -55,15 +68,7 @@ def inspect(trial):
         if abs(step["t"] - tick / trial["hz"]) > 1e-10:
             raise ValueError("Missing step before the contact review")
         here = np.asfortranarray(np.vstack(posed(step)), dtype=np.float64)
-        endpoint = ipc.has_intersections(surface, here)
-        tight = additive = None
-        if prior is not None and not disputed:
-            tight = not ipc.is_step_collision_free(
-                surface, prior, here, narrow_phase_ccd=ipc.TightInclusionCCD()
-            )
-            additive = not ipc.is_step_collision_free(
-                surface, prior, here, narrow_phase_ccd=ipc.AdditiveCCD()
-            )
+        endpoint, tight, additive = check_motion(surface, None if disputed else prior, here)
         last = tick == len(trial["clock"]) - 1
         yield {
             **{
@@ -118,6 +123,7 @@ if __name__ == "__main__":
     group.add_argument("--registered", action="store_true", help="Inspect camera-timed cuts")
     group.add_argument("--facing", action="store_true", help="Inspect turns suggested by the UFA film")
     group.add_argument("--chase", action="store_true", help="Inspect the midfield camera comparison")
+    group.add_argument("--opening", action="store_true", help="Inspect the O12 release trial")
     group.add_argument("--pivot", action="store_true", help="Check D8 and O14 before O10 releases")
     flags = parser.parse_args()
     moving = flags.moving
@@ -171,6 +177,8 @@ if __name__ == "__main__":
         path = "reports/facing-contact.csv"
     if flags.chase:
         path = "reports/chase-contact.csv"
+    if flags.opening:
+        path = "reports/opening-contact.csv"
     if flags.pivot:
         path = "reports/pivot-contact.csv"
     with (ROOT / path).open("w", newline="") as stream:

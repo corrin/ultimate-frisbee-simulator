@@ -2,7 +2,8 @@ import { greatest, least, scaleLinear } from "d3";
 import { Ray, Vector2, Vector3 } from "three";
 import { measuredFlight } from "./observed-flight.js";
 import { passGrid } from "./pass-clock.js";
-import { openingFlight } from "./throw-order.js";
+import { sunSights } from "./sun-throws.js";
+import { isolatedThrow, openingFlight } from "./throw-order.js";
 import sightlines from "../examples/pass-sightlines.json" with { type: "json" };
 
 export const target = 0.10; // metres, per runner and for the 3-D centre
@@ -91,7 +92,11 @@ export function wholeScore(plan, check, track, run, hz, review) {
     verifyPositions(f.players, teams);
     if (f.t !== rosterAt(i)) throw Error("Missing 10 Hz lineup");
   }
-  const pairs = check.pairs.map(({ t, x, height, y, video }) =>
+  const lights = plan.releaseVideo === undefined ? null : sunSights(plan, plan.releaseVideo);
+  if (lights && (!plan.launch || lights.at(-1).t > duration))
+    throw Error("Opening trial does not cover the camera window");
+  const pairs = lights ? lights.filter((r) => r.depth).map(({ t, target, video }) =>
+    ({ t, position: target.toArray(), video })) : check.pairs.map(({ t, x, height, y, video }) =>
     ({ t: t - plan.frame / 10, position: [x, height, y], video }));
   if (
     pairs.length < 5 || pairs[0].t < 0 || pairs.at(-1).t > duration ||
@@ -172,11 +177,15 @@ export function wholeScore(plan, check, track, run, hz, review) {
     t < 0 || through === null || t > through + 1e-10 ? [] : [{
       frame: plan.frame + i - pad, ...compare(t, projected ? projected(t) : live[0].players),
     }]);
-  const paired = pairs.map(({ t, video, position }, i) => ({
+  // Paired shutter checks use both calibrated lines as well as their
+  // midpoint. Only positions interpolate between exposures in the chart.
+  const observed = lights && isolatedThrow(plan.launch, lights, hz).exposures.map((e) =>
+    ({ ...e, shared: through !== null && e.t <= through }));
+  const paired = observed ? observed.filter((d) => d.depth) : pairs.map(({ t, video, position }, i) => ({
     t, video, depth: true, shared: through !== null && t <= through,
     miss: flight.samples[i] ? flightMiss(flight.samples[i], position) : null,
   }));
-  const images = plateOnly(plan, duration, through, hz);
+  const images = observed ? observed.filter((d) => !d.depth) : plateOnly(plan, duration, through, hz);
   const exposures = [...paired, ...images].sort((a, b) => a.video - b.video);
   if (exposures.some((e, i) => i && (e.t <= exposures[i-1].t ||
       e.video <= exposures[i-1].video))) throw Error("Inconsistent camera clock");

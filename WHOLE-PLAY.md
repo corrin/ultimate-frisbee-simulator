@@ -1,7 +1,7 @@
 # Can the physics reproduce a recorded possession?
 
 [Run offline](Play.html#physics) · [Shared runs and first failures](reports/whole-play.md)
-· [Throw reconstruction](reports/throw-orders.md) · [Turn evidence](reports/facing.md)
+· [Disc and shadow](reports/sun-flight.md) · [Throw reconstruction](reports/throw-orders.md) · [Turn evidence](reports/facing.md)
 · [Velocity and camera depth](reports/track-depth.md) · [D1's chase](reports/chase.md)
 
 **Decision · 30 December 2026.** Suspend autonomous play, tactics and new
@@ -10,6 +10,12 @@ Give an external coach the entire recording. Let it try as many directions,
 speeds and throw choices as needed. Run the resulting orders through the
 same bodies and disc used in the simulation. Inspect the first departure
 from the play, even when a receiver eventually arrives in the right place.
+
+**Current stop.** All four team launches miss the disc and shadow test
+before the first disputed contact. O12's first simulated disc position
+is 2.29 m from the handler horizontally. Releasing four exposures earlier
+gives a candidate arc, but [the two estimates of depth](reports/sun-flight.md)
+disagree and the physical release remains unverified.
 
 ## What has to pass
 
