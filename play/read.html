@@ -9,10 +9,29 @@
 #readPanel section,#readPanel aside{min-width:0}
 #readPanel .filmTools{justify-content:space-between;margin-bottom:12px}
 #readPanel .filmTools span{display:flex;gap:6px;flex-wrap:wrap}
+#readPanel a{color:#bbebff;text-underline-offset:3px}
+#readPanel a:hover{color:#fff}
+#readPanel header a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:7px;border:1px solid #50747c;text-decoration:none;font-weight:600}
+#readPanel header a::before{content:"";border-left:9px solid #80dfc9;border-top:6px solid transparent;border-bottom:6px solid transparent}
 #readPanel .filmTools button,#readPanel .playback button{padding:8px 11px}
 #readPanel .film{position:relative;background:#103d39;aspect-ratio:16 / 9;border-radius:9px;overflow:hidden}
 #readPanel .film svg,#readPanel .film canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
 #readPanel .film [hidden]{display:none}
+#readPanel #readLensTools[hidden]{display:none}
+#readPanel #readLensTools label{display:flex;align-items:center;gap:7px}
+#readPanel #readLensTools input{accent-color:#80dfc9}
+#readPanel #readPx{color:#ffdc92;font-size:14px}
+#readPanel article:has(.matched){grid-template-columns:minmax(0,1fr)}
+#readPanel article:has(.matched) .numbers{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+#readPanel #readCinema.matched{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#readStill{position:absolute;max-width:none;height:auto}
+#readCinema .cameraLabel{position:absolute;left:10px;top:10px;background:#081924df;color:white;font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 8px;border-radius:4px}
+#readCinema .ring{display:block;pointer-events:none;position:absolute;border:2px solid #ffd061;border-radius:100%;width:5%;min-width:15px;aspect-ratio:1;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0008, inset 0 0 0 1px #0005}
+#readCinema .ring[hidden]{display:none}
+#readCinema .measure{border-color:white;border-style:dashed;width:6.4%}
+#readCinema .person{border-color:#68ffdb;width:3.3%;min-width:10px}
+#readCinema .tracked{border-color:#dc9bff;width:3.8%;min-width:13px}
+@media(max-width:740px){#readPanel #readCinema.matched{grid-template-columns:minmax(0,1fr)}}
 #readPanel .player{cursor:pointer}
 #readPanel .film text{pointer-events:none}
 #readPanel .filmLegend{font-size:13px;min-height:39px}
@@ -39,9 +58,9 @@
 </style>
 <div id="readPanel" hidden>
 <header><div><small>7 on 7 &nbsp; / &nbsp; <span id="readSource">Q2 · Clip 5</span> &nbsp; / &nbsp; <span id="readSpan">2.5–3.7 s</span></small><h1>Who sees the pass?</h1></div>
-<div class="filmTools"><button id="readStartSave" disabled>Save openings CSV</button><button id="readSave" disabled>Save decisions CSV</button></div></header>
+<div class="filmTools"><a href="reports/in-flight.mp4" target="_blank" rel="noopener">Watch demo · 41 s</a><button id="readStartSave" disabled>Save openings CSV</button><button id="readSave" disabled>Save decisions CSV</button></div></header>
 <div class="setup">
-<label>Comparison<select id="readModeChoice"><option value="regular">Moving starts</option><option value="airborne">All four passes</option><option value="look">O10’s first look</option><option value="jump">O10’s jump</option></select></label>
+<label>Comparison<select id="readModeChoice"><option value="airborne">All four passes</option><option value="regular">Moving starts</option><option value="look">O10’s first look</option><option value="jump">O10’s jump</option></select></label>
 <label hidden>Recorded pass<select id="readPassChoice"></select></label>
 <label hidden>Start in flight<select id="readAirFrame"></select></label>
 <label hidden>Start the play<select id="readOpening"><option value="18">1.8 s · Frame 18</option><option value="21">2.1 s · Frame 21</option><option value="24">2.4 s · Frame 24</option><option value="25">2.5 s · Frame 25</option></select></label>
@@ -56,16 +75,21 @@
 </div>
 <article>
 <section>
-<div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="false">All 14</button><button id="readZoom" aria-pressed="true">Close-up</button><button id="readEye" aria-pressed="false">Through eyes</button></span></div>
+<div class="filmTools"><label>Watch player<select id="readPlayer"></select></label><span><button id="readField" aria-pressed="false">All 14</button><button id="readZoom" aria-pressed="true">Close-up</button><button id="readSide" aria-pressed="false">Sideline</button><button id="readEye" aria-pressed="false">Through eyes</button><button id="readFilm" aria-pressed="false">Match camera</button></span></div>
+<div class="filmTools" id="readLensTools" hidden><label>Crop<select id="readLens"><option value="640">Play</option><option value="320">Player</option><option value="1920">Full frame</option></select></label><label><input id="readRings" type="checkbox" checked>Show markers</label><span id="readPx"></span></div>
+<div id="readCinema">
+<div id="readMovie" class="film" hidden><img id="readStill" alt="" hidden><span class="ring measure" id="filmObserved"></span><span class="ring tracked" id="filmAim"></span><span class="cameraLabel" id="readGameNumber"></span></div>
 <div class="film"><svg id="readPitch" role="img" aria-label="Simulated disc and all 14 players with selected player's recorded path"></svg>
-<canvas id="readScreen" hidden aria-label="Eye-level image when the current observation was captured"></canvas>
+<canvas id="readScreen" hidden aria-label="3D replay of the selected player"></canvas>
+<div id="readMarks" hidden><span class="ring measure" id="filmMark"></span><span class="ring" id="filmDisc"></span><span class="ring person" id="filmPlayer"></span><span class="ring tracked" id="filmTrack"></span><span class="cameraLabel" id="readTickNumber"></span></div>
 <span id="readCursor"></span></div>
+</div>
 <p class="filmLegend" id="readKey">Preparing the opening strides and eye positions.</p>
 <div class="playback"><button id="readToggle" disabled>Play</button><button id="readPrev" aria-label="Previous sample" disabled>−</button>
 <input id="readClock" aria-label="Time in simulated play" type="range" min="0" max="144" step="1" value="48" disabled>
 <button id="readNext" aria-label="Next sample" disabled>+</button><output id="readTime">0.40 s</output></div>
 <div id="readPulses" class="pulses"></div>
-<p>Each cell is one decision. Select a cell to inspect the <span class="off">sighting</span>, <span class="orderRisk">pursuit request</span> or missing cue.</p>
+<p id="readPulseHint">Each cell is one decision. Select a cell to inspect the <span class="off">sighting</span>, <span class="orderRisk">pursuit request</span> or missing cue.</p>
 <div class="filmTools"><b id="readApproach">O10’s approach</b><button id="seeTag" disabled>Inspect frame 333</button></div>
 <p id="receiverVelocity"></p><p id="receiverError"></p>
 <p id="readTestNote" hidden></p>
@@ -81,9 +105,11 @@
 <small>Recorded comparison</small>
 <p id="readVerdict">The flight is a hypothesis. A reach alone cannot establish control.</p>
 <p id="readEnd" class="orderRisk"></p>
+<button id="readStop" hidden>Inspect stop</button>
 </aside>
 </article>
 <details class="notes"><summary>What each player can know</summary>
+<p><a href="reports/field-view.md">Match camera</a> shows the simulation from the UFA camera at the tick closest to each exposure. Use − and + to move one exposure. The offset measures the disc in original image pixels. Markers can fall outside a crop. The track marker appears only on matching 10 Hz ticks. A locally generated copy includes the recording. No review image goes to the players.</p>
 <p><a href="reports/airborne-slices.md">All four passes</a> uses every available disc and shadow pair through the earliest plausible opening time. Gold dots show only later observations outside the clock uncertainty. An opening export lists requested and achieved player vectors in m/s, the retrospective tracker comparison and the airborne disc. Field x runs along the field and y across it. Quaternion and spin use the game’s x, height, y axes. All timing and release choices remain estimates.</p>
 <p>Each motor prepares a moving start from the last three positions through the selected frame. At 2.5 s O10 can also start from a line fitted to five positions or the <a href="reports/receiver-shadow.md">head and shadow before the opening</a>. A head can move relative to the body. At frame 333 three shadow tips give different estimates. None establishes a catch.</p>
 <p>The initial gaze follows the run. The 2.5 s start uses 23 disc samples through video frame 294. <a href="reports/early-look.md">Earlier starts</a> estimate the disc from shorter prefixes. Later positions are for review only. The spin direction, first throw and clearance of the mark are unverified.</p>

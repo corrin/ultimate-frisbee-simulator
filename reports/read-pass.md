@@ -2,6 +2,8 @@
 
 **Historical run at [78d3379](https://github.com/corrin/ultimate-frisbee-simulator/tree/78d33793).**
 The [disc and shadow test](shadow-pass.md) supersedes these responses.
+In the [posed contact check](body-clearance.md), D8 and O14 intersect
+before the first decision at this opening. Discard the full-team outcomes below.
 Opening pose and single-pixel sensitivity invalidate decisions based
 on these paths. To reproduce this report, use that revision for code,
 flight fits and commands.

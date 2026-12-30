@@ -22,6 +22,7 @@ export function athlete(scene, p) {
     shorts: p.team ? 0x25293c : 0x132f3a,
     shoes: 0x252b32,
     socks: 0xf7f5ed,
+    eyes: 0x382c29,
     skin: [0x975d43, 0xc58157, 0x72412b, 0xe1aa80][p.id % 4],
   }))
     rig.materials[rig.groups[group]].color.setHex(color);

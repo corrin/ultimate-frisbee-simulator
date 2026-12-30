@@ -18,7 +18,7 @@ Compare O10's three-position request with a five-position tracker slope, then su
 
 ## Frame 333 cannot rule out a play on the disc
 
-Open [Read the pass](../Play.html#read) and select **Inspect frame 333**. The [tracker](../data/2_5.csv) puts O10 about 2.30 m from the disc horizontally. In the primary camera solution, three plausible shadow tips put the top of O10's head **0.37, 0.47 or 0.59 m** away. The corresponding heights are 2.04–2.18 m. These are estimates during a reach. O10 and D9 overlap, an arm can cast the tip and their feet do not give an identifiable ground point on this exposure.
+In the [camera measurements](receiver-shadow.csv), compare frame 333 with the [tracker](../data/2_5.csv). The track puts O10 about 2.30 m from the disc horizontally. In the primary camera solution, three plausible shadow tips put the top of O10's head **0.37, 0.47 or 0.59 m** away. The corresponding heights are 2.04–2.18 m. These are estimates during a reach. O10 and D9 overlap, an arm can cast the tip and their feet do not give an identifiable ground point on this exposure.
 
 | Horizontal gap to the disc at 333 | Nine calibrations and three tips | Including the marking perturbations |
 | --- | ---: | ---: |
@@ -32,17 +32,9 @@ The two perturbed ranges overlap. These comparisons use the same camera for both
 
 Keep **Last three positions** as the default. At track frame 25 it requests (6.00, 3.35) m/s. A straight line through the last five tracker positions gives (4.89, 5.49). The five earlier camera images give (4.94, 4.97) m/s at (78.77, 37.52) m under the primary calibration. These are requests to the game motor. They do not measure the athlete's centre of mass.
 
-| Input for O10 | Runs | Head site (m) | Displacement (m) | Track (m) | O10–D9 spacing (m) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Last three positions | 8 | 0.274 | 0.189 | 0.354 | 0.330–0.509 |
-| Five tracker positions | 8 | 1.333 | 1.019 | 1.437 | 0.346–1.031 |
-| Camera position only | 72 | 0.162–0.491 | 0.189 | 0.272–0.604 | 0.453–0.715 |
-| Camera velocity only | 72 | 1.111–1.129 | 0.773–0.798 | 1.210–1.229 | 0.133–0.801 |
-| Both camera estimates | 72 | 0.960–1.318 | 0.773–0.798 | 1.078–1.438 | 0.204–0.971 |
+In the [232 full-team runs](receiver-starts.csv), O10’s simulated opening velocity agrees with the requested vector within 10⁻¹⁰ m/s. All runs stop for a D8–O14 intersection at 0.033 s (120 Hz) or 0.029 s (240 Hz). O10 cannot yet react. None reaches the first later tracking sample. This invalidates the head-site, displacement, track, spacing and decision comparisons after the opening, including all 144 trials that use a camera slope.
 
-The first three errors average the eight clear comparisons at 300–321, with the primary calibration as the common head reference. Displacement subtracts the respective starting point. Spacing uses the absolute error in separation of the two runner centres versus the track through the tag. The [232 results](receiver-starts.csv) include all nine camera calibrations for each camera variant, with each launch and rate paired against the identical strategy. All eight controls reproduce [the original read](paired-read.csv). O10's simulated horizontal velocity starts within 10⁻¹⁰ m/s of every request.
-
-Changing only the opening site reduces track error in 24 of 72 comparisons, all using the sunlight estimate from 264 alone. It worsens spacing in all 72. Using only the camera velocity improves spacing in 52 of 72, but worsens O10's path. Substituting the camera slope worsens displacement in all 144 comparisons, including when scored against the calibration that supplied the start. That is evidence against replacing the default. It cannot distinguish motion error from tracking the wrong part of the body. Each run reaches 1.2 s without a reported support shift, contact, ground stop or touch. O10 sees the disc at least once in 96 runs and never pursues. Those sightings alone cannot explain the reach on video.
+The head site remains an independent camera observation. Changing O10’s input cannot fix an opening conflict between two other players. Keep the three-position request for comparisons and leave the choice of a better starting motion unresolved.
 
 ## Repeat
 
