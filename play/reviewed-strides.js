@@ -2,6 +2,7 @@ import { Box3, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { renderQuaternion } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { plateGeometry } from "./disc-volume.js";
+import { opposingHands } from "./catch-hands.js";
 import { compareStrides } from "./rehearse.js";
 
 export function plateAt(disc) {
@@ -11,12 +12,12 @@ export function plateAt(disc) {
 
 // End boxes enclose the straight vertex segments sent to IPC. Use the
 // identical pair list for the independent replay of a stored verdict.
-export function contactWindow(roster, bodies, disc, tick, previous) {
-  if (bodies.length !== 14 || roster.length !== 14) throw Error("Incomplete moving lineup");
+export function contactWindow(roster, bodies, disc, tick, previous, station = false) {
+  if (bodies.length !== (station ? 1 : 14) || roster.length !== bodies.length) throw Error("Incomplete moving lineup");
   const entries = bodies.map((p, i) => [p.id, roster[i].surface(tick)]);
   entries.push([0, new MeshBVH(plateAt(disc), { indirect: true })]);
   const swept = entries.map(([id, tree], i) => {
-    if (id !== (i + 1) % 15 || (previous && previous[i].id !== id))
+    if (id !== (station ? [9, 0][i] : (i + 1) % 15) || (previous && previous[i].id !== id))
       throw Error("Inconsistent moving roster");
     const bounds = tree.getBoundingBox(new Box3());
     const box = bounds.clone();
@@ -32,9 +33,9 @@ export function contactWindow(roster, bodies, disc, tick, previous) {
 
 // An offline contact verdict applies to just one sequence of moving meshes.
 // Include the topology and the world-space coordinates sent to IPC.
-export async function surfaceStamp(tick, items) {
-  if (items.length !== 15 ||
-      items.some(([id], i) => id !== (i + 1) % 15))
+export async function surfaceStamp(tick, items, station = false) {
+  if (items.length !== (station ? 2 : 15) ||
+      items.some(([id], i) => id !== (station ? [9, 0][i] : (i + 1) % 15)))
     throw Error("Incomplete O12 surface record");
   const bytes = [];
   for (const [id, geometry] of items) {
@@ -51,7 +52,7 @@ export async function reviewedStrides(plan, { hz, progress, inspectStance }, rec
   const rim = record[0].rim ?? false;
   if (record.some((s) => (s.rim ?? false) !== rim) || (rim && plan.reception?.id !== 9))
     throw Error("Inconsistent rim review for O9");
-  const turf = [];
+  const turf = [], checkHands = [];
   let previous;
   const box = new Box3();
   const world = await compareStrides(plan, {
@@ -70,9 +71,12 @@ export async function reviewedStrides(plan, { hz, progress, inspectStance }, rec
       const stamp = await surfaceStamp(tick, items);
       if (stamp !== step.stamp) throw Error("The player or disc shapes differ from the contact review");
       inspectStance?.(tick, roster, items);
-      turf.push(bodies.map(({ id }, i) => ({
-        id, low: box.setFromBufferAttribute(items[i][1].attributes.position).min.y,
-      })));
+      turf.push(bodies.map(({ id }, i) => {
+        checkHands[i] ??= opposingHands(roster[i].rig.skinnedMesh);
+        const skin = items[i][1];
+        const crossing = checkHands[i](skin).hit ?? null;
+        return { id, low: box.setFromBufferAttribute(skin.attributes.position).min.y, crossing };
+      }));
       return { tick, pairs: step.pairs, warnings: step.warnings, rim };
     },
   });
@@ -87,8 +91,10 @@ export async function reviewedStrides(plan, { hz, progress, inspectStance }, rec
       for (const side of ["L", "R"]) {
         const joint = "foot_" + side;
         p["step" + side] = last ? foot.fromArray(body[joint]).distanceTo(prior.fromArray(last[joint])) : 0;
+        const hand = "hand_" + side;
+        p["wrist" + side] = last ? foot.fromArray(body[hand]).distanceTo(prior.fromArray(last[hand])) : 0;
       }
-      if (![p.low, p.ankle, p.stepL, p.stepR].every(Number.isFinite))
+      if (![p.low, p.ankle, p.stepL, p.stepR, p.wristL, p.wristR].every(Number.isFinite))
         throw Error("Missing turf clearance");
     }
   }

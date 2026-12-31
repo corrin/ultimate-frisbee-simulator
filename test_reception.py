@@ -13,7 +13,19 @@ from reception_clock import clock_range
 from reception_cut import DELAY, PAN, jump_line
 from reception_flight import checks, disc_check, plates, registration, rig
 from reception_pair import combined
-from reception_review import GROUPS, approach, camera_card, run_up, table, visible_wrists
+from reception_review import PINCERS, VIEWS, approach, camera_card, clear_approach, run_up, table, visible_wrists
+
+
+def test_positive_gap_needs_two_clear_moving_tests_or_a_full_rim_recheck():
+    row = dict(gap="0.0088", three="False", ipc="False", tight="False", additive="False",
+               parts="0", clear="0")
+    assert clear_approach(row)
+    extra = dict(row, additive="True", parts="48", clear="48")
+    assert clear_approach(extra)
+    for bad in (dict(row, additive="True"), dict(row, gap="0"), dict(row, gap="inf"),
+                dict(extra, tight="True"), dict(extra, clear="32"), dict(extra, ipc="True"),
+                dict(extra, parts="0", clear="0"), dict(extra, three="True")):
+        assert not clear_approach(bad)
 
 
 def test_independent_clocks_and_registration():
@@ -92,13 +104,25 @@ def test_manual_hand_checks_are_separate_from_the_hip_track():
             assert np.median(left) > .7
 
 
-@pytest.mark.parametrize("group", GROUPS)
+@pytest.mark.parametrize("group", VIEWS)
 def test_second_camera_measures_the_replayed_throw_at_both_rates(group):
     card = camera_card(group)
     saved = json.loads((ROOT / "examples/reception-review.json").read_text())[group]
     for hz in (120, 240):
         _, through, stop = approach(group, hz)
-        assert through == pytest.approx(167 / 120)
+        if group in PINCERS:
+            assert through == pytest.approx(170 / 120)
+            assert card[hz]["leftGap"] == card[hz]["rightGap"] == 0
+            if group == "pincer-feet":
+                assert card[hz]["envelope"][0] == [0, 12]
+                assert card[hz]["envelope"][-1] == [int(stop["tick"]), 9]
+                assert card[hz]["capsuleAt"] == 0
+            else:
+                assert card[hz]["capsuleAt"] == card[hz]["at"]
+        else:
+            assert through == pytest.approx(169 / 120 - 1 / hz)
+            assert card[hz]["capsuleAt"] <= through and card[hz]["capsules"] == hz // 60
+            assert card[hz]["leftGap"] > 0 and card[hz]["rightGap"] == 0
         assert float(stop["t"]) == pytest.approx(through + 1 / hz)
         assert card[hz]["speed"] > 7
         assert card[hz]["shift"] > .15
@@ -106,10 +130,16 @@ def test_second_camera_measures_the_replayed_throw_at_both_rates(group):
         assert card[hz]["rightHeld"] < .10
         assert .31 < card[hz]["stereo"] < .36
         assert card[hz]["runner"] < .10
-        assert saved[str(hz)] == pytest.approx(card[hz], abs=1e-7)
+        expected = saved[str(hz)]
+        assert set(expected) == set(card[hz])
+        for key, value in card[hz].items():
+            if isinstance(value, (list, str)):
+                assert expected[key] == value
+            else:
+                assert expected[key] == pytest.approx(value, abs=1e-7)
         flight = list(run_up(group, hz))
         assert sum(r["used"] for r in flight) == 4
-        hips = jump_line(GROUPS[group], "body7")[0]
+        hips = jump_line(VIEWS[group], "body7")[0]
         paired = [r for r in flight if "runner" in r]
         assert [r["video"] for r in paired] == [434, 435, 436, 437, 438]
         positions = approach(group, hz)[0]["runner"]
@@ -119,9 +149,10 @@ def test_second_camera_measures_the_replayed_throw_at_both_rates(group):
             assert r["runner"] == pytest.approx(gap, abs=1e-8)
         assert all(r["t"] <= through for r in flight)
         visible = list(visible_wrists(group, hz))
-        assert len(visible) == 10
+        assert len(visible) == (10 if through < 1.401 else 11)
         assert {r["camera"] for r in visible} == {"right", "high"}
-        assert all(r["t"] <= through and r["video"] <= 438.5 for r in visible)
+        assert all(r["t"] <= through for r in visible)
+        assert max(r["video"] for r in visible) == (438.5 if through < 1.401 else 439)
         assert max(r["left"] for r in visible) > .15
     rows = table(group + "-rim-reach")
     points = [[float(row[k]) for k in ("x", "height", "y")] for row in rows[::23]]
@@ -135,7 +166,7 @@ def test_second_camera_measures_the_replayed_throw_at_both_rates(group):
         console.log(JSON.stringify([high, right].map(c => positions.map(p => fieldPixels(c,p)))))
         """], input=json.dumps([group, points]), text=True, cwd=ROOT, check=True, capture_output=True,
     )
-    for image, (film, _) in zip(json.loads(filmed.stdout), rig(GROUPS[group], PAN), strict=True):
+    for image, (film, _) in zip(json.loads(filmed.stdout), rig(VIEWS[group], PAN), strict=True):
         project, _ = camera(film)
         expected = project([[x, y, -h] for x, h, y in points])
         np.testing.assert_allclose(image, expected, atol=.001, rtol=0)

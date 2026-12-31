@@ -1,7 +1,8 @@
+import { catchFilms } from "./project-catches.js";
 import { build } from "esbuild";
 import { gzipSync } from "node:zlib";
 import { csvParse, autoType } from "d3";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { referenceContacts } from "./contact-order.js";
 import { matchup } from "./spacing.js";
@@ -19,7 +20,7 @@ import turns from "../examples/facing.json" with { type: "json" };
 import openings from "../examples/opening.json" with { type: "json" };
 import chases from "../examples/chase.json" with { type: "json" };
 import { comparison } from "./check-whole.js";
-import { broadcast, recordedPass, surfacePlan } from "./sweep-records.js";
+import { broadcast, pincers, recordedPass, surfacePlan } from "./sweep-records.js";
 import { receptionFilm } from "./project-strides.js";
 
 execFileSync("git", [
@@ -36,11 +37,17 @@ const revision = execFileSync("git", ["rev-parse", "HEAD:upstream/disc"], {
 const reference = passage(play);
 const results = (name) =>
   csvParse(readFileSync("reports/" + name + ".csv", "utf8"), autoType);
-const { engine, checks } = JSON.parse(readFileSync("reports/surface-reviews.json", "utf8"));
+const practice = process.argv[2] === "--catches";
+const { engine, checks: controls } = JSON.parse(readFileSync("reports/surface-reviews.json", "utf8"));
+const checks = practice ? controls : [...controls, ...pincers];
 if (engine !== revision || !checks.includes("pace") || new Set(checks).size !== checks.length)
   throw Error("The moving-surface reviews require a matching engine and a complete running control");
 const sweeps = checks.flatMap((method) => [120, 240].map((hz) =>
-  recordedPass(method, hz, broadcast.includes(method) ? "rim" : "surface")));
+  recordedPass(method, hz, [...broadcast, ...pincers].includes(method) ? "rim" : "surface")));
+const movie = (hz, methods) => receptionFilm(
+  sweeps.filter((r) => methods.includes(r.summary.method)), hz,
+  methods === controls ? results("turf") : methods.flatMap((name) => results(name + "-turf")),
+);
 const reviews = (report) => ["facing", "registered", "chase", "opening"].flatMap((method) =>
   results(method + "-" + report).map((r) => ({ ...r, method }))).concat(
   sweeps.flatMap((r) => report === "play" ? r.summary : r.runners),
@@ -134,20 +141,30 @@ const nagoya = Object.fromEntries(
     { ...metadata, data: gzipSync(JSON.stringify(frames)).toString("base64") },
   ]),
 );
+const catchDrills = JSON.stringify(await catchFilms());
 const bundle = await build({
-  entryPoints: ["play/view.js"],
+  ...(practice ? {
+    stdin: {
+      contents: `import { catchesPanel } from "./play/catches-view.js";
+document.getElementById("catchesPanel").hidden = false;
+catchesPanel().show();`,
+      resolveDir: process.cwd(),
+    },
+  } : { entryPoints: ["play/view.js"] }),
   bundle: true,
   format: "esm",
   write: false,
   minify: true,
   supported: { "template-literal": false },
   metafile: true,
-  define: {
+  define: practice ? { CATCH_FILMS: catchDrills } : {
     PLAY_EVIDENCE: JSON.stringify(evidence),
     PLAY_RESULTS: JSON.stringify(reviews("play")),
+    CATCH_FILMS: catchDrills,
     SURFACE_RECORDS: JSON.stringify({
-      120: await receptionFilm(sweeps, 120, results("turf")),
-      240: await receptionFilm(sweeps, 240, results("turf")),
+      120: await movie(120, controls),
+      240: await movie(240, controls),
+      pincers: { 120: await movie(120, pincers), 240: await movie(240, pincers) },
     }),
     CHASE_GUIDE: JSON.stringify(chaseGuide),
     SHIRT_ANGLES: JSON.stringify(["facing", "chase", "opening", ...checks].flatMap((source) =>
@@ -282,10 +299,18 @@ const credits =
   read("upstream/VTCS/LICENSE.md").replace(/[ \t]+$/gm, "") +
   "\n\n" +
   [...licenses].map((dir) => dir + "\n" + read(dir + "/LICENSE")).join("\n");
+const shell = read("play/index.html");
+const page = practice ? shell.slice(0, shell.indexOf("<main>") + 6)
+  .replace("<title>Ultimate Frisbee Simulator", "<title>Catch practice · Ultimate") +
+  "\nCATCH_PANEL\n" + shell.slice(shell.indexOf("<details><summary>Project licence")) : shell;
+if (practice) mkdirSync("artifacts", { recursive: true });
 writeFileSync(
-  "Play.html",
-  read("play/index.html")
+  practice ? "artifacts/Catch-practice.html" : "Play.html",
+  page
     .replace("PHYSICS_PANEL", () => read("play/physics.html"))
+    .replace("CATCH_PANEL", () => practice ?
+      read("play/catches.html").replace('href="#hands"', 'href="../Play.html#hands"') :
+      read("play/catches.html"))
     .replace("STEREO_PANEL", () => read("play/stereo.html"))
     .replace("MOTION_PANEL", () => read("play/motion.html"))
     .replace("CUT_PANEL", () => read("play/cut.html"))

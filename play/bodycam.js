@@ -1,3 +1,4 @@
+import { poseRunner } from "./lane-rig.js";
 import * as T from "three";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { bakeTurf } from "../upstream/disc/src/world/field/TurfTextures.ts";
@@ -85,18 +86,6 @@ function stadium(scene) {
   scene.background = new T.Color(0x9ccff1);
   scene.fog = new T.FogExp2(0xd9edfa, 0.011);
   return { sun, stands };
-}
-
-function poseRunner(rig, f, g = f, mix = 0) {
-  const q = new T.Quaternion();
-  rig.root.position.lerpVectors(f.pos, g.pos, mix);
-  rig.root.quaternion.slerpQuaternions(f.rotation, g.rotation, mix);
-  rig.bones.pelvis.position.lerpVectors(f.hip, g.hip, mix);
-  rig.skeleton.bones.forEach((bone, i) =>
-    bone.quaternion
-      .fromArray(f.rotations, i * 4)
-      .slerp(q.fromArray(g.rotations, i * 4), mix),
-  );
 }
 
 // The broadcast view uses the opening line of play so the camera stays on

@@ -1,6 +1,6 @@
 import { capturePass, contest, catchSeeds } from "./contest.js";
 import assert from "node:assert/strict";
-import { markTrial, sweep } from "./hands.js";
+import { markProbe, sweep } from "./hands.js";
 import { passage } from "./recording.js";
 import { settled } from "./disc.js";
 import { cutterSight } from "./sight.js";
@@ -29,7 +29,7 @@ for (const dt of [settled.dt, settled.dt / 2]) {
       moves: play.moves.filter((m) => m[1] !== 8 && (!screen || m[1] !== 3)),
       pass: { ...play.pass, power: 0.5, aim: [end.x, end.y] },
     };
-    const { engine, hands } = markTrial({ side, at, dt, requested });
+    const { engine, hands } = markProbe({ side, at, dt, requested });
     const trace = capturePass(initial, plan, engine);
     const row = {
       dt,
@@ -39,6 +39,7 @@ for (const dt of [settled.dt, settled.dt / 2]) {
       pivotX: trace.attempt.pivot.x,
       pivotY: trace.attempt.pivot.z,
       blocked: trace.attempt.blocked,
+      gripReview: trace.attempt.handoff?.gripReview,
     };
     rows.push(row);
     if (trace.attempt.blocked) continue;

@@ -18,7 +18,7 @@ def estimates(kind, model, video):
         yield [kind, n, *np.round(kp[[10, 8, 0, 3, 6]], 1).ravel()]
 
 
-def checkpoints():
+def checkpoints(device="cuda"):
     folder = ROOT / "data/weights"
     soccer = folder / "d_full_rtmpose-x.pth"
     body7 = next((folder / "20230831").rglob("end2end.onnx"))
@@ -29,7 +29,7 @@ def checkpoints():
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"Check model weights for {path}")
     config = ROOT / "upstream/soccer-broadcast-pose/configs/cenario_d.py"
-    yield "soccer", RTMPoseEstimator.from_checkpoint(str(soccer), str(config))
+    yield "soccer", RTMPoseEstimator.from_checkpoint(str(soccer), str(config), device=device)
     yield "body7", RTMPoseEstimator(str(body7), device="cpu")
 
 

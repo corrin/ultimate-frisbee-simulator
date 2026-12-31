@@ -1,6 +1,6 @@
 import { score } from "./score.js";
 import { run, cover } from "./run.js";
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { reactive } from "./sight.js";
 import {
   capturePass,
@@ -33,7 +33,7 @@ for (const cue of ["opening", 0, 0.5, 0.6, 1.1, "turn"]) {
       const initial = reversed
         ? { ...start, players: start.players.toReversed() }
         : start;
-      const candidate = withGrip(engine);
+      const candidate = probeGrip(engine);
       const trace = capturePass(initial, plan, candidate);
       const grade =
         cue === "opening"

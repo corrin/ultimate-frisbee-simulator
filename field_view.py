@@ -191,7 +191,7 @@ def broadcast_stills(directory):
     frames = {}
     cap = cv2.VideoCapture(str(SHOT))
     try:
-        for n in range(PLAY["first"], PLAY["reference"] + 3):
+        for n in range(PLAY["first"], PLAY["reference"] + 4):
             ok, bgr = cap.read()
             if not ok or bgr.shape[:2] != (1080, 1920):
                 raise ValueError("Missing view of O9 in the broadcast")

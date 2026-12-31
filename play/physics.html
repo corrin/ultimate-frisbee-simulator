@@ -25,9 +25,9 @@
 #physStages figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#12202c}
 #physStages figure figcaption{position:absolute;top:8px;left:8px;color:white;background:#0d202ccc;padding:3px 8px;border-radius:5px;font-size:12px;pointer-events:none}
 #physStages canvas{display:block;width:100%;height:100%}
-#physStill{position:absolute;top:0;left:0;max-width:none;height:auto}
+#physStill,#physOtherStill{position:absolute;top:0;left:0;max-width:none;height:auto}
 #physStages .reticle{position:absolute;pointer-events:none;border:2px solid var(--gold);width:19px;height:19px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px #1820309c}
-#physStages #physPlate{border-color:#fff}
+#physStages #physPlate,#physStages #physOtherPlate{border-color:#fff}
 #physStages .shirt{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 12px));background:#0d1e29e8;border-radius:4px;padding:2px 6px;font-size:12px;line-height:1.2;font-weight:700}
 #physStages .shirt:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:currentColor}
 #physicsPanel .guides{display:flex;align-items:center}
@@ -112,6 +112,79 @@
 @media(max-width:900px){#physicsPanel article{grid-template-columns:minmax(0,1fr)}#physicsPanel header{margin-top:12px}#modes{flex-wrap:nowrap;overflow:auto;white-space:nowrap;gap:6px;padding-bottom:4px}}
 @media(max-width:650px){#physicsPanel .paired #physStages{grid-template-columns:1fr}#physicsPanel .paired aside{display:block}#physicsPanel .paired .monitor,#physicsPanel .paired .scoring{padding:12px}}
 @media(max-width:510px){#physicsPanel .totals b{font-size:16px}#physicsPanel .totals div{padding:7px}#physicsPanel .totals{gap:5px}#physicsPanel select{max-width:100%}#physicsPanel .tools{gap:6px}#physicsPanel .transport output{display:block;width:100%;margin:2px auto;text-align:center}}
+#physStages #physPitch{aspect-ratio:16/10;background:#103d39}
+#physStages #physPitch svg{height:100%}
+#physicsPanel.angles #physStages #physPitch{aspect-ratio:16/9}
+#physicsPanel.angles #physStages{max-width:min(100%,max(735px,calc((100svh - 276px) * 1.77)));margin:auto}
+#physicsPanel.angles #physStages.estimates{max-width:100%}
+#physicsPanel.angles:not([hidden]){display:flex;flex-direction:column}
+#physicsPanel.angles #physContext{order:1}
+#physicsPanel.angles #physLayout{margin-top:0}
+#physicsPanel.angles .stage{background:#142731}
+#physicsPanel.angles .tools{margin:0 0 8px}
+#physEvents{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px 12px;flex-wrap:wrap}
+#physicsPanel #physEvents .filters{gap:5px;align-items:center}
+#physicsPanel #physEvents button{font-size:13px;padding:6px 9px}
+#physicsPanel #physEvents button[aria-current=true]{background:#ffdb86;color:#152635}
+#physicsPanel #physEvents label{display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:6px;font-size:13px}
+#physEvents input[type=checkbox]{width:auto;flex:none;margin:0;accent-color:#84f0d8}
+#physStages .wrist{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px;border:1.5px solid #0a1e29;border-radius:50%;pointer-events:none}
+#physStages .leftWrist{background:#66ffe1}
+#physStages .rightWrist{background:#ff9b68}
+#physCutIn{display:grid;place-items:center;height:100%;color:#b5ccda;text-align:center;padding:20px}
+#physReview{margin:12px 0 0;border-top:1px solid #365264;padding-top:13px}
+#physReview .analysis{display:flex;gap:10px 22px;align-items:start}
+#physReview .analysis>div:first-child{flex:1}
+#physReview small{color:#9ae4d6;font-weight:700;letter-spacing:.06em}
+#physicsPanel #physReview h2{margin:4px 0 6px;font-size:1.3rem;letter-spacing:-.02em}
+#physicsPanel #physReview p{margin:6px 0;font-size:15px;max-width:86ch}
+#physConfidence,#physMarks p{color:#bbceda}
+#physReview table{font-size:14px;margin:6px 0;width:100%}
+#physCompare{min-width:42%;max-width:100%;overflow:auto}
+#physCompare [aria-current=true]{color:#ffe09a;background:#293f46}
+#physMarks{margin-top:7px}
+#physMarks summary{font-size:14px;color:#a3dfef;cursor:pointer}
+#physMarks a{color:#90ebda}
+@media(max-width:940px){#physReview .analysis{display:block}#physCompare{margin-top:12px}}
+@media(max-width:650px){#physicsPanel.angles #physStages{grid-template-columns:repeat(2,minmax(0,1fr))}#physicsPanel.angles #physStages figure figcaption{top:2px;left:2px;font-size:10px;padding:1px 3px}#physicsPanel.angles #physStages .reticle{width:11px;height:11px}#physicsPanel.angles #physStages .wrist{width:4px;height:4px;border-width:1px}#physicsPanel.angles #physStages.estimates{grid-template-columns:1fr}#physicsPanel.angles #physCutIn{font-size:12px;padding:15px 7px 0}}
+#physEvents input[type=checkbox]{min-width:0;width:14px;height:14px}
+#physReview .analysis>div{min-width:0}
+#physicsPanel #physCompare table{table-layout:auto;white-space:normal}
+#physicsPanel #physCompare td,#physicsPanel #physCompare th{padding:8px 5px;font-weight:500;white-space:nowrap}
+#physicsPanel #physCompare th{color:#bcd0df;font-weight:650}
+#physicsPanel #physCompare thead{background:#142735}
+#physicsPanel #physCompare tr[aria-current=true] td:first-child{font-weight:700}
+#physicsPanel.angles .estimates~*{min-width:0}
+@media(min-width:1090px){
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(338px,28%);column-gap:17px;align-items:start}
+ #physicsPanel.angles .monitor .tools,#physicsPanel.angles #physEvents{grid-column:1/-1}
+ #physicsPanel.angles .monitor .stage,#physicsPanel.angles #physStatus,#physicsPanel.angles .transport,#physicsPanel.angles #physScrub{grid-column:1}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) #physReview{grid-column:2;grid-row:3 / span 4;border:0;margin:0;padding:0}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) .analysis{display:block}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) #physCompare{margin-top:18px}
+ #physicsPanel.angles #physStages{max-width:100%}
+ #physicsPanel.angles #physStatus{margin:8px 0 0;font-size:13px}
+ #physicsPanel.angles #physReview h2{font-size:1.55rem;line-height:1.15;margin:8px 0 12px}
+ #physicsPanel.angles #physReview p{line-height:1.47}
+}
+@media(max-width:650px){
+ #physicsPanel.angles header{margin:6px 0 9px}
+ #physicsPanel.angles header .filters{display:grid;grid-template-columns:minmax(0,1fr) 88px;width:100%;gap:5px}
+ #physicsPanel.angles header .filters label:first-child{grid-column:1/-1}
+ #physicsPanel.angles header .filters label{font-size:12px;gap:2px}
+ #physicsPanel.angles label select{padding:6px}
+ #physicsPanel.angles #physEvents .filters{gap:5px}
+ #physicsPanel.angles #physEvents button{font-size:12px;padding:6px}
+ #physicsPanel.angles #physEvents label{font-size:11px;margin-left:0}
+ #physicsPanel.angles .monitor .tools button{padding:7px 6px;font-size:12px}
+ #physicsPanel.angles #physStatus{margin:6px 0;font-size:12px}
+ #physicsPanel.angles .transport{margin:6px 0;gap:4px}
+ #physicsPanel.angles .transport button{padding:7px 5px;font-size:12px}
+ #physicsPanel.angles #physGo{min-width:54px}
+ #physicsPanel.angles #physPace{padding:6px 2px;font-size:12px}
+ #physicsPanel.angles #physCompare table{font-size:12px}
+ #physicsPanel.angles #physCompare td,#physicsPanel.angles #physCompare th{padding:7px 3px}
+}
 </style>
 <div id="physicsPanel" hidden>
 <header>
@@ -131,12 +204,15 @@
       <option value="pace" hidden>Surface test · O9 runs</option>
       <option value="jump" hidden>Surface test · O9 jumps</option>
       <option value="sky" hidden>Surface test · camera route + jump</option>
+      <option value="pincer" hidden>High rim catch · field lines</option>
+      <option value="pincer-feet" hidden>High rim catch · lines and feet</option>
       <option value="broadcast" hidden>Two cameras · field lines</option>
       <option value="broadcast-feet" hidden>Two cameras · field lines and feet</option>
     </select></label>
     <label>Physics<select id="physHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
   </div>
 </header>
+<div id="physContext">
 <p id="physNotice"></p>
 <p id="physSpace" hidden></p>
 <div id="physCatch" hidden>
@@ -151,6 +227,7 @@
   <span id="physSeparation"></span>
   <label class="guides"><input id="physLabels" type="checkbox" checked> Locate selected runner</label>
 </div>
+</div>
 <article id="physLayout">
 <section>
  <div class="monitor">
@@ -159,15 +236,44 @@
       <button id="physMap" aria-pressed="true">Field</button>
       <button id="physFilm" aria-pressed="false">Game camera</button>
       <button id="physBroadcast" aria-pressed="false" hidden>Broadcast</button>
+      <button id="physAngles" aria-pressed="false" hidden>Compare angles</button>
       <button id="physSide" aria-pressed="false">Sideline</button>
     </div>
     <label id="physZoomControls" hidden><select id="physZoom" aria-label="Camera framing"><option value="576">Follow player</option><option value="288">Close up</option><option value="960">Wide</option><option value="1920">Whole view</option></select></label>
   </div>
+  <div id="physEvents" hidden>
+    <div class="filters" aria-label="O9 play moments">
+      <button id="physFree">First flight frame</button>
+      <button id="physGather">Gather</button>
+      <button id="physTakeoff">Ankle step</button>
+      <button id="physReach">Reach</button>
+      <button id="physWrist">Last paired sighting</button>
+      <button id="physBefore">Last clear pose</button>
+      <button id="physOverlap">Overlap</button>
+    </div>
+    <div class="filters" id="physOverlay">
+      <label><input type="checkbox" checked id="physGuides"> Wrist marks</label>
+      <label><input type="checkbox" checked id="physRings"> Disc rings</label>
+      <label><input type="checkbox" id="physBright"> Brighter rim</label>
+    </div>
+  </div>
   <div class="stage">
-    <svg id="physField" role="img" aria-label="All runners on the field with recorded tracks and simulated directions"></svg>
     <div id="physStages" hidden>
-      <figure id="physSource"><img id="physStill" alt="Original game exposure"><i class="reticle" id="physPlate"></i><span class="shirt" id="physFilmLabel" hidden></span><figcaption id="physSourceText"></figcaption></figure>
-      <figure><canvas id="physScreen"></canvas><i class="reticle" id="physDisc"></i><span class="shirt" id="physSimLabel" hidden></span><figcaption id="physSimText"></figcaption></figure>
+      <figure id="physSource">
+        <img id="physStill" alt="Original game exposure"><i class="reticle" id="physPlate"></i>
+        <i class="wrist leftWrist" id="physHighLeft" hidden></i><i class="wrist rightWrist" id="physHighRight" hidden></i>
+        <span class="shirt" id="physFilmLabel" hidden></span><figcaption id="physSourceText"></figcaption>
+        <span id="physCutIn" hidden></span>
+      </figure>
+      <figure id="physModel"><canvas id="physScreen"></canvas><i class="reticle" id="physDisc"></i><span class="shirt" id="physSimLabel" hidden></span><figcaption id="physSimText"></figcaption></figure>
+      <figure id="physOther" hidden><img id="physOtherStill" alt="O9 from the sideline camera"><i class="reticle" id="physOtherPlate"></i>
+        <i class="wrist leftWrist" id="physLowLeft"></i><i class="wrist rightWrist" id="physLowRight"></i>
+        <figcaption id="physOtherText"></figcaption>
+      </figure>
+      <figure id="physPitch" hidden>
+        <svg id="physField" role="img" aria-label="All runners on the field with recorded tracks and simulated directions"></svg>
+        <figcaption id="physFieldText" hidden>Simulation · all 14</figcaption>
+      </figure>
     </div>
     <div id="physNothing" hidden>Outside the shared run</div>
   </div>
@@ -179,6 +285,31 @@
     <output id="physWhen" for="physScrub"></output>
   </div>
   <input id="physScrub" type="range" min="0" max="1" step="1" value="0" aria-label="Physics tick from release">
+  <div id="physReview" hidden>
+   <div class="analysis">
+    <div>
+      <small>O12 to O9 &nbsp; / &nbsp; <span id="physPeriod"></span></small>
+      <h2 id="physQuestion"></h2>
+      <p id="physReply"></p>
+      <p id="physConfidence"></p>
+    </div>
+    <div id="physCompare" hidden>
+      <small id="physCompareText"></small>
+      <table aria-label="Distances from O9’s wrists at the last paired sighting">
+        <thead><tr><th>Estimate</th><th>Left</th><th>Right</th><th>Span</th></tr></thead>
+        <tbody id="physArms"></tbody>
+      </table>
+      <p>Left and right measure wrist to disc centre. Span is the distance between wrists.</p>
+    </div>
+   </div>
+   <details id="physMarks">
+     <summary>How the two views were compared</summary>
+     <p id="physLimits"></p>
+     <p>The wrist marks are hand annotations. The two white ring positions come from two brightness cutoffs on the broadcast disc. Both use the same sideline sighting. The gold ring follows one free flight throughout. Distances run to the centre of the disc. A nearer wrist does not establish a catch.</p>
+     <p>The field shows the scripted trial, including players outside the camera crops. Coloured lines show velocity, white ticks show facing and violet rings show the reference tracks. Positions between observations are estimates. The two clocks use three other runners and may differ by a broadcast frame.</p>
+     <p><a href="reports/wrist-window.md">Method and results</a> · <a href="reports/wrist-window.csv">Paired sightings</a> · <a href="reports/wrist-sightlines.csv">Single-camera checks</a></p>
+   </details>
+  </div>
  </div>
  <div class="scoring">
   <div class="legend"><span class="off">━ Largest player miss</span><span class="sample">━ Disc centre</span><span class="measured">● Sightline minimum</span><span style="color:#ff9d81">◇ Disc and shadow</span><span>┄ 10 cm test</span></div>

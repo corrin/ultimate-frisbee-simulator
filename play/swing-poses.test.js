@@ -10,7 +10,7 @@ test("O6 attempts the recorded pivot orders even when the support check fails", 
     const play = demo["O6/forehand/" + step];
     assert.equal(track.blocked, play.blocked);
     assert.equal(play.blocked, {
-      square: "Support or contact", early: "Review animated pivot", turn: "Travel",
+      square: "Review carry transition", early: "Review animated pivot", turn: "Travel",
     }[step]);
     const event = track.samples.findIndex(
       (p) => Math.abs(p.t - track.key) < 1e-8,

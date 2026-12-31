@@ -115,4 +115,7 @@ for (const choice of ["still", ...Object.keys(opening.orders)]) {
             rows.push(check(choice, frame, script, type, warm, swing));
   console.log(choice, rows.length);
 }
-writeFileSync("reports/pivot.csv", csvFormat(rows) + "\n");
+const columns = [...new Set([
+  ...rows.flatMap(Object.keys), "exitSpeed", "velocityChange", "firstEvent", "ids", "time",
+])];
+writeFileSync("reports/pivot.csv", csvFormat(rows, columns) + "\n");

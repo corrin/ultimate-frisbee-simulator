@@ -1,7 +1,7 @@
 import { MathUtils, Vector2 } from "three";
 import { passViewer } from "./bodycam.js";
 import { bodyHeading, fieldLens, fieldPixels } from "./field-view.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import lens from "../examples/field-view.json" with { type: "json" };
 
 // Each full camera exposure has a known simulated roster. Estimate
@@ -17,7 +17,7 @@ export function facingReview(screen) {
       const id = play.clip + "-" + play.number;
       const view = lens.passes[id];
       const throughTick = Math.round(last * hz);
-      run = await rehearse(play, { hz, throughTick, inspectBody: true, bake: true });
+      run = await referencePass(play, { hz, throughTick, inspectBody: true, bake: true });
       if (run.contact || run.shift || run.touch || run.ground !== undefined ||
           run.history.length !== throughTick + 1)
         throw Error("Disputed run in facing review");
@@ -26,8 +26,8 @@ export function facingReview(screen) {
     show(video) {
       const { view, hz, last, focus } = clock;
       const t = (video - view.video) * lens.rate[1] / lens.rate[0];
-      if (t < 0 || t > last) throw Error("Exposure beyond the shared play");
       const tick = Math.round(t * hz);
+      if (t < 0 || tick > Math.round(last * hz)) throw Error("Shoulders beyond the shared play");
       viewer(run, tick, focus, camera, view.light);
       const frame = run.history[tick];
       return frame.players.map(({ id, team, x, y, vx, vy, facing }) => {

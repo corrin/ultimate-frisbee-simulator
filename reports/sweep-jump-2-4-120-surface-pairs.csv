@@ -287,10 +287,13 @@ tick,a,b,gap,partA,partB,three,ipc,tight,additive
 161,7,11,0.12882962018595345,foreArm_R,spine02,False,False,False,False
 162,3,5,0.13988633145307613,foreArm_L,head,False,False,False,False
 162,7,11,0.12234977178366963,foreArm_R,spine01,False,False,False,False
+162,9,0,0.4263560424417594,thumb01_R,disc,False,False,False,False
 163,3,5,0.1413653734477662,foreArm_L,head,False,False,False,False
 163,7,11,0.11311807537298554,hand_R,upperArm_L,False,False,False,False
+163,9,0,0.3853632453488732,index01_R,disc,False,False,False,False
 164,3,5,0.14476557131962361,foreArm_L,head,False,False,False,False
 164,7,11,0.07267683783241966,thighTwist_R,shin_L,False,False,False,False
+164,9,0,0.3483105682123364,index01_R,disc,False,False,False,False
 165,3,5,0.15129072198050303,foreArm_L,head,False,False,False,False
 165,7,11,0.06702869280743297,thighTwist_R,shin_L,False,False,False,False
 166,3,5,0.15928084191750594,foreArm_L,head,False,False,False,False

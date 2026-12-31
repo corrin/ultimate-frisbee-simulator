@@ -15,8 +15,12 @@ from d10_pose import ROOT, checkpoints
 from d8_pose import PAIR
 
 
-def release_views(folder, sky=False):
-    if sky:
+def release_views(folder, sky=False, *, approach=False, device="cuda"):
+    if sky and approach:
+        raise ValueError("Select the catch or the thrower's approach")
+    if approach:
+        boxes = [json.loads((ROOT / "examples/handler-steps.json").read_text())["approach"]]
+    elif sky:
         player = json.loads((ROOT / "examples/sky-sights.json").read_text())
         heads = [p[:3] for p in player["head"]] + player["lastHeadOnly"]
         boxes = [dict(player, top=[[n, u, v - 10] for n, u, v in heads],
@@ -51,11 +55,11 @@ def release_views(folder, sky=False):
                         crops.append((key, crop, frame))
         finally:
             camera.release()
-    yield from arm_estimates(crops)
+    yield from arm_estimates(crops, device=device)
 
 
-def arm_estimates(crops):
-    for name, model in checkpoints():
+def arm_estimates(crops, device="cuda"):
+    for name, model in checkpoints(device):
         for key, box, image in crops:
             points = crop_and_pose(image, box, model).keypoints_frame
             for part, (u, v) in zip(H3WB17_NAMES, points, strict=True):
@@ -64,8 +68,10 @@ def arm_estimates(crops):
 
 if __name__ == "__main__":
     sky = "--sky" in sys.argv[2:]
-    data = list(release_views(Path(sys.argv[1]), sky))
-    target = "sky-poses" if sky else "release-poses"
+    approach = "--approach" in sys.argv[2:]
+    device = "cpu" if "--cpu" in sys.argv[2:] else "cuda"
+    data = list(release_views(Path(sys.argv[1]), sky, approach=approach, device=device))
+    target = "carry-poses" if approach else ("sky-poses" if sky else "release-poses")
     with (ROOT / f"reports/{target}.csv").open("w", newline="") as stream:
         table = csv.writer(stream, lineterminator="\n")
         table.writerow(["clip", "pass", "video", "id", "offset", "model", "part", "u", "v"])

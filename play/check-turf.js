@@ -7,9 +7,10 @@ import registered from "../examples/registered.json" with { type: "json" };
 import midfield from "../examples/midfield.json" with { type: "json" };
 import { compareTurns, photographs } from "./check-facing.js";
 import { photographed, views } from "./check-whole-poses.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { reviewedStrides } from "./reviewed-strides.js";
-import { broadcast, checks, recordedPass, surfacePlan } from "./sweep-records.js";
+import { saveReception, verifyReview } from "./review-reception.js";
+import { broadcast, checks, pincers, recordedPass, surfacePlan } from "./sweep-records.js";
 
 // The motor's most recent load-bearing foot and the animator's support
 // track are different signals. Neither alone establishes contact on film.
@@ -58,7 +59,7 @@ export function watchSupport() {
 }
 
 export async function checkTurf(method, hz) {
-  const { record, summary } = recordedPass(method, hz, broadcast.includes(method) ? "rim" : "surface");
+  const { record, summary } = recordedPass(method, hz, [...broadcast, ...pincers].includes(method) ? "rim" : "surface");
   const { rows, inspectStance } = watchSupport();
   const run = await reviewedStrides(surfacePlan(method), { hz, inspectStance }, record);
   const cutoff = Math.floor(summary.through * hz + 1e-9);
@@ -70,10 +71,17 @@ export async function checkTurf(method, hz) {
     const deep = least(shoes, (r) => r.low);
     const byTick = group(shoes, (r) => r.tick);
     const step = greatest(shoes, (r) => r.step);
-    let below = 0, agree = 0, load = 0, air = 0;
+    let below = 0, agree = 0, load = 0, air = 0, crossings = 0, firstCross = null;
+    let wrist = null;
     for (const [tick, feet] of byTick) {
       const measured = run.turf[tick].find((r) => r.id === id);
-      const { low, ankle } = measured;
+      const { low, ankle, crossing, wristL, wristR } = measured;
+      if (crossing) {
+        crossings++;
+        firstCross ??= { tick, ...crossing };
+      }
+      const delta = Math.max(wristL, wristR);
+      if (!wrist || delta > wrist.step) wrist = { step: delta, side: wristL >= wristR ? "L" : "R", tick };
       for (const shoe of feet) {
         if (Math.abs((shoe.step ?? 0) - measured["step" + shoe.side]) > 1e-8)
           throw Error("Ankle motion disagrees with the replay at " + id + "/" + tick);
@@ -97,12 +105,19 @@ export async function checkTurf(method, hz) {
       originGap: max(shoes, (r) => r.difference),
       hardGap: max(shoes.filter((r) => r.hard), (r) => r.difference),
       step: step.step, stepTick: step.tick, stepSide: step.side,
+      wristStep: wrist.step, wristSide: wrist.side, wristTick: wrist.tick,
+      crossings, firstCross: firstCross?.tick, left: firstCross?.left, right: firstCross?.right,
+      faceL: firstCross?.faceL, faceR: firstCross?.faceR,
     });
   }
-  return { roster, live, history: run.history.slice(0, cutoff + 1) };
+  if (run.trial === "rim") verifyReview(run, summary, "rim");
+  return { roster, live, run, history: run.history.slice(0, cutoff + 1) };
 }
 
 if (import.meta.main) {
+  const [pincer] = process.argv.slice(2);
+  if (pincer != null && !pincers.includes(pincer)) throw Error("Unknown O9 pincer run");
+  const prefix = pincer ? pincer + "-" : "";
   const roster = [], approach = [], poses = [];
   const start = registered.find((p) => p.clip === 2 && p.number === 4);
   const baseline = new Map();
@@ -111,13 +126,19 @@ if (import.meta.main) {
   for (const [video] of midfield.heads) for (const id of midfield.players)
     shots.push({ name: "midfield", clip: midfield.clip, video, id });
   for (const hz of [120, 240]) {
-    const { history } = await rehearse(start, { hz, inspectBody: true });
+    const { history } = await referencePass(start, { hz, inspectBody: true });
     baseline.set(hz, history);
   }
-  for (const method of checks) {
+  for (const method of pincer ? [pincer] : checks) {
+    const cycles = new Map();
     const angles = [];
     for (const hz of [120, 240]) {
       const run = await checkTurf(method, hz);
+      if (pincer) {
+        if (run.run.turnFault || run.run.supportFault || run.roster.some((r) => r.stanceChange !== 0 || r.crossings))
+          throw Error("Unresolved joint turn or contact on the O12 approach");
+        cycles.set(hz, run.run);
+      }
       const plan = surfacePlan(method);
       angles.push(...compareTurns(plan, hz, shirts, baseline.get(hz), run.history));
       poses.push(...photographed(plan, method, hz, run, shots));
@@ -127,9 +148,10 @@ if (import.meta.main) {
       approach.push(...run.live.filter((p) => p.id === 9 && p.tick / hz >= 1.1)
         .map((p) => ({ method, hz, ...p })));
     }
+    if (pincer) await saveReception(method, "rim", (hz) => cycles.get(hz));
     writeFileSync("reports/" + method + "-angles.csv", csvFormat(angles) + "\n");
   }
-  writeFileSync("reports/surface-poses.csv", csvFormat(poses) + "\n");
-  writeFileSync("reports/turf.csv", csvFormat(roster) + "\n");
-  writeFileSync("reports/turf-receiver.csv", csvFormat(approach) + "\n");
+  writeFileSync("reports/" + prefix + "surface-poses.csv", csvFormat(poses) + "\n");
+  writeFileSync("reports/" + prefix + "turf.csv", csvFormat(roster) + "\n");
+  writeFileSync("reports/" + prefix + "turf-receiver.csv", csvFormat(approach) + "\n");
 }

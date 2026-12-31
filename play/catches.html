@@ -1,0 +1,110 @@
+<div id="catchesPanel" hidden>
+<style>
+#catchesPanel {margin:21px 0}
+#catchStations {display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:7px 0 12px}
+#catchStations button {text-align:left;line-height:1.3;border:1px solid transparent}
+#catchStations span {display:block;font-variant-numeric:tabular-nums;font-size:12px;margin-top:5px;opacity:.87}
+#catchScreen {position:relative;border-radius:11px;overflow:hidden;background:#092420}
+#catchScreen canvas {width:100%;display:block;aspect-ratio:16/9}
+#catchStage {position:absolute;left:12px;bottom:12px;max-width:95%;padding:6px 10px;background:#0b1c25e6;border-radius:6px;font:600 14px/1.3 system-ui}
+#catchesPanel article {margin-top:6px;grid-template-columns:minmax(0,2.65fr) minmax(285px,1fr)}
+#catchesPanel aside {display:flex;flex-direction:column;justify-content:space-between}
+#catchesPanel aside div {margin:0}
+#catchesPanel output {font-size:14px}
+#catchesPanel aside h2 {line-height:1.14;font-size:25px;margin-top:3px}
+#catchesPanel aside p {line-height:1.44;margin:6px 0}
+#catchesPanel a {color:#91ead4}
+#catchLens {margin-left:auto}
+#catchKeys {margin:13px 0 0}
+#catchKeys button,#catchKeys select,#catchOptions button,#catchOptions select {font-size:14px;padding:8px 11px}
+#catchGo {background:#8cead0;color:#122b32;font-weight:bold;min-width:95px}
+#catchOptions {gap:6px;margin:9px 0 0}
+#catchRead {display:flex;justify-content:space-between;gap:6px}
+#catchRead span {display:block;font-weight:600}
+#catchRead output {font-size:18px}
+#catchesPanel button:disabled {opacity:.45;cursor:default}
+#catchTarget {color:#c8d5df;font-size:14px;font-weight:500}
+#catchGo:focus-visible,#catchStations button:focus-visible {outline:2px solid #ffd68d}
+@media(max-width:970px){#catchesPanel article{grid-template-columns:minmax(0,1fr)}#catchStations{grid-template-columns:repeat(3,minmax(0,1fr))}#catchStations button{padding:8px}#catchStations span{font-size:11px}#catchesPanel aside h2{font-size:22px}}
+@media(max-width:550px){#catchKeys{gap:7px}#catchScrub{order:-1;flex-basis:100%}#catchLens{margin-left:0}#catchStage{font-size:11px;bottom:5px;left:5px}#catchStations button{font-size:14px}#catchesPanel section{padding:10px}}
+#catchesPanel.hasFilm article {grid-template-columns:minmax(0,2fr) minmax(310px,1fr);gap:14px}
+#catchesPanel.hasFilm aside {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#catchesPanel.hasFilm aside>p {grid-column:1/-1;margin:0}
+#catchesPanel.hasFilm aside h2 {font-size:21px}
+#catchStudy[hidden],#catchKey[hidden] {display:none}
+#catchStudy {min-width:0;align-self:start}
+#catchFilmHeader {justify-content:space-between;margin:0;font-size:13px}
+#catchExample {margin:8px 0;width:100%;font-size:16px;font-weight:600}
+#catchPhoto {position:relative;background:black;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
+#catchImage,#catchMarks {position:absolute;inset:0;width:100%;height:100%}
+#catchOffset {position:absolute;top:5px;left:5px;color:white;background:#08171fe8;padding:3px 6px;border-radius:4px;font-size:12px}
+#catchSeek {margin:8px 0;gap:6px}
+#catchSeek button {padding:6px 9px;min-width:0;font-size:13px;flex:1 1 auto}
+#catchFrame {flex-basis:100%;width:100%}
+#catchStudy .catchToggle {display:inline-flex;align-items:center;font-size:13px;margin:0 10px 0 0;gap:4px}
+#catchStudy input[type=checkbox]{margin:0;flex:none;width:15px;height:15px;accent-color:#8cead0}
+#catchKey {display:flex;gap:10px;font-size:13px;font-weight:600;margin-top:6px;color:#ffcf68}
+#catchKey span:nth-child(2){color:#50ffdd}
+#catchKey span:last-child{color:#f7a5ea}
+#catchStudy p {font-size:14px;line-height:1.35;margin:7px 0}
+#catchAlign {font-size:12px;line-height:1.4;font-weight:400;display:block;text-transform:none;letter-spacing:0}
+#catchClose {background:#275856}
+#catchClose[hidden] {display:none}
+@media(max-width:970px){#catchesPanel.hasFilm article,#catchesPanel.hasFilm aside{grid-template-columns:minmax(0,1fr)}#catchStudy{width:100%;box-sizing:border-box}#catchPhoto{max-width:440px;margin:auto}}
+</style>
+<header>
+<div><small>Receiving drill · O10’s second pass</small><h1>How would you catch it?</h1></div>
+<span id="catchTarget">One launch · Six starting positions</span>
+</header>
+<div id="catchStations" role="group" aria-label="Put the receiver at a different point on the same throw"></div>
+<article>
+<section>
+<div id="catchScreen"><canvas id="catchCamera" aria-label="Simulated receiver and the incoming disc"></canvas><span id="catchStage" role="status">Preparing the catch…</span></div>
+<div class="row" id="catchKeys">
+<button id="catchGo" disabled>Play bid</button>
+<button id="catchPrev" aria-label="Previous physics tick">−1</button>
+<button id="catchNext" aria-label="Next physics tick">+1</button>
+<input id="catchScrub" type="range" min="0" max="1" value="0" aria-label="Time since the start of the flight">
+<output id="catchTime" for="catchScrub"></output>
+<select id="catchRate" aria-label="Playback speed"><option value="0.0625">1/16×</option><option value="0.125" selected>1/8×</option><option value="0.25">1/4×</option><option value="1">1×</option></select>
+</div>
+<div class="row" id="catchOptions">
+<button id="catchBegin">Start</button><button id="catchCue">Reach</button>
+<button id="catchClose" hidden>Clap cue</button>
+<button id="catchNear">Early warning</button><button id="catchFinish">First overlap</button>
+<select id="catchLens" aria-label="View of the receiver"><option value="hands">Hands</option><option value="front">Front</option><option value="side">Side</option><option value="throw">Flight</option></select>
+<select id="catchHz" aria-label="Simulation steps per second"><option value="240" selected>240 Hz</option><option value="120">120 Hz</option></select>
+</div>
+</section>
+<section id="catchStudy" hidden>
+<div class="row" id="catchFilmHeader"><small>Game footage · Separate play</small>
+<a href="../reports/catch-moments.md">UCF101 ↗</a></div>
+<select id="catchExample" aria-label="Recorded catch"></select>
+<div id="catchPhoto">
+<img width="320" height="240" id="catchImage" alt="">
+<svg id="catchMarks" aria-hidden="true" viewBox="0 0 320 240"></svg>
+<span id="catchOffset"></span>
+</div>
+<div class="row" id="catchSeek">
+<button id="catchBefore">Earlier</button>
+<button id="catchAt">Label</button>
+<button id="catchClipPlay">Play clip</button>
+<input type="range" id="catchFrame" min="-8" max="4" value="0" aria-label="Video frames from the recorded completion">
+</div>
+<label class="catchToggle"><input type="checkbox" id="catchTogether" checked> Follow the simulation</label>
+<label class="catchToggle"><input type="checkbox" id="catchMark" checked> Show wrists where measured</label>
+<div id="catchKey"><span>○ Mark</span><span>+ RTMW</span><span>× ViTPose++</span></div>
+<p id="catchCaption"></p><p id="catchApparent"></p>
+<small id="catchAlign">The film’s completion label lines up with the simulation’s first overlap for comparison only. Film can repeat frames.</small>
+</section>
+<aside>
+<div><small>Attempt</small><h2 id="catchType"></h2><p id="catchPose"></p><p id="catchGap"></p><p id="catchBend"></p></div>
+<div><small>Hand to disc surface · live</small>
+<div id="catchRead"><span>Left<br><output id="catchLeft"></output></span><span>Right<br><output id="catchRight"></output></span><span>Disc height<br><output id="catchHeight"></output></span></div>
+<p id="catchDelta"></p></div>
+<div><small>Moving rim check</small><p id="catchOutcome"></p><p class="orderRisk" id="catchLimit"></p></div>
+<p><a href="#hands">See O9 in the game comparison ↗</a></p>
+</aside>
+</article>
+<p>The coach supplies a crossing point, direction, tilt and timing. The receiver chooses a catch based on height and reach. Each station uses the same fitted launch and a stationary start. The flight can continue beyond the filmed reception. These are controlled tests with no defender.</p>
+</div>

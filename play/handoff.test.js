@@ -5,7 +5,7 @@ import { Vector3 } from "three";
 import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { aeroProbe, discNormal } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { gripRelease, heldPlane } from "./hands.js";
-import { launchPass } from "./handoff.js";
+import { launchPass, releaseReview } from "./handoff.js";
 import { capturePass, contest, possessionReview } from "./contest.js";
 import { passage } from "./recording.js";
 import play from "../examples/lane.json" with { type: "json" };
@@ -32,6 +32,8 @@ test("the requested bank cannot rotate the disc out of either hand", () => {
       const diagnostic = launchPass(a, request, grip);
       const held = launchPass(b, request, grip, true);
       assert.ok(diagnostic.normalChange > 1);
+      assert.equal(releaseReview({ t: 0, handoff: diagnostic }), "disc angle jumps at release");
+      assert.equal(releaseReview({ t: 0, handoff: held }), "unverified release speed and spin");
       assert.equal(held.normalChange, 0);
       assert.ok(discNormal(b.state).distanceTo(normal) < 1e-12);
       assert.ok(b.state.pos.equals(pos));
@@ -66,7 +68,7 @@ test("O7's angle jump can manufacture an apparent completion", () => {
   assert.equal(possessionReview(control, draw, 1.1), undefined);
   assert.equal(
     possessionReview(control, draw, 1.2),
-    "disc angle jumps at release",
+    "Hand through disc",
   );
   const before = control.attempt.handoff,
     after = candidate.attempt.handoff;
@@ -79,7 +81,7 @@ test("O7's angle jump can manufacture an apparent completion", () => {
   assert.deepEqual(missed.rolls, []);
   assert.equal(
     possessionReview(candidate, missed),
-    "unverified release speed and spin",
+    "Hand through disc",
   );
   for (const [i, sample] of candidate.samples.entries())
     assert.deepEqual(sample.players, control.samples[i].players);

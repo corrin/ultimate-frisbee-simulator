@@ -40,8 +40,11 @@ def exposures(group="facing"):
             marks = intervening(clip, number, with_marks) if group == "facing-verify" else with_marks
             if not marks:
                 continue
+            # A shirt estimate tests the rendered pose at the nearest tick.
+            # The comparison with film also needs the exposure inside the run.
             sightings = {n: people for n, people in sorted(marks.items())
-                         if 0 <= (n - release) * 1001 / 30000 <= last}
+                         if 0 <= (n - release) * 1001 / 30000 < float(stop["reviewAt"])
+                         and round((n - release) * 1001 * 120 / 30000) <= round(last * 120)}
             if group == "facing-verify" and len(sightings) != len(marks):
                 raise ValueError("Validation exposure outside the shared run")
             yield clip, number, filename, last, sightings

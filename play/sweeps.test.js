@@ -40,8 +40,9 @@ test("both clocks distinguish running, reaching and a disputed reception on the 
     assert.deepEqual(run.record.slice(0, hz), jump.record.slice(0, hz));
     assert.notEqual(run.record[0].stamp, camera.record[0].stamp);
     assert.notEqual(run.record.at(-1).stamp, jump.record.at(-1).stamp);
-    // At 240 Hz the conservative plate sweep stops O9 before either IPC test fires.
-    assert.deepEqual(camera.record.at(-1).warnings, hz === 120 ? [{ ids: [9] }] : []);
+    // On the crown route the enclosing sphere precedes either surface check.
+    assert.deepEqual(camera.record.at(-1).warnings, []);
+    assert.equal(camera.record.length - 1, hz === 120 ? 169 : 337);
   }
 });
 
@@ -92,6 +93,11 @@ test("a filmed O12 opening keeps every native pose, ground reading and clock", a
     assert.ok(Math.abs(delta - (r.step ?? 0)) < 1e-8);
   }
   assert.throws(() => groundReview(show.turf, last + 1 / hz, hz), /clock/);
+  const hands = structuredClone(show.turf);
+  assert.equal(support.crossed, new Set(hands.flat().filter((p) => p.crossing).map((p) => p.id)).size);
+  assert.equal(support.wrist.step, Math.max(...hands.flatMap((g) => g.map((p) => Math.max(p.wristL, p.wristR)))));
+  delete hands[0][6].crossing;
+  assert.throws(() => groundReview(hands, last, hz), /hand/);
   const missing = structuredClone(show.turf);
   delete missing[1][8].stepR;
   assert.throws(() => groundReview(missing, last, hz), /shoe/);

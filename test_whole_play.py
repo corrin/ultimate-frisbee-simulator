@@ -136,11 +136,16 @@ def test_turn_evidence_keeps_the_checks_separate_and_scores_wrapped_angles():
             name, photo = photos[key(r)]
             assert r["set"] == name and (r["supported"] == "true") == photo["supported"]
             assert int(r["tick"]) == round(float(r["t"]) * hz)
+            if hz == 120 and key(r)[:2] == (5, 600):
+                assert int(r["tick"]) == 108 and 0.9 < float(r["t"]) < 109 / hz
+                assert all(r[k] == "" for k in ("before", "after", "beforeError", "afterError"))
+                continue
             if photo["supported"]:
                 for mode in ["before", "after"]:
                     error = abs(wrap(float(r[mode]) - photo["reference"]))
                     assert float(r[mode + "Error"]) == pytest.approx(error)
-        checked = [r for r in runs if r["set"] == "check" and r["supported"] == "true"]
+        checked = [r for r in runs if r["set"] == "check" and r["supported"] == "true" and r["afterError"]]
+        assert len(checked) == (67 if hz == 120 else 70)
         assert sum(float(r["beforeError"]) > 90 for r in checked) == 15
         misses = [r for r in checked if float(r["afterError"]) > 90]
         assert {key(r) for r in misses} == {

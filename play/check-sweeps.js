@@ -3,27 +3,47 @@ import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { isDeepStrictEqual } from "node:util";
 import { Matrix4 } from "three";
-import { checks, broadcast, surfacePlan } from "./sweep-records.js";
+import { approaches, checks, broadcast, pincers, surfacePlan } from "./sweep-records.js";
+import { handFaces } from "./catch-hands.js";
 import { mainJoint } from "./check-airborne-contact.js";
 import { comparison, rosterErrors } from "./check-whole.js";
 import { contactWindow, surfaceStamp } from "./reviewed-strides.js";
 import { bodyOverlap } from "./disc-eyes.js";
-import { compareStrides, rehearse } from "./rehearse.js";
+import { compareStrides, referencePass } from "./rehearse.js";
 import { markingStart } from "./marking.js";
 import { wholeScore } from "./whole-score.js";
 
 const field = new Matrix4();
-const replayGroups = checks;
+const replayGroups = [...checks, ...approaches];
 const runIns = new Map([["coverage", 0], ["wider", 0.01], ["narrower", -0.01], ["pace", 0.01], ["jump", 0.01], ["sky", 0.01],
-  ...broadcast.map((name) => [name, 0.01])]);
+  ...[...broadcast, ...approaches].map((name) => [name, 0.01])]);
+
+// The rim can clear the athlete even as the two hands pass through
+// each other. IPC treats the left and right hand as separate patches.
+export function catchPatches(mesh) {
+  return handFaces(mesh).map(({ hand }) => {
+    const index = Array.from(hand.index.array);
+    const vertices = Array.from(new Set(index)).sort((a, b) => a - b);
+    const order = new Map(vertices.map((v, i) => [v, i]));
+    return { faces: index.map((i) => order.get(i)), vertices };
+  });
+}
+
+export function receivingPalms(hands, xyz) {
+  return hands.map(({ vertices }) => {
+    const coords = new Float32Array(vertices.length * 3);
+    vertices.forEach((i, j) => coords.set(xyz.subarray(i * 3, i * 3 + 3), j * 3));
+    return Buffer.from(coords.buffer).toString("base64");
+  });
+}
 
 // The other fourteen participants are numbered 1 to 14. Zero is the
 // flying plate and can never be credited with possession.
-export function sweepReview(exchange, record = false) {
+export function sweepReview(exchange, record = false, station = false, watchHands = station) {
   const sent = new Set();
-  let previous;
+  let previous, hands;
   return async ({ roster, bodies, disc, tick, t, circle }) => {
-    const { swept: all, pairs: candidates, items } = contactWindow(roster, bodies, disc, tick, previous);
+    const { swept: all, pairs: candidates, items } = contactWindow(roster, bodies, disc, tick, previous, station);
     for (const p of all) {
       p.tree.geometry.boundsTree = p.tree;
       const { array } = p.tree.geometry.attributes.position;
@@ -59,8 +79,19 @@ export function sweepReview(exchange, record = false) {
         gap: closest.distance, partA: joint(i, first), partB: joint(j, second),
       });
     }
-    const stamp = record ? await surfaceStamp(tick, items) : undefined;
-    const result = await exchange({ tick, t, circle, pairs, meshes, checks, stamp });
+    const stamp = record ? await surfaceStamp(tick, items, station) : undefined;
+    const packet = { tick, t, circle, pairs, meshes, checks, stamp };
+    if (watchHands) {
+      const i = all.findIndex(({ id }) => id === 9);
+      if (i < 0 || bodies[i].id !== 9) throw Error("Missing O9's hands");
+      hands ??= catchPatches(roster[i].rig.skinnedMesh);
+      const xyz = all[i].tree.geometry.attributes.position.array;
+      packet.palms = {
+        faces: tick ? undefined : hands.map((h) => h.faces),
+        positions: receivingPalms(hands, xyz),
+      };
+    }
+    const result = await exchange(packet);
     if (result?.tick !== tick || result.pairs !== pairs || result.checked !== checks.length ||
         !Array.isArray(result.warnings))
       throw Error("Missing pair in the UFA contact record");
@@ -80,12 +111,17 @@ export function sweepReview(exchange, record = false) {
 }
 
 export async function movingPlay(group, plan, hz, individual, exchange, rim = false) {
-  if (rim && (!broadcast.includes(group) || !individual || plan.reception?.id !== 9))
+  if (rim && (![...broadcast, ...approaches].includes(group) || !individual || plan.reception?.id !== 9))
     throw Error("The rim comparison requires the O9 broadcast play");
   const verify = individual && (replayGroups.includes(group) || group === "wider");
-  const world = await compareStrides(plan, { hz }, { individual, rim, review: sweepReview(exchange, verify) });
+  const review = sweepReview(exchange, verify, false, rim && pincers.includes(group));
+  const world = await compareStrides(plan, { hz }, { individual, rim, review });
   if (world.decisions.length) throw Error("Unexpected autonomous decision");
-  const usual = await rehearse(plan, { hz });
+  if (pincers.includes(group) && world.turnFault)
+    throw Error("Unresolved O12 joint turn " + JSON.stringify(world.turnFault));
+  if (pincers.includes(group) && world.supportFault)
+    throw Error("Unresolved O12 plant " + JSON.stringify(world.supportFault));
+  const usual = await referencePass(plan, { hz });
   const limit = Math.min(usual.history.length, world.history.length) - 1;
   for (let i = 0; i < limit; i++) {
     if (!isDeepStrictEqual(usual.history[i], world.history[i]))
@@ -102,6 +138,23 @@ export async function movingPlay(group, plan, hz, individual, exchange, rim = fa
   };
 }
 
+export async function withIPC(run) {
+  const input = createInterface({ input: process.stdin });
+  const responses = input[Symbol.asyncIterator]();
+  async function exchange(step) {
+    if (!process.stdout.write(JSON.stringify(step) + "\n")) await once(process.stdout, "drain");
+    const { done, value } = await responses.next();
+    if (done) throw Error("Missing IPC verdict");
+    return JSON.parse(value);
+  }
+  try {
+    const outcome = await run(exchange);
+    console.log(JSON.stringify(outcome));
+  } finally {
+    input.close();
+  }
+}
+
 if (import.meta.main) {
   const [group, clip, number, rate, variant] = process.argv.slice(2);
   if (!["opening", ...runIns.keys(), "facing", "chase", "registered", "whole"].includes(group) ||
@@ -113,18 +166,5 @@ if (import.meta.main) {
   if (!source) throw Error("Missing UFA play for contact trial");
   const plan = replayGroups.includes(group) ? surfacePlan(group) :
     runIns.has(group) ? markingStart(source, runIns.get(group)) : source;
-  const input = createInterface({ input: process.stdin });
-  const responses = input[Symbol.asyncIterator]();
-  async function exchange(step) {
-    if (!process.stdout.write(JSON.stringify(step) + "\n")) await once(process.stdout, "drain");
-    const { done, value } = await responses.next();
-    if (done) throw Error("Missing IPC verdict");
-    return JSON.parse(value);
-  }
-  try {
-    const outcome = await movingPlay(group, plan, +rate, variant !== "circles", exchange, variant === "rim");
-    console.log(JSON.stringify(outcome));
-  } finally {
-    input.close();
-  }
+  await withIPC((exchange) => movingPlay(group, plan, +rate, variant !== "circles", exchange, variant === "rim"));
 }

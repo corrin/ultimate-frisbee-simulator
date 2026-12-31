@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { csvFormat, least, max, maxIndex } from "d3";
 import { Box3, Vector3 } from "three";
 import opening from "../examples/opening.json" with { type: "json" };
-import { receiverOnly } from "./rehearse.js";
+import { referenceReceiver } from "./rehearse.js";
 import { highPass } from "./sky.js";
 import { surfaceReview } from "./check-airborne-contact.js";
 import { gripGap } from "./reception-gap.js";
@@ -42,7 +42,7 @@ function landmarks(state, skin, sets) {
 export async function watchRise(plan, hz, route) {
   const { jumpAt } = plan.reception;
   const key = { route, jumpAt: jumpAt ?? null, hz };
-  const run = await receiverOnly(plan, {
+  const run = await referenceReceiver(plan, {
     hz, inspectBody: true, inspectJump: true, inspectSurfaces: [9],
   });
   if (run.decisions.length || run.contact || run.ground !== undefined)

@@ -6,7 +6,7 @@ import attempts from "../examples/chase.json" with { type: "json" };
 import facing from "../examples/facing.json" with { type: "json" };
 import { chaseLineups, comparison, surfaceLimit } from "./check-whole.js";
 import { wholeScore, target } from "./whole-score.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 
 const [plan] = attempts;
 const original = facing.find((p) => p.clip === 2 && p.number === 4);
@@ -52,7 +52,7 @@ test("O12 makes the same throw and eleven players get the same cues", () => {
 test("the alternate chase changes the marking gap without changing the D3 and O5 stop", async () => {
   const saved = csvParse(readFileSync("reports/chase-play.csv", "utf8"), autoType);
   for (const hz of [120, 240]) {
-    const run = await rehearse(plan, { hz });
+    const run = await referencePass(plan, { hz });
     const warning = surfaceLimit(plan, run, hz, "chase");
     const score = wholeScore(plan, check, track, run, hz, warning);
     const againstOriginal = wholeScore(plan, check, published, run, hz, warning);

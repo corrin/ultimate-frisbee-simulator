@@ -313,6 +313,8 @@
       "Both `ftol` and `xtol` termination conditions are satisfied.",
       "Both `ftol` and `xtol` termination conditions are satisfied."
     ],
+    "chosen": false,
+    "release": 0.5,
     "trials": [
       {
         "hz": 120,
@@ -322,7 +324,14 @@
         "observed": 0.010182901434488615,
         "velocity": 0.07024658933113187,
         "interval": 2,
-        "interrupted": null
+        "rolling": 0.07024658933102329,
+        "until": 0.33336666666666664,
+        "interrupted": {
+          "t": 0.11666666666666665,
+          "blocked": "Review carry transition",
+          "gap": 0.22312414655411783
+        },
+        "gripReview": "Hand through disc"
       },
       {
         "hz": 240,
@@ -332,10 +341,121 @@
         "observed": 0.006468220513204633,
         "velocity": 0.065696281640659,
         "interval": 2,
-        "interrupted": null
+        "rolling": 0.06569628164070057,
+        "until": 0.33336666666666664,
+        "interrupted": {
+          "t": 0.11249999999999999,
+          "blocked": "Review carry transition",
+          "gap": 0.20444510526678406
+        },
+        "gripReview": "Hand through disc"
       }
-    ],
-    "chosen": true
+    ]
+  },
+  {
+    "id": 10,
+    "choice": "rolling",
+    "status": "Optimization terminated successfully",
+    "chosen": false,
+    "release": 0.43333333333333335,
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.09580947536594699,
+        "worst": 0.09965055017189405,
+        "at": 0.03336666666666667,
+        "observed": 0.09965055017189405,
+        "velocity": 0.4985154010401227,
+        "interval": 3,
+        "rolling": 0.5050174535150931,
+        "until": 0.45,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      },
+      {
+        "hz": 240,
+        "opening": 0.09580947536594699,
+        "worst": 0.09944059565591958,
+        "at": 0.03336666666666667,
+        "observed": 0.09944059565591958,
+        "velocity": 0.4985267692610573,
+        "interval": 3,
+        "rolling": 0.5078616435292033,
+        "until": 0.45,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "choice": "pivot",
+    "status": "Optimization terminated successfully",
+    "chosen": true,
+    "release": 0.43333333333333335,
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.05405168270924505,
+        "worst": 0.06061781397098877,
+        "at": 0.1333666666666667,
+        "observed": 0.06061781397098877,
+        "velocity": 0.4985158376502612,
+        "interval": 3,
+        "rolling": 0.5050178247754643,
+        "until": 0.45,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      },
+      {
+        "hz": 240,
+        "opening": 0.05405168270924505,
+        "worst": 0.06061781400678973,
+        "at": 0.5083333333333333,
+        "observed": 0.060375132319659984,
+        "velocity": 0.4985272072514321,
+        "interval": 3,
+        "rolling": 0.5078626435308256,
+        "until": 0.45,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "choice": "middle exposure",
+    "status": "Optimization terminated successfully",
+    "chosen": false,
+    "release": 0.5,
+    "trials": [
+      {
+        "hz": 120,
+        "opening": 0.05405168270924505,
+        "worst": 0.10168834903312551,
+        "at": 0.5833333333333334,
+        "observed": 0.10006458558646347,
+        "velocity": 0.5831048347536953,
+        "interval": 4,
+        "rolling": 0.5992992554117283,
+        "until": 0.5166666666666667,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      },
+      {
+        "hz": 240,
+        "opening": 0.05405168270924505,
+        "worst": 0.10343486103586834,
+        "at": 0.5833333333333334,
+        "observed": 0.10190007433102735,
+        "velocity": 0.5888055264771948,
+        "interval": 4,
+        "rolling": 0.6021441711935515,
+        "until": 0.5166666666666667,
+        "interrupted": null,
+        "gripReview": "Hand through disc"
+      }
+    ]
   },
   {
     "id": 11,

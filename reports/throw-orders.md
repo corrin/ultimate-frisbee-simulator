@@ -118,14 +118,13 @@ O12 the horizontal distance is 2.29 m at the nominal exposure. Varying the
 apparently reachable position leaves velocity, plate orientation, spin
 and support to establish.
 
-For O10's short return, an [aim search](pivot-aim.json) that keeps the
-held disc plane has a best target miss of 17.1 cm. Compare the mounted
-throw to the [additional windup sightings](o10-swing.csv), including
-the six original exposures at 404–407 and 409–410. Its position at 406
-misses the disc sightline by at least 62.8 cm. Tests of the
-[velocity leaving the hand](pivot-exit.csv) and [moving defenders](pivot-duel.csv)
-also leave unresolved release and body contact. These throws cannot be
-counted as executed possessions.
+For [O10's return to O6](return-throw.md) the best [aim request](pivot-aim.json)
+misses by up to 12.1 cm on the 15 fitted targets. It changes the disc
+velocity by 6.68–6.88 m/s. Before release the same trial misses the
+[standard-camera sightline](o10-swing.csv) at exposure 406 by 59 cm.
+The [separate search](pivot-hand.json) that inherits motion from the
+hand gives a worst miss of 1.08 m for its best tested order. These
+throws cannot be counted as executed possessions.
 
 For the transfer and lab controls, use the [flight environments](pass-predictions.md),
 the recorded [TDisc revision](optitrack.md) and the same builds as the

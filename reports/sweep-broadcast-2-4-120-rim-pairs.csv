@@ -294,10 +294,13 @@ tick,a,b,gap,partA,partB,three,ipc,tight,additive,parts,clear
 165,7,11,0.06702869280743297,thighTwist_R,shin_L,False,False,False,False,0,0
 166,3,5,0.15928084191750594,foreArm_L,head,False,False,False,False,0,0
 166,7,11,0.057416138771333315,thighTwist_R,shin_L,False,False,False,False,0,0
-166,9,0,0.06117463742667898,ring03_R,disc,False,False,False,False,0,0
+166,9,0,0.06597195533195752,pinky03_L,disc,False,False,False,False,0,0
 167,3,5,0.16375927407244625,foreArm_L,head,False,False,False,False,0,0
 167,7,11,0.05095188572840701,thighTwist_R,shin_L,False,False,False,False,0,0
-167,9,0,0.001598420734038264,ring03_R,disc,False,False,False,True,48,48
+167,9,0,0.03559605173996902,pinky02_L,disc,False,False,False,False,0,0
 168,3,5,0.16883692050418342,foreArm_L,head,False,False,False,False,0,0
 168,7,11,0.05630108196827279,thighTwist_R,shin_L,False,False,False,False,0,0
-168,9,0,0,hand_L,disc,True,True,True,True,0,0
+168,9,0,0.015281965033054947,pinky02_L,disc,False,False,False,False,0,0
+169,3,5,0.19237540834126343,pelvis,foreArm_R,False,False,False,False,0,0
+169,7,11,0.06918846175099327,shin_R,shin_L,False,False,False,False,0,0
+169,9,0,0,middle03_R,disc,True,True,True,True,0,0

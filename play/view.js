@@ -1,3 +1,4 @@
+import { catchesPanel } from "./catches-view.js";
 import { reactive } from "./sight.js";
 import { motionPanel } from "./motion-view.js";
 import { cutPanel } from "./cut-view.js";
@@ -6,7 +7,7 @@ import { readPanel } from "./read-view.js";
 import { stereoPanel } from "./stereo-view.js";
 import { physicsPanel } from "./physics-view.js";
 import { swingPanel } from "./swing-view.js";
-import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
+import { gripRelease, gripStops, heldPlane, probeGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
 import { orderCheck, reversedRun } from "./order-check.js";
 import { select, line, range, quantile, extent } from "d3";
@@ -102,7 +103,7 @@ function compare() {
   engine = {
     heldPlane,
     grip: gripRelease,
-    flightCue: withGrip(reactive("round", undefined, false, "size")),
+    flightCue: probeGrip(reactive("round", undefined, false, "size")),
     original: components,
     arrival,
     standing,
@@ -835,7 +836,7 @@ function show(alternative) {
   const attempt = (active ? variant : base).attempt;
   const h = attempt.handoff;
   $("handoff").textContent = h
-    ? "O7 releases at " +
+    ? (h.gripReview ? "Hypothetical flight at " : "O7 releases at ") +
       clock(attempt.t) +
       " · angle change " +
       h.normalChange.toFixed(1) +
@@ -1482,6 +1483,7 @@ $("time").value = 0;
 show(false);
 const replays = {
   physics: physicsPanel(),
+  catches: catchesPanel(),
   stereo: stereoPanel(),
   lane: { stop: pause },
   motion: motionPanel(),
@@ -1490,35 +1492,44 @@ const replays = {
   read: readPanel(),
   swing: swingPanel(),
 };
-function openReplay(name) {
+function openReplay(name, preset) {
   for (const [key, replay] of Object.entries(replays)) {
     replay.stop();
     $(key + "Panel").hidden = key !== name;
     $(key + "Mode").setAttribute("aria-pressed", key === name);
   }
-  replays[name].show?.();
+  replays[name].show?.(preset);
 }
-for (const key of Object.keys(replays)) {
-  $(key + "Mode").onclick = () => openReplay(key);
-  if (location.hash === "#" + key) openReplay(key);
-}
-if (!location.hash) openReplay("physics");
-if (["#catch", "#hands"].includes(location.hash)) {
-  const hands = location.hash === "#hands";
-  $("physPlay").value = "2-4";
-  $("physMethod").value = hands ? "broadcast" : "pace";
-  if (hands) $("physHz").value = "240";
-  $("physZoom").value = "288";
+function linkedReplay() {
+  const key = location.hash.slice(1);
+  if (Object.hasOwn(replays, key)) return openReplay(key);
+  if (["catch", "hands", "angles", "pincers"].includes(key)) {
+    const hands = key !== "catch";
+    $("physPlay").value = "2-4";
+    $("physMethod").value = key === "pincers" ? "pincer" : hands ? "broadcast" : "pace";
+    $("physHz").value = hands ? "240" : "120";
+    $("physZoom").value = "288";
+    return openReplay("physics", key === "pincers" ? "angles" : key);
+  }
+  if (key === "recovery" || key === "crossingCase") {
+    openReplay("lane");
+    if (key === "recovery") {
+      $("delay").value = 0.5;
+      $("time").value = 18;
+      change();
+    } else {
+      $("receiverLab").open = true;
+      $("crossingCase").click();
+      $("receiverLab").scrollIntoView();
+    }
+    return;
+  }
   openReplay("physics");
 }
-
-if (location.hash === "#recovery") {
-  $("delay").value = 0.5;
-  $("time").value = 18;
-  change();
-}
-if (location.hash === "#crossingCase") {
-  $("receiverLab").open = true;
-  $("crossingCase").click();
-  $("receiverLab").scrollIntoView();
-}
+for (const key of Object.keys(replays))
+  $(key + "Mode").onclick = () => {
+    if (location.hash === "#" + key) openReplay(key);
+    else location.hash = key;
+  };
+window.addEventListener("hashchange", linkedReplay);
+linkedReplay();

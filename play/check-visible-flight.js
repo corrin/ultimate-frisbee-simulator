@@ -5,7 +5,7 @@ import {
   retrySensitive,
   possessionReview,
 } from "./contest.js";
-import { withGrip, gripRelease } from "./hands.js";
+import { probeGrip, gripRelease } from "./hands.js";
 import { reactive } from "./sight.js";
 import { run } from "./run.js";
 import { passage } from "./recording.js";
@@ -48,7 +48,7 @@ for (const [name, at, fake, screen] of [
       const engine =
         cue === "script"
           ? gripRelease
-          : withGrip(
+          : probeGrip(
               reactive(shape, undefined, false, cue === "visible" ? null : cue),
             );
       for (const reverse of [false, true]) {

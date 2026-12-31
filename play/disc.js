@@ -2,6 +2,8 @@ import { Vector3 } from "three";
 import { touchesGrass } from "./disc-volume.js";
 import { watchCover, CATCH_REACH } from "./contact.js";
 import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
+import { makeFeet, updateFeet } from "../upstream/disc/src/entities/anim/Feet.ts";
+import { GAIT_MIN_SPEED } from "../upstream/disc/src/sim/move/Gait.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
@@ -112,24 +114,39 @@ function makeTeam({ separate = false, individual = false }, start, arrival = fal
   const support = new Map();
   let holder = start.holder,
     locked,
-    travel;
+    travel,
+    airbornePivot = false;
   function changeHolder(id) {
     if (id === holder) return;
     holder = id;
     locked = undefined;
     travel = undefined;
+    airbornePivot = false;
   }
   // UFA 13.2.5 applies throughout the pivot. A foot dragged back to
   // its original spot before the release still needs review.
-  function inspectPivot() {
+  function inspectPivot(dt) {
     if (holder == null || travel) return;
     const pivot = motor.pivotOf(holder);
     if (!locked) locked = pivot;
     else if (!pivot || pivot.x !== locked.x || pivot.z !== locked.z)
       travel = "Travel";
+    if (!pivot || travel || airbornePivot) return;
+    const p = motor.get(holder);
+    // Locomotion forces foot.contact on lock. During a running stride
+    // Feet determines both contacts from the current phase and gait,
+    // independently of the forced pin or any rendered pose.
+    if (Math.hypot(p.vel.x, p.vel.z) >= GAIT_MIN_SPEED) {
+      const feet = makeFeet();
+      updateFeet(feet, p, dt, null);
+      airbornePivot = !feet.L.contact && !feet.R.contact;
+    }
   }
-  for (const { id, x, y, team, facing } of start.players) {
-    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
+  for (const { id, x, y, team, facing, stature } of start.players) {
+    if (stature !== undefined && (!Number.isFinite(stature) || stature <= 0))
+      throw Error("Invalid receiver stature");
+    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y),
+      ...(stature !== undefined && { attr: { height: stature } }) });
     // Each runner can enter with a motor-generated stride. Preparation
     // precedes the shared world, including its contact and pivot clock.
     if (start.preparation) {
@@ -191,6 +208,7 @@ function makeTeam({ separate = false, individual = false }, start, arrival = fal
         return "Invalid pivot";
       if (travel || current.x !== established.x || current.z !== established.z)
         return "Travel";
+      if (airbornePivot) return "Review airborne pivot";
     },
     catchBodies: () =>
       motor.players.map(
@@ -298,7 +316,7 @@ function makeTeam({ separate = false, individual = false }, start, arrival = fal
       if (individual) {
         for (const p of motor.players) motor.resolveCollisions(dt, [p]);
       } else motor.resolveCollisions(dt);
-      inspectPivot();
+      inspectPivot(dt);
     },
     release(id) {
       motor.get(id).anchored = false;

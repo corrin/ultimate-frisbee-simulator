@@ -11,8 +11,14 @@ For each player compare the same shoulder line against the same estimate, with a
 | Player views | 120 Hz without | 120 Hz with | 240 Hz without | 240 Hz with |
 |---|---:|---:|---:|---:|
 | 33 supported views on the 8 fitting frames | 42.8° · 11 | 7.3° · 0 | 42.8° · 11 | 7.3° · 0 |
-| 70 supported views on 20 other frames | 30.7° · 15 | 17.5° · 5 | 30.7° · 15 | 17.4° · 5 |
-| 19 of those 70 showing a cued player | 100.1° · 10 | 5.5° · 0 | 100.1° · 10 | 5.4° · 0 |
+| Other supported views, 67 at 120 Hz and 70 at 240 Hz | 30.0° · 15 | 17.4° · 5 | 30.7° · 15 | 17.4° · 5 |
+| Those showing a cued player, 18 and 19 respectively | 105.6° · 10 | 5.0° · 0 | 100.1° · 10 | 5.4° · 0 |
+
+On the return to O6, frame 600 falls 0.9009 s after release. The closest
+rendered shirt at 120 Hz is available at 0.9000 s. The next interval has
+a possible touch. Keep that image for the shirt estimator and withhold
+the three supported comparisons with the game. At 240 Hz the shared run
+extends to 0.9042 s, so the same exposure can be compared.
 
 On the separate frames O1 on the short return is still more than 90° away twice, and O14 on the later return three times. Neither had a turn cue. **D7 has no supported independent shirt check.** Only six of the seven cued players appear among the 19. The checking exposures are from the same broadcast, often a tenth of a second from a fitting frame. This measures how the cues work between observations. It cannot establish prediction in another game, gaze direction or the physical accuracy of the estimates.
 
@@ -28,8 +34,8 @@ The [positions and velocities](facing-players.csv) for each cued runner stay wit
 
 | Known simulated shoulder direction | Total | Screened | Median error | Over 90° |
 |---|---:|---:|---:|---:|
-| [Original eight frames](facing-review.csv) | 112 | 42 | 13.5° | 0 |
-| [Twenty separate frames](facing-verify-review.csv) | 280 | 97 | 15.5° | 1 |
+| [Original eight frames](facing-review.csv) | 112 | 41 | 12.5° | 0 |
+| [Twenty separate frames](facing-verify-review.csv) | 280 | 96 | 16.1° | 1 |
 
 The corresponding film screen accepts **33 of 106** and **70 of 244** marked players. The other views remain in the reports. Performance on the synthetic shirts does not bound the errors on the recording.
 

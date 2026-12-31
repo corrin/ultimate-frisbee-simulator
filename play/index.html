@@ -45,8 +45,9 @@ main{max-width:1360px}select{font:inherit;border:1px solid #516674;color:#f1f4ef
 #encoding{background:#152b38;color:white;border:1px solid #55798d;border-radius:12px;min-width:260px}#encoding::backdrop{background:#08151d99}
 </style>
 <main>
-<nav id="modes" aria-label="Replay type"><button id="physicsMode" aria-pressed="false" aria-controls="physicsPanel">Physics review</button><button id="stereoMode" aria-pressed="false" aria-controls="stereoPanel">Two cameras</button><button id="laneMode" aria-pressed="true" aria-controls="lanePanel">Passing lane</button><button id="motionMode" aria-pressed="false" aria-controls="motionPanel">Choose a slice</button><button id="flightMode" aria-pressed="false" aria-controls="flightPanel">Measured throw</button><button id="readMode" aria-pressed="false" aria-controls="readPanel">Read the pass</button><button id="swingMode" aria-pressed="false" aria-controls="swingPanel">Throwing motion</button><button id="cutMode" aria-pressed="false" aria-controls="cutPanel">Compare cuts</button></nav>
+<nav id="modes" aria-label="Replay type"><button id="physicsMode" aria-pressed="false" aria-controls="physicsPanel">Physics review</button><button id="catchesMode" aria-pressed="false" aria-controls="catchesPanel">Catch practice</button><button id="stereoMode" aria-pressed="false" aria-controls="stereoPanel">Two cameras</button><button id="laneMode" aria-pressed="true" aria-controls="lanePanel">Passing lane</button><button id="motionMode" aria-pressed="false" aria-controls="motionPanel">Choose a slice</button><button id="flightMode" aria-pressed="false" aria-controls="flightPanel">Measured throw</button><button id="readMode" aria-pressed="false" aria-controls="readPanel">Read the pass</button><button id="swingMode" aria-pressed="false" aria-controls="swingPanel">Throwing motion</button><button id="cutMode" aria-pressed="false" aria-controls="cutPanel">Compare cuts</button></nav>
 PHYSICS_PANEL
+CATCH_PANEL
 STEREO_PANEL
 MOTION_PANEL
 CUT_PANEL
@@ -59,11 +60,11 @@ SWING_PANEL
 <label>O2 pace <select id="pace" style="font:inherit;padding:7px;border-radius:6px"><option>run</option><option>jog</option><option>sprint</option></select></label>
 <label class="row">D1 changes course <input type="range" id="delay" min="0" max="1.7" value="0.5" step=".1"><output id="when"></output></label></nav>
 <p><label>Movement and reach <select id="model" style="font:inherit;padding:6px;border-radius:6px">
-<option value="heldPlane">O7 keeps the grip angle · speed assumed</option>
-<optgroup label="Disc angle jumps / diagnostics only">
+<option value="heldPlane">O7 grip angle · hypothetical flight</option>
+<optgroup label="Hand crosses disc / hypothetical flights">
 <option value="grip">O2 stops + O7 command angle</option>
 <option value="flightCue">O2 cuts on visible flight (experiment)</option>
-<option value="early">One-second lead-in + O7 hand release</option>
+<option value="early">One-second lead-in + O7 trial release</option>
 <option value="stops">Team stops at targets</option>
 <option value="movingStops">One-second lead-in + team stops</option>
 <option value="defensiveStops">Inferred defensive pace + team stops</option>

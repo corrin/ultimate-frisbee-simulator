@@ -114,7 +114,8 @@ function prepareLineup(frame, opening, seconds, short) {
   const moving = ["entry", "short", "stride"].includes(opening);
   const holder = moving ? undefined : frame.holder;
   const players = frame.players
-    .map(({ id, team, x, y }) => ({ id, team, x, y }))
+    .map(({ id, team, x, y, stature }) =>
+      ({ id, team, x, y, ...(stature !== undefined && { stature }) }))
     .sort((a, b) => a.id - b.id);
   const start = { holder, players };
   if (opening === "rest") return { start };

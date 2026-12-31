@@ -39,7 +39,7 @@ occurred.
 
 ## Which result this blocks
 
-The [earlier O12 attempt](opening.md) includes all three clip 2 rows
+The [earlier O12 attempt](opening-play.csv) includes all three clip 2 rows
 above. The last two are beyond its stop. Finishing the entire play within
 10 cm of those coordinates requires resolving the conflict between the
 data and the body representation. Smaller circles would also miss

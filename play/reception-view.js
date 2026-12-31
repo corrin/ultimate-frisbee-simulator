@@ -15,19 +15,24 @@ export function receptionView(method, hz, first) {
   const frames = Array.from({ length: last - start + 1 }, (_, i) =>
     Math.round(((start + i - zero) * hz) / rate));
   return {
-    ...entry[hz], right: fieldLens(right), high: fieldLens(high), light, frames,
+    ...entry[hz], hz, firstTime: (start - zero) / rate, right: fieldLens(right), high: fieldLens(high), light, frames,
     image(t) {
       const frame = zero + Math.round(t * rate);
       if (frame < start || frame > last) return;
-      return { frame, disc: disc[frame], delta: Math.abs(t - (frame - zero) / rate) };
+      const offset = (frame - zero) / rate - t;
+      return { frame, disc: disc[frame], offset, delta: Math.abs(offset) };
     },
   };
 }
 
 export function checkReach(result, survey) {
-  const { at, through } = survey;
+  const { at, through, capsuleAt, capsules, envelope } = survey;
   if (result.trial !== "rim" || result.history.at(-1)?.t !== at ||
       result.history.at(-2)?.t !== through || result.touch?.ids.join() !== "9" ||
-      result.capsules[0].t !== through || result.capsules.at(-1).t !== at)
+      result.capsules?.length !== capsules || result.capsules[0]?.t !== capsuleAt ||
+      result.capsules.at(-1)?.t !== at || (envelope && envelope.length !== capsules) ||
+      result.capsules.some((q, i) => envelope ?
+        q.ids.join() !== String(envelope[i][1]) || Math.abs(q.t * survey.hz - envelope[i][0]) > 1e-9 :
+        q.ids.join() !== "9"))
     throw Error("The hand and disc clocks disagree");
 }

@@ -4,7 +4,7 @@ import { passage } from "./recording.js";
 import { matchup, playMatchup } from "./spacing.js";
 import { runApproach } from "./receiver.js";
 import { lineup, settled } from "./disc.js";
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { gripSight, cutterSight, followFlight } from "./sight.js";
 
 export function heldApproach(
@@ -22,7 +22,7 @@ export function heldApproach(
   if (roster[0].order.id !== id || source[5].holder !== holder)
     throw Error("Wrong recorded matchup");
   const baseline = pairOnly ? null : playMatchup(roster, variant);
-  const engine = withGrip({
+  const engine = probeGrip({
     ...settled,
     lineup: (start, present) => lineup(start, true, present, id),
   });

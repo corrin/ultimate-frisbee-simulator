@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from "three";
-import { seatDisc } from "./grip.js";
+import { seatDisc, watchCarry } from "./grip.js";
 import { Animator, asThrowKind } from "../upstream/disc/src/entities/Animator.ts";
 import { GameSystem } from "../upstream/disc/src/sim/Game.ts";
 import { laneRig } from "./lane-rig.js";
@@ -65,6 +65,7 @@ export function throwMotion(
   team.present(0);
   const history = [],
     mounted = [];
+  const carry = watchCarry(actor);
   let pivot, plate;
   const fire = Math.round(pass.at / dt);
   const ready = fire - coil;
@@ -100,7 +101,8 @@ export function throwMotion(
       normal = new Vector3();
     if (!anim.discAnchor(id, pos, normal)) throw Error("Missing hand");
     plate ??= seatDisc(anim, id);
-    const blocked = team.releaseBlock(id, pivot);
+    carry.observe(tick * dt, plate.getWorldPosition(new Vector3()));
+    const blocked = team.releaseBlock(id, pivot) ?? carry.blocked() ?? plate.userData.conflict?.kind;
     function observe(path, pos, normal) {
       const prev = path.at(-1);
       const velocity = prev && pos.clone().sub(prev.pos).divideScalar(dt);
@@ -119,11 +121,12 @@ export function throwMotion(
       plate.getWorldDirection(new Vector3()),
     );
   }
-  const compare = ({ pos, normal, velocity }) =>
-    release({ x: pos.x, height: pos.y, y: pos.z }, pass, {
+  const compare = ({ pos, normal, velocity, blocked }) => ({
+    blocked, ...release({ x: pos.x, height: pos.y, y: pos.z }, pass, {
       hand: side === -1 ? "R" : "L",
       grip: { id, pos, normal, velocity },
-    }).handoff;
+    }).handoff,
+  });
   const inspect = (path) => ({
     history: path,
     coil: compare(path[coil]),

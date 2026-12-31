@@ -1,6 +1,14 @@
 # Can O9 get both hands to O12’s throw?
 
-**Both simulated hands touch. Possession stays open.** [Inspect the play](../Play.html#hands).
+[See O9 attempt a high rim catch](../Play.html#pincers) · [Compare the earlier reach](../Play.html#angles) · [Try the grips](catches.md)
+
+**Both index fingers overlap the rim at the first sampled touch.** This
+happens at 1.425 s at 120 Hz and 1.42083 s at 240 Hz on both camera fits.
+The earlier reach crosses the hands about 42 ms into the run. The high
+rim approach keeps them separate, but still fails the track, footing and
+grip tests. [Check the wrists](wrist-window.md) for the difference between
+the filmed motion and the simulated reach.
+
 Use **See O9 at the catch** to see the legs, then **Inspect hand contact**.
 Step back one tick. **Game camera** and **Broadcast** show the same simulation
 from the two calibrated directions. On a [private copy](field-view.md), they also
@@ -14,16 +22,17 @@ request. There are no autonomous decisions, future contact results, flight
 corrections or forced catches. Four limitations decide the interpretation.
 
 * **Release.** The flight already starts free at sideline exposure 397.
-  O12’s upper arm, the closest surface, is [13.9 cm from the rim](sweep-broadcast-2-4-240-rim-pairs.csv).
-  The disc centre is 50.6 cm horizontally from O12’s simulated position.
-  The rig is running. It has yet to deliver the disc from a planted throw.
-* **Ground support.** At 1.225 s in the 240 Hz trial, O9’s right ankle travels
-  30.1 cm in 4.17 ms and the left shoe reaches 13.8 cm below the turf.
-  All 14 runners have some surface below the turf during this comparison.
-  See [the steps](turf-receiver.csv) and [team support](turf.csv).
+  At that instant the gap to O12’s surface is [13.0 cm on field lines](sweep-pincer-2-4-240-rim-pairs.csv)
+  or [7.6 cm with the additional foot locations](sweep-pincer-feet-2-4-240-rim-pairs.csv).
+  The two throws start 50.6 and 56.5 cm horizontally from O12’s simulated
+  position. The rig has yet to deliver either flight from a planted throw.
+* **Ground support.** The [earlier trial](turf-receiver.csv) moves O9’s ankle
+  30.1 cm in 4.17 ms. In the [high rim trial](pincer-turf.csv) at 240 Hz,
+  O9’s largest ankle step is 6.45 cm. All 14 players still have shoe
+  geometry below the turf at some point, reaching 4.73 cm below it for D7.
 * **Depth.** A close fit to two cameras can still miss by over 30 cm in 3D.
   No camera configuration here establishes a 10 cm measurement on grass.
-* **Control.** The first overlapping pose would put the disc centre 19.5 cm
+* **Control.** At 240 Hz the first overlapping pose puts the disc centre 19.7 cm
   from the proposed grip. The simulation stops. The visible catch in the
   recording cannot be assigned to a simulated player.
 
@@ -132,58 +141,59 @@ to reveal the landing. It cannot establish the result of the pass.
 
 At the last separate sighting (438 and 3117), the 240 Hz [team trial](reception-arrival.csv)
 misses O9’s estimated horizontal hip position by 7.2 cm. The [wrist distances](reception-hands.csv)
-are 2.5 and 5.0 cm to the high-camera rays, 3.1 and 3.1 cm to the sideline
-rays. The left wrist was 19.8 cm from its high-camera ray at 3110. A
-well-timed final pose alone hides the approach error.
+for the two-handed rim trial are 24.6 and 10.0 cm to the high-camera
+rays, 21.9 and 12.0 cm to the sideline rays. The left wrist misses the
+high-camera sightline by 76.2 cm at 3110. The hip fit alone cannot
+validate the reach. [Clock, reconstruction and motion checks](wrist-window.md)
+separate these uncertainties.
 
 ## How close is contact?
 
-The ordinary 64 cm runner check objects at the start. These are separate
-moving-surface experiments. They neither relax that rule during play nor
-authorise a path through another player. The [isolated approaches](reception-play.csv)
-give 80 capsule warnings and 10 misses. None of those 80 warnings has a mesh
-intersection at that endpoint. The full roster is replayed for the selected
-order. Check all 105 pairings each tick and compare every mesh with the
-saved contact review. O11’s right toe passes D7’s left shin by 2.2 cm at
-0.300 s in the field-line 240 Hz trial. The turf failures prevent a clearance claim.
+The ordinary clearance check stops D3 and O5 at the opening. The moving
+surface comparison uses a separate replay of all 105 pairs each tick.
+It tests the trajectory even when runner circles overlap. The positions
+come from one external coach. O11 gets a facing cue at 1.05 s. O6 and D4
+start with 208 and 214 preparation steps. The check preserves one disc
+flight per camera fit. These choices measure physics under scripted
+directions. They establish no tactical advantage or playable clearance.
 
-The first O9 capsule warning coincides with an IPC Additive CCD warning.
-The endpoint tests and Tight Inclusion are clear. Repeat exactly those
-linear vertex paths in 16 and 32 pieces. Only if all 48 subintervals are
-clear in both algorithms and the independent endpoint checks agree does
-this diagnostic inspect the following tick. This is a numerical sensitivity
-test. It cannot certify arbitrary motion between sampled poses.
-
-| Lens | Rate | Last separate pose | Rim gap | First overlapping pose | Grip shift | Normal change |
+| Camera fit | Rate | Last clear time | Gap to rim | First overlap | Shift to grip | Change of normal |
 |---|---:|---:|---:|---:|---:|---:|
-| Field lines | 120 Hz | 1.39167 s | 0.16 cm | 1.40000 s | 16.5 cm | 66.1° |
-| Field lines | 240 Hz | 1.39167 s | 0.17 cm | 1.39583 s | 19.5 cm | 66.4° |
-| With feet | 120 Hz | 1.39167 s | 0.13 cm | 1.40000 s | 15.8 cm | 62.9° |
-| With feet | 240 Hz | 1.39167 s | 0.12 cm | 1.39583 s | 18.6 cm | 63.0° |
+| Lines | 120 Hz | 1.41667 s | 1.64 cm | 1.42500 s | 18.7 cm | 66.9° |
+| Lines | 240 Hz | 1.41667 s | 1.64 cm | 1.42083 s | 19.7 cm | 67.0° |
+| With feet | 120 Hz | 1.41667 s | 1.51 cm | 1.42500 s | 18.8 cm | 67.1° |
+| With feet | 240 Hz | 1.41667 s | 1.51 cm | 1.42083 s | 19.7 cm | 67.2° |
 
-[Interval sensitivity](reception-rim-check.csv) · [Moving pairs](sweep-broadcast-2-4-240-rim-pairs.csv)
-· [Field-line overlap](broadcast-rim-intersection.csv) · [Alternative overlap](broadcast-feet-rim-intersection.csv)
+The [line fit](pincer-rim-intersection.csv) and [second fit](pincer-feet-rim-intersection.csv)
+both end with overlapping index fingers on the disc. At 120 Hz both
+hands first warn in the same 0.13 ms subdivision. At 240 Hz the
+[line checks](sweep-pincer-2-4-240-rim-closure.csv) agree on segment
+61 of 64, numbering from zero. In the [second fit](sweep-pincer-feet-2-4-240-rim-closure.csv),
+Tight Inclusion warns for the left hand one subdivision earlier than
+the endpoint and Additive checks. Withhold the order of contact. The
+earlier [control](broadcast-rim-intersection.csv) only overlaps the right
+hand at 1.40833 s and has already failed hand separation.
 
-At the next tick, Three, IPC, Tight Inclusion and Additive CCD all warn.
-Tag the intersecting player triangles by their most influential joints.
-Both little fingers appear in all four runs. The labels describe skin
-weights, with no force or grip information. In the main trial the disc
-arrives at 7.59 m/s with −57.1 rad/s axial spin. Calling the hold operation
-on a copy would zero both rates. Discard that copy. Keep the free disc
-and stop scoring at the preceding pose.
+At 240 Hz the field-line pass arrives at 7.51 m/s with −57.0 rad/s axial
+spin. Switching to a held pose would zero both rates and move the disc.
+The comparison stops before any possession change. A secure catch
+requires evidence of impact, control and continued movement.
 
-The [shared score](sweep-broadcast-2-4-240-rim-play.csv) retains the original
-O9 position and disc reference so the changed order cannot move its own
-target. The runner peak is 1.73 m. On the shared interval with depth evidence
-the peaks are 1.55 m for O9 and 31.2 cm for the disc. The signed lead differs
-by 71.1 cm. The last paired shadow is at 1.268 s. The new camera estimates
-are a separate test. **No complete possession passes.**
+The [shared score](sweep-pincer-2-4-240-rim-play.csv) retains the original
+O9 position and disc reference. The other [13 players](sweep-pincer-2-4-240-rim-players.csv)
+stay within 9.9 cm of the chosen tracks through the last clear sample.
+O9 is already outside 10 cm on entry. The maximum miss reaches 1.73 m
+and the worst mean velocity error over 0.1 s reaches 3.77 m/s. On the
+shared interval with depth evidence the peaks are 1.55 m for O9 and
+31.2 cm for the disc. The signed lead differs by 71.1 cm. The [other
+calibration](sweep-pincer-feet-2-4-240-rim-play.csv) reduces the full
+runner peak to 1.35 m and the shared disc miss to 8.2 cm. The last
+paired shadow is at 1.268 s. Neither fit covers the entire possession.
 
 ## Reproduce the comparison
 
 The local review uses Node 24.19, Three 0.186.1, Python 3.12, NumPy 2.5.5,
-SciPy 1.18.1 and the combined disc checkout `1a1ab8d`. The engine changes
-for the gather are local. A remote clone needs that fork revision.
+SciPy 1.18.1 and the combined disc checkout `1a1ab8d`. The [integration branch](gather.md) at `1bc984f` contains the same engine code and the Windows import test.
 The IPC environment uses IPC Toolkit 1.6.2.
 [Additive CCD](https://github.com/ipc-sim/ipc-toolkit/blob/v1.6.2/src/ipc/ccd/additive_ccd.cpp)
 and [Tight Inclusion](https://continuous-collision-detection.github.io/tight_inclusion/)
@@ -237,10 +247,18 @@ foreach ($group in "broadcast","broadcast-feet") {
   node play/review-reception.js $group rim
 }
 node play/review-reception.js broadcast surface
-& $main reception_review.py
 node play/check-turf.js
+foreach ($group in "pincer","pincer-feet") {
+  foreach ($hz in 120,240) {
+    & $ipc sweep_pass.py --group $group --hz $hz --variant surface
+    & $ipc sweep_pass.py --group $group --hz $hz --variant rim
+  }
+  node play/check-turf.js $group
+}
+& $main reception_review.py
+& $main wrist_window.py
 & $ipc -m unittest test_sweeps
-& $main -m pytest -q test_reception.py test_field_view.py
+& $main -m pytest -q test_reception.py test_field_view.py test_wrist_window.py
 node --test play/reception.test.js play/sweeps.test.js
 npm.cmd run build
 ```

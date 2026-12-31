@@ -30,7 +30,7 @@ for (const { clip, end, passes } of windows) {
           blocked:
             p.tag === (clip === 5 ? 137 : 150)
               ? "Review interrupted step"
-              : undefined,
+              : i === 0 ? "Hand through disc" : "Review carry transition",
         })),
       );
       const start = passes[1].tag - 1,
@@ -54,47 +54,41 @@ for (const { clip, end, passes } of windows) {
         assert.equal(full.contact.t, 297 / 120);
         const first = full.states.find((p) => p.id === 10 && p.frame === 37);
         assert.ok(first.positionError > 4.49 && first.positionError < 4.50);
-        const firstOnly = replaySlice(source, 0, 37, 0, "history", schedule[0]);
+        const firstOnly = replaySlice(source, 0, 37, 0, "history", [schedule[0]]);
         assert.deepEqual(firstOnly.states, full.states.slice(0, 38 * 14));
       }
     },
   );
 }
 
-test("O6 and O10 meet after a separate opening collision in the full roster", () => {
+test("the blocked O6 throw removes the isolated return collision but leaves D8 against O14", () => {
   const players = passage({ source: "2_5", start: 0, velocities: true });
   const pair = (p) => p.id === 6 || p.id === 10;
-  for (const [release, tick] of [
-    [62, 785],
-    [63, 782],
-    [65, 779],
-  ]) {
+  for (const release of [62, 63, 64, 65]) {
     const plan = scriptSlice(players, 0, 71, "history", [14, release]);
     const first = executeSlice(plan).contact;
     assert.deepEqual(first.ids, [8, 14]);
     assert.equal(first.t, 297 / 120);
     plan.start.players = plan.start.players.filter(pair);
     for (const row of plan.events) if (row.orders) row.orders = row.orders.filter(pair);
-    const event = executeSlice(plan).contact;
-    assert.deepEqual(event.ids, [6, 10]);
-    assert.ok(Math.abs(event.t * 120 - tick) < 1e-8);
+    const { attempts, contact: event } = executeSlice(plan);
+    assert.equal(event, undefined);
+    assert.equal(attempts[0].blocked, "Hand through disc");
+    assert.equal(attempts[1].blocked, "Review carry transition");
   }
 });
 
-test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
+test("a failed release holds O6 until the next external possession tag", () => {
   const clip = passage({ source: "2_5", start: 0, velocities: true });
   const run = (release) => replaySlice(clip, 10, 38, 0, "history", release);
   const control = run();
   const o6 = (r) => r.states.find((p) => p.frame === 37 && p.id === 6);
   assert.equal(o6(control).simVx, 0);
   for (let f = 11; f <= 18; f++) {
-    const candidate = run(f);
-    assert.deepEqual(
-      candidate.states.filter((p) => p.frame <= f || p.id !== 6),
-      control.states.filter((p) => p.frame <= f || p.id !== 6),
-    );
-    assert.ok(o6(candidate).velocityError < 0.46);
-    assert.ok(o6(candidate).positionError < 0.66);
+    assert.throws(() => run(f), /Hand through disc/);
+    const candidate = run([f]);
+    assert.deepEqual(candidate.attempts, [{ frame: f, thrower: 6, blocked: "Hand through disc" }]);
+    assert.deepEqual(candidate.states, control.states);
     assert.equal(candidate.shifts, 0);
     assert.deepEqual(candidate.contact, control.contact);
     assert.deepEqual(candidate.contact.ids, [8, 14]);
@@ -183,7 +177,7 @@ test("reference velocity never controls the motor", () => {
   assert.deepEqual(original.slice(14), probe.slice(14));
 });
 
-test("moving openings preserve motor history across a cut and release", () => {
+test("moving openings preserve motor history across a cut and a blocked throw", () => {
   const source = passage({ source: "2_5", start: 0, velocities: true });
   const run = (start, end) =>
     replaySlice(source, start, end, 0, "history", [14], undefined, "approach");
@@ -194,7 +188,7 @@ test("moving openings preserve motor history across a cut and release", () => {
   assert.deepEqual(run(0, 0).states, full.states.slice(0, 14));
   assert.deepEqual(full.contact.ids, [8, 14]);
   assert.ok(Math.abs(full.contact.t - 239 / 120) < 1e-12);
-  assert.equal(full.attempts[0].blocked, undefined);
+  assert.equal(full.attempts[0].blocked, "Hand through disc");
   const missing = structuredClone(source[0]);
   delete missing.players[0].vx;
   assert.throws(

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { csvFormat, groups, min, range, sort } from "d3";
 import { cutRoom } from "./cut-room.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { timedReleases } from "./sun-throws.js";
 import chase from "../examples/chase.json" with { type: "json" };
 
@@ -44,7 +44,7 @@ export function startTrial(fits) {
 async function compare(plan, label) {
   const rows = [];
   for (const hz of [120, 240]) {
-    const run = await rehearse(plan, { hz });
+    const run = await referencePass(plan, { hz });
     const stop = run.contact ?? run.touch;
     const row = { label, hz, disputed: stop?.kind ?? run.shift?.kind ?? "Check end",
       ids: stop?.ids.join(" "), t: run.history.at(-1).t, gap: stop?.distance };

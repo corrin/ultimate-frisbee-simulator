@@ -6,11 +6,11 @@ import { DiscRuntime } from "../upstream/disc/src/sim/DiscRuntime.ts";
 import { launchPass } from "./handoff.js";
 import { airborneDisc, passExposures } from "./observed-flight.js";
 import { throwRequest, fittedLaunch } from "./throw-order.js";
-import { handExit, swingTimes } from "./check-hand-exit.js";
-import { pivotFits } from "./check-pivot-throws.js";
+import { mountedInterval, swingTimes } from "./check-hand-exit.js";
+import { pivotFits, pivotOrders } from "./check-pivot-throws.js";
 import { observations } from "./check-windup.js";
 import { comparison } from "./check-whole.js";
-import { rehearsePivot } from "./rehearse.js";
+import { referencePivot } from "./rehearse.js";
 import { throwCues } from "./throw-motion.js";
 import pivot from "../examples/pivot-approach.json" with { type: "json" };
 
@@ -51,7 +51,7 @@ export function fromGrip(order, held, hz, delay, mode = "command") {
     });
   const valid = misses.length === evidence.length;
   return {
-    ...details,
+    ...details, gripReview: held.gripReview,
     ground: ground ?? null, seen: misses.length, expected: evidence.length,
     first: misses[0], peak: valid ? max(misses) : null,
     rms: valid ? Math.sqrt(mean(misses, (m) => m * m)) : null,
@@ -66,14 +66,14 @@ export async function swingRun({ order, face, tilt, delay, cue, hz }, plan = piv
   const middle = hz * plan.lead / 10;
   const throughTick = middle + delay * hz / 120;
   const cues = throwCues({ ...order, tilt, face }, 1 / hz, middle + cue * hz / 120);
-  const run = await rehearsePivot(plan.orders, plan.holder, cues, { hz, throughTick, isolate });
+  const run = await referencePivot(pivotOrders(plan), plan.holder, cues, { hz, throughTick, isolate });
   const previous = run.history.at(-2), release = run.history.at(-1);
   if (run.contact || run.shift || run.touch || run.ground !== undefined ||
-      release.blocked || run.history.length !== throughTick + 1)
+      release.supportIssue || run.history.length !== throughTick + 1)
     return { blocked: release.blocked ?? run.contact?.kind ?? run.shift?.kind ?? "Disputed pivot" };
-  const hand = handExit(previous, release);
+  const hand = mountedInterval(previous, release);
   return { history: run.history, held: {
-    ...hand, normal: release.normal, spin: hand.omega[2], tumble: Math.hypot(...hand.omega.slice(0, 2)),
+    ...hand, gripReview: release.gripFault?.kind, normal: release.normal, spin: hand.omega[2], tumble: Math.hypot(...hand.omega.slice(0, 2)),
   } };
 }
 
@@ -92,7 +92,7 @@ function screen() {
     if (r.blocked || !Number.isInteger(delay)) continue;
     const order = orders.find((o) => o.type === r.type);
     const { offsets, position, normal, ...result } = fromGrip(order, {
-      position: [r.x, r.height, r.y], normal: [r.nx, r.up, r.ny],
+      gripReview: r.gripReview, position: [r.x, r.height, r.y], normal: [r.nx, r.up, r.ny],
       velocity: [r.vx, r.vertical, r.vy], spin: r.spin, tumble: r.tumble,
     }, r.hz, delay);
     rows.push({

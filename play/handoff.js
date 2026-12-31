@@ -27,6 +27,7 @@ export function launchPass(disc, request, grip, keepPlane = false) {
   if (!disc.state.pos.equals(pos))
     throw Error("Disc left the hand at an offset");
   return {
+    ...(grip.gripReview && { gripReview: grip.gripReview }),
     plane: keepPlane ? "held" : "command",
     normalChange: before.equals(after)
       ? 0
@@ -42,6 +43,7 @@ export function releaseReview(attempt, at = Infinity) {
   if (!attempt || attempt.t > at || attempt.blocked) return;
   const { handoff } = attempt;
   if (!handoff) return "body-centre launch";
+  if (handoff.gripReview) return handoff.gripReview;
   if (handoff.normalChange > 0) return "disc angle jumps at release";
   return "unverified release speed and spin";
 }

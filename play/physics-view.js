@@ -1,6 +1,9 @@
+import { techniques } from "./catch-choice.js";
 import { csvFormat, extent, forceCollide, forceSimulation, forceX, forceY, line, rollup, scaleLinear, select, timer } from "d3";
 import { MathUtils } from "three";
-import { rehearse } from "./rehearse.js";
+import sight from "../examples/wrist-window.json" with { type: "json" };
+import { reviewAngles } from "./review-angles.js";
+import { referencePass } from "./rehearse.js";
 import { cameras, checkReach, receptionView } from "./reception-view.js";
 import { groundReview, surfaceFilm } from "./surface-film.js";
 import { target, wholeScore } from "./whole-score.js";
@@ -20,6 +23,8 @@ const reviews = SURFACE_RECORDS;
 const passes = ["pace", "jump", "sky", ...cameras];
 const estimated = ["chase", "opening", ...passes];
 const catchHelp = {
+  pincer: "O9 tries a two-handed rim catch. O11 turns at 1.05 s. Field lines set the camera scale.",
+  "pincer-feet": "O9 tries the same grip with the second camera fit. The safety sphere flags O12 at release. The moving rim clears the forearm.",
   broadcast: "The two-camera estimate guides O9’s run. The score table keeps the original O9 track and disc reference.",
   "broadcast-feet": "The second calibration also uses player positions from another clip. The score table keeps the original O9 track and disc reference.",
   pace: "O9 runs without a jump request and misses the high pass.",
@@ -68,11 +73,17 @@ function gameView() {
     viewer ??= passViewer($("Screen"), 1120);
     const id = runner.id;
     $("FilmLabel").hidden = $("SimLabel").hidden = true;
-    const high = view === "Broadcast" && survey?.image(result.history[tick].t);
-    const source = high ? "broadcast" : s.clip;
-    const original = images?.[source];
-    $("Source").hidden = view === "Side" || !original;
-    $("SimText").textContent = "Simulation · " + tick + " / " + s.hz + " Hz";
+    const high = (view === "Broadcast" || view === "Angles") && survey?.image(result.history[tick].t);
+    const angles = view === "Angles";
+    const local = angles && !!images?.[s.clip];
+    $("Guides").parentElement.hidden = !local;
+    const marks = angles && $("Guides").checked;
+    const rings = !angles || $("Rings").checked;
+    $("Source").hidden = view === "Side" || (angles ? !local : !images?.[high ? "broadcast" : s.clip]);
+    $("Other").hidden = !local;
+    $("HighLeft").hidden = $("HighRight").hidden = true;
+    $("CutIn").hidden = true;
+    $("SimText").textContent = "Simulation · " + (angles ? (high ? "broadcast" : "sideline") : tick + " / " + s.hz + " Hz");
     if (view === "Side") {
       $("Disc").hidden = true;
       viewer(result, tick, id, sideline(result, tick, id));
@@ -81,28 +92,34 @@ function gameView() {
     const pass = lens.passes[key(s)];
     const period = lens.rate[1] / lens.rate[0];
     const frame = result.history[tick];
-    const n = high ? high.frame : first + Math.round(frame.t / period);
-    const difference = high ? high.delta : Math.abs((n - first) * period - frame.t);
-    const full = high ? survey.high : survey?.right ?? main;
-    const crop = full.clone();
-    // The comparison keeps both possible tracks in the same crop.
+    const n = first + Math.round(frame.t / period);
+    const offset = (n - first) * period - frame.t;
+    const right = survey?.right ?? main;
+    const full = high ? survey.high : right;
     const w = +$("Zoom").value, h = w * H / W;
     const reach = survey && id === 9 && w === 288 && tick >= survey.frames[0];
-    const [cx, cy] = fieldPixels(full, survey ? [runner.x, reach ? 2.08 : 1.28, runner.y] : cropCentre ??
-      [runner.x - (miss?.dx ?? 0), 1, runner.y - (miss?.dy ?? 0)]);
-    const x = MathUtils.clamp(Math.round(cx - w / 2), 0, W - w);
-    const y = MathUtils.clamp(Math.round(cy - h / 2), 0, H - h);
-    crop.setViewOffset(W, H, x, y, w, h);
+    const aim = survey ? [runner.x, reach ? 2.08 : 1.28, runner.y] : cropCentre ??
+      [runner.x - (miss?.dx ?? 0), 1, runner.y - (miss?.dy ?? 0)];
+    function framing(camera) {
+      const [cx, cy] = fieldPixels(camera, aim);
+      return {
+        x: MathUtils.clamp(Math.round(cx - w / 2), 0, W - w),
+        y: MathUtils.clamp(Math.round(cy - h / 2), 0, H - h),
+      };
+    }
+    const viewBox = framing(full);
+    const crop = full.clone();
+    crop.setViewOffset(W, H, viewBox.x, viewBox.y, w, h);
     viewer(result, tick, id, crop, survey?.light ?? pass.light);
-    const ring = (node, uv) => {
+    const ring = (node, uv, { x, y } = viewBox) => {
       const u = (uv?.[0] + 0.5 - x) / w, v = (uv?.[1] + 0.5 - y) / h;
       node.hidden = !(u >= 0 && u <= 1 && v >= 0 && v <= 1);
       if (node.hidden) return;
       node.style.left = (100 * u) + "%";
       node.style.top = (100 * v) + "%";
     };
-    ring($("Disc"), fieldPixels(full, frame.disc));
-    if (key(s) === "2-4" && $("Labels").checked) {
+    ring($("Disc"), rings && fieldPixels(full, frame.disc));
+    if (key(s) === "2-4" && $("Labels").checked && !angles) {
       for (const tag of [$("SimLabel"), $("FilmLabel")]) {
         tag.textContent = name(runner);
         tag.style.color = ink(runner);
@@ -112,23 +129,54 @@ function gameView() {
       if (!high && images && guides && n >= guides.domain()[0] && n <= guides.domain().at(-1))
         ring($("FilmLabel"), guides(n));
     }
-    const label = high ? "Broadcast" : "Recording";
-    if (!original) return (high ? "Broadcast angle" : "Fitted game camera") +
-      " · Gold marks the simulated disc. Add the recording to the local Review file for comparison.";
-    if (!original[n]) throw Error("Missing original exposure " + n);
-    if (still.dataset.frame !== source + "-" + n) {
-      still.hidden = true;
-      still.onload = () => { still.hidden = false; };
-      still.src = "data:image/webp;base64," + original[n];
-      still.dataset.frame = source + "-" + n;
+    function photograph(node, source, number, { x, y }) {
+      const data = images[source][number];
+      if (!data) throw Error("Missing original exposure " + number);
+      if (node.dataset.frame !== source + "-" + number) {
+        node.hidden = true;
+        node.onload = () => { node.hidden = false; };
+        node.src = "data:image/webp;base64," + data;
+        node.dataset.frame = source + "-" + number;
+      } else node.hidden = !node.complete;
+      Object.assign(node.style, {
+        width: (100 * W / w) + "%", left: (-100 * x / w) + "%", top: (-100 * y / h) + "%",
+      });
     }
-    Object.assign(still.style, {
-      width: (100 * W / w) + "%", left: (-100 * x / w) + "%", top: (-100 * y / h) + "%",
-    });
-    $("SourceText").textContent = label + " · " + n;
+    if (angles) {
+      if (!local) return "The local Review file adds the recordings. Gold follows the simulated disc. The map shows all 14 simulated runners.";
+      const delta = (v) => (v >= 0 ? "+" : "−") + Math.abs(1000 * v).toFixed(1) + " ms";
+      const lower = high ? framing(right) : viewBox;
+      photograph($("OtherStill"), s.clip, n, lower);
+      $("OtherText").textContent = "Sideline " + n + " · " + delta(offset);
+      ring($("OtherPlate"), rings && pass.disc[n], lower);
+      ring($("LowLeft"), marks && sight.right[n]?.[0], lower);
+      ring($("LowRight"), marks && sight.right[n]?.[1], lower);
+      const missing = !images.broadcast || !high;
+      $("CutIn").hidden = !missing;
+      $("SourceText").textContent = missing ? "Broadcast" : "Broadcast " + high.frame + " · " + delta(high.offset);
+      if (missing) {
+        still.onload = null;
+        delete still.dataset.frame;
+        still.hidden = $("Plate").hidden = true;
+        $("CutIn").textContent = images.broadcast ?
+          "Broadcast joins the play at " + sec(survey.firstTime) : "Broadcast footage unavailable";
+      } else {
+        photograph(still, "broadcast", high.frame, viewBox);
+        ring($("Plate"), rings && ($("Bright").checked ? sight.bright[high.frame] : high.disc));
+        ring($("HighLeft"), marks && sight.high[high.frame]?.[0]);
+        ring($("HighRight"), marks && sight.high[high.frame]?.[1]);
+      }
+      return [rings && "White · observed disc   /   Gold · simulated disc",
+        marks && "Mint · O9 left wrist   /   Orange · right",
+        "Times relative to the simulation"].filter(Boolean).join("   ·   ");
+    }
+    if ($("Source").hidden) return (high ? "Broadcast angle" : "Fitted game camera") +
+      " · Gold marks the simulated disc. Add the recording to the local Review file for comparison.";
+    photograph(still, high ? "broadcast" : s.clip, high ? high.frame : n, viewBox);
+    $("SourceText").textContent = high ? "Broadcast · " + high.frame : "Recording · " + n;
     ring($("Plate"), high ? high.disc : pass.disc[n]);
     return "White marks the sighting when available, gold the simulated disc. Estimated time difference " +
-      (1000 * difference).toFixed(1) + " ms.";
+      (1000 * (high ? high.delta : Math.abs(offset))).toFixed(1) + " ms.";
   };
 }
 
@@ -229,11 +277,11 @@ export function physicsPanel() {
   const view3d = gameView();
   const throws = throwView();
   const cache = new Map();
-  let method, photos, throwKey, centres, firstVideo, strides, survey;
+  let method, photos, throwKey, centres, firstVideo, strides, survey, review;
   let run, current, score, field, pointer, focused, trackDisc, playback, serial = 0;
   let index = 0, end = 0, ready = false, shutters = [];
   let view = document.getElementById("ufaFootage") ? "Film" : "Map";
-  const switches = ["Map", "Film", "Broadcast", "Side"];
+  const switches = ["Map", "Film", "Broadcast", "Angles", "Side"];
   const controls = [...switches, "Chase", "Go", "Back", "Next", "Earlier", "Later", "Scrub", "Download", "Jump"];
   function proof(s) {
     const rows = select("#physProof").selectAll("tr")
@@ -283,6 +331,8 @@ export function physicsPanel() {
       const { low, ankle, stepL, stepR } = run.turf[index].find((p) => p.id === focused);
       const distance = state.wristGap > 1 ? state.wristGap.toFixed(2) + " m" : cm(state.wristGap);
       $("Leap").textContent = "O9 · " + action + " · rise " + cm(state.lift) +
+        (state.technique ? " · " + techniques[state.technique] +
+          (state.hands === "both" ? "" : state.hands === "L" ? " (left)" : " (right)") : "") +
         " · closer wrist to disc centre " + distance + (!tick ? " · Under review" : "");
       $("Turf").textContent = name(runner) + " · lowest point " + cm(Math.abs(low)) +
         (low < 0 ? " below the turf" : " above the turf") + " · lower ankle " +
@@ -296,8 +346,9 @@ export function physicsPanel() {
     $("When").textContent = sec(f.t) + " · tick " + index;
     $("Back").disabled = index === 0;
     $("Next").disabled = index === end;
-    if (view === "Broadcast" && (!survey || index < survey.frames[0])) view = "Film";
-    const frames = view === "Broadcast" ? survey.frames.filter((k) => k <= end) : shutters;
+    if ((view === "Angles" && !review) || (view === "Broadcast" && (!survey || index < survey.frames[0]))) view = "Film";
+    const frames = view === "Angles" ? review.frames :
+      view === "Broadcast" ? survey.frames.filter((k) => k <= end) : shutters;
     $("Earlier").disabled = index <= frames[0];
     $("Later").disabled = index >= frames.at(-1);
     $("Earlier").onclick = () => locate(frames.findLast((i) => i < index) ?? frames[0]);
@@ -311,15 +362,23 @@ export function physicsPanel() {
     }
     for (const k of switches) $(k).setAttribute("aria-pressed", view === k);
     const map = view === "Map";
+    const angles = view === "Angles";
     const film = view === "Film" || view === "Broadcast";
-    $("ZoomControls").hidden = !film;
-    $("Stages").hidden = map;
-    $("Layout").classList.toggle("paired", film && !!fieldFootage()?.[view === "Broadcast" ? "broadcast" : s.clip]);
+    $("ZoomControls").hidden = !film && !angles;
+    $("Stages").hidden = false;
+    $("Layout").classList.toggle("paired", angles || (film && !!fieldFootage()?.[view === "Broadcast" ? "broadcast" : s.clip]));
+    $("Stages").classList.toggle("estimates", angles && !fieldFootage()?.[s.clip]);
+    $("Events").hidden = $("Review").hidden = $("FieldText").hidden = !angles;
+    $("Layout").closest("#physicsPanel").classList.toggle("angles", angles);
     $("Nothing").hidden = true;
-    $("Field").style.display = map ? "block" : "none";
+    $("Pitch").hidden = !(map || angles);
+    $("Model").hidden = map;
+    $("Field").style.display = map || angles ? "block" : "none";
+    if (map || angles) field(f, errors, focused, guide);
+    if (angles) review.show(index, focused);
     let message;
     if (map) {
-      field(f, errors, focused, guide);
+      $("Source").hidden = $("Other").hidden = true;
       message = (sampled ? "10 Hz lineup" : "Between lineups") +
         " · Violet rings show tracks, coloured lines show motion and white ticks show facing. Gold is the disc.";
     } else {
@@ -339,7 +398,7 @@ export function physicsPanel() {
       if (sample) message += " Exposure " + n + " · " +
         (sample.depth ? "3D miss " : "minimum miss ") + cm(sample.miss) + ".";
     }
-    $("Status").textContent = over ? "Disputed state · Scoring stops before this tick." : message;
+    $("Status").textContent = over ? "Disputed state · Scoring stops before this tick." + (angles ? " " + message : "") : message;
     const playerMiss = errors.get(focused);
     select("#physRoster").selectAll("button")
       .attr("aria-pressed", (d) => d.id === focused)
@@ -404,7 +463,7 @@ export function physicsPanel() {
     });
     $("Go").textContent = "Pause";
   }
-  async function show() {
+  async function show(preset) {
     stop();
     const token = serial;
     const which = $("Play").value, hz = +$("Hz").value;
@@ -420,14 +479,26 @@ export function physicsPanel() {
         (["opening", ...passes].includes($("Method").value) && !attempt[$("Method").value])) $("Method").value = "facing";
     method = $("Method").value;
     const choice = which + "-" + method + "-" + hz;
-    if (current === choice && ready) return render();
+    const chapter = ["angles", "hands", "catch"].includes(preset);
+    if (chapter) {
+      view = preset === "angles" ? "Angles" : preset === "hands" ? "Broadcast" : "Film";
+      focused = 9;
+      $("Bright").checked = false;
+      $("Guides").checked = $("Rings").checked = true;
+    }
+    if (current === choice && ready) {
+      if (chapter) locate(review?.inspect ?? Math.round(sight.t * hz));
+      else render();
+      return;
+    }
     const keep = score && key(score.summary) === which;
     const trial = passes.includes(method);
     const earlier = method === "opening" || trial;
     $("Catch").hidden = !trial;
     $("Arrival").disabled = true;
     $("Rim").disabled = true;
-    $("Rim").hidden = $("Broadcast").hidden = $("Survey").hidden = !cameras.includes(method);
+    $("Angles").hidden = $("Rim").hidden = $("Broadcast").hidden = $("Survey").hidden = !cameras.includes(method);
+    $("Review").hidden = $("Events").hidden = true;
     $("Stride").hidden = true;
     $("VelocityCount").textContent = "";
     $("Leap").textContent = "";
@@ -446,9 +517,8 @@ export function physicsPanel() {
     }
     const shift = keep ? (firstVideo - first) * lens.rate[1] / lens.rate[0] : 0;
     const inspect = Math.round((438 - first) * lens.rate[1] * hz / lens.rate[0]);
-    const start = keep ? Math.max(0, Math.round((index / score.summary.hz + shift) * hz)) :
-      trial && ["#catch", "#hands"].includes(location.hash) ? inspect : 0;
-    if (trial && !keep) view = survey ? "Broadcast" : "Film";
+    const start = chapter ? inspect : keep ? Math.max(0, Math.round((index / score.summary.hz + shift) * hz)) : 0;
+    if (trial && !keep && !chapter) view = survey ? "Broadcast" : "Film";
     if (!keep || hz !== score.summary.hz) cache.clear();
     ready = false;
     const { check } = attempt;
@@ -527,7 +597,7 @@ export function physicsPanel() {
         },
       };
       const next = cache.get(choice) ?? (trial ?
-        await surfaceFilm(reviews[hz], method, hz) : await rehearse(plan, options));
+        await surfaceFilm(method.startsWith("pincer") ? reviews.pincers[hz] : reviews[hz], method, hz) : await referencePass(plan, options));
       if (serial !== token) return;
       if (survey) checkReach(next, survey);
       const verified = wholeScore(plan, check, track, next, hz, s.reviewAt == null ? undefined : { t: s.reviewAt });
@@ -546,17 +616,44 @@ export function physicsPanel() {
           " of 14 on the first 100 ms · " + close("worst") + " of 14 on every scored 100 ms window.";
       }
       if (trial) {
-        const { below, lowest, worst } = groundReview(run.turf, s.through, hz);
+        const { below, lowest, worst, crossed, firstCross } = groundReview(run.turf, s.through, hz);
+        const handCheck = firstCross ? " " + crossed + " players have fingers passing through their other hand. " +
+          "First seen at " + sec(firstCross.tick / hz) + "." : "";
         const runner = run.history[worst.tick].players.find((p) => p.id === worst.id);
         $("Space").textContent = "Position comparison only. " + below + " of 14 players have a shoe below the turf by up to " +
           cm(-lowest) + ". " + name(runner) + "’s " + (worst.side === "L" ? "left" : "right") +
           " ankle moves " + cm(worst.step) + " in one step at " + sec(worst.tick / hz) +
-          ". Clearance, release and possession remain unverified. The usual 64 cm rule stops play at the start.";
+          "." + handCheck + " Clearance, release and possession remain unverified. The usual 64 cm rule stops play at the start.";
+      }
+      if (run.supportFault) {
+        const { id, t, gap, side } = run.supportFault;
+        const runner = run.history[0].players.find((p) => p.id === id);
+        $("Space").hidden = false;
+        $("Space").textContent += " Reference only. " + name(runner) + "’s planted " +
+          (side === "L" ? "left" : "right") + " foot shifts " + cm(gap) + " at " + sec(t) + ".";
+      }
+      if (run.turnFault) {
+        const { id, t, joint, angle } = run.turnFault;
+        const runner = run.history[0].players.find((p) => p.id === id);
+        $("Space").hidden = false;
+        $("Space").textContent += " Reference only. " + name(runner) + " turns the " +
+          joint + " joint " + Math.round(angle * 180 / Math.PI) + "° in one step at " + sec(t) + ".";
+      }
+      if (run.handFault) {
+        const { id, t } = run.handFault;
+        const runner = run.history[0].players.find((p) => p.id === id);
+        $("Space").hidden = false;
+        $("Space").textContent += " Reference only. " + name(runner) + "’s hands intersect at " +
+          sec(t) + ". Later play is unverified.";
       }
       current = choice;
       firstVideo = first;
       end = score.ticks.length - Number(s.stop == null);
       shutters = exposureTicks(hz, end, lens.rate);
+      review = survey && reviewAngles(run, method, hz, survey, shutters, (i, id) => {
+        focused = id;
+        locate(i);
+      }, { $, cm, sec, name });
       index = Math.min(start, end);
       if (!keep) focused = trial ? 9 : which === "2-4" ? 7 : which === "5-4" ? 2 : which === "5-1" ? 8 : s.receiver;
       field = overhead(run, selectPlayer);
@@ -630,6 +727,14 @@ export function physicsPanel() {
     view = "Broadcast";
     locate(Math.max(index, survey.frames[0]));
   };
+  $("Angles").onclick = () => {
+    if (!ready || !review) return;
+    view = "Angles";
+    focused = 9;
+    $("Zoom").value = "288";
+    locate(review.inspect);
+  };
+  $("Guides").onchange = $("Rings").onchange = $("Bright").onchange = render;
   $("Go").onclick = play;
   $("Zoom").onchange = render;
   $("Labels").onchange = render;

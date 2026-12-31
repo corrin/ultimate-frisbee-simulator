@@ -5,7 +5,7 @@ import starts from "../examples/registered.json" with { type: "json" };
 import midfield from "../examples/midfield.json" with { type: "json" };
 import opening from "../examples/opening.json" with { type: "json" };
 import chase from "../examples/chase.json" with { type: "json" };
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { photographs, compareTurns } from "./check-facing.js";
 import { photographed, views } from "./check-whole-poses.js";
 import { comparison, surfaceLimit } from "./check-whole.js";
@@ -24,7 +24,7 @@ for (const hz of [120, 240]) {
   const scored = {};
   for (const [name, plans] of [["registered", starts], ...challengers]) {
     const plan = game(plans);
-    const run = await rehearse(plan, { hz, inspectBody: true });
+    const run = await referencePass(plan, { hz, inspectBody: true });
     const { track, check } = comparison(plan, name);
     const warning = surfaceLimit(plan, run, hz, name);
     const score = wholeScore(plan, check, track, run, hz, warning);

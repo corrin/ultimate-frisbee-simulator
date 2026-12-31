@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { autoType, csvFormat, csvParse, interpolateArray } from "d3";
 import registered from "../examples/registered.json" with { type: "json" };
 import cameras from "../examples/pass-cameras.json" with { type: "json" };
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { surfaceLimit } from "./check-whole.js";
 import { comparePivots, pivotDuel } from "./pivot-duel.js";
 
@@ -53,7 +53,7 @@ if (import.meta.main) {
   const rows = [];
   for (const p of registered) {
     for (const hz of [120, 240]) {
-      const run = await rehearse(p, { hz, inspectBody: true });
+      const run = await referencePass(p, { hz, inspectBody: true });
       const warning = surfaceLimit(p, run, hz, "registered");
       rows.push(...photographed(p, "flight", hz, run, sights, warning));
       console.log(p.clip, p.number, hz, rows.length);

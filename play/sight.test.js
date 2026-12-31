@@ -1,5 +1,5 @@
 import { aroundO11 } from "./lane-fixtures.js";
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reactive, cutterSight } from "./sight.js";
@@ -102,7 +102,7 @@ test("a cut behind a teammate cannot change D1's actions", () => {
 });
 
 test("O2 can see the held grip without access to O7's future release time", () => {
-  const viewer = withGrip(reactive("round"));
+  const viewer = probeGrip(reactive("round"));
   const now = run(start, play, viewer);
   const late = run(start, { ...play, pass: { ...play.pass, at: 1.6 } }, viewer);
   assert.deepEqual(
@@ -119,7 +119,7 @@ test("O2 can see the held grip without access to O7's future release time", () =
     { x: 48.23, y: 23.4 },
   );
   for (const shape of ["round", "box"]) {
-    const trace = run(blocked, plan, withGrip(reactive(shape)));
+    const trace = run(blocked, plan, probeGrip(reactive(shape)));
     assert.equal(trace.log[0].visual.disc, false);
     assert.equal(trace.log[0].order, undefined);
     assert.ok(trace.log.find((r) => r.order).delivered > 0.2);

@@ -133,6 +133,7 @@ function flight(
 
 const runs = [],
   interrupted = [],
+  transitions = [],
   throws = [],
   powers = [],
   handoffs = [],
@@ -157,6 +158,7 @@ for (const { clip, end, passes } of windows) {
         first,
         second,
         blocked: r.attempts.some((a) => a.blocked),
+        secondBlocked: r.attempts[1].blocked,
         contact: r.contact?.t,
         pair: r.contact?.ids.join("/"),
         shifts: r.shifts,
@@ -228,7 +230,9 @@ for (const { clip, end, passes } of windows) {
       pair: contact?.ids.join("/"),
       shifts,
     });
+    for (const event of trace.transitions) transitions.push({ clip, variant, ...event });
     for (const [i, attempt] of attempts.entries()) {
+      if (attempt.blocked) assert.ok(!trace.grips.has(attempt.frame));
       const p = receivers[i];
       if (attempt.blocked === "Review interrupted step") {
         const { t, side, gap } = trace.interrupted.get(attempt.thrower);
@@ -286,14 +290,11 @@ for (const { clip, end, passes } of windows) {
 assert.equal(throws.length, 144);
 assert.equal(handoffs.length, throws.length);
 assert.equal(pairs.length, 9);
-assert.deepEqual(
-  pairs.filter((p) => p.contact === undefined).map((p) => [p.first, p.second]),
-  [
-    [13, 62],
-    [14, 62],
-    [15, 62],
-  ],
-);
+for (const row of pairs) {
+  assert.equal(row.pair, "8/14");
+  assert.equal(row.contact, 297 / 120);
+  assert.equal(row.secondBlocked, "Review carry transition");
+}
 const firstPass = throws.find(
   (p) =>
     p.clip === 5 &&
@@ -301,10 +302,10 @@ const firstPass = throws.find(
     p.tag === 37 &&
     p.type === "backhand",
 );
-assert.equal(firstPass.result, "No reach by tag");
-assert.equal(firstPass.closestFrame, 21);
-assert.ok(firstPass.recordedGap < 0.51 && firstPass.simGap > 4.9);
+assert.equal(firstPass.result, "Hand through disc");
+assert.ok([...throws, ...handoffs, ...powers].every((p) => p.launch === undefined));
 writeFileSync("reports/possession-windows.csv", csvFormat(runs) + "\n");
+writeFileSync("reports/carry-transitions.csv", csvFormat(transitions) + "\n");
 writeFileSync("reports/interrupted-steps.csv", csvFormat(interrupted) + "\n");
 writeFileSync("reports/possession-flights.csv", csvFormat(throws) + "\n");
 writeFileSync("reports/possession-handoff.csv", csvFormat(handoffs) + "\n");

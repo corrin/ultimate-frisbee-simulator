@@ -8,16 +8,16 @@ import subprocess
 import numpy as np
 
 from body_clearance import ROOT, check_motion, surface_pair
-from rim_interval import players, segments
+from rim_interval import hand_intervals, players, segments
 
 
-def inspect(step, hz, tick, faces, surfaces, *, rim=False):
+def inspect(step, hz, tick, faces, surfaces, *, rim=False, station=False):
     if (hz not in (120, 240) or step["tick"] != tick or not np.isfinite(step["t"])
             or abs(step["t"] - tick / hz) > 1e-10
-            or step["pairs"] != 105):
-        raise ValueError("Expected 91 player pairs and 14 players against the plate")
+            or step["pairs"] != (1 if station else 105) or (station and not rim)):
+        raise ValueError("Expected 91 player pairs and 14 players against the plate or O9 alone")
     for mesh in step["meshes"]:
-        if (type(mesh["id"]) is not int or mesh["id"] not in range(15)
+        if (type(mesh["id"]) is not int or mesh["id"] not in ((0, 9) if station else range(15))
                 or mesh["id"] in faces):
             raise ValueError("A surface changed during the UFA play")
         faces[mesh["id"]] = mesh["faces"]
@@ -26,6 +26,7 @@ def inspect(step, hz, tick, faces, surfaces, *, rim=False):
         ids = tuple(hit["ids"])
         a, b = ids
         if (any(type(i) is not int or i not in faces for i in ids)
+                or (station and ids != (9, 0))
                 or not (1 <= a <= 14 and (b == 0 or a < b <= 14))
                 or type(hit["three"]) is not bool or ids in seen
                 or bool(tick) != ("prior" in hit)
@@ -57,14 +58,18 @@ def inspect(step, hz, tick, faces, surfaces, *, rim=False):
                 review = rows[-1]["clear"] != rows[-1]["parts"]
         if review:
             warnings.append(dict(ids=[a, b] if b else [a]))
-    return dict(tick=tick, pairs=105, checked=len(seen), warnings=warnings, rim=rim), rows
+    return dict(tick=tick, pairs=step["pairs"], checked=len(seen), warnings=warnings, rim=rim), rows
 
 
-def play(group, clip, number, hz, variant):
+def play(group, clip, number, hz, variant, *, station=None):
     faces, surfaces = {}, {}
     intervals, checks = [], []
     stop = result = None
+    hand_mesh = previous_hands = hand_faces = prior_palms = None
+    closure = []
+    watch_hands = station is not None or (group in ("pincer", "pincer-feet") and variant == "rim")
     with subprocess.Popen(
+        ["node", "play/check-catches.js", "--rim", station, str(hz)] if station is not None else
         ["node", "play/check-sweeps.js", group, str(clip), str(number), str(hz), variant],
         cwd=ROOT, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
     ) as runner:
@@ -77,7 +82,28 @@ def play(group, clip, number, hz, variant):
                 if stop is not None:
                     raise ValueError("The play advanced beyond a moving contact")
                 tick = len(intervals)
-                verdict, detail = inspect(step, hz, tick, faces, surfaces, rim=variant == "rim")
+                verdict, detail = inspect(step, hz, tick, faces, surfaces, rim=variant == "rim",
+                                          station=station is not None)
+                if watch_hands:
+                    palms = step["palms"]
+                    if bool(tick) == ("faces" in palms):
+                        raise ValueError("Changed O9 hand topology")
+                    if not tick:
+                        hand_faces = palms["faces"]
+                        hand_mesh = surface_pair(dict(faces=hand_faces, clock=[palms]))
+                    here = players(palms["positions"])
+                    if len(here) != hand_mesh.num_vertices:
+                        raise ValueError("Incomplete moving hands")
+                    if any(check_motion(hand_mesh, previous_hands, here)):
+                        raise ValueError(f"O9's hands conflict at {station or group} {hz} Hz tick {tick}")
+                    if any(event["ids"] == [9] for event in verdict["warnings"]):
+                        hit, = [pair for pair in step["checks"] if pair["ids"] == [9, 0]]
+                        closure.extend(hand_intervals(
+                            hz, tick, hand_faces, (prior_palms, palms["positions"]),
+                            faces[0], (hit["prior"][1], hit["positions"][1]),
+                        ))
+                    prior_palms = palms["positions"]
+                    previous_hands = here
                 checks.extend(detail)
                 circle = step.get("circle", {})
                 warnings = verdict["warnings"]
@@ -87,6 +113,8 @@ def play(group, clip, number, hz, variant):
                                       tested=len(detail), warnings=len(warnings),
                                       circle=" ".join(map(str, circle.get("ids", []))),
                                       separation=circle.get("distance")))
+                if watch_hands:
+                    intervals[-1]["handsClear"] = True
                 if "stamp" in step:
                     intervals[-1].update(stamp=step["stamp"], events=json.dumps(warnings))
                 print(json.dumps(verdict), file=runner.stdin, flush=True)
@@ -101,7 +129,7 @@ def play(group, clip, number, hz, variant):
     if event is not None and abs(event * hz - last) > 1e-8 or (stop is not None and event is None):
         raise ValueError("The contact event and the reviewed clock disagree")
     return dict(play=[result["summary"]], players=result["players"], clock=result["clock"],
-                intervals=intervals, pairs=checks)
+                intervals=intervals, pairs=checks, **(dict(closure=closure) if watch_hands else {}))
 
 
 def save(stem, tables):
@@ -116,7 +144,9 @@ def save(stem, tables):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--group", choices=["opening", "coverage", "wider", "pace", "narrower", "jump", "sky",
-                                                   "broadcast", "broadcast-feet", "chase", "facing", "registered", "whole"],
+                                                   "broadcast", "broadcast-feet", "swing", "swing-feet",
+                                                   "stride", "stride-feet", "pincer", "pincer-feet",
+                                                   "chase", "facing", "registered", "whole"],
                         default="opening")
     parser.add_argument("--clip", type=int, default=2)
     parser.add_argument("--number", type=int, default=4)

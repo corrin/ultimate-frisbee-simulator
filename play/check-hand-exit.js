@@ -12,8 +12,16 @@ import { measuredFlight } from "./observed-flight.js";
 // airborne state. Rotation is relative to the mount, spin about local +Z.
 // Use the short rotation since q and -q describe the same plate.
 export function handExit(previous, frame) {
+  if (frame.blocked || previous.blocked || previous.gripFault || frame.gripFault)
+    throw Error("Missing supported interval at release");
+  return mountedInterval(previous, frame);
+}
+
+// A grip that cuts through the palm can only supply a diagnostic velocity.
+// The release gate checks both ends for hand intersection.
+export function mountedInterval(previous, frame) {
   const seconds = frame.t - previous.t;
-  if (!previous.held || previous.held !== frame.held || frame.blocked ||
+  if (!previous.held || previous.held !== frame.held || frame.supportIssue || previous.supportIssue ||
       !(seconds > 0 && seconds <= 1 / 120 + 1e-10))
     throw Error("Missing supported interval at release");
   const orient = new Quaternion().fromArray(frame.mount);
@@ -67,16 +75,16 @@ if (import.meta.main) {
           const i = middle + delay;
           const stamp = { clip: pivot.clip, pass: pivot.number, hz, type: fit.style, faceTurn, tilt, delay };
           const frame = run.history[i];
-          if (!frame || frame.blocked || (run.shift && run.shift.t <= frame.t)) {
+          if (!frame || frame.supportIssue || (run.shift && run.shift.t <= frame.t)) {
             rows.push({ ...stamp, blocked: frame?.blocked ?? "Unavailable" });
             continue;
           }
-          const state = handExit(run.history[i - 1], frame);
+          const state = mountedInterval(run.history[i - 1], frame);
           const velocity = new Vector3().fromArray(state.velocity);
           const [x, height, y] = frame.disc;
           const [nx, up, ny] = frame.normal;
           rows.push({
-            ...stamp, blocked: null, x, y, height, nx, ny, up,
+            ...stamp, blocked: null, gripReview: frame.gripFault?.kind, x, y, height, nx, ny, up,
             vx: velocity.x, vy: velocity.z, vertical: velocity.y,
             speed: velocity.length(), spin: state.omega[2],
             tumble: Math.hypot(...state.omega.slice(0, 2)),

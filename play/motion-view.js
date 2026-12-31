@@ -471,6 +471,14 @@ export function motionPanel() {
           ? "Gold disc · animated grip. Violet cross · motor pivot."
           : "Follow O6 for a close-up of the grip and pivot.",
         "Grip height " + fmt(holder.gripHeight) + " m.",
+        holder.gripReview
+          ? holder.gripReview + ". One edge of the hand spans " +
+            (holder.handAcross * 100).toFixed(1) + " cm across both faces. Release blocked."
+          : "",
+        holder.carryAt != null
+          ? "The disc jumps " + (holder.carryGap * 100).toFixed(1) +
+            " cm in one step at " + holder.carryAt.toFixed(3) + " s."
+          : "",
         holder.firstSlip != null
           ? "Pivot moved at " + fmt(holder.firstSlip) + " s."
           : holder.drift == null

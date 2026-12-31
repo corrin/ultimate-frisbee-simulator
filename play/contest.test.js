@@ -1,6 +1,6 @@
 import { aroundO11, assisted } from "./lane-fixtures.js";
 import prefix from "../examples/lead-in.json" with { type: "json" };
-import { gripRelease, gripStops, withGrip } from "./hands.js";
+import { gripRelease, gripStops, probeGrip } from "./hands.js";
 import { defenses } from "./cover-order.js";
 import { pacedLane } from "./pace-orders.js";
 import { test } from "node:test";
@@ -160,7 +160,7 @@ test("the same D1 reach can become a block or O2 completion before any contact",
     assert.equal(slower.holder, 2);
     assert.deepEqual(native.rolls[0], slower.rolls[0]);
     assert.ok(trace.firstCutExit > plan.pass.at && trace.firstCutExit < native.t);
-    assert.equal(possessionReview(trace, slower, plan.pass.at), "disc angle jumps at release");
+    assert.equal(possessionReview(trace, slower, plan.pass.at), "Hand through disc");
     assert.equal(possessionReview(trace, native), "cut impulse");
     assert.equal(possessionReview(trace, slower), "cut impulse");
     assert.equal(retrySensitive(trace, native), true);
@@ -168,7 +168,7 @@ test("the same D1 reach can become a block or O2 completion before any contact",
 });
 test("the heading challenger keeps the grip and flight while changing the defence", () => {
   const champion = capturePass(start, play, gripRelease);
-  const challenger = capturePass(start, play, withGrip(defenses.heading));
+  const challenger = capturePass(start, play, probeGrip(defenses.heading));
   assert.deepEqual(
     champion.samples.map((s) => s.disc),
     challenger.samples.map((s) => s.disc),

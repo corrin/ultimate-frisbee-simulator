@@ -7,11 +7,13 @@ import cameras from "../examples/windup-rays.json" with { type: "json" };
 import { releaseState, swingRun } from "./fit-pivot.js";
 import { checkSwing, exposures } from "./check-swing.js";
 
-test("a mounted O10 exit preserves the whole hand state with either physics step", async () => {
+test("the O10 diagnostic retains hand motion and the grip disqualification at both rates", async () => {
   const { command } = aim[0];
   for (const hz of [120, 240]) {
     const { history, held, blocked } = await swingRun({ ...command, hz });
     assert.equal(blocked, undefined);
+    assert.equal(held.gripReview, "Hand through disc");
+    assert.equal(history.at(-1).blocked, held.gripReview);
     const exit = releaseState(command.order, held, "mounted");
     for (const [key, heldKey] of [["pos", "position"], ["vel", "velocity"],
       ["orient", "orient"], ["omega", "omega"]]) {
@@ -32,7 +34,14 @@ test("a mounted O10 exit preserves the whole hand state with either physics step
     const windup = rows.filter((r) => !r.fit);
     assert.deepEqual(windup.map((r) => r.video), [404, 405, 406, 407, 409, 410]);
     assert.deepEqual(windup.map((r) => r.phase), ["held", "held", "held", "held", "air", "air"]);
-    assert.ok(windup[2].miss > 0.60);
+    assert.ok(windup.filter((r) => r.phase === "held").every((r) => r.miss > 0.10));
+    assert.ok(windup[2].miss > 0.58);
+    const free = exposures({ state: exit.state, history, hz,
+      offset: command.delay / 120, camera: cameras[0] });
+    assert.ok(free.find((r) => r.video === 410).miss > 0.48);
+    assert.ok(windup.at(-1).miss < 0.10);
+    assert.ok(free.some((r) => r.fit && r.phase === "ground"));
+    assert.ok(rows.every((r) => r.phase !== "ground"));
     assert.ok(windup.every((r) => !r.depth));
     assert.equal(rows.filter((r) => r.fit).length, 15);
   }
@@ -40,6 +49,8 @@ test("a mounted O10 exit preserves the whole hand state with either physics step
 
 test("each O10 windup comparison identifies one candidate and one camera exposure", async () => {
   const rows = await checkSwing();
+  for (const row of rows)
+    assert.equal(row.gripReview, row.source === "air" ? undefined : "Hand through disc");
   const ids = rows.map(({ hz, source, mode, index, lens, video }) =>
     [hz, source, mode, index, lens, video].join("/"));
   assert.equal(new Set(ids).size, ids.length);

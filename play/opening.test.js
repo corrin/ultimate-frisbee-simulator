@@ -7,7 +7,7 @@ import previous from "../examples/registered.json" with { type: "json" };
 import { compareTurns, photographs } from "./check-facing.js";
 import { comparison, surfaceLimit } from "./check-whole.js";
 import { startTrial } from "./opening.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { teamEvidence } from "./sun-throws.js";
 import { target, wholeScore } from "./whole-score.js";
 
@@ -40,7 +40,7 @@ test("O12's earlier throw and all fourteen movement requests share one exposure 
 
 for (const hz of [120, 240]) {
   test(`the earlier O12 attempt stops before D7 and O11 at ${hz} Hz`, async () => {
-    const run = await rehearse(plan, { hz, inspectBody: true });
+    const run = await referencePass(plan, { hz, inspectBody: true });
     const { track, check } = comparison(plan, "opening");
     const limit = surfaceLimit(plan, run, hz, "opening");
     const score = wholeScore(plan, check, track, run, hz, limit);
@@ -65,7 +65,7 @@ for (const hz of [120, 240]) {
     assert.ok(team.peak < target && team.peak > 0.081);
     assert.ok(team.samples.every((p) => p.t < s.stopAt));
 
-    const base = await rehearse(reference, { hz, inspectBody: true });
+    const base = await referencePass(reference, { hz, inspectBody: true });
     const before = comparison(reference);
     const registration = wholeScore(reference, before.check, before.track, base, hz,
       surfaceLimit(reference, base, hz, "registered"));

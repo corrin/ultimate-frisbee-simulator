@@ -9,7 +9,7 @@ import { compareTurns, photographs } from "./check-facing.js";
 import { liveStates } from "./whole-output.js";
 import { cutOrder } from "./cut-orders.js";
 import { lineup } from "./disc.js";
-import { receiverOnly, rehearse } from "./rehearse.js";
+import { receiverOnly, referenceReceiver, referencePass } from "./rehearse.js";
 import { arrivalBracket, receiveOrder } from "./receive-orders.js";
 import { comparison, rehearseSlice, rosterErrors, surfaceLimit } from "./check-whole.js";
 import { target, wholeScore } from "./whole-score.js";
@@ -43,8 +43,8 @@ test("O6 cannot keep sprint pace while facing across the return", async () => {
   const attempt = (turn) => receiveOrder(plan, 6, mean(arrivalBracket(plan)), 0.25, turn);
   const speed = ({ vx, vy }) => Math.hypot(vx, vy);
   for (const hz of [120, 240]) {
-    const rush = await receiverOnly({ ...plan, reception: attempt(false) }, { hz });
-    const turn = await receiverOnly({ ...plan, reception: attempt(true) }, { hz });
+    const rush = await referenceReceiver({ ...plan, reception: attempt(false) }, { hz });
+    const turn = await referenceReceiver({ ...plan, reception: attempt(true) }, { hz });
     const tick = Math.round(attempt(true).turnAt * hz);
     assert.deepEqual(turn.history.slice(0, tick + 1), rush.history.slice(0, tick + 1));
     assert.ok(speed(turn.history[tick].players[0]) > 7);
@@ -59,22 +59,41 @@ test("O6 cannot keep sprint pace while facing across the return", async () => {
   }
 });
 
+test("O6's loose foot blocks the ordinary reception before the 240 Hz reach", async () => {
+  const plan = registered.find((p) => p.clip === 5 && p.number === 2);
+  const reception = receiveOrder(plan, 6, mean(arrivalBracket(plan)), 0.25, true);
+  const run = await receiverOnly({ ...plan, reception }, { hz: 240 });
+  assert.equal(run.reference, undefined);
+  assert.equal(run.touch, undefined);
+  assert.equal(run.shift?.kind, "Planted foot moved");
+  assert.equal(run.shift.id, 6);
+  assert.equal(run.shift.side, "R");
+  assert.equal(run.history.length, 88);
+  assert.equal(run.history.at(-1).t, run.shift.t);
+  assert.ok(run.shift.gap > .28 && run.shift.t < reception.reachAt);
+  const replay = await referencePass(plan, { hz: 240 });
+  assert.ok(replay.reference);
+  assert.equal(replay.handFault?.id, 5);
+  assert.equal(replay.supportFault?.id, 12);
+  assert.ok(replay.supportFault.t < replay.history.at(-1).t);
+});
+
 test("each UFA replay keeps 14 players and one free disc until the first disputed step", async () => {
-  const limits = [[97, 227], [128, 257], [73, 146], [112, 225]];
+  const limits = [[97, 227], [128, 257], [80, 160], [108, 217]];
   const photos = photographs();
   const reviewRows = csvParse(readFileSync("reports/facing-angles.csv", "utf8"), autoType);
   assert.equal(registered.length, limits.length);
   for (const [i, plan] of registered.entries()) {
     const { track, check } = comparison(plan);
     for (const [j, hz] of [120, 240].entries()) {
-      const run = await rehearse(plan, { hz, inspectBody: true });
+      const run = await referencePass(plan, { hz, inspectBody: true });
       const review = surfaceLimit(plan, run, hz, "registered");
       const score = wholeScore(plan, check, track, run, hz, review);
       const s = score.summary;
       const changed = turns[i];
       assert.deepEqual(changed.launch, plan.launch);
       assert.deepEqual(changed.reception, plan.reception);
-      const revised = await rehearse(changed, { hz, inspectBody: true });
+      const revised = await referencePass(changed, { hz, inspectBody: true });
       assert.equal(revised.decisions.length, 0);
       const limit = surfaceLimit(changed, revised, hz, "facing");
       const second = wholeScore(changed, check, track, revised, hz, limit);
@@ -84,7 +103,14 @@ test("each UFA replay keeps 14 players and one free disc until the first dispute
         run.history.slice(0, score.ticks.length), revised.history.slice(0, second.ticks.length));
       assert.deepEqual(compared, reviewRows.filter((r) =>
         r.clip === s.clip && r.pass === s.pass && r.hz === hz));
-      for (const r of compared.filter((r) => r.supported && r.cued)) {
+      for (const r of compared) {
+        if (r.t > s.through || r.t > second.summary.through) {
+          assert.deepEqual([r.clip, r.pass, r.video, hz], [5, 4, 600, 120]);
+          assert.equal(r.before, null);
+          assert.equal(r.after, null);
+          continue;
+        }
+        if (!r.supported || !r.cued) continue;
         assert.ok(Number.isFinite(r.afterError) && r.afterError < 45);
         const movement = rosterErrors(revised, second).find((v) => v.id === r.id);
         assert.ok(movement.peak <= target && movement.worstObserved100ms < 0.5);
@@ -123,7 +149,7 @@ test("the coach can ask for an impossible run without replacing the motor", asyn
   const plan = structuredClone(returning);
   const p = plan.orders[0];
   p.cuts[0] = [-100, 0];
-  const { history, decisions } = await rehearse(plan, { throughTick: 1 });
+  const { history, decisions } = await referencePass(plan, { throughTick: 1 });
   const [a, b] = history.map((f) => f.players.find((q) => q.id === p.id));
   assert.ok(Math.hypot(a.vx - b.vx, a.vy - b.vy) < 1);
   assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 0.1);
@@ -148,10 +174,10 @@ test("incomplete cuts, unpaired runners and incompatible clocks cannot enter", (
   ]) {
     const plan = structuredClone(returning);
     mutate(plan);
-    assert.throws(() => rehearse(plan));
+    assert.throws(() => referencePass(plan));
   }
-  assert.throws(() => rehearse(returning, { hz: 37 }));
-  assert.throws(() => rehearse(returning, { throughTick: 97 }));
+  assert.throws(() => referencePass(returning, { hz: 37 }));
+  assert.throws(() => referencePass(returning, { throughTick: 97 }));
 });
 
 test("two observed marking gaps contradict ten centimetres even before fitting", () => {
@@ -168,7 +194,7 @@ test("two observed marking gaps contradict ten centimetres even before fitting",
 
 test("all fourteen and the disc share the return until the first disputed touch", async () => {
   for (const hz of [120, 240]) {
-    const run = await rehearse(returning, { hz });
+    const run = await referencePass(returning, { hz });
     const score = wholeScore(returning, check, track, run, hz);
     const { summary, ticks, exposures } = score;
     assert.equal(run.decisions.length, 0);
@@ -218,7 +244,7 @@ test("all fourteen and the disc share the return until the first disputed touch"
 });
 
 test("a slice between cut orders reproduces velocities, poses and the full flight state", async () => {
-  const run = await rehearse(returning, { bake: true, throughTick: 43 });
+  const run = await referencePass(returning, { bake: true, throughTick: 43 });
   const slice = await rehearseSlice(returning, 17, 38, { bake: true, group: "whole" });
   assert.equal(slice.history[0].players.length, 14);
   assert.ok(slice.history[0].players.every((p) => [p.vx, p.vy].every(Number.isFinite)));
@@ -228,7 +254,7 @@ test("a slice between cut orders reproduces velocities, poses and the full fligh
   assert.deepEqual(slice.poses, run.poses.slice(17, 39));
   const late = structuredClone(returning);
   for (const p of late.orders) p.cuts[4] = [99, 99];
-  const same = await rehearse(late, { throughTick: 43 });
+  const same = await referencePass(late, { throughTick: 43 });
   assert.deepEqual(same.history, run.history);
   await assert.rejects(rehearseSlice(returning, 95, 96, { group: "whole" }), /disputed/);
   await assert.rejects(rehearseSlice(late, 17, 38, { group: "whole" }), /Unreviewed/);

@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { autoType, csvFormat, csvParse, greatest, max } from "d3";
 import plans from "../examples/whole-play.json" with {type:"json"};
 import cameras from "../examples/airborne-checks.json" with {type:"json"};
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { passage } from "./recording.js";
 import { wholeScore } from "./whole-score.js";
 import { strideWindows } from "./stride-windows.js";
@@ -113,7 +113,7 @@ export async function rehearseSlice(plan, fromTick, throughTick, {
     throw Error("Invalid pass interval");
   if (!attemptsFor(group).some((p) => isDeepStrictEqual(p, plan)))
     throw Error("Unreviewed throw or cut orders");
-  const run = await rehearse(plan, { hz, bake, inspectBody });
+  const run = await referencePass(plan, { hz, bake, inspectBody });
   const { check, track } = comparison(plan, group);
   const review = surfaceLimit(plan, run, hz, group);
   const { ticks } = wholeScore(plan, check, track, run, hz, review);
@@ -131,7 +131,7 @@ export async function checkWhole(group = "whole") {
   for (const plan of attempts) {
     const { check, track } = comparison(plan, group);
     for (const hz of [120, 240]) {
-      const run = await rehearse(plan, { hz });
+      const run = await referencePass(plan, { hz });
       const scored = wholeScore(plan, check, track, run, hz, surfaceLimit(plan, run, hz, group));
       summary.push(scored.summary);
       const key = { clip: plan.clip, pass: plan.number, hz };

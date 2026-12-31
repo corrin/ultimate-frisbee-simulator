@@ -1,13 +1,14 @@
-import { openPass, openPossession, readPass } from "./read-pass.js";
+import { openPass, openPossession, readPass, traceCutReference } from "./read-pass.js";
+import { clapSignal } from "./receive-orders.js";
 import { defensiveForce, requestTime } from "./cut-orders.js";
 import { cutApproach } from "./motion.js";
 import { openingFlight } from "./throw-order.js";
 
 // One simulated clock covers the entire throw. The mock coach sees the
 // recording offline. At a tick only the current cut reaches the runner.
-function runPlay({ orders, flight, launch, reception }, {
+function runPlay({ orders, flight, launch, reception, catchRun }, {
   hz = 120, bake = false, inspectJump, inspectSurfaces, inspectBody, finalSurfaceOnly, throughTick, progress,
-}, alone, pivot, trial) {
+}, alone, pivot, trial, reference = false) {
   if (![120, 240].includes(hz) || !Array.isArray(orders) || orders.length !== 14)
     throw Error("Expected 14 sets of directions and a supported physics clock");
   const count = orders[0].cuts?.length;
@@ -50,17 +51,24 @@ function runPlay({ orders, flight, launch, reception }, {
   const selected = (p) => !alone || p.id === (pivot ?? reception).id;
   if (alone) start.players = start.players.filter(selected);
   if (reception) {
-    const { id, turnAt, reachAt, jumpAt, face, reach, incoming, kind } = reception;
+    const { id, turnAt, reachAt, jumpAt, face, reach, incoming, kind, plane, plate } = reception;
     const vector = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
     const requests = jumpAt === undefined ? [turnAt, reachAt] : [turnAt, reachAt, jumpAt];
-    if (!players.some((p) => p.id === id) ||
+    if (reception.closeAt !== undefined && (!requestTime(reception.closeAt, count / rate) ||
+        reception.closeAt < reachAt))
+      throw Error("Clap cue outside the reach");
+    if (reception.target !== undefined || ![undefined, "edges", "paired", "parallel"].includes(reception.grip) || !players.some((p) => p.id === id) ||
       ![undefined, "pancake", "rim", "sky", "scoop", "trail"].includes(kind) ||
       !requests.every((s) => requestTime(s, count / rate)) ||
-      (face && !vector(face, 2)) || !vector(reach, 3) || !vector(incoming, 3))
+      (face && !vector(face, 2)) || !vector(reach, 3) || !vector(incoming, 3) ||
+      [plane, plate].some((n) => n !== undefined && (!vector(n, 3) || !(n[1] > 0) ||
+        !(Math.abs(Math.hypot(...n) ** 2 - 1) < 1e-6) || !Math.hypot(...incoming))))
       throw Error("Invalid reception attempt");
   }
-  return readPass(opening, {
+  const simulate = reference && (!catchRun || alone) ? traceCutReference : readPass;
+  return simulate(opening, {
     dt: 1 / hz,
+    catchRun,
     trial,
     duration: end / hz,
     progress,
@@ -80,13 +88,20 @@ function runPlay({ orders, flight, launch, reception }, {
       jump: reception.jumpAt !== undefined && tick === Math.round(reception.jumpAt * hz),
       face: tick >= Math.round(reception.turnAt * hz) ? reception.face : undefined,
       ...(tick >= Math.round(reception.reachAt * hz) &&
-        { reach: reception.reach, incoming: reception.incoming, kind: reception.kind }),
+        { reach: reception.reach, incoming: reception.incoming, kind: reception.kind, plane: reception.plane,
+          plate: reception.plate, grip: reception.grip ?? (catchRun ? undefined : "edges"),
+          ...(catchRun && reception.grip === undefined && reception.closeAt !== undefined &&
+            { clap: clapSignal(tick >= Math.round(reception.closeAt * hz)) }) }),
     })),
   });
 }
 
 export function rehearse(plan, options = {}) {
-  return runPlay(plan, options, false);
+  return runPlay({ ...plan, catchRun: plan.catchRun ?? "gather" }, options, false);
+}
+
+export function referencePass(plan, options = {}) {
+  return runPlay(plan, options, false, null, null, true);
 }
 
 // This experiment compares two contact screens on the same airborne play.
@@ -98,7 +113,7 @@ export function compareStrides(plan, {
     throw Error("Missing moving-surface review");
   return runPlay(plan, {
     hz, inspectBody, inspectJump, bake, throughTick, progress, inspectSurfaces, finalSurfaceOnly,
-  }, false, null, trial);
+  }, false, null, trial, true);
 }
 
 export function rehearsePivot(orders, id, request, options = {}) {
@@ -106,7 +121,17 @@ export function rehearsePivot(orders, id, request, options = {}) {
   return runPlay({ orders }, options, options.isolate, { id, request });
 }
 
+export function referencePivot(orders, id, request, options = {}) {
+  if (typeof request !== "function") throw Error("Missing throw request");
+  return runPlay({ orders }, options, options.isolate, { id, request }, null, true);
+}
+
 export function receiverOnly(plan, options = {}) {
   if (!plan.reception) throw Error("Missing reception attempt");
-  return runPlay(plan, options, true);
+  return runPlay({ ...plan, catchRun: plan.catchRun ?? "gather" }, options, true);
+}
+
+export function referenceReceiver(plan, options = {}) {
+  if (!plan.reception) throw Error("Missing reception attempt");
+  return runPlay(plan, options, true, null, null, true);
 }

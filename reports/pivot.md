@@ -6,6 +6,10 @@ reduce the position and velocity errors, but the moving animation
 loses the pivot. A closer path with a moving pivot cannot validate the
 throw. No evidence here establishes that the recorded player travelled.
 
+The [hand intersects the disc](grip.md) in all 384 [pivot trials](pivot.csv).
+The first blocking reason covers 144 animated pivot failures, 144 travels
+and 96 carry transitions. A stable foot alone cannot establish a release.
+
 In [Choose a slice](../Play.html#motion) select **Compare O6’s pivot**.
 Follow O6 to see the disc in gold and the movement engine's pivot in
 violet. Compare a reversal at 0.7 s with 0.8 s, then try facing downfield
@@ -56,25 +60,27 @@ cases aim at (66.5, 30) and (66.5, 32) m at 1 and 2 m/s. The short
 step aims at 30.5 m first. The full-pace case omits the speed requests.
 The motor controls the velocity throughout.
 
-| Request | Position RMS (m) | Velocity RMS (m/s) | Pivot drift at release (mm) | First failure |
-|---|---:|---:|---:|---|
-| Initial facing, swing | 0.597 | 1.580 | 0 | D5 reach at 1.450 s |
-| Face downfield, swing | 0.597 | 1.580 | 0 | Ground at 1.617 s |
-| One step | 0.593 | 1.011 | 0 | Animation unlocks at 1.050 s |
-| Reverse at 0.7 s | 0.249 | 0.549 | 0 | Animation unlocks at 0.800 s |
-| Reverse at 0.8 s | 0.206 | 0.467 | 4.9 | Pivot moves at 0.758 s |
-| Reverse at 0.9 s | 0.191 | 0.462 | 4.9 | Pivot moves at 0.758 s |
-| Short step | 0.400 | 0.675 | 0 | Animation unlocks at 0.867 s |
-| Full pace | 0.182 | 0.968 | 234.6 | Pivot moves at 0.350 s |
+| Request | Position RMS (m) | Velocity RMS (m/s) | Pivot drift at cue (cm) | First carry switch (s) | Disc jump (cm) |
+|---|---:|---:|---:|---:|---:|
+| Initial facing, swing | 0.597 | 1.580 | 0 | 0.017 | 29.1 |
+| Face downfield, swing | 0.597 | 1.580 | 0 | 0.017 | 25.8 |
+| One step | 0.593 | 1.011 | 0 | 0.017 | 25.8 |
+| Reverse at 0.7 s | 0.249 | 0.549 | 0 | 0.725 | 20.1 |
+| Reverse at 0.8 s | 0.206 | 0.467 | 0.49 | 0.758 | 20.2 |
+| Reverse at 0.9 s | 0.191 | 0.462 | 0.49 | 0.758 | 20.2 |
+| Short step | 0.400 | 0.675 | 0 | 0.542 | 21.7 |
+| Full pace | 0.182 | 0.968 | 23.46 | 0.492 | 20.5 |
 
 The [384 trials](pivot.csv) cross eight requests with three release
 frames, two movement scripts, forehand and backhand, swing and carry,
 and two animation starts. Warming runs the handler animation throughout
 the motor preparation. The cold control starts it with the possession.
 In 144 trials the motor moves the pivot. In 144 others the animation
-loses it. None of these receives a free flight. The other 96 split into
-52 possible contacts with D5 and 44 ground strikes. They include the
-[original cold carry](release-mark.md).
+loses it. The other 96 fail the [carry check](carry.md). All 384 show
+a change of carry, with a jump of 9.3–29.1 cm in one step. No requested
+throw starts a flight. Discard the 52 reach and 44 ground results derived
+from the [unsupported releases](release-mark.md). With the full-pace
+request the pivot already moves at 0.350 s, before the disc jumps.
 
 During the 0.7 s reversal the animation sets the airborne right foot
 back on a plant 0.606 m away at 0.800 s. The ankle itself moves 0.608 m
@@ -96,7 +102,8 @@ sanction a catch. These are repeated tests of one pass.
 
 The [one-player regression](../play/pivot.test.js) starts O6 at rest,
 facing downfield. Request idle for one tick then a pivot toward
-(66.5, 32) m. The first move of the locked spot is 4.54 mm at tick 53.
+(66.5, 32) m. Both feet lose support at tick 52 while the motor still
+reports contact. The locked spot moves 0.45 cm at tick 53.
 A repeated holder tag cannot clear it. The shorter request to
 (66.5, 31.3) passes the upstream comparison. A pivot has no gait cap.
 The [adapter](../play/disc.js) sends this pose directly to the controller
@@ -104,7 +111,7 @@ and rejects nonfinite pivots. Exclude any flight with a nonfinite pose,
 a dragged pivot or results from the [late swing sample](camera-flight.md).
 
 Use Node 24.19.0, Three.js 0.186.1, the [local disc fork](../play/README.md)
-at 5a18530, rig seed 346 and handler seed 0x10c05eed. The comparison
+at local revision `1a1ab8d`, rig seed 346 and handler seed 0x10c05eed. The comparison
 uses no trained player policy. The script supplies due mock requests
 and the scorer reads the tracking separately.
 

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { autoType, csvFormat, csvParse, index, median } from "d3";
 import { MathUtils } from "three";
 import { bodyHeading } from "./field-view.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { comparison, surfaceLimit } from "./check-whole.js";
 import { wholeScore } from "./whole-score.js";
 import lens from "../examples/field-view.json" with { type: "json" };
@@ -43,9 +43,13 @@ export function compareTurns(plan, hz, rows, baseline, revised) {
       const body = run[frame]?.landmarks.get(r.id);
       return body ? signed(bodyHeading(body.upperArm_L, body.upperArm_R)) : null;
     };
-    const before = readBody(baseline, Math.round(reference * hz)), after = readBody(revised, tick);
-    if (hz === 120 && (before == null || Math.abs(signed(before - r.filmedWith)) > 1e-5))
-      throw Error("The rendered shoulders and the replay disagree");
+    const rendered = readBody(baseline, Math.round(reference * hz));
+    if (hz === 120 && (rendered == null || Math.abs(signed(rendered - r.filmedWith)) > 1e-5))
+      throw Error(`Player ${r.id} shoulders differ from clip ${clip}, frame ${r.video}`);
+    // A film exposure can fall in the first disputed interval and still
+    // round back to a clear tick. Use it only to audit the rendered shirt.
+    const before = reference <= baseline.at(-1)?.t ? rendered : null;
+    const after = t >= 0 && t <= revised.at(-1)?.t ? readBody(revised, tick) : null;
     const cued = !!plan.orders.find((p) => p.id === r.id).faces;
     const error = (a) => a == null || !r.agreed ? null : Math.abs(signed(a - r.estimate));
     return { ...r, hz, tick, t, cued, before, after, beforeError: error(before), afterError: error(after) };
@@ -53,7 +57,7 @@ export function compareTurns(plan, hz, rows, baseline, revised) {
 }
 
 async function review(plan, group, hz) {
-  const run = await rehearse(plan, { hz, inspectBody: true });
+  const run = await referencePass(plan, { hz, inspectBody: true });
   const { track, check } = comparison(plan);
   const score = wholeScore(plan, check, track, run, hz, surfaceLimit(plan, run, hz, group));
   return run.history.slice(0, score.ticks.length);

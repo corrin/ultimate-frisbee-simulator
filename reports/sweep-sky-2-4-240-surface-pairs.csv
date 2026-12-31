@@ -591,4 +591,7 @@ tick,a,b,gap,partA,partB,three,ipc,tight,additive
 334,7,11,0.04795597104584084,thighTwist_R,shin_L,False,False,False,False
 335,3,5,0.1663234486701307,foreArm_L,head,False,False,False,False
 335,7,11,0.048614195712283564,shin_R,shin_L,False,False,False,False
-335,9,0,0.01246160816597164,pinky03_L,disc,False,False,False,False
+336,3,5,0.1685544358104821,foreArm_L,head,False,False,False,False
+336,7,11,0.052740093594035024,shin_R,shin_L,False,False,False,False
+337,3,5,0.18023519457566736,foreArm_L,head,False,False,False,False
+337,7,11,0.05869456562385158,thighTwist_R,shin_L,False,False,False,False

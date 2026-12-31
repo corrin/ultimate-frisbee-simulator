@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import cover from "../examples/coverage.json" with { type: "json" };
-import { receiverOnly } from "./rehearse.js";
+import { referenceReceiver } from "./rehearse.js";
 import { highPass } from "./sky.js";
 
 // UFA clip 2, O12 to O9. The motor consumes the jump request one tick
@@ -10,7 +10,7 @@ for (const hz of [120, 240]) {
   test("O9 carries his speed through the high pass gather at " + hz + " Hz", async () => {
     const order = cover[0].orders.find((p) => p.id === 9);
     const plan = highPass(cover[0], "track", { jumpAt: 1.1, order });
-    const trial = await receiverOnly(plan, { hz, inspectJump: true });
+    const trial = await referenceReceiver(plan, { hz, inspectJump: true });
     const jump = trial.jumps.map(([p]) => p);
     const start = jump.findIndex((p) => p.state === "jump");
     const end = jump.findIndex((p) => p.airborne);

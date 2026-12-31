@@ -1,4 +1,4 @@
-import { gripRelease, gripStops, heldPlane, withGrip } from "./hands.js";
+import { gripRelease, gripStops, heldPlane, probeGrip } from "./hands.js";
 import { releaseReview } from "./handoff.js";
 import { defensiveLead, pacedLane } from "./pace-orders.js";
 import {
@@ -77,7 +77,7 @@ const comparisons = new Map([
       file: "lane-possession",
       engines: {
         champion: gripRelease,
-        heading: withGrip(defenses.heading),
+        heading: probeGrip(defenses.heading),
         pace: gripRelease,
       },
     },

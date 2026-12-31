@@ -1,0 +1,19 @@
+arms,hz,force,first,id,left,right,gap,closest,tick,lateGap,wrist,status
+swing,120,0,,,,,0,162,162,0,0.06476448951008569,Contact
+swing,240,0,,,,,0,323,323,0,0.046622410556084876,Contact
+swing,120,-1,,,,,0,140,,,,Contact
+swing,240,-1,,,,,0,279,,,,Contact
+swing,120,1,,,,,0,136,,,,Contact
+swing,240,1,,,,,0,271,,,,Contact
+stride,120,0,,,,,0,160,160,0,0.06841474295388249,Contact
+stride,240,0,,,,,0,320,320,0,0.05235880479131848,Contact
+stride,120,-1,,,,,0,140,,,,Contact
+stride,240,-1,,,,,0,279,,,,Contact
+stride,120,1,,,,,0,135,,,,Contact
+stride,240,1,,,,,0,270,,,,Contact
+narrow,120,0,0,7,index03_L,hand_R,0.5508718028836425,0,,,,Hands intersect
+narrow,240,0,0,7,index03_L,hand_R,0.5508718028836425,0,,,,Hands intersect
+narrow,120,-1,0,11,index02_L,hand_R,0.4437550709085815,0,,,,Hands intersect
+narrow,240,-1,0,11,index02_L,hand_R,0.4437550709085815,0,,,,Hands intersect
+narrow,120,1,0,11,index02_L,hand_R,0.5508718018823333,0,,,,Hands intersect
+narrow,240,1,0,11,index02_L,hand_R,0.5508718018823333,0,,,,Hands intersect

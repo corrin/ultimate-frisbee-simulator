@@ -28,7 +28,7 @@ class CrossingTests(unittest.TestCase):
                     self.assertEqual(shoe[check], overlap)
                 self.assertAlmostEqual(shoe["gap"], 0 if overlap else 0.004612, places=5)
 
-    def test_rim_warning_precedes_the_first_overlapping_pose(self):
+    def test_disc_envelope_can_warn_while_the_rim_is_clear(self):
         from rim_interval import replay, warnings
 
         trials = list(replay(["broadcast"]))
@@ -37,11 +37,10 @@ class CrossingTests(unittest.TestCase):
             with self.subTest(hz=play["hz"]):
                 rows = list(warnings(play))
                 self.assertEqual([r["pieces"] for r in rows], [1, 2, 4, 8, 16, 32])
-                self.assertAlmostEqual(rows[0]["t"], 167 / 120)
-                self.assertTrue(0.0015 < rows[0]["gap"] < 0.0018)
-                self.assertTrue(rows[0]["additive"])
-                self.assertFalse(any(r["overlap"] or r["tight"] for r in rows))
-                self.assertTrue(all(r["segment"] is None for r in rows[-2:]))
+                self.assertAlmostEqual(rows[0]["t"], 1.4 if play["hz"] == 120 else 335 / 240)
+                self.assertTrue(0.015 < rows[0]["gap"] < 0.025)
+                self.assertFalse(any(r["overlap"] or r["tight"] or r["additive"] for r in rows))
+                self.assertTrue(all(r["segment"] is None for r in rows))
                 with self.assertRaisesRegex(ValueError, "Expected O9"):
                     list(warnings(dict(play, ids=[8])))
                 first, last = play["clock"]

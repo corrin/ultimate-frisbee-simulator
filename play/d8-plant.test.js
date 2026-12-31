@@ -5,7 +5,7 @@ import plans from "../examples/whole-play.json" with { type: "json" };
 import { openingLineup } from "./motion.js";
 import { lineup } from "./disc.js";
 import { cutOrder } from "./cut-orders.js";
-import { rehearse } from "./rehearse.js";
+import { referencePass } from "./rehearse.js";
 import { comparison } from "./check-whole.js";
 import { wholeScore } from "./whole-score.js";
 
@@ -33,7 +33,7 @@ test("a closer D8 turn cannot earn credit through the cut impulse", async () => 
   plan.orders[plan.orders.findIndex((p) => p.id === play.order.id)] = play.order;
   const { track, check } = comparison(plan);
   for (const [hz, tick, change] of [[120, 32, 0.649525], [240, 62, 0.632883]]) {
-    const run = await rehearse(plan, { hz });
+    const run = await referencePass(plan, { hz });
     assert.equal(run.shift.kind, "Cut impulse");
     assert.equal(run.shift.id, 8);
     assert.ok(Math.abs(run.shift.delta - change) < 1e-6);

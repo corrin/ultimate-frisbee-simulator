@@ -2,13 +2,24 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { cross, csvFormat, group, least, max, range, scaleLinear } from "d3";
 import { MathUtils, Vector3 } from "three";
 import { throwCues } from "./throw-motion.js";
-import { rehearsePivot } from "./rehearse.js";
+import { referencePivot } from "./rehearse.js";
 import { comparison } from "./check-whole.js";
 import { throwGoal, observations, launch } from "./check-windup.js";
 import { passage } from "./recording.js";
 
 const vector = (a) => new Vector3().fromArray(a);
 const point = (p) => [p.x, p.y];
+
+// The next cut belongs to the return run. A handler who is still holding
+// past the middle exposure keeps the last pivot instruction.
+export function pivotOrders({ orders, holder, lead }) {
+  return orders.map((p) => {
+    if (p.id !== holder) return p;
+    const last = lead * p.hz / 10 - 1;
+    if (!Number.isInteger(last) || !p.cuts[last]) throw Error("Missing return cut");
+    return { ...p, cuts: p.cuts.map((cut, i) => i > last ? p.cuts[last] : cut) };
+  });
+}
 
 export function pivotReview(plan, fit) {
   const { clip, number: pass, holder: id, frame, lead, lineupLag } = plan;
@@ -25,7 +36,7 @@ export function pivotReview(plan, fit) {
     const face = heading + MathUtils.degToRad(faceTurn);
     const cues = throwCues({ type, power, tilt, heading, face }, 1 / hz, throughTick);
     const { follow = 0, review, ...display } = options;
-    const run = await rehearsePivot(plan.orders, id, cues, {
+    const run = await referencePivot(pivotOrders(plan), id, cues, {
       ...display, hz, throughTick: throughTick + follow, isolate,
     });
     if (follow) return { run };
@@ -35,7 +46,7 @@ export function pivotReview(plan, fit) {
     const end = history.at(-1);
     const { contact, shift, touch, ground } = run;
     const reason = early ? "Moving contact review" : contact?.kind ?? shift?.kind ?? (shift ? "Foot shift" :
-      touch ? "Disc contact" : ground !== undefined ? "Ground" : end.blocked);
+      touch ? "Disc contact" : ground !== undefined ? "Ground" : end.supportIssue);
     if (!reason && (history.length !== throughTick + 1 || !end.pivot))
       throw Error("Incomplete pivot");
     const players = end.players.map((p) => {
@@ -58,7 +69,7 @@ export function pivotReview(plan, fit) {
     const base = {
       clip, pass, hz, id, type, faceTurn, tilt, isolate,
       ticks: history.length, last: end.t,
-      stopped: reason ?? null,
+      stopped: reason ?? null, gripReview: end.gripFault?.kind,
       involved: early ? "8 14" : (contact?.ids ?? touch?.ids ?? []).join(" "),
       peak: max(players, (p) => p.peak), speedError: max(players, (p) => p.velocity),
       throwerPeak: handler.peak, throwerSpeed: handler.velocity,

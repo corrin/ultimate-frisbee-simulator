@@ -4,10 +4,6 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-import torch
-from kimodo import load_model
-from kimodo.constraints import FullBodyConstraintSet, Root2DConstraintSet, compute_heading_angle
-from kimodo.tools import seed_everything
 
 FOLDER = Path(__file__).resolve().parent / "artifacts/high-camera"
 SEED = 12648430
@@ -22,14 +18,20 @@ SETS = {
 
 
 def exposures_only(texts):
-    # Kimodo masks the encoder output for empty prompts. Its SOMA-RP v1.2
-    # checkpoint takes one 4096-component token and a zero length per clip.
+    import torch
+
+    # Both SOMA models mask the entire encoder output for an empty prompt.
+    # The one-token batch has no visible text positions.
     if any(t.strip() for t in texts):
         raise ValueError("No text or catch instruction in the high pass")
     return torch.zeros(len(texts), 1, 4096), [0] * len(texts)
 
 
-def observations(skel, path, frames, start, dense):
+def observations(skel, path, frames, start, dense, constraints=None):
+    import torch
+
+    if constraints is None:
+        from kimodo import constraints
     with np.load(path) as clip:
         hip = clip["posed_joints"][start-384:, 0].copy()
         local = clip["local_rot_mats"][start-384:]
@@ -44,19 +46,31 @@ def observations(skel, path, frames, start, dense):
     turn, pose, _ = skel.fk(rotations, roots)
     orders = []
     if len(samples):
-        orders.append(FullBodyConstraintSet(skel, samples, pose, turn, to_crop=True))
+        orders.append(constraints.FullBodyConstraintSet(skel, samples, pose, turn, to_crop=True))
     if dense:
         other = torch.arange(len(roots), device=skel.device)
         other = other[~torch.isin(other, samples)]
-        orders.append(Root2DConstraintSet(skel, other, roots[:, [0, 2]], to_crop=True))
-    angle = compute_heading_angle(pose, skel)[0]
+        orders.append(constraints.Root2DConstraintSet(skel, other, roots[:, [0, 2]], to_crop=True))
+    angle = constraints.compute_heading_angle(pose, skel)[0]
     return orders, angle, origin, len(hip)
 
 
-def series(model, folder, name, crop, start, count, dense):
+def approach_file(name, crop):
     path = FOLDER / "approach" / (crop + "-boot-linear.npz")
     if name not in ("stride", "plant"):
         path = FOLDER / "soles" / (crop + "-sole-linear-384.npz")
+    return path
+
+
+def conditions(name):
+    return (False, True) if name in ("stride", "plant") else (True,)
+
+
+def series(model, folder, name, crop, start, count, dense):
+    import torch
+    from kimodo.tools import seed_everything
+
+    path = approach_file(name, crop)
     orders, angle, origin, length = observations(model.skeleton, path, SETS[name], start, dense)
     code = f"{crop}-{name}-{'path' if dense else 'keys'}-{start}"
     seed_everything(SEED)
@@ -76,6 +90,8 @@ def series(model, folder, name, crop, start, count, dense):
 
 
 if __name__ == "__main__":
+    from kimodo import load_model
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--frames", choices=SETS, nargs="+", default=["stride", "plant"])
@@ -86,5 +102,5 @@ if __name__ == "__main__":
     args.folder.mkdir(exist_ok=True, parents=True)
     motion = load_model("kimodo-soma-rp-v1.2", device="cuda", text_encoder=exposures_only)
     for choice in args.frames:
-        for path in ((False, True) if choice in ("stride", "plant") else (True,)):
+        for path in conditions(choice):
             series(motion, args.folder, choice, args.crop, args.start, args.count, path)

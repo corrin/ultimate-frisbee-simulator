@@ -71,7 +71,7 @@ export async function checkSwing() {
           for (const camera of cameras) {
             const { state } = releaseState(order, held, mode);
             for (const row of exposures({ state, history, offset: delay / 120, hz, camera }))
-              rows.push({ hz, source, mode, type: order.type, index, timing, delay, cue, ...row });
+              rows.push({ hz, source, mode, gripReview: held.gripReview, type: order.type, index, timing, delay, cue, ...row });
           }
         }
       }
