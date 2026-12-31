@@ -2,18 +2,22 @@
 
 **Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Disc and shadow](reports/sun-flight.md) · [Throw orders](reports/throw-orders.md)**
 
-**[Watch O12 throw to O9](Play.html#hands)** · [Measurements from two cameras](reports/reception.md)
-· [Each player’s velocity](reports/sprints.md)
+**[Try six catch attempts](Play.html#catches)** · [Clap, rim and stretch](reports/catches.md) · [Nine filmed examples](reports/catch-moments.md)
 
-Open the local HTML file in a browser. **See O9 at the catch** shows the
-approach. **Inspect hand contact** jumps to the first overlapping pose.
-Step back one tick for the last gap. Select **Game camera** or **Broadcast**
-to switch angles. The [private viewer](reports/field-view.md) can compare
-the simulation and the recorded images at the same time.
+**[See O9’s two-handed rim attempt](Play.html#pincers)** · [High pass](reports/reception.md) · [Wrist measurements](reports/wrist-window.md) · [Each player’s velocity](reports/sprints.md)
 
-Both hands reach the simulated rim, but the receiver’s ankle jumps 30.1 cm
-in one 240 Hz tick. A grip would move the disc by 19.5 cm. The release,
-foot support and catch remain unresolved.
+**[Compare the earlier approach](Play.html#angles)** · [Grip test](reports/grip.md) · [O10’s return throw](reports/return-throw.md) · [Checkpoint and remaining work](CHECKPOINT.md)
+
+[Download Play.html](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html)
+and open the saved file in a browser. The Raw button can show the HTML
+source. The offline player includes the simulation and measurements.
+The [private viewer](reports/field-view.md) adds the original images.
+Use **Inspect hand contact** and step back one tick to see the last gap.
+
+O9’s index fingers overlap the high rim in the first disputed pose.
+The attempt starts from a fitted flight and stops at the first disputed
+contact. O9 misses the published track by up to 1.73 m and the simulated
+grip is about 19 cm from the moving disc. Possession remains unresolved.
 
 The [immediate test](WHOLE-PLAY.md) gives an external coach the full recording. Every
 player and the disc must stay within the error budget throughout play.

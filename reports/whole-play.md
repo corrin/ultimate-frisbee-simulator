@@ -9,15 +9,23 @@ uses a provisional 10 cm maximum for each player and the disc. A gap, doubtful
 contact, unverified delivery or missing velocity can block a result even if
 every observed centre is close.
 
+The [grip check](grip.md) finds a hand inside the disc in all 28 stationary tests.
+The [carry trial](carry.md) also blocks all 120 O12 approaches. A [conditional
+return throw](return-throw.md) can fit the observed pass and still miss the
+launch velocity the grip produces. The [wrist comparison](wrist-window.md)
+separates hand pose from the uncertainty in the disc mark.
+
 ### O12 to O9 from the earlier release
 
-[Open the two-camera test](../Play.html#hands). O9 is 7.2 cm from the
-estimated horizontal hip position at the last clear sighting, yet over
-1.7 m from the published track. Both hands touch the simulated disc.
-The controller has a 30.1 cm ankle step in 4.17 ms and its proposed grip
-would shift the disc 19.5 cm. The [separate camera checks](reception.md)
-also show why a close fit along both sightlines can miss by over 30 cm in
-depth. This result cannot establish the lead, legal release or catch.
+[Open the two-handed rim trial](../Play.html#pincers). The field-line
+fit at 240 Hz puts O9 within 7.2 cm of the horizontal hip estimate at
+the last paired sighting. O9 still misses the roster track by as much
+as 1.73 m. The other 13 horizontal tracks stay within 9.9 cm of their
+respective references. The [earlier arm motion](../Play.html#hands)
+crosses the hands and moves an ankle 30.1 cm in one step. The [takeoff
+check](catches.md#running-jump) removes that discontinuity on this run.
+Footing, release and possession remain unverified. See [the measured
+gaps and camera uncertainty](reception.md).
 
 Compare the [running orders](sprints.md) from the same earlier opening.
 The ground tracks fit, but the runner misses the pass. The trials below

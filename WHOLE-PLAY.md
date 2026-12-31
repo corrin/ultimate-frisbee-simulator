@@ -4,6 +4,8 @@
 · [Disc and shadow](reports/sun-flight.md) · [Throw reconstruction](reports/throw-orders.md) · [Turn evidence](reports/facing.md)
 · [Velocity and camera depth](reports/track-depth.md) · [D1's chase](reports/chase.md)
 
+[Catch practice](Play.html#catches) · [Evidence](reports/catches.md) · [Two camera angles](Play.html#angles) · [Wrist checks](reports/wrist-window.md) · [Grip](reports/grip.md) · [Carry](reports/carry.md) · [O10’s return throw](reports/return-throw.md)
+
 **Decision · 30 December 2026.** Suspend autonomous play, tactics and new
 moves until we can keep all fourteen players and the disc on one clock.
 Give an external coach the entire recording. Let it try as many directions,
@@ -11,12 +13,14 @@ speeds and throw choices as needed. Run the resulting orders through the
 same bodies and disc used in the simulation. Inspect the first departure
 from the play, even when a receiver eventually arrives in the right place.
 
-**Current stop.** In [the two-camera test](reports/reception.md) O12’s
-fitted flight begins clear of the thrower. The nearest body surface is
-13.9 cm from the rim. Both hands of O9 reach it, but taking possession would
-move the centre 19.5 cm. The takeoff has a 30.1 cm ankle step in 4.17 ms.
-The 3D disc position differs from one paired estimate by 35.6 cm. Keep
-release, footing, catch and the lead over the mark open.
+**Current stop.** [Review O9’s high rim attempt](Play.html#pincers).
+The moving-surface trial begins with the disc in free flight. Both index
+fingers reach the rim. The [camera and contact checks](reports/reception.md)
+still show an opening error for O9, a 1.73 m peak deviation and up to 35.6 cm
+of disagreement with paired disc estimates. The grip would displace the
+disc by 19.7 cm. Under ordinary player clearance rules D3 and O5 already
+block the opening. Keep release, footing, catch and the lead unresolved.
+See the [checkpoint](CHECKPOINT.md) for cases to reproduce.
 
 The [running control](reports/sprints.md) keeps all 14 horizontal tracks
 inside the provisional limit, but O9 runs under the disc. This uses

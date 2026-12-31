@@ -60,7 +60,7 @@ The replay verifies the downloaded [UFA feed](README.md#browser-replay) and gene
 
 ## O9 camera comparison
 
-Run the [two-camera reconstruction](reports/reception.md#reproduce-the-comparison) before refreshing wrist positions. With the saved camera and pose tables, `python wrist_window.py` and `python -m pytest -q test_wrist_window.py` need no recordings. Rebuild with `npm.cmd run build`. To compare the original images with the simulated play run `python field_view.py --local` and open `artifacts/Review.html#angles`. The standard build contains no original footage. Keep the fork’s own test dependencies in its [separate worktree](reports/gather.md).
+Run the [two-camera reconstruction](reports/reception.md#reproduce-the-comparison) before refreshing wrist positions. With the saved camera and pose tables, `.venv/Scripts/python.exe wrist_window.py` and `.venv/Scripts/python.exe -m pytest -q test_wrist_window.py` need no recordings. Rebuild with `npm.cmd run build`. To compare the recordings and the simulated play, run `.venv/Scripts/python.exe field_view.py --local`. Open `artifacts/Review.html#pincers` for the high rim attempt or `artifacts/Review.html#angles` for the earlier reach. The standard build contains no original footage. Keep the fork’s own test dependencies in its [separate worktree](reports/gather.md).
 
 ## Where files belong
 
