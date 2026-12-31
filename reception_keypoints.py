@@ -24,17 +24,17 @@ def frames():
         yield keys, np.array(boxes), images[0]
 
 
-def rtmw(weights):
+def rtmw(weights, views):
     from rtmlib import RTMPose
 
     observe = RTMPose(str(weights / "end2end.onnx"), model_input_size=(288, 384),
                       backend="onnxruntime", device="cpu")
-    for keys, boxes, image in frames():
+    for keys, boxes, image in views:
         sites, scores = observe(image, boxes.tolist())
         yield from zip(keys, sites, scores, strict=True)
 
 
-def vitpose(weights):
+def vitpose(weights, views):
     import torch
     from transformers import AutoProcessor, VitPoseForPoseEstimation
 
@@ -42,7 +42,7 @@ def vitpose(weights):
     observer = VitPoseForPoseEstimation.from_pretrained(weights, local_files_only=True).to("cuda")
     observer.eval()
     with torch.inference_mode():
-        for keys, boxes, image in frames():
+        for keys, boxes, image in views:
             boxes[:, 2:] -= boxes[:, :2]
             rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
             package = processor(images=rgb, boxes=[boxes], return_tensors="pt").to("cuda")
@@ -53,13 +53,13 @@ def vitpose(weights):
                 yield key, pose["keypoints"].cpu().numpy(), pose["scores"].cpu().numpy()
 
 
-def sightings(name, weights):
+def sightings(name, weights, views=None):
     file, digest = WEIGHTS[name]
     with (weights / file).open("rb") as stream:
         if hashlib.sha256(stream.read()).hexdigest() != digest:
             raise ValueError("Check receiver observer weights")
     observe = {"rtmw": rtmw, "vitpose": vitpose}[name]
-    for key, sites, scores in observe(weights):
+    for key, sites, scores in observe(weights, frames() if views is None else views):
         if len(sites) < 17 or not np.isfinite(sites[:17]).all():
             raise ValueError(f"Missing player in {key}")
         for j, part in enumerate(PAIRS):
