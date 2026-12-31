@@ -1,5 +1,18 @@
 # Which runners need a detailed surface check?
 
+## Running gather
+
+`node play/check-proximity.js` gives the same trajectories, decisions
+and stopping events in all 13 comparisons with and without surface
+screening. Each comparison also checks containment and a second
+screened run. The full-team O10 jump attempts end at D8 and O14.
+In the isolated O10 and D9 trial at 240 Hz, D9’s right foot turns
+95.7° in one tick at 0.650 s. On the 120 Hz backhand to O6 the left
+shin turns 94.4° at 0.217 s. Both trials stop for review before any
+later contact. See the [receiver regressions](airborne-slices.md)
+for the other flights and policies. Agreement verifies the shortcut
+only.
+
 ## Acceptance before changing a play
 
 The reference checks the entire posed surface of each player at each tick. It stops before a decision when a player's body intersects another. It is expensive to prepare fourteen surfaces, even if nobody is near a teammate, opponent or sightline.
@@ -8,7 +21,7 @@ Keep the game motor, poses, disc geometry, circle review, delayed sight, step si
 
 Compare the actual posed field bounds with the candidate boxes. Require containment on every checked tick. Keep the smallest overlap regression, both rates of the original O10 look and jump start, different passes and a later moving reach. Match reports of player and disc contact, decision packets and paths exactly. Time complete trials including preparation in the same process. The initial result is a numerical comparison, not evidence of game accuracy.
 
-## Results on this machine
+## Historical results on the earlier poses
 
 `node play/check-proximity.js` runs each play four times, first with the shortcut, then with all surfaces, then checking containment explicitly, and finally repeating the shortcut. It compares the complete returned trials, including poses, any jump recovery, decision packets, contacts, path and stop. No timing enters the assertions.
 

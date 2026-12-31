@@ -1,6 +1,31 @@
 # Can all 14 players enter a pass already in the air?
 
-## Test before running
+## Receiver regressions on the running gather
+
+The [six checks](airborne-receivers.csv) pair the same opening, flight
+and decision policy at 120 and 240 Hz. Run `node play/check-airborne.js --receivers`
+to reproduce them. The ordinary world ends the run at each warning.
+Scoring stops before that instant.
+
+| Q2 start and policy | 120 Hz | 240 Hz |
+|---|---|---|
+| Clip 2 pass 4, frame 141, forehand, left | O9’s planted foot moves 17.4 cm at 0.700 s | D3 and O5 intersect at 0.7375 s |
+| Clip 5 pass 1, frame 17, backhand, follow | D9’s left hand turns 162° at 0.650 s | D9’s left hand turns 176° at 0.650 s |
+| Clip 5 pass 2, frame 66, forehand, left | O6’s left shin turns 94° at 0.2167 s | O6’s left shin turns 96° at 0.2083 s |
+
+The quarter-turn guard flags a movement that needs review. Human limits
+remain unmeasured. O9’s two end positions are scored at different times.
+Withhold conclusions about choices, catchability and the full set of starts.
+
+## Historical four-pass comparison
+
+The 528 runs below and their 8,081 moving contact samples belong together
+at [44d6f1e](https://github.com/corrin/ultimate-frisbee-simulator/tree/44d6f1e). They use the earlier motor. The live
+replay uses the running gather and stricter checks for support, hands
+and turns. The full comparison needs a new paired run before it can be
+used with this motor.
+
+### Test before running
 
 Use all four [UFA flights with clear paired observations](pass-predictions.md) and every eligible 10 Hz start. An observer can compare a later track or a later camera pair. Neither may be used to set the opening, select a launch, choose who reacts or guide an action.
 
@@ -73,11 +98,12 @@ endpoint by 9.34 m at both rates. Withhold tactical rankings.
 
 ## Reproduce
 
-Use the [development checkout](../SETUP.md), including both read-only data sources. The published game engine is [the tested disc fork](https://github.com/corrin/disc/tree/5a1853074076aaf2768f99a95d404efb41d3d00c). The browser bundles the fitted openings, with no requirement for a local camera file. The [surface shortcut](air-proximity.md) includes a direct equivalence test.
+Use a separate checkout of the historical revision to reproduce the original numbers. With the [development checkout](../SETUP.md), repeat the outcome and moving contact checks together before interpreting a new run. Keep the earlier tables together until both checks pass. The published game engine is [the tested disc fork](https://github.com/corrin/disc/tree/5a1853074076aaf2768f99a95d404efb41d3d00c). The browser bundles the fitted openings, with no requirement for a local camera file. The [surface shortcut](air-proximity.md) includes a direct equivalence test.
 
 ```powershell
 .venv/Scripts/python.exe airborne_slices.py
 node play/check-airborne.js
+.venvs/ipc/Scripts/python.exe body_clearance.py --moving
 node play/check-read.js
 node play/check-early-look.js
 node play/check-receiver-start.js

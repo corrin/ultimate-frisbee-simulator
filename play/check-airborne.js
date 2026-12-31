@@ -12,6 +12,11 @@ import {
   laterMarks,
 } from "./airborne.js";
 
+// These three starts exercise the default O9 replay, O6's left shin
+// and D9's response to O10's incoming pass.
+const receivers = process.argv[2] === "--receivers";
+if (process.argv.length > (receivers ? 3 : 2)) throw Error("Use --receivers or run every airborne start");
+const cases = new Set(["2/4/141/forehand/left", "5/2/66/forehand/left", "5/1/17/backhand/follow"]);
 const runs = [],
   runners = [];
 for (const start of starts) {
@@ -34,6 +39,7 @@ for (const start of starts) {
       const world = openPass(request, fit.disc);
       const stops = [];
       for (const policy of airPlans) {
+        if (receivers && !cases.has([clip, pass, frame, flight, policy].join("/"))) continue;
         const trial = await readPass(world, { policy, dt, duration });
         const recording = passage({
           source,
@@ -69,9 +75,15 @@ for (const start of starts) {
           entry = boundary;
         }
       }
-      console.log(clip, pass, frame, flight, hz, ...stops);
+      if (stops.length) console.log(clip, pass, frame, flight, hz, ...stops);
     }
   }
 }
-writeFileSync("reports/airborne-players.csv", csvFormat(runners) + "\n");
-writeFileSync("reports/airborne-slices.csv", csvFormat(runs) + "\n");
+if (receivers) {
+  if (runs.length !== cases.size * 2 || runs.some((r) => !r.hz))
+    throw Error("Missing receiver regression");
+  writeFileSync("reports/airborne-receivers.csv", csvFormat(runs) + "\n");
+} else {
+  writeFileSync("reports/airborne-players.csv", csvFormat(runners) + "\n");
+  writeFileSync("reports/airborne-slices.csv", csvFormat(runs) + "\n");
+}

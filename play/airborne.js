@@ -95,7 +95,8 @@ export function airReview(result, recording, request, receiver) {
   const status = contact
     ? "contact"
     : shift
-      ? "support"
+      ? (shift.kind === "Joint turn needs review" ? "joint" :
+        ["Hands intersect", "Wrist outside catch range"].includes(shift.kind) ? "hands" : "support")
       : ground != null
         ? "ground"
         : touch
@@ -120,6 +121,10 @@ export function airReview(result, recording, request, receiver) {
       reason: contact?.kind ?? shift?.kind ?? (shift ? "Foot shift" : undefined),
       support: shift?.id,
       cutChange: shift?.delta,
+      supportSide: shift?.side,
+      joint: shift?.joint,
+      stepAngle: shift?.angle,
+      supportSlip: shift?.kind === "Planted foot moved" ? shift.gap : undefined,
       touched: touch?.ids.join(" "),
       seen: decisions.filter((d) => d.visual.disc).length,
       pursue: decisions.filter((d) => d.action.move === "pursue").length,

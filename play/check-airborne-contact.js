@@ -156,16 +156,16 @@ async function moving() {
 }
 
 async function scripted(group) {
-  const { rehearse } = await import("./rehearse.js");
+  const { referencePass } = await import("./rehearse.js");
   const filename = group === "whole" ? "whole-play" : group;
   const plans = JSON.parse(readFileSync("examples/" + filename + ".json", "utf8"));
   for (const plan of plans) for (const hz of [120, 240]) {
     const { clip, number: pass } = plan;
-    const seen = await rehearse(plan, { hz });
+    const seen = await referencePass(plan, { hz });
     const stop = seen.contact ?? seen.touch;
     if (!stop) continue;
     const pair = stop.ids;
-    const run = await rehearse(plan, { hz, inspectSurfaces: pair });
+    const run = await referencePass(plan, { hz, inspectSurfaces: pair });
     const flag = seen.touch ? run.touch : run.contact;
     if (flag?.t !== stop.t || flag.ids.join(" ") !== pair.join(" "))
       throw Error("Disputed play did not reproduce");

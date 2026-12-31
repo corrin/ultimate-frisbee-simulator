@@ -57,10 +57,10 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
     duration: 0.2,
   });
   const { decisions, history, poses, ground, touch } = result;
-  assert.equal(history.length, 21);
+  assert.equal(history.length, 15);
   assert.deepEqual(result.contact.ids, [8, 14]);
-  assert.equal(result.contact.kind, "Review contact");
-  assert.equal(result.contact.t, 20 / 120);
+  assert.equal(result.contact.kind, "Body intersection");
+  assert.equal(result.contact.t, 14 / 120);
   assert.equal(poses.length, history.length);
   assert.equal(poses[0].size, 14);
   assert.equal(ground, undefined);
@@ -69,7 +69,7 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
   assert.equal(logs.size, 14);
   for (const log of logs.values()) {
     const memory = {};
-    assert.equal(log.length, 2);
+    assert.equal(log.length, 1);
     assert.ok(log.every((d) => d.delivered < result.contact.t));
     assert.equal(log[0].delivered, 0.1);
     for (const { action, visual, audible, delivered, captured } of log) {
@@ -102,10 +102,10 @@ test("all 14 read a camera pass with private delayed sightings and no future ste
   assert.deepEqual(score, scoreRead(result, disputed, incoming));
 });
 
-test("D8 and O14 intersect before any cue on the frame 25 start", async () => {
+test("D8 and O14 stop further observations on the frame 25 start", async () => {
   for (const [hz, tick] of [
-    [120, 3],
-    [240, 6],
+    [120, 25],
+    [240, 51],
   ]) {
     const trial = await readPass(openPass(incoming, forehand), { dt: 1 / hz });
     assert.deepEqual(trial.contact, {
@@ -114,11 +114,12 @@ test("D8 and O14 intersect before any cue on the frame 25 start", async () => {
       t: tick * (1 / hz),
     });
     assert.equal(trial.history.length, tick + 1);
-    assert.deepEqual(trial.decisions, []);
-    const { metrics } = scoreRead(trial, frames, incoming);
-    assert.equal(metrics.path, undefined);
-    assert.equal(metrics.o10Position, undefined);
-    assert.equal(metrics.gap, undefined);
+    assert.equal(trial.decisions.length, 14 * 3);
+    assert.ok(trial.decisions.every((d) => d.delivered < trial.contact.t));
+    const { metrics, rows } = scoreRead(trial, frames, incoming);
+    assert.ok(rows.every((r) => r.t < trial.contact.t));
+    assert.equal(rows.length, 14 * 3);
+    assert.ok(metrics.path > 0 && metrics.o10Position > 0 && metrics.gap > 0);
   }
 });
 

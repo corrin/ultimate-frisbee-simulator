@@ -10,7 +10,11 @@ Check through the tag before looking at the recovery. Report the earliest possib
 
 ## Recorded comparison
 
-All [32 full-team starts](receiver-jump.csv) stop when D8 and O14 intersect, at tick 4 of 120 Hz or tick 7 of 240 Hz. No view is delivered. None of the 24 scheduled jump requests reaches the motor. The last usable wrist sample is at 0.025 s. Leave the comparison against eight no-jump controls, the reception and any landing unscored. Discard any full-team jump results after that stop.
+All [32 full-team starts](receiver-jump.csv) stop when D8 and O14 intersect,
+at tick 25 of 120 Hz or tick 51 of 240 Hz. Three delayed observations
+reach each runner. O10 has no sighting. The last clear tracking comparison
+is at 0.20 s. None of the 24 jump requests reaches the motor. Withhold
+the comparison against the eight controls, reception and landing.
 
 In [Read the pass](../Play.html#read), select **O10’s jump**, run the play and choose **Inspect stop** to see the affected pair. The independently measured [head and shadow positions](receiver-shadow.md) still describe the video. They cannot place a simulated hand.
 
@@ -18,6 +22,14 @@ In [Read the pass](../Play.html#read), select **O10’s jump**, run the play and
 
 The [isolated controls](../play/receiver-jump.test.js) separate motor behaviour from the full play. O10 alone on the paired forehand at 240 Hz receives the scripted order at 0.80 s, jumps and enters the landing state after the disc grounds. The airborne horizontal velocity stays constant. The same O10 without a request has the identical history through 0.80 s.
 
-With just D9 and O10, the frame 25 paired backhand, first-miss right check and a jump request at 0.80 s, the surfaces meet at tick 237 of 240 Hz (0.9875 s). Stop there. Waiting for the collision circles at tick 245 would include an invalid interval. Neither test can establish a legal reception or a tactical advantage.
+With just D9 and O10 on the frame 25 backhand and a first-miss right check,
+the 120 Hz trial stops at tick 88 when D9’s planted right foot moves
+19.4 cm. The 240 Hz trial stops at tick 156 when that foot turns through
+95.7° in one step. Both events precede the planned jump at 0.80 s.
+The [isolated O10 check](jump-hands.csv) follows the reaching hand through
+withdrawal and landing. It tests 209 and 416 moving hand intervals.
+The maximum wrist displacement at the start of withdrawal is 6.45 cm
+in 8.33 ms or 3.20 cm in 4.17 ms. These world distances include the
+runner’s forward motion. They cannot establish a safe anatomical limit.
 
 Use the [early look environment](early-look.md) with the same disc commit. Run `node play/check-receiver-jump.js`, `node --test play/receiver-jump.test.js play/early-look.test.js play/read-pass.test.js` and `npm run build`. The trial has no random selection.

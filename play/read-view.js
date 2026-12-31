@@ -834,9 +834,16 @@ export function readPanel() {
           "."
         : result.shift
           ? stopped +
-            (result.shift.kind === "Cut impulse" ? "Review cut exit for " : "Review foot support for ") +
+            (result.shift.kind === "Cut impulse" ? "Review cut exit for " :
+              result.shift.kind === "Joint turn needs review" ? "Review joint rotation for " :
+              result.shift.kind === "Hands intersect" ? "Hands intersect for " :
+              result.shift.kind === "Wrist outside catch range" ? "Review wrist angle for " :
+              "Review foot support for ") +
             names([result.shift.id]) +
-            "."
+            (result.shift.joint ? " (" + result.shift.joint + ", " +
+              (result.shift.angle * 180 / Math.PI).toFixed(1) + "° in one step)" : "") +
+            (result.shift.kind === "Planted foot moved" ?
+              " (" + (100 * result.shift.gap).toFixed(1) + " cm)" : "") + "."
           : result.touch
             ? stopped + "Possible touch by " + names(result.touch.ids) + "."
             : result.ground != null

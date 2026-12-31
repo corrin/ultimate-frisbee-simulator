@@ -150,16 +150,36 @@ test("the second pass stops for a possible touch without giving O6 possession", 
   assert.deepEqual(result.history[0].disc, flight.position);
 });
 
-test("O6's possible touch on a track exposure ends scoring before that exposure", async () => {
+test("O6's left shin turns before a reach and ends scoring on both clocks", async () => {
+  const { start, request, reference, check } = setup(5, 2, 66);
+  for (const [hz, tick] of [[120, 26], [240, 50]]) {
+    const play = await readPass(openPass(request, start.fits.forehand.disc), {
+      policy: "left", duration: 0.4, dt: 1 / hz,
+    });
+    const { metrics, rows } = airReview(play, reference, request, check.receiver);
+    assert.equal(play.touch, undefined);
+    assert.equal(play.contact, undefined);
+    assert.equal(metrics.status, "joint");
+    assert.equal(metrics.support, 6);
+    assert.equal(metrics.joint, "shin_L");
+    assert.ok(metrics.stepAngle > Math.PI / 2 && metrics.stepAngle < 1.7);
+    assert.equal(metrics.stopped, tick / hz);
+    assert.equal(metrics.through, 0.2);
+    assert.equal(rows.length, 42);
+    assert.ok(play.decisions.every((d) => d.delivered < metrics.stopped));
+  }
+});
+
+test("O6 coasting into a possible touch ends scoring before the next exposure", async () => {
   const { start, request, reference, check } = setup(5, 2, 66);
   const world = openPass(request, start.fits.forehand.disc);
   const play = await readPass(world, {
     duration: 0.4,
-    policy: "left",
+    policy: "coast",
     inspectSurfaces: [6],
     bake: true,
   });
-  assert.deepEqual(play.touch, { t: 0.3, ids: [6] });
+  assert.deepEqual(play.touch, { t: 45 / 120, ids: [6] });
   for (const [i, frame] of play.history.entries()) {
     const pose = play.surfaces[i].disc;
     assert.deepEqual(
@@ -168,10 +188,14 @@ test("O6's possible touch on a track exposure ends scoring before that exposure"
     );
   }
   const scored = airReview(play, reference, request, check.receiver);
-  assert.equal(scored.metrics.through, 0.2);
-  assert.equal(scored.rows.length, 42);
-  assert.equal(scored.metrics.stopped, 0.3);
-  assert.ok(play.decisions.every((d) => d.delivered < 0.3));
+  assert.equal(scored.metrics.through, 0.3);
+  assert.equal(scored.rows.length, 56);
+  assert.equal(scored.metrics.stopped, play.touch.t);
+  assert.ok(play.decisions.every((d) => d.delivered < play.touch.t));
+  const atExposure = { ...play, touch: { t: 0.3, ids: [6] } };
+  const boundary = airReview(atExposure, reference, request, check.receiver);
+  assert.equal(boundary.metrics.through, 0.2);
+  assert.equal(boundary.rows.length, 42);
   const landing = { ...play, touch: undefined, ground: 0.3 };
   assert.equal(
     airReview(landing, reference, request, check.receiver).metrics.through,
