@@ -1,7 +1,8 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import { heldApproach } from "./check-held-approaches.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { reactive, followFlight } from "./sight.js";
 import { run } from "./run.js";
 import { passage } from "./recording.js";
@@ -14,8 +15,8 @@ const fake = [
 function replay(at, gestures = [], cue = "size", shape = "round") {
   return run(
     start,
-    { ...play, gestures, pass: { ...play.pass, at } },
-    withGrip(reactive(shape, undefined, false, cue)),
+    { ...aroundO11, gestures, pass: { ...play.pass, at } },
+    probeGrip(reactive(shape, undefined, false, cue)),
   );
 }
 test("O2 waits through a real grip windup and retraction without a release signal", () => {

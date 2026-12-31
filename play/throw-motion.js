@@ -1,12 +1,36 @@
 import { MathUtils, Vector3 } from "three";
-import { seatDisc } from "./grip.js";
-import { Animator } from "../upstream/disc/src/entities/Animator.ts";
+import { seatDisc, watchCarry } from "./grip.js";
+import { Animator, asThrowKind } from "../upstream/disc/src/entities/Animator.ts";
 import { GameSystem } from "../upstream/disc/src/sim/Game.ts";
 import { laneRig } from "./lane-rig.js";
 import { lineup, release, standing } from "./disc.js";
 
 // Upper.ts places the release key 75 ms after fireRelease.
 const whip = 0.075;
+
+export function throwCues(pass, dt, steps) {
+  const { type, power, tilt = 0, heading, face = heading } = pass;
+  const aimYaw = Math.atan2(Math.cos(heading), Math.sin(heading));
+  const direction = [Math.cos(face), Math.sin(face)];
+  const windup = GameSystem.WINDUP;
+  const swing = steps - Math.round(whip / dt);
+  const ready = swing - Math.round(windup / dt);
+  if (!Number.isInteger(steps) || ready < 1 || ![1 / 120, 1 / 240].includes(dt) ||
+      !(power >= 0 && power <= 1) || !(Math.abs(tilt) <= 1) ||
+      ![face, heading].every(Number.isFinite) || !["forehand", "backhand", "push"].includes(type))
+    throw Error("Invalid windup request");
+  const action = { type: asThrowKind(type), power, tilt, aimYaw };
+  return (tick) => {
+    const order = { face: direction };
+    if (tick >= ready && tick < swing)
+      order.charge = {
+        ...action, active: true, hold: (tick - ready + 1) * dt,
+        targetHold: windup, maxHold: windup * 1.6,
+      };
+    if (tick === swing) order.swing = { ...action, fired: true, quality: 1 };
+    return order;
+  };
+}
 
 export function throwMotion(
   player,
@@ -41,6 +65,7 @@ export function throwMotion(
   team.present(0);
   const history = [],
     mounted = [];
+  const carry = watchCarry(actor);
   let pivot, plate;
   const fire = Math.round(pass.at / dt);
   const ready = fire - coil;
@@ -51,7 +76,7 @@ export function throwMotion(
       order.faceX = pass.aim[0] - body.pos.x;
       order.faceZ = pass.aim[1] - body.pos.z;
       const action = {
-        type: pass.type,
+        type: asThrowKind(pass.type),
         power: pass.power,
         tilt: 0,
         aimYaw: Math.atan2(order.faceX, order.faceZ),
@@ -76,12 +101,18 @@ export function throwMotion(
       normal = new Vector3();
     if (!anim.discAnchor(id, pos, normal)) throw Error("Missing hand");
     plate ??= seatDisc(anim, id);
-    const blocked = team.releaseBlock(id, pivot);
+    carry.observe(tick * dt, plate.getWorldPosition(new Vector3()));
+    const blocked = team.releaseBlock(id, pivot) ?? carry.blocked() ?? plate.userData.conflict?.kind;
     function observe(path, pos, normal) {
       const prev = path.at(-1);
       const velocity = prev && pos.clone().sub(prev.pos).divideScalar(dt);
       const jump = prev && MathUtils.radToDeg(normal.angleTo(prev.normal));
-      path.push({ tick: tick - fire, pos, normal, velocity, jump, blocked });
+      path.push({
+        tick: tick - fire, pos, normal, velocity, jump, blocked,
+        player: {
+          x: body.pos.x, y: body.pos.z, facing: body.facing, vx: body.vel.x, vy: body.vel.z,
+        },
+      });
     }
     observe(history, pos, normal);
     observe(
@@ -90,11 +121,12 @@ export function throwMotion(
       plate.getWorldDirection(new Vector3()),
     );
   }
-  const compare = ({ pos, normal, velocity }) =>
-    release({ x: pos.x, height: pos.y, y: pos.z }, pass, {
+  const compare = ({ pos, normal, velocity, blocked }) => ({
+    blocked, ...release({ x: pos.x, height: pos.y, y: pos.z }, pass, {
       hand: side === -1 ? "R" : "L",
       grip: { id, pos, normal, velocity },
-    }).handoff;
+    }).handoff,
+  });
   const inspect = (path) => ({
     history: path,
     coil: compare(path[coil]),

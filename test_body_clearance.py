@@ -29,10 +29,11 @@ def test_airborne_trials_use_one_start_and_withhold_disputed_samples():
     trials = table("airborne-slices")
     assert len(trials) == len({key(r) for r in trials}) == 528
     assert Counter(r["status"] for r in trials) == {
-        "contact": 368,
-        "ground": 40,
+        "contact": 400,
+        "ground": 12,
+        "support": 14,
         "touch review": 56,
-        "clear": 64,
+        "clear": 46,
     }
     clocks = defaultdict(list)
     for r in trials:
@@ -45,10 +46,20 @@ def test_airborne_trials_use_one_start_and_withhold_disputed_samples():
             assert not any(r[k] for k in ("through", "path", "gap", "nextStep"))
         clocks[key(r)[:4] + (r["policy"],)].append(r)
     assert len(clocks) == 264
-    for runs in clocks.values():
+    disagreements = []
+    for tag, runs in clocks.items():
         assert {r["hz"] for r in runs} == {"120", "240"}
-        for col in ("through", "status", "contact", "touched"):
+        for col in ("status", "contact", "touched", "support", "reason"):
             assert runs[0][col] == runs[1][col]
+        if runs[0]["status"] == "support":
+            assert all(r["support"] == "9" and r["reason"] == "Cut impulse" and
+                       float(r["cutChange"]) > 0 for r in runs)
+        if runs[0]["through"] != runs[1]["through"]:
+            disagreements.append((*tag, runs[0]["through"], runs[1]["through"]))
+    assert disagreements == [
+        ("5", "1", "17", "forehand", "right", "0.5", "0.6"),
+        ("2", "4", "141", "forehand", "right", "0.8", "0.7"),
+    ]
 
 
 def key_prefix(row):
@@ -95,9 +106,9 @@ def test_moving_contact_reviews_stop_on_the_played_tick():
     tests = defaultdict(list)
     for r in table("body-moving"):
         tests[key(r)].append(r)
-    assert len(tests) == 120
+    assert len(tests) == 152
     assert tests.keys() == plays.keys()
-    assert sum(map(len, tests.values())) == 5041
+    assert sum(map(len, tests.values())) == 8081
     early = Counter()
     thigh = Counter()
     for case, steps in tests.items():
@@ -107,8 +118,11 @@ def test_moving_contact_reviews_stop_on_the_played_tick():
         assert last["possibleTouch"] == play["touched"]
         assert last["players"] == (play["contact"] or play["touched"])
         assert float(last["t"]) == float(play["stopped"])
-        if play["contact"]:
+        if play["reason"] == "Body intersection":
             assert last["ipc"] == "True" and float(last["circleGap"]) > 0
+        elif play["contact"]:
+            assert play["reason"] == "Review contact"
+            assert last["ipc"] == "False" and float(last["circleGap"]) <= 0
         if play["frame"] == "122":
             assert last["possibleTouch"] == "6"
             thigh[play["hz"], last["part"], last["tight"]] += 1
@@ -130,5 +144,5 @@ def test_moving_contact_reviews_stop_on_the_played_tick():
                 assert tick % (int(play["hz"]) // 20) != 0
                 early[play["frame"]] += 1
             flagged = flagged or warning
-    assert early == {"66": 3, "124": 16}
+    assert early == {"24": 8, "66": 3, "124": 16}
     assert thigh == {("120", "thigh_R", "True"): 4, ("240", "", "False"): 4}

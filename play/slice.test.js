@@ -30,7 +30,7 @@ for (const { clip, end, passes } of windows) {
           blocked:
             p.tag === (clip === 5 ? 137 : 150)
               ? "Review interrupted step"
-              : undefined,
+              : i === 0 ? "Hand through disc" : "Review carry transition",
         })),
       );
       const start = passes[1].tag - 1,
@@ -50,48 +50,49 @@ for (const { clip, end, passes } of windows) {
         /successive/,
       );
       if (clip === 5) {
-        assert.deepEqual(full.contact.ids, [6, 10]);
-        assert.ok(Math.abs(full.contact.t - 6.6) < 1e-8);
+        assert.deepEqual(full.contact.ids, [8, 14]);
+        assert.equal(full.contact.t, 297 / 120);
         const first = full.states.find((p) => p.id === 10 && p.frame === 37);
-        assert.ok(first.positionError > 4.34 && first.positionError < 4.35);
-        const firstOnly = replaySlice(source, 0, 37, 0, "history", schedule[0]);
+        assert.ok(first.positionError > 4.49 && first.positionError < 4.50);
+        const firstOnly = replaySlice(source, 0, 37, 0, "history", [schedule[0]]);
         assert.deepEqual(firstOnly.states, full.states.slice(0, 38 * 14));
       }
     },
   );
 }
 
-test("the clip 5 return contact depends on a tenth of a second of pivot time", () => {
+test("the blocked O6 throw removes the isolated return collision but leaves D8 against O14", () => {
   const players = passage({ source: "2_5", start: 0, velocities: true });
-  const run = (frame) =>
-    replaySlice(players, 0, 71, 0, "history", [14, frame]).contact;
-  assert.equal(run(62), undefined);
-  for (const [release, tick] of [
-    [63, 792],
-    [65, 783],
-  ]) {
-    const event = run(release);
-    assert.deepEqual(event.ids, [6, 10]);
-    assert.ok(Math.abs(event.t * 120 - tick) < 1e-8);
+  const pair = (p) => p.id === 6 || p.id === 10;
+  for (const release of [62, 63, 64, 65]) {
+    const plan = scriptSlice(players, 0, 71, "history", [14, release]);
+    const first = executeSlice(plan).contact;
+    assert.deepEqual(first.ids, [8, 14]);
+    assert.equal(first.t, 297 / 120);
+    plan.start.players = plan.start.players.filter(pair);
+    for (const row of plan.events) if (row.orders) row.orders = row.orders.filter(pair);
+    const { attempts, contact: event } = executeSlice(plan);
+    assert.equal(event, undefined);
+    assert.equal(attempts[0].blocked, "Hand through disc");
+    assert.equal(attempts[1].blocked, "Review carry transition");
   }
 });
 
-test("clip 5 releases O6 during flight and anchors O10 at the next tag", () => {
+test("a failed release holds O6 until the next external possession tag", () => {
   const clip = passage({ source: "2_5", start: 0, velocities: true });
   const run = (release) => replaySlice(clip, 10, 38, 0, "history", release);
   const control = run();
   const o6 = (r) => r.states.find((p) => p.frame === 37 && p.id === 6);
   assert.equal(o6(control).simVx, 0);
   for (let f = 11; f <= 18; f++) {
-    const candidate = run(f);
-    assert.deepEqual(
-      candidate.states.filter((p) => p.frame <= f || p.id !== 6),
-      control.states.filter((p) => p.frame <= f || p.id !== 6),
-    );
-    assert.ok(o6(candidate).velocityError < 0.46);
-    assert.ok(o6(candidate).positionError < 0.66);
+    assert.throws(() => run(f), /Hand through disc/);
+    const candidate = run([f]);
+    assert.deepEqual(candidate.attempts, [{ frame: f, thrower: 6, blocked: "Hand through disc" }]);
+    assert.deepEqual(candidate.states, control.states);
     assert.equal(candidate.shifts, 0);
-    assert.equal(candidate.contact, undefined);
+    assert.deepEqual(candidate.contact, control.contact);
+    assert.deepEqual(candidate.contact.ids, [8, 14]);
+    assert.equal(candidate.contact.t, 297 / 120);
     assert.equal(
       candidate.team.releaseBlock(6, candidate.team.pivot(6)),
       "Unavailable thrower",
@@ -113,7 +114,7 @@ test("selecting a later slice preserves every player's motion through a pivot ch
   const o6 = part.find((r) => r.id === 6);
   assert.deepEqual([o6.vx, o6.vy], [-4.35, 4.13]);
   assert.ok(o6.simVx < -3 && o6.simVy > 1.6);
-  assert.ok(o6.velocityError > 2.7 && o6.velocityError < 2.71);
+  assert.ok(o6.velocityError > 2.697 && o6.velocityError < 2.698);
 });
 
 test("clip-edge tracking estimates remain distinct from the motor's cold start", () => {
@@ -176,7 +177,7 @@ test("reference velocity never controls the motor", () => {
   assert.deepEqual(original.slice(14), probe.slice(14));
 });
 
-test("moving openings preserve motor history across a cut and release", () => {
+test("moving openings preserve motor history across a cut and a blocked throw", () => {
   const source = passage({ source: "2_5", start: 0, velocities: true });
   const run = (start, end) =>
     replaySlice(source, start, end, 0, "history", [14], undefined, "approach");
@@ -185,8 +186,9 @@ test("moving openings preserve motor history across a cut and release", () => {
   assert.ok(runner.velocityError < 0.001 && runner.positionError < 0.001);
   assert.deepEqual(run(21, 37).states, full.states.slice(21 * 14));
   assert.deepEqual(run(0, 0).states, full.states.slice(0, 14));
-  assert.equal(full.contact, undefined);
-  assert.equal(full.attempts[0].blocked, undefined);
+  assert.deepEqual(full.contact.ids, [8, 14]);
+  assert.ok(Math.abs(full.contact.t - 239 / 120) < 1e-12);
+  assert.equal(full.attempts[0].blocked, "Hand through disc");
   const missing = structuredClone(source[0]);
   delete missing.players[0].vx;
   assert.throws(

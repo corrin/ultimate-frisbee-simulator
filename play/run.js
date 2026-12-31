@@ -46,6 +46,7 @@ export function run(
   const frames = [];
   const impacts = [];
   const plants = [];
+  const cutExits = [];
   const coverWatch = team.watchCover?.();
   let screen;
   const ticks = [];
@@ -69,6 +70,7 @@ export function run(
     const players = team.read();
     samplePlayers?.(t, players);
     for (const plant of team.takePlants?.() ?? []) plants.push({ ...plant, t });
+    for (const e of team.takeCutExits?.() ?? []) cutExits.push({ ...e, t });
     if (inspect) ticks.push({ t, players });
     if (!event) {
       const hits = team.takeHits?.() ?? [];
@@ -135,6 +137,7 @@ export function run(
     frames,
     impacts,
     plants,
+    cutExits,
     review: contact
       ? {
           ticks: inspect

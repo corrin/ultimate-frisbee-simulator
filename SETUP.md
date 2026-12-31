@@ -4,12 +4,32 @@
 
 ## First checkout
 
+For a fresh install, clone the simulator and initialise its submodules.
+Run the following from the parent directory in PowerShell.
+
 ```powershell
-git clone --recurse-submodules https://github.com/corrin/ultimate-frisbee-simulator.git
+git clone https://github.com/corrin/ultimate-frisbee-simulator.git
 Set-Location ultimate-frisbee-simulator
+git submodule update --init
+git submodule status
 ```
 
-For an existing clone, check for local work with `git status` in the simulator and each engine first. On a clean checkout use `git submodule update --init`. [The submodule list](.gitmodules) names each fork and branch. Git records the tested commits alongside the simulator.
+For an existing clone, check for local changes in the simulator and
+each engine before updating submodules. The [submodule list](.gitmodules)
+names the forks and integration branches. Git checks out the exact engine
+commits used in the reports, including the [running gather](reports/gather.md).
+The update procedure below compares incoming upstream work separately.
+
+The [receiving comparison](reports/catches.md) uses two published versions
+of Disc’s arm motion alongside the combined engine. Run these commands
+once after the submodule checkout. Each version stays in a separate
+worktree of the Disc fork. Check existing paths with `git -C upstream/disc
+worktree list` before adding either one.
+
+```powershell
+git -C upstream/disc worktree add --detach ../disc-arm-watch 7c2c16b72ab32abb797c29dcb9432f6909b7c91a
+git -C upstream/disc worktree add --detach ../disc-arm-stride 0914aebae290547bb562f55b10b4119bf44d7b66
+```
 
 Two read-only data sources supply the tracking examples and an independent lab throw. The sparse checkouts omit the rest of each collection. Run each clone only when its directory is absent.
 
@@ -29,14 +49,18 @@ git -C upstream/UTAFrisbee checkout --detach 3b5ea0a9b27f43a9d49da8951b2140e2470
 uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt -r video-requirements.txt
 uv pip check --python .venv/Scripts/python.exe
-npm ci
+npm.cmd ci
 .venv/Scripts/python.exe replay.py --fetch
 .venv/Scripts/python.exe -m pytest -q -ra
-npm test
-npm run build
+node --test --test-concurrency=2 play/*.test.js
+npm.cmd run build
 ```
 
 The replay verifies the downloaded [UFA feed](README.md#browser-replay) and generates `Ultimate.html`. Keep a verified `data/events.json` for offline reruns with `replay.py`. Video rendering also needs FFmpeg and desktop OpenGL. Some controller checks require the separate [MoCapAct](M01.md) and [Meta Motivo](README.md#historical-controller-benchmarks) installations. Use `.venvs/motivo/Scripts/python.exe -m unittest test_motivo_cut` for the latter.
+
+## O9 camera comparison
+
+Run the [two-camera reconstruction](reports/reception.md#reproduce-the-comparison) before refreshing wrist positions. With the saved camera and pose tables, `.venv/Scripts/python.exe wrist_window.py` and `.venv/Scripts/python.exe -m pytest -q test_wrist_window.py` need no recordings. Rebuild with `npm.cmd run build`. To compare the recordings and the simulated play, run `.venv/Scripts/python.exe field_view.py --local`. Open `artifacts/Review.html#pincers` for the high rim attempt or `artifacts/Review.html#angles` for the earlier reach. The standard build contains no original footage. Keep the fork’s own test dependencies in its [separate worktree](reports/gather.md).
 
 ## Where files belong
 
@@ -95,6 +119,7 @@ The muscle tracking and directional policy packages resolve different MuJoCo and
 ```powershell
 uv venv --python 3.12 .venvs/myo
 uv pip install --python .venvs/myo/Scripts/python.exe --torch-backend cpu -e upstream/myo_sim -e "upstream/myosuite[onnx,musclemimic]" pytest torch onnx onnxscript
+uv pip install --python .venvs/myo/Scripts/python.exe mink daqp
 uv pip check --python .venvs/myo/Scripts/python.exe
 
 uv venv --python 3.12 .venvs/directional

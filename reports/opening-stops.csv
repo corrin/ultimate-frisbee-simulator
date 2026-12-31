@@ -1,0 +1,9 @@
+label,hz,disputed,ids,t,gap
+individual,120,Review contact,3 5,0,0.539231261318536
+individual,240,Review contact,3 5,0,0.539231261318536
+room,120,Body intersection,3 5,0.075,
+room,240,Body intersection,3 5,0.07083333333333333,
+through pair 3/5,120,Body intersection,7 11,0.15833333333333333,
+through pair 3/5,240,Body intersection,7 11,0.15833333333333333,
+through pair 7/11,120,Review contact,7 11,0.9916666666666667,0.636460513003974
+through pair 7/11,240,Review contact,7 11,0.9874999999999999,0.6373900620252608

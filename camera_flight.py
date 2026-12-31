@@ -205,6 +205,9 @@ def compare(
                         pixels[matched] - fine_pixels[matched], axis=1
                     ).max(),
                     "reach": touch.get("kind"),
+                    "teamContact": outcome.get("contactAt"),
+                    "cutImpulse": outcome.get("cutFault", {}).get("t"),
+                    "cutPlayer": outcome.get("cutFault", {}).get("id"),
                     "ids": "/".join(map(str, touch.get("ids", []))),
                     "time": touch.get("t"),
                     "siteAtTag": np.linalg.norm(path[-1, :2] - PLAYERS[37, 10][:2])

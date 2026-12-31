@@ -51,7 +51,8 @@ for (const type of ["forehand", "backhand"])
         const { history, release } = mount;
         assert.equal(history.length, 0.175 * hz + 1);
         assert.equal(history.at(-1).tick, 0.075 * hz);
-        assert.ok(history.every((s) => !s.blocked));
+        assert.ok(history.every((s) => s.blocked === "Hand through disc"));
+        assert.equal(release.blocked, "Hand through disc");
         assert.ok(history[0].pos.distanceTo(anchor.history[0].pos) < 1e-8);
         assert.ok(history[0].normal.angleTo(anchor.history[0].normal) < 1e-7);
         const delta = history.map((s, i) =>

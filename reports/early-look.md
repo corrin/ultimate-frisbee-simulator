@@ -12,18 +12,23 @@ For a common late comparison use exposures 298–324. Under at least one clock a
 
 ## Hold the shoulder comparison
 
-The [80 runs](early-look.csv) all stop at an intersection between D8 and O14. The 20 frame 18 starts reach 0.50 s. Their last clear tracker comparison is at 0.40 s. The other 60 stop before a single delayed view arrives.
+The [80 runs](early-look.csv) all stop at an intersection between D8 and O14.
+The frame 18 and 25 groups deliver one and three observations per player,
+respectively. O10 sees no disc before the stop. The other 40 starts stop
+before any delayed observation arrives.
 
 | Opening frame | Stop at 120 Hz (s) | Stop at 240 Hz (s) | Last clear later track sample (s) |
 | --- | ---: | ---: | ---: |
-| 18 | 0.500 | 0.500 | 0.400 |
+| 18 | 0.117 | 0.117 | 0.100 |
 | 21 | 0 | 0 | — |
-| 24 | 0.075 | 0.071 | — |
-| 25 | 0.033 | 0.029 | — |
+| 24 | 0.058 | 0.058 | — |
+| 25 | 0.208 | 0.213 | 0.200 |
 
-On the frame 18 start, O10 asks to pursue and reach at 0.45 s in all four first-miss right checks and in the 240 Hz forehand with the second-miss right check. No later track sample can measure the effect of those actions. Through 0.40 s the O10 mean path miss is 0.122 m and the mean spacing error is 0.037 m across all 20 trials. Discard full-team comparisons after the stop.
-
-[O10 in isolation](../play/early-look.test.js) still shows a rate-sensitive response. With the frame 21 forehand, a first-miss right check gives apparent disc widths of 165 and 186 milliradians at 0.35 and 0.40 s. At 0.45 s the 120 Hz view shows the centre at (905, 12) with width 214 and O10 pursues. At 240 Hz the first two widths are 165 and 187. The third sighting is absent. There is no evidence here to promote a shoulder rule.
+O10's mean path miss is 3.9 cm from frame 18 and 9.2 cm from frame 25.
+The corresponding mean spacing errors are 0.44 and 1.09 cm. Neither
+interval contains a pursuit or reach by O10. Withhold comparisons
+between the shoulder rules. [The decision tests](../play/early-look.test.js)
+check what actions can follow from the visible observations.
 
 ## Same 27 camera checks
 
@@ -42,4 +47,4 @@ The frame 21 backhand clears the last scored image but lands before the tag. Ear
 
 In [Read the pass](../Play.html#read) choose **O10’s first look**, a start at 1.8 s, a forehand and **Right on first miss**. Change the rate and rerun. Inspect the decision at +0.45 s through O10’s eyes. At 2.1 s use **Inspect stop** to see the initial intersection. The [jump trials](receiver-jump.md) use the same sight requirement.
 
-Use the [flight environment](pass-predictions.md), Node 24.19.0 and disc 5a18530. Run `python early_read.py`, `node play/check-early-look.js`, `python -m pytest -q test_early_read.py` and `node --test play/early-look.test.js play/disc-eyes.test.js play/read-pass.test.js`. The [opening controller](../play/read-player.js) retains only its own recent views. The caller chooses the shoulder rule. No training or random search is involved.
+Use the [flight environment](pass-predictions.md), Node 24.19.0 and the [running gather](gather.md). Run `python early_read.py`, `node play/check-early-look.js`, `python -m pytest -q test_early_read.py` and `node --test play/early-look.test.js play/disc-eyes.test.js play/read-pass.test.js`. The [opening controller](../play/read-player.js) retains only its own recent views. The caller chooses the shoulder rule. No training or random search is involved.

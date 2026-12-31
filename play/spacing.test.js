@@ -50,7 +50,7 @@ test("replay every paired report with its original matchup, entry times and revi
         const results = variants.map((v) =>
           playMatchup(pair, v, leading, sprint),
         );
-        const warning = (r) => !!(r.shifts || r.contact);
+        const warning = (r) => !!(r.shifts || r.contact || r.cutExits.length);
         for (const [j, r] of results.entries()) {
           const row = rows[i + j];
           assert.deepEqual(
@@ -63,6 +63,8 @@ test("replay every paired report with its original matchup, entry times and revi
           );
           assert.equal(row.reviewFour, row.flagged || results.some(warning));
           assert.equal(row.shifts, r.shifts);
+          assert.equal(row.cutExits, r.cutExits.length);
+          assert.equal(row.firstExit, r.cutExits[0]?.t ?? null);
           assert.equal(row.contact, r.contact?.t ?? null);
           assert.equal(row.entryO, r.simulated.cutter);
           assert.equal(row.entryD, r.simulated.defender);
@@ -89,7 +91,7 @@ test("braking trials retain all eligible starts and keep the recovery foot ancho
     autoType,
   );
   assert.equal(rows.length, 246);
-  assert.equal(rows.filter((r) => r.shared).length, 18 * 12);
+  assert.equal(rows.filter((r) => r.shared).length, 2 * 12);
   assert.ok(!rows.some((r) => r.clip === 5 && r.frame === 90));
   assert.ok(!rows.some((r) => r.frame === 25 && r.lead === 15));
   for (let i = 0; i < rows.length; i += 6) {
@@ -104,7 +106,8 @@ test("braking trials retain all eligible starts and keep the recovery foot ancho
       assert.equal(run.contact?.t ?? null, row.contact);
       assert.equal(run.error, row.gapError);
       assert.equal(run.tracks[0][0].speed, row.entrySpeed);
-      if (row.contact != null || row.shifts || row.tracking)
+      assert.equal(run.cutExits.length, row.cutExits);
+      if (row.contact != null || row.shifts || row.tracking || row.cutExits)
         assert.ok(row.review && !row.shared);
     }
   }
@@ -139,6 +142,7 @@ test("replay full teams with the original pair orders and a stationary pivot", (
     assert.equal(result.simulated.cutter, row.entry);
     assert.equal(result.contact?.t ?? null, row.contact);
     assert.equal(result.shifts, row.shifts);
+    assert.equal(result.cutExits.length, row.cutExits);
     assert.equal(result.shifted[0]?.id ?? null, row.firstShift);
     assert.equal(result.shifted[0]?.t ?? null, row.shiftTime);
     assert.equal(
@@ -147,13 +151,15 @@ test("replay full teams with the original pair orders and a stationary pivot", (
         row.tracking ||
         row.shifts ||
         row.pairShifts ||
+        row.cutExits ||
+        row.pairCutExits ||
         row.contact != null ||
         row.pairContact != null
       ),
     );
   }
 });
-test("D5 alone reproduces O6 missing entry at 11.3 s, with O6/D12 contact still unresolved", () => {
+test("adding or removing any one teammate preserves disputed O6 and D12 contact", () => {
   const roster = matchup(passage({ source: "2_1", start: 90, end: 113 }), true);
   for (const actor of roster.slice(2)) {
     const plus = playMatchup([...roster.slice(0, 2), actor], "turn");
@@ -163,9 +169,11 @@ test("D5 alone reproduces O6 missing entry at 11.3 s, with O6/D12 contact still 
     );
     assert.deepEqual(plus.contact.ids, [6, 12]);
     assert.deepEqual(minus.contact.ids, [6, 12]);
-    assert.equal(plus.simulated.cutter, actor.order.id === 5 ? null : 1.5);
-    assert.equal(minus.simulated.cutter, actor.order.id === 5 ? 1.5 : null);
-    if (actor.order.id === 5) assert.equal(plus.shifts, 0);
+    for (const run of [plus, minus]) {
+      assert.equal(run.contact.t, 0.6);
+      assert.equal(run.simulated.cutter, 1.8);
+      assert.equal(run.shifts, 0);
+    }
   }
 });
 test("three-player spacing survives both registration and command permutations", () => {
@@ -189,7 +197,7 @@ test("three-player spacing survives both registration and command permutations",
       const [a, b] = [6, 12].map((id) => end.find((p) => p.id === id));
       assert.equal(
         Math.hypot(a.x - b.x, a.y - b.y).toFixed(5),
-        "0.76079",
+        "1.58739",
       );
     }
   }

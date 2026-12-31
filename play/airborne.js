@@ -91,11 +91,12 @@ export function airReview(result, recording, request, receiver) {
   });
   const maxMiss = max(runners, (r) => r.speedMiss);
   const maxOffset = max(runners, (r) => r.startOffset);
-  const cleanStart = maxMiss <= 0.01 && maxOffset <= 0.01;
+  const matchedRequest = maxMiss <= 0.01 && maxOffset <= 0.01;
   const status = contact
     ? "contact"
     : shift
-      ? "support"
+      ? (shift.kind === "Joint turn needs review" ? "joint" :
+        ["Hands intersect", "Wrist outside catch range"].includes(shift.kind) ? "hands" : "support")
       : ground != null
         ? "ground"
         : touch
@@ -110,15 +111,20 @@ export function airReview(result, recording, request, receiver) {
     rows,
     metrics: {
       status,
-      cleanStart,
+      matchedRequest,
       maxMiss,
       maxOffset,
       meanMiss: mean(runners, (p) => p.speedMiss),
       through: rows.at(-1)?.t,
       stopped: history.at(-1).t,
       contact: contact?.ids.join(" "),
-      reason: contact?.kind,
+      reason: contact?.kind ?? shift?.kind ?? (shift ? "Foot shift" : undefined),
       support: shift?.id,
+      cutChange: shift?.delta,
+      supportSide: shift?.side,
+      joint: shift?.joint,
+      stepAngle: shift?.angle,
+      supportSlip: shift?.kind === "Planted foot moved" ? shift.gap : undefined,
       touched: touch?.ids.join(" "),
       seen: decisions.filter((d) => d.visual.disc).length,
       pursue: decisions.filter((d) => d.action.move === "pursue").length,

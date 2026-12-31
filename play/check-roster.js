@@ -31,6 +31,8 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     tracking ||
     pair.contact ||
     full.contact ||
+    pair.cutExits.length ||
+    full.cutExits.length ||
     pair.shifts ||
     full.shifts
   );
@@ -47,6 +49,9 @@ for (const { clip, frame, id, defense, variant } of read("spacing")) {
     contact: full.contact?.t,
     first: full.contact?.ids.join("/"),
     pairShifts: pair.shifts,
+    pairCutExits: pair.cutExits.length,
+    cutExits: full.cutExits.length,
+    firstExit: full.cutExits[0]?.t,
     shifts: full.shifts,
     firstShift: full.shifted[0]?.id,
     shiftTime: full.shifted[0]?.t,

@@ -4,18 +4,27 @@ import lens from "../examples/field-view.json" with { type: "json" };
 const [width, height] = lens.size;
 const [rate, period] = lens.rate;
 const axis = new Vector3(1, 0, 0);
-export function fieldLens() {
+
+// A line across the shoulders points to the player's right. Measure the
+// shirt facing from field +x towards +y, where game +z is field +y.
+export function bodyHeading(left, right) {
+  const degrees = MathUtils.radToDeg(Math.atan2(right[2] - left[2], right[0] - left[0]));
+  return degrees - 90;
+}
+export function fieldLens(optics = lens) {
+  if (optics.size[0] !== width || optics.size[1] !== height || !(optics.f > 0))
+    throw Error("Mismatched UFA field lens");
   const camera = new PerspectiveCamera(
-    MathUtils.radToDeg(2 * Math.atan(height / (2 * lens.f))),
+    MathUtils.radToDeg(2 * Math.atan(height / (2 * optics.f))),
     width / height,
     0.05,
     200,
   );
   // UFATrack's right-handed z points down. The game uses y up.
-  camera.position.fromArray(lens.position).applyAxisAngle(axis, Math.PI / 2);
+  camera.position.fromArray(optics.position).applyAxisAngle(axis, Math.PI / 2);
   camera.quaternion
     .setFromAxisAngle(axis, Math.PI / 2)
-    .multiply(new Quaternion(...lens.orientation).invert())
+    .multiply(new Quaternion(...optics.orientation).invert())
     .multiply(new Quaternion().setFromAxisAngle(axis, Math.PI));
   camera.updateMatrixWorld();
   return camera;
@@ -42,10 +51,16 @@ export function exposure(opening, hz, last, tick, step = 0) {
   return { frame, tick: nearest, delta: time - nearest / hz, pass };
 }
 
+let frames;
+export function fieldFootage() {
+  const original = document.getElementById("ufaFootage");
+  if (original) frames ??= JSON.parse(original.textContent);
+  return frames;
+}
+
 export function filmCamera() {
   const $ = (id) => document.getElementById(id);
-  const original = $("ufaFootage");
-  const images = original && JSON.parse(original.textContent);
+  const images = fieldFootage();
   const full = fieldLens();
   const crop = full.clone();
   const panel = $("readCinema");

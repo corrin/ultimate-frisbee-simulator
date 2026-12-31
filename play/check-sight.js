@@ -1,4 +1,4 @@
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { reactive } from "./sight.js";
 import {
   capturePass,
@@ -29,7 +29,7 @@ for (const screen of ["opening", "lane", "midpoint"]) {
     for (const dt of [settled.dt, settled.dt / 2]) {
       const engine =
         shape === "script" ? { ...settled, dt } : reactive(shape, dt);
-      const trace = capturePass(initial, plan, withGrip(engine));
+      const trace = capturePass(initial, plan, probeGrip(engine));
       const reaction = trace.log?.find((r) => r.order);
       const results = catchSeeds(256).map((seed) => contest(trace, seed));
       const first = results[0];

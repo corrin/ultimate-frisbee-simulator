@@ -3,15 +3,15 @@
 The holder changes in UFATrack are useful comparison points. Subtracting
 a flight time from each change can leave a thrower pivoting with an
 empty hand. In Q2 clip 5, O6’s third pass is already clear at camera
-frame 465. By frame 477 the disc is at (1207, 442) pixels, about 113
-pixels left of its position at 465. These exposures correspond to
+frame 465. By frame 477 the disc has moved left in the camera view. These exposures correspond to
 tracking frames 81 and 85 on the nominal clock. A mock release at 85
 misses at least 0.4 s of visible motion.
 
 Use [release orders](../examples/possession-windows.json) tied to the
 [two videos](../examples/pass-cameras.json). In [Choose a slice](../Play.html#motion)
 select **Inspect O6’s pass** to see the previous second of paired camera
-estimates in blue and a grip-angle trial in gold while it is in flight.
+estimates in blue. Gold shows the held disc. The [grip check](grip.md)
+blocks the flight.
 At tracking frame 25 the first pass is about 2.58 m above the turf
 under the primary camera solution. Measurements are for review only.
 They cannot steer the disc or enter an athlete’s observation.
@@ -77,11 +77,11 @@ and the listed overlaps. Leave observations without shadows in image
 space. Movement against a jersey or a reversal near the hand cannot
 establish possession.
 
-The [new timing comparison](return-contact.csv) keeps all nine
-combinations of the first two releases. Changing only the second
-release from frame 62 to 63 produces a 6/10 warning at 6.600 s for
-opening frame 14. The [regression](../play/slice.test.js) also checks
-the 6.525 s warning when O10 is held through frame 65. Results based
+The [timing comparison](return-contact.csv) keeps all nine combinations
+of the first two releases. D8 and O14 meet at 2.475 s in each run.
+The [isolated pair](../play/slice.test.js) has no contact event. O6’s hand
+crosses the disc. O10’s [carry transition](carry.md) prevents the return at
+frames 62–65. Both releases are blocked. Results based
 on a release at frame 85 in this clip or 142 in clip 2 cannot support
 training labels, physical possession or tactical rankings.
 

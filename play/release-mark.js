@@ -25,6 +25,7 @@ export function releaseMark(
   opening = "stride",
 ) {
   const plan = scriptSlice(frames, origin, 37, script, [release], opening);
+  if (!plan.start.preparation) throw Error("A mark check requires a prepared stride");
   if (pair) {
     const atMark = ({ id }) => id === 5 || id === 6;
     plan.start.players = plan.start.players.filter(atMark);
@@ -178,10 +179,13 @@ export function releaseMark(
   );
   if (attempts.length !== 1 || (!attempts[0].blocked && !shots.length))
     throw Error("Missing O6 release trial");
+  const change = trace.transitions.find((p) => p.id === 6 && p.t <= elapsed / 10);
   return {
     start: {
       ...start,
       blocked: attempts[0].blocked,
+      carryAt: change && origin / 10 + change.t,
+      carryGap: change?.gap,
       contact: contact?.t,
       players: contact?.ids.join("/"),
       shifts,

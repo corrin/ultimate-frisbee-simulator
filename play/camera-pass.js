@@ -7,6 +7,7 @@ import {
   SOLVE_ELEV_LO,
 } from "../upstream/disc/src/sim/aero/ThrowSolver.ts";
 import { observeThrows, aimedPass, armMotion } from "./possession-pass.js";
+import { GRIP_REVIEW } from "./grip.js";
 import { launchPass } from "./handoff.js";
 import { passExposures } from "./observed-flight.js";
 import { standing } from "./disc.js";
@@ -29,20 +30,31 @@ function opening(pose, type) {
     if (pose === "swing" || pose === "arm") gesture(t, anim);
   });
 
-  const { attempts, contact, shifts } = executeSlice(script, trace);
+  const { attempts, contact, shifts, cutExits } = executeSlice(script, trace);
   const { thrower, blocked } = attempts[0];
-  if (blocked || contact || shifts) throw Error("Opening pass requires review");
-  const grip = trace.grips.get(frame);
+  const releaseAt = frame / 10;
+  if ((blocked && blocked !== GRIP_REVIEW) || contact?.t <= releaseAt || shifts ||
+      cutExits.some((e) => e.id === thrower && e.t <= releaseAt))
+    throw Error("Opening pass requires review");
+  // The camera probe tests an assumed airborne state without awarding
+  // a release or freeing the pinned handler in the movement replay.
+  const hand = trace.held[frame * ticks];
+  const grip = hand.pos;
+  if ((blocked && trace.grips.has(frame)) || blocked !== hand.gripFault?.kind)
+    throw Error("Inconsistent grip review");
   const handler = trace.samples[frame * ticks].find((p) => p.id === thrower);
   const site = frames[tag].players.find((p) => p.id === receiver);
   const request = aimedPass(grip.clone(), site, type);
-  const hand = trace.held[frame * ticks];
-  if (!hand.pos.equals(grip)) throw Error("Grip mismatch");
+
   const velocity = hand.pos
     .clone()
     .sub(trace.held[frame * ticks - 1].pos)
     .divideScalar(standing.dt);
-  return { trace, grip, handler, request, hand, velocity };
+  return {
+    trace, grip, handler, request, hand, velocity,
+    contactAt: contact && contact.t - releaseAt,
+    cutFault: cutExits[0] && { id: cutExits[0].id, t: cutExits[0].t - releaseAt },
+  };
 }
 const poses = ["carry", "face", "arm", "swing"];
 const openings = new Map();
@@ -63,7 +75,7 @@ console.log(
 for await (const line of createInterface({ input: process.stdin })) {
   const { type, action, half, pose, keepPlane, times, checkReach } =
     JSON.parse(line);
-  const { trace, grip, handler, request, hand, velocity } = openings.get(
+  const { trace, grip, handler, request, hand, velocity, contactAt, cutFault } = openings.get(
     pose + type,
   );
   let shot = request;
@@ -89,7 +101,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const path = [];
   let reach;
   const inspect = ({ pos, t }) => {
-    if (reach) return;
+    if (reach || t >= contactAt) return;
     const i = Math.round(t / standing.dt);
     const players = trace.samples[frame * ticks + i];
     const event = standing.firstReach(
@@ -113,9 +125,12 @@ for await (const line of createInterface({ input: process.stdin })) {
       spin: shot.spin,
       normalChange,
       velocityChange,
+      blocked: hand.gripFault?.kind,
       grip: grip.toArray(),
       path,
       ground,
+      contactAt,
+      cutFault,
       reach,
       action: [
         Math.atan2(shot.aim.z, shot.aim.x),

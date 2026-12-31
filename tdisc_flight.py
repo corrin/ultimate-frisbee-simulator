@@ -62,13 +62,26 @@ def flat_crossing(speed, height, spin, plane, vacuum):
     return sol.t_events[0][0], sol.y_events[0][0][2]
 
 
-def trajectory(state, times):
+def trajectory(state, times, markers=False):
     if landing(0, state) <= 0:
         return [(0.0, None) for _ in times]
     disc = Disc(model=Discs.ultrastar)
     disc.initial_conditions.update(
         zip(disc.ordered_coordinate_names, state, strict=True)
     )
+    # SciPy has no sampled columns on a zero-duration flight. The
+    # release is the initial plate pose in TDisc coordinates.
+    if len(times) == 1 and times[0] == 0:
+        return [(None, [*state[:3], *state[6:10]])]
+    if markers:
+        # TDisc's rot includes spin phase. The solver's bare quaternions
+        # only specify the moving disc plane. Use every 100 Hz exposure.
+        if times[0] != 0 or not np.allclose(np.diff(times), 0.01, rtol=0, atol=1e-9):
+            raise ValueError("Expected the full UTA clock")
+        motion = disc.compute_trajectory(max(times), t_eval=times, rtol=1e-9, atol=1e-11)
+        if len(motion.times) != len(times) or min(motion.z) <= disc_volume()[1]:
+            raise ValueError("Incomplete or low UTA flight")
+        return [(None, [*p, *r.as_quat()]) for p, r in zip(motion.pos, motion.rot, strict=True)]
     sol = solve_ivp(
         disc.eom.compute_derivatives,
         (0, max(times)),

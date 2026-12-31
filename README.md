@@ -1,5 +1,50 @@
 # Ultimate Frisbee Simulator
 
+**Current work · [Run the physics review](Play.html#physics) · [Results](reports/whole-play.md) · [Disc and shadow](reports/sun-flight.md) · [Throw orders](reports/throw-orders.md)**
+
+**[Try six catch attempts](Play.html#catches)** · [Clap, rim and stretch](reports/catches.md) · [Nine filmed examples](reports/catch-moments.md)
+
+**[See O9’s two-handed rim attempt](Play.html#pincers)** · [High pass](reports/reception.md) · [Wrist measurements](reports/wrist-window.md) · [Each player’s velocity](reports/sprints.md)
+
+**[Compare the earlier approach](Play.html#angles)** · [Grip test](reports/grip.md) · [O10’s return throw](reports/return-throw.md) · [Checkpoint and remaining work](CHECKPOINT.md)
+
+[Download Play.html](https://github.com/corrin/ultimate-frisbee-simulator/raw/refs/heads/main/Play.html)
+and open the saved file in a browser. The Raw button can show the HTML
+source. The offline player includes the simulation and measurements.
+The [private viewer](reports/field-view.md) adds the original images.
+Use **Inspect hand contact** and step back one tick to see the last gap.
+
+O9’s index fingers overlap the high rim in the first disputed pose.
+The attempt starts from a fitted flight and stops at the first disputed
+contact. O9 misses the published track by up to 1.73 m and the simulated
+grip is about 19 cm from the moving disc. Possession remains unresolved.
+
+The [immediate test](WHOLE-PLAY.md) gives an external coach the full recording. Every
+player and the disc must stay within the error budget throughout play.
+Contact, release and measurement uncertainty can still block a result.
+The older demos and tactical comparisons are diagnostic.
+
+For the release comparison, open **Physics review**, select **O12 to O9**
+and scroll to **Replay one throw**. Choose **Both lines + midpoint · early**.
+The shaded area shows how far the disc strays after the last sighting used
+to fit it. **Team release** checks the throw used by all fourteen runners.
+The [extended measurements](reports/sun-flight.md) challenge all four team
+launches, even before the first contested contact.
+
+For the [D1 chase](reports/chase.md), choose clip 2, O12 to O9, then **D1 ·
+Show camera estimate**. The button switches between two reconstructions at the
+same tick. The game camera labels the selected runner. D1 is several metres
+closer to O9 in the second version. The measured separation remains uncertain.
+
+For the turn comparison, open **Physics review**, choose clip 2, O12 to O9 and
+select **O11**. At 120 Hz use **Next shirt view** three times from
+release to reach tick 28. Toggle **Running orders**. At this exposure
+the difference from the [filmed shirt direction](reports/facing.md)
+falls from 173° to 11.5°. The [camera checks](reports/track-depth.md)
+explain why matching the positions alone leaves some velocities unresolved.
+[Add the original recordings locally](reports/field-view.md#optional-private-copy-with-both-images)
+to view the game and simulation together.
+
 Can a defender close the throwing lane by starting a cut half a second earlier? This Ultimate Frisbee simulator reconstructs 7-on-7 play from sparse commands inferred from real match tracking. You can change one defender's decision, follow the play through a player's eyes and compare the result with the recording.
 
 **Looking for maintainers.** If you'd like to lead development or take on part of the simulator, [start a conversation](https://github.com/corrin/ultimate-frisbee-simulator/issues/new?title=Project%20handover).

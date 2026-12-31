@@ -89,7 +89,7 @@ for (const clip of [1, 2, 3, 4, 5]) {
             ? Math.max(prior, start - 15)
             : prior;
       const key = { clip, frame, id, start, origin, variant };
-      const { team, states, contact, shifts } = replaySlice(
+      const { team, states, contact, shifts, attempts } = replaySlice(
         frames,
         start,
         start,
@@ -99,7 +99,7 @@ for (const clip of [1, 2, 3, 4, 5]) {
           : variant === "recent"
             ? "history"
             : variant,
-        releaseFrame,
+        releaseFrame === undefined ? undefined : [releaseFrame],
       );
       if (releaseFrame === undefined)
         vectors.push(
@@ -147,6 +147,7 @@ for (const clip of [1, 2, 3, 4, 5]) {
         releases.push({
           ...row,
           releaseFrame: releaseFrame ?? null,
+          blocked: attempts[0]?.blocked,
           simVx: receiver.simVx,
           simVy: receiver.simVy,
         });
@@ -162,12 +163,10 @@ if (
     .slice(1)
     .some(
       (r) =>
-        r.entry === null ||
-        r.contact ||
-        r.tracking ||
-        r.shifts ||
-        r.p95 >= releases[0].p95 ||
-        r.gapError >= releases[0].gapError,
+        r.blocked !== "Hand through disc" ||
+        Object.keys(releases[0]).some(
+          (key) => key !== "releaseFrame" && key !== "blocked" && r[key] !== releases[0][key],
+        ),
     )
 )
   throw Error("Review clip 5 release sensitivity");

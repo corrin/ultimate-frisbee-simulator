@@ -47,6 +47,7 @@ export function executeSlice(
   releaseSupport ??= support?.releaseSupport;
   const team = lineup(start, true, present);
   const attempts = [];
+  const cutExits = [];
   let previous,
     contact,
     shifts = 0;
@@ -56,6 +57,7 @@ export function executeSlice(
       reviewContact(players, t, previous) ??
       (hits.length ? { t, ids: [hits[0].a, hits[0].b] } : undefined);
     shifts += team.takePlants().filter((p) => p.shift > 0).length;
+    for (const change of team.takeCutExits()) cutExits.push({ ...change, t });
     previous = players;
   }
   if (runUp) {
@@ -117,5 +119,5 @@ export function executeSlice(
       if (holder && !released) established ??= team.pivot(holder);
     }
   }
-  return { team, contact, shifts, attempts };
+  return { team, contact, shifts, cutExits, attempts };
 }

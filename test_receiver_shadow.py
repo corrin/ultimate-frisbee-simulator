@@ -26,11 +26,22 @@ def test_o10_approach_and_receiver_drill_have_separate_controls_offline():
         assert page.input_value("#readPassChoice") == "2-4"
         assert page.input_value("#readAirFrame") == "141"
         assert page.input_value("#readPlayer") == "9"
-        assert "1.43 m" in page.inner_text("#readVerdict")
+        with (ROOT / "reports/airborne-receivers.csv").open() as report:
+            trial = next(r for r in csv.DictReader(report) if (
+                r["clip"], r["frame"], r["flight"], r["hz"], r["policy"]
+            ) == ("2", "141", "forehand", "120", "left"))
+        assert trial["reason"] == "Planted foot moved" and trial["support"] == "9"
+        assert trial["supportSide"] == "R"
+        assert float(trial["supportSlip"]) == pytest.approx(.17364, abs=.00001)
+        assert float(trial["through"]) == 0.6 < float(trial["stopped"]) == .7
+        assert f'O9 is {float(trial["receiverEnd"]):.2f} m' in page.inner_text("#readVerdict")
+        assert "Review foot support for O9 (17.4 cm)" in page.inner_text("#readEnd")
         assert page.is_hidden("#seeTag")
         assert page.is_hidden("#readMovie")
         assert page.locator("#ufaFootage").count() == 0
-        assert page.locator("#readPulses button").count() == 17
+        pulses = page.locator("#readPulses button")
+        assert pulses.count() == 12
+        assert page.locator("#readLog tr").count() == pulses.count()
         with page.expect_download() as download:
             page.click("#readStartSave")
         with download.value.path().open(newline="") as stream:
@@ -47,7 +58,8 @@ def test_o10_approach_and_receiver_drill_have_separate_controls_offline():
         assert "D8 and O14" in page.inner_text("#readEnd")
         assert "stopped" in page.inner_text("#receiverError")
         assert page.is_visible("#seeTag") and page.is_disabled("#seeTag")
-        assert page.is_disabled("#readEye") and page.is_disabled("#readSave")
+        assert page.is_enabled("#readEye") and page.is_enabled("#readSave")
+        assert page.locator("#readPulses button").count() == 3
         assert page.locator(".head-site").count() == 9
         assert page.locator(".tag-site").count() == 0
         assert page.input_value("#readPlayer") == "10"
@@ -126,17 +138,21 @@ def test_receiver_starts_hold_the_other_thirteen_players_and_flights_constant():
                 for r in group.values():
                     assert float(r["velocityMiss"]) < 1e-10
                     assert r["clearFrames"] == "0"
-                    assert float(r["through"]) == 0
+                    assert float(r["through"]) == 0.2
                     assert r["contactPair"] == "8 14"
                     assert r["reason"] == "Body intersection"
-                    assert 0 < float(r["contact"]) < 0.1
+                    stop = 25 / 120 if hz == "120" else 51 / 240
+                    assert float(r["contact"]) == pytest.approx(stop)
+                    assert float(r["through"]) < stop
+                    assert all(np.isfinite(float(r[k])) for k in ("gapError", "path", "o10Position"))
+                    assert r["d9Position"] == ref["d9Position"]
                     assert not any(
                         r[k]
                         for k in (
                             "endX",
                             "endY",
-                            "gapError",
                             "headGap",
+                            "headSameView",
                             "trackGap",
                             "displacementGap",
                             "displacementSameView",

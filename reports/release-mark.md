@@ -1,32 +1,26 @@
 # Does O6 clear D5?
 
-**D5 can be in the way. The detailed body intersection is unreliable.** In
+**The throw stops before a block can be tested.** In
 [Choose a slice](../Play.html#motion), select **Inspect O6’s pass**.
-The forehand stops for review at 1.442 s. The recording shows a disc
-in flight well beyond that point. This failure blocks the opening pass,
-the return, possession scores and any tactical comparison based on them.
-The reach check uses body positions independently of the animation.
-The mesh evidence below follows a disputed step at 0.783 s.
+O6's held disc moves 13.5 cm in one step at 0.017 s. The requested
+forehand at 1.4 s has no supported flight. The same start with a prepared
+throwing arm moves the plate 29.1 cm. D5 has an independent support
+fault at 0.783 s. The comparison cannot establish a defensive touch.
+
+The [palm check](grip.md) also fails at O6’s grip. A smoother carry would still leave the hand inside the flight plate.
 
 ## Smallest failure
 
-Use Q2 clip 5, frames 0–16, all 14 players, the 1.5 s moving preparation
-and the sprint orders. O6 has a supported pivot and a right-handed
-carry. At 1.4 s request a forehand towards (87, 39) m, the rounded
-frame-37 target for this mock decision. Keep the plane of the disc in
-the grip. The initial centre is (67.040, 30.530) m and 1.292 m high.
-The requested spin and the 18.80 m/s exit speed are unmeasured.
-The comparison stops at the first indication of a possible touch.
+Use Q2 clip 5 from frame 0, a 1.5 s moving preparation and sprint orders.
+The first two motor steps are enough to see the [carry fault](carry.md).
+The [regression](../play/release-mark.test.js) keeps all 14 players and
+asks O6 for a forehand towards (87, 39) m. The viewer and the mark
+comparison refuse the same release. Keep the requested target, clock
+and attempted grip for diagnosis. The disc has no flight or contact event.
 
-| Time after release | Disc centre to D5 horizontally | Evidence |
-|---|---:|---|
-| 0 ms | 1.162 m | Release from the grip |
-| 41.7 ms | 0.486 m | Inside passive defender reach |
-| 66.7 ms | 0.198 m | Disc and body meshes intersect |
-| 75.0 ms | 0.167 m | Smallest sampled gap |
-| 83.3 ms | 0.199 m | Last sampled intersection |
-| 108.3 ms | 0.437 m | First tick eligible for an upstream catch |
-
+An earlier conditional flight entered D5's passive reach 41.7 ms after
+launch. Discard that outcome and the subsequent mesh intersections.
+The obstruction check still matters in a supported trial.
 [Game.tryCatch](https://github.com/corrin/disc/blob/5a1853074076aaf2768f99a95d404efb41d3d00c/src/sim/Game.ts#L1784)
 waits 100 ms. Treating this interval as free of contact allowed a disc
 to cross the defender. Check the standing envelope from launch, including
@@ -35,13 +29,12 @@ requires review and prevents a catch draw. It cannot award a block.
 The [D8 drill](possession.md#m17-to-m19--release-and-mark) also checks
 both moving wrists against the disc's bounding sphere between ticks.
 
-The [geometry check](../play/release-mark.js) continues past the stop
-for diagnosis only. Use the current skinned D5 surface, the rendered
-plate orientation and a 64-sided cylinder at the fork's radius and
-thickness. Check sampled mesh intersections and the larger swept volume
-separately. The sweep uses the defender's pose at the end of each step.
-Neither test can certify clear passage between samples or simulate a
-deflection. The rig is an animation with unknown body dimensions.
+For a supported release the [geometry check](../play/release-mark.js)
+compares the current skinned D5 surface with a 64-sided cylinder at
+the fork's radius and thickness. A separate sweep uses the defender's
+pose at the end of each step. Neither check can certify clear passage
+between samples or simulate a deflection. The rig's dimensions have
+not been measured on the actual defender.
 
 ## Interrupted step
 
@@ -75,29 +68,16 @@ O6 and D5 following the same orders. For every unblocked request,
 [test](release-mark.csv) both throws, both disc planes and both flight
 clocks. The 200 ms diagnostic uses a 120 Hz player clock.
 
-For the pair, 96 of 168 starts have an interrupted D5 step and 16
-have no supported O6 pivot. In the remaining 56 starts both initial
-velocity errors are below 10⁻⁹ m/s. The 448 trials repeat one play.
+Both the pair and the team give 152 discontinuous carries, 12 missing
+pivots and four animated pivot failures in 168 starts each. D5 also
+interrupts a step in 96 of each group. All attempts are blocked. The
+[flight table](release-mark.csv) contains the column names only.
 
-| Opening frame | Trials | Enter reach in first 100 ms | Mesh intersections |
-|---:|---:|---:|---:|
-| 7 | 96 | 0 | 0 |
-| 8 | 96 | 64 | 16 |
-| 9 | 96 | 68 | 56 |
-| 11 | 96 | 64 | 56 |
-| 12 | 64 | 32 | 32 |
-
-In the full team the runs from frames 7–9 also flag contact between
-players 8 and 14. The starts from 11 and 12 miss D9's velocity by
-0.965 and 1.254 m/s. In the frame-11 sprint case at 1.4 s D5 is
-0.102 m and 0.063 m/s off. O6 is 0.826 m and 2.80 m/s off. The paired
-comparison cannot certify an unblocked pass. Each restart tests an
-independent state and cannot restore the earlier possession.
-
-Run `node --test play/pivot-step.test.js play/release-mark.test.js`,
-`node play/check-release-mark.js` and `node play/check-possession-windows.js`.
-Use Node 24.19.0, Three.js 0.186.1, the [local fork](../play/README.md)
-at 5a18530, rig seeds 345 and 346, and the default motor seed 0x10c05eed.
+At frames 7 and 11 the two-player starts reproduce the exported velocities
+to within 10⁻⁹ m/s. With the sprint request and prepared handler the
+disc still jumps more than 15 cm. In the full roster D8 and O14 meet
+from frame 7. D9 misses the frame-11 velocity by 0.965 m/s.
+The paired comparison cannot certify the team result.
 
 ## Separate a sprint limit from uncertainty in the incoming stride
 
@@ -109,45 +89,33 @@ same mock throw, pivot and movement scripts, which use later positions.
 Only the last interval and three-position approaches exclude later rows
 from initialisation. Frame 0 has no earlier positions.
 
-Across [936 starts](mark-approach.csv), exclude interrupted marker steps,
-unsupported releases, player contact and support shifts from the
-[geometry checks](release-approach.csv) below. These are full-team
-trials with the same 8 combinations per start as above. The velocity
-column is the largest difference between requested and achieved
-vectors at the start in m/s. Keep these differences visible even
-when there is no other warning.
+The [936 starts](mark-approach.csv) include 312 trials per method.
+The columns give the first reason in the release check's priority order.
+The last column counts a separate foot check and can overlap the others.
 
-| Request | Start | Trials | Reach in 100 ms | Mesh overlap | Max miss |
-|---|---:|---:|---:|---:|---:|
-| Export | 11 | 96 | 64 | 56 | <10⁻⁹ |
-| Export | 12 | 64 | 32 | 32 | 0.178 |
-| Last interval | 12 | 32 | 32 | 16 | 0.242 |
-| Three positions | 11 | 96 | 64 | 56 | 0.428 |
-| Three positions | 12 | 32 | 32 | 24 | 0.299 |
+| Approach | Carry switch | Missing pivot | Animated pivot | D5 step |
+|---|---:|---:|---:|---:|
+| Export with longer run-in | 280 | 24 | 8 | 168 |
+| Last interval | 272 | 24 | 16 | 240 |
+| Three positions | 272 | 32 | 8 | 216 |
 
-At frame 11 with a sprint request and prepared handler, all 14 can
-reach their exported vectors but the held forehand at 1.4 s still
-enters D5's envelope at tick 12 and mesh at 15. Three positions put
-the first overlap at tick 14 and leave O6's body 0.745 m from the
-record. The last interval produces an interrupted D5 step at 1.15 s.
-None of these results can identify the actual point of release or
-a block. Reproduce with `node play/check-release-mark.js --starts`.
+Eight of the last-interval runs also have a carry switch behind a pivot
+failure. The log retains both. No attempt reaches the [flight check](release-approach.csv).
+Even when all 14 reproduce the frame-11 export, the throw remains blocked.
+The recording alone cannot say which part of O6's hand was on the rim.
 
 ## Why the camera matters
 
-In the [half-second approach](possession-windows.md#opening-motion)
-O6 starts anchored. With a moving preparation O6 enters the pivot
-with a different facing direction. At 1.4 s the two D5 positions agree
-within a millimetre. The two O6 grip positions differ by 1.67 m.
 The [camera and shadow](return-arc.csv) put the airborne disc near
-(68.39, 33.21) m and 0.83 m high at frame 268, with D5's recorded
-centre at (67.97, 31.53) m one camera frame earlier. The animation's
-interception does not establish a block on the field. A physically
-supported release, thrower pose and marker motion still need verification.
+(68.39, 33.21) m and 0.83 m high at exposure 268, with D5's recorded
+centre at (67.97, 31.53) m one exposure earlier. These are different
+times. To decide a block we need a supported release and the defender's
+body position on the same clock.
 
-Run `node play/check-release-mark.js`, `npm run hands` and
-`node --test play/release-mark.test.js play/hands.test.js`. Use
-[the local disc fork](../play/README.md) at 5a18530, Node 24.19.0,
+Run `node play/check-release-mark.js` with and without `--starts`,
+`node play/check-possession-windows.js` and
+`node --test play/pivot-step.test.js play/release-mark.test.js play/hands.test.js`.
+Use the [local disc fork](../play/README.md) at `1a1ab8d`, Node 24.19.0,
 Three.js 0.186.1 and three-mesh-bvh 0.10.1. The handler seed is
 0x10c05eed. Rig seeds are 340 plus player number. The regression also
 places D8 1.8 m downfield of O7 with the held plane and checks that

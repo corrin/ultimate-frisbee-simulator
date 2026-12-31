@@ -2,6 +2,8 @@ import { Vector3 } from "three";
 import { touchesGrass } from "./disc-volume.js";
 import { watchCover, CATCH_REACH } from "./contact.js";
 import { STANDING_CATCH_FLOOR } from "../upstream/disc/src/sim/Rules.ts";
+import { makeFeet, updateFeet } from "../upstream/disc/src/entities/anim/Feet.ts";
+import { GAIT_MIN_SPEED } from "../upstream/disc/src/sim/move/Gait.ts";
 import { Locomotion, derive } from "../upstream/disc/src/sim/Locomotion.ts";
 import { TeamAI } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
@@ -63,9 +65,42 @@ function settleOrder(formatter, p, order, dt) {
   return { ...order, desiredSpeed, arriveRadius };
 }
 
-export function lineup(start, arrival = false, present, settleId, untaperedId) {
+export function lineup(...args) {
+  return makeTeam({}, ...args);
+}
+
+// Locomotion's visual spacing translates both hips and planted feet without
+// changing velocity. Only offline comparisons can use that behaviour.
+export function separationControl(...args) {
+  return makeTeam({ separate: true }, ...args);
+}
+
+// Offline surface trials use the motor's one-athlete collision list for
+// each stride. The moving-mesh review owns stops between athletes.
+export function unopposedStrides(start) {
+  if (start.holder != null) throw Error("An isolated stride cannot resolve a mark on a pivot");
+  return makeTeam({ individual: true }, start, true);
+}
+
+// A cutter can ask to sprint while watching the disc. Locomotion's
+// directional classifier calls every forward gait "run" (78% cap).
+// Preserve a sprint request only in that class. resolveMode is internal
+// to the upstream TS class, so exercise all three cases on engine updates.
+function moveRunner(motor, p, order, dt) {
+  if (!p.anchored && order.mode === "sprint" && order.faceX !== undefined && order.faceZ !== undefined) {
+    const move = motor.intentToDesired(p, order);
+    if (move.dir) {
+      const gait = motor.resolveMode(p, { ...move, mode: "auto" }, move.dir.x, move.dir.z);
+      if (gait !== "run") move.mode = gait;
+    }
+    return motor.step(p, move, dt);
+  }
+  return motor.stepIntent(p, order, dt);
+}
+
+function makeTeam({ separate = false, individual = false }, start, arrival = false, present, settleId, untaperedId) {
   const motor = new Locomotion();
-  if (start.hardOnly) motor.separate = false;
+  motor.separate = separate;
   const settleIds = new Set(
     Array.isArray(settleId) ? settleId : settleId == null ? [] : [settleId],
   );
@@ -75,27 +110,43 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
   const hits = [];
   const steps = new Set();
   const plants = [];
+  const cutExits = [];
   const support = new Map();
   let holder = start.holder,
     locked,
-    travel;
+    travel,
+    airbornePivot = false;
   function changeHolder(id) {
     if (id === holder) return;
     holder = id;
     locked = undefined;
     travel = undefined;
+    airbornePivot = false;
   }
   // UFA 13.2.5 applies throughout the pivot. A foot dragged back to
   // its original spot before the release still needs review.
-  function inspectPivot() {
+  function inspectPivot(dt) {
     if (holder == null || travel) return;
     const pivot = motor.pivotOf(holder);
     if (!locked) locked = pivot;
     else if (!pivot || pivot.x !== locked.x || pivot.z !== locked.z)
       travel = "Travel";
+    if (!pivot || travel || airbornePivot) return;
+    const p = motor.get(holder);
+    // Locomotion forces foot.contact on lock. During a running stride
+    // Feet determines both contacts from the current phase and gait,
+    // independently of the forced pin or any rendered pose.
+    if (Math.hypot(p.vel.x, p.vel.z) >= GAIT_MIN_SPEED) {
+      const feet = makeFeet();
+      updateFeet(feet, p, dt, null);
+      airbornePivot = !feet.L.contact && !feet.R.contact;
+    }
   }
-  for (const { id, x, y, team, facing } of start.players) {
-    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y) });
+  for (const { id, x, y, team, facing, stature } of start.players) {
+    if (stature !== undefined && (!Number.isFinite(stature) || stature <= 0))
+      throw Error("Invalid receiver stature");
+    const p = motor.create({ id, team, facing, pos: new Vector3(x, 0, y),
+      ...(stature !== undefined && { attr: { height: stature } }) });
     // Each runner can enter with a motor-generated stride. Preparation
     // precedes the shared world, including its contact and pivot clock.
     if (start.preparation) {
@@ -107,7 +158,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
       const pose = onStride?.(p);
       for (let i = 0; i < ticks; i++) {
         if (p.air.airborne) motor.step(p, {}, FIXED_DT);
-        else motor.stepIntent(p, order, FIXED_DT);
+        else moveRunner(motor, p, order, FIXED_DT);
         pose?.(FIXED_DT);
       }
     }
@@ -157,6 +208,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
         return "Invalid pivot";
       if (travel || current.x !== established.x || current.z !== established.z)
         return "Travel";
+      if (airbornePivot) return "Review airborne pivot";
     },
     catchBodies: () =>
       motor.players.map(
@@ -188,6 +240,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
     planted: (id) => steps.has(id),
     takeHits: () => hits.splice(0),
     takePlants: () => plants.splice(0),
+    takeCutExits: () => cutExits.splice(0),
     present:
       present && ((t, disc, held) => present(t, motor.players, disc, held)),
     advance(orders, dt) {
@@ -206,6 +259,13 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : null,
         );
       }
+      // A gather or get-up can remove steering, but the speed remaining
+      // at the end of the motor step must account for the distance covered.
+      const committed = motor.players.filter((p) => !p.air.airborne &&
+        (p.state === "jump" || p.state === "layout" || p.state === "recovery"))
+        .map((p) => ({ p, state: p.state, x: p.pos.x, y: p.pos.z }));
+      const planted = motor.players.filter((p) => p.state === "cut")
+        .map((p) => ({ p, vx: p.vel.x, vy: p.vel.z }));
       for (const p of motor.players) {
         // Locomotion.stepAir adds horizontal thrust for any desired direction,
         // even from an idle target. Only ground contact permits a new cut.
@@ -220,7 +280,7 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
           order.desiredSpeed !== undefined ||
           order.id === untaperedId
         ) {
-          motor.stepIntent(p, order, dt);
+          moveRunner(motor, p, order, dt);
           continue;
         }
         const body = { x: p.pos.x, y: p.pos.z, vx: p.vel.x, vy: p.vel.z };
@@ -234,10 +294,29 @@ export function lineup(start, arrival = false, present, settleId, untaperedId) {
             : typeof arrival === "function"
               ? arrival(body, order, p.team)
               : null;
-        motor.stepIntent(p, intent ?? arrivalOrder(p, order), dt);
+        moveRunner(motor, p, intent ?? arrivalOrder(p, order), dt);
       }
-      motor.resolveCollisions(dt);
-      inspectPivot();
+      for (const { p, state, x, y } of committed) {
+        const dx = p.pos.x - x, dy = p.pos.z - y;
+        const lost = Math.hypot(dx - p.vel.x * dt, dy - p.vel.z * dt);
+        if (!(lost <= 1e-9)) {
+          const detail = { id: p.id, state, dt, dx, dy, vx: p.vel.x, vy: p.vel.z, lost };
+          throw new RangeError("Invalid committed stride " + JSON.stringify(detail));
+        }
+      }
+      // Locomotion.endCut removes speed in one step, independently of
+      // dt. Inspect the change before any possible player impact.
+      for (const { p, vx, vy } of planted)
+        if (p.state !== "cut")
+          cutExits.push({
+            kind: "Cut impulse", id: p.id, dt, vx, vy,
+            afterX: p.vel.x, afterY: p.vel.z,
+            delta: Math.hypot(p.vel.x - vx, p.vel.z - vy),
+          });
+      if (individual) {
+        for (const p of motor.players) motor.resolveCollisions(dt, [p]);
+      } else motor.resolveCollisions(dt);
+      inspectPivot(dt);
     },
     release(id) {
       motor.get(id).anchored = false;

@@ -1,3 +1,4 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { squareTrials } from "./square.js";
@@ -69,7 +70,7 @@ test("the U9 trial retains both locked commands across a complete native stride"
 
 test("O2 keeps support through the cut before the disputed reach", () => {
   const reference = passage(play);
-  const result = run(reference[0], play, standing);
+  const result = run(reference[0], aroundO11, standing);
   const grade = score(reference, result);
   assert.ok(grade.consistent && grade.flagged);
   assert.equal(grade.shiftedPlants.length, 0);

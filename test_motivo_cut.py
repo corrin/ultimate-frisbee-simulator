@@ -45,6 +45,32 @@ class SquareTests(unittest.TestCase):
                     return
         self.fail("Expected an uncontrolled fall before the end of U9's run")
 
+    def test_airborne_checks_observe_the_entry_velocity_and_preserve_the_step(self):
+        from motivo_cut import HumEnv, inspect_step
+        import mujoco as mj
+
+        with HumEnv() as env, HumEnv() as baseline:
+            env.reset(seed=0)
+            baseline.reset(seed=0)
+            samples = []
+            for _ in range(3):
+                action = np.zeros(env.model.nu)
+                start = env.data.qvel[:3].copy()
+                mj.mj_forward(env.model, env.data)
+                hip = env.data.body("Pelvis").xpos.copy()
+                samples.clear()
+
+                def at_step(model, data, incoming):
+                    samples.append((data.body("Pelvis").xpos.copy(), incoming.copy()))
+
+                inspect_step(env, action, sample=at_step)
+                baseline.step(action)
+                self.assertEqual(len(samples), env.action_repeat)
+                np.testing.assert_array_equal(hip, samples[0][0])
+                np.testing.assert_array_equal(start, samples[0][1])
+                np.testing.assert_array_equal(env.data.qpos, baseline.data.qpos)
+                np.testing.assert_array_equal(env.data.qvel, baseline.data.qvel)
+
     def test_roster_of_diagonal_requests_preserves_the_speed_options(self):
         from motivo_cut import WITH_DIAGONALS, prompt
 

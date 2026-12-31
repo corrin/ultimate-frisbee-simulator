@@ -32,7 +32,13 @@ The two perturbed ranges overlap. These comparisons use the same camera for both
 
 Keep **Last three positions** as the default. At track frame 25 it requests (6.00, 3.35) m/s. A straight line through the last five tracker positions gives (4.89, 5.49). The five earlier camera images give (4.94, 4.97) m/s at (78.77, 37.52) m under the primary calibration. These are requests to the game motor. They do not measure the athlete's centre of mass.
 
-In the [232 full-team runs](receiver-starts.csv), O10’s simulated opening velocity agrees with the requested vector within 10⁻¹⁰ m/s. All runs stop for a D8–O14 intersection at 0.033 s (120 Hz) or 0.029 s (240 Hz). O10 cannot yet react. None reaches the first later tracking sample. This invalidates the head-site, displacement, track, spacing and decision comparisons after the opening, including all 144 trials that use a camera slope.
+The [232 full-team comparisons](receiver-starts.csv) keep the approach
+of the other 13 runners and the selected flight unchanged. In the
+[paired control](paired-read.csv) D8 and O14 intersect at 0.208 s
+(120 Hz) or 0.213 s (240 Hz). The first two later tracker samples
+can be scored. A camera comparison needs the full 0.8 s approach.
+Withhold the head-site, displacement and reception results when
+that window is incomplete.
 
 The head site remains an independent camera observation. Changing O10’s input cannot fix an opening conflict between two other players. Keep the three-position request for comparisons and leave the choice of a better starting motion unresolved.
 

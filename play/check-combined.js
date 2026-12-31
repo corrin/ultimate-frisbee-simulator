@@ -39,6 +39,7 @@ for (const { clip, frame, variant, tracking } of csvParse(
     row[name + "Entry"] = run.simulated.cutter;
     row[name + "Contact"] = run.contact?.t;
     row[name + "Shifts"] = run.shifts;
+    row[name + "CutImpulses"] = run.cutExits.length;
   }
   for (const name of ["labDefense", "heading", "headingDefense"]) {
     const delta = row[name] - row.disc;
@@ -49,7 +50,9 @@ for (const { clip, frame, variant, tracking } of csvParse(
       row.discContact != null ||
       row[name + "Contact"] != null ||
       row.discShifts ||
-      row[name + "Shifts"]
+      row[name + "Shifts"] ||
+      row.discCutImpulses ||
+      row[name + "CutImpulses"]
     );
   }
   scores.push(row);

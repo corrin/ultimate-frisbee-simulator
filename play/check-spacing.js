@@ -30,7 +30,7 @@ for (const sprint of [false, true])
       const results = variants.map((turn) =>
         playMatchup(pair, turn, leading, sprint),
       );
-      const warning = (r) => r.contact || r.shifts;
+      const warning = (r) => r.contact || r.shifts || r.cutExits.length;
       const review = flagged || results.slice(0, 2).some(warning);
       const reviewFour = flagged || results.some(warning);
       for (const [i, r] of results.entries()) {
@@ -46,6 +46,8 @@ for (const sprint of [false, true])
           reviewFour,
           contact: r.contact?.t,
           shifts: r.shifts,
+          cutExits: r.cutExits.length,
+          firstExit: r.cutExits[0]?.t,
           recordedGap: a.gap,
           gap: b.gap,
           error: r.error,

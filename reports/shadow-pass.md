@@ -143,7 +143,11 @@ future motion. A request to reach cannot establish control.
 
 ### Paired results
 
-All [48 replays](paired-read.csv) stop on the same intersection between D8 and O14. At 120 Hz that occurs four steps after opening (0.033 s), at 240 Hz seven steps (0.029 s). D9 receives no view before the stop. Withhold every full-team tactical comparison for this opening, including the historical short-memory results. The first later tracking sample at 0.10 s lies outside the measured interval.
+All [48 replays](paired-read.csv) stop on the same intersection between
+D8 and O14. At 120 Hz that occurs 25 steps after opening (0.208 s),
+at 240 Hz 51 steps (0.213 s). The 0.10 and 0.20 s tracker samples
+precede the stop. D9 receives a first sighting at 0.10 s and O10 has
+none. Withhold full-team tactical comparisons for this opening.
 
 [D9 alone](../play/read-pass.test.js) requests a reach at 0.55 s in both paired forehand runs with a left check. The isolated paths stay within 0.10 m. In a separate D9–O10 pair test, changing flights changes D9’s observations while O10’s delayed views and actions still match. These are checks on the observation and response mechanism. They give no full-team spacing, reception or strategy result.
 
@@ -151,7 +155,7 @@ All [48 replays](paired-read.csv) stop on the same intersection between D8 and O
 
 Use Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, OpenCV 5.1.0.95,
 Node 24.19.0, Three.js 0.186.1, three-mesh-bvh 0.10.1 and the
-[disc checkout](../play/README.md#run-or-rebuild) at 5a18530.
+[disc checkout](gather.md) at 1bc984f.
 The optional original video argument verifies the digest and raw
 pairs. Without it the first command uses the included pixel marks.
 

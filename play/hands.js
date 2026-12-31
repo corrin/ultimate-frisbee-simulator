@@ -2,7 +2,7 @@ import { EventBus } from "../upstream/disc/src/core/Ctx.ts";
 import { Animator } from "../upstream/disc/src/entities/Animator.ts";
 import { DISC, THROW_SPECS } from "../upstream/disc/src/sim/DiscPhysics.ts";
 import { laneRig } from "./lane-rig.js";
-import { seatDisc } from "./grip.js";
+import { seatDisc, watchCarry } from "./grip.js";
 import { leavingStance, checkView } from "./pivot-step.js";
 import {
   lineup,
@@ -27,7 +27,17 @@ export function handContact(a, b) {
   if (hit && a.distanceTo(hit) <= length) return a.distanceTo(hit) / length;
 }
 
-export function markTrial({
+export function markTrial(options = {}) {
+  return prepareMark(options, false);
+}
+
+// Offline trajectory comparison. Keep the invalid grip attached to every
+// diagnostic launch, including the trials that retain the held plane.
+export function markProbe(options = {}) {
+  return prepareMark(options, true);
+}
+
+function prepareMark({
   side = -1,
   force = 1,
   at = 0.8,
@@ -37,12 +47,12 @@ export function markTrial({
   flat = true,
   keepPlane = false,
   trackMark = true,
-} = {}) {
+}, probe) {
   const anim = new Animator({ detail: 0.65 });
   const events = new EventBus();
   anim.bindEvents(events);
   const hands = [];
-  let grip, previousGrip, span, charge, plate, previousMark;
+  let grip, previousGrip, span, charge, plate, previousMark, carry;
   const normal = new Vector3();
   const engine = {
     ...movement,
@@ -111,6 +121,8 @@ export function markTrial({
         plate ??= seatDisc(anim, handlerId);
         grip = plate.getWorldPosition(new Vector3());
         plate.getWorldDirection(normal);
+        carry ??= watchCarry(handler);
+        carry.observe(t, grip);
       });
 
       if (!trackMark) team.present(0);
@@ -150,17 +162,21 @@ export function markTrial({
           team.present();
         },
         releaseBlock(id, pivot) {
-          const blocked = team.releaseBlock(id, pivot);
+          const blocked = team.releaseBlock(id, pivot) ?? carry?.blocked();
           if (blocked) return blocked;
           const p = team.read().find((p) => p.id === id);
           const target = requested ?? grip;
           if (!target || Math.hypot(target.x - p.x, target.z - p.y) > span)
             return "Beyond arm span";
           if (requested && !requested.equals(grip)) return "Unsupported grip";
+          if (!probe) return plate.userData.conflict?.kind;
         },
       };
     },
     release(p, pass) {
+      const gripReview = plate?.userData.conflict?.kind;
+      if (!plate) throw Error("Missing throwing grip");
+      if (!probe && gripReview) throw Error(gripReview);
       charge = undefined;
       anim.get(p.id).release({
         fired: true,
@@ -174,6 +190,7 @@ export function markTrial({
       return release({ x: grip.x, height: grip.y, y: grip.z }, pass, {
         grip: {
           id: p.id,
+          gripReview,
           pos: grip,
           normal,
           velocity:
@@ -211,11 +228,11 @@ export function sweep(trace, hands, dt) {
 }
 
 // Each replay owns the thrower's rig, including reverse-registration checks.
-export function withGrip(movement, keepPlane = false) {
+export function probeGrip(movement, keepPlane = false) {
   return {
     ...movement,
     lineup(start, present) {
-      const { engine } = markTrial({
+      const { engine } = markProbe({
         movement,
         trackMark: false,
         flat: false,
@@ -228,11 +245,11 @@ export function withGrip(movement, keepPlane = false) {
     },
   };
 }
-export const gripRelease = withGrip(settled);
-export const heldPlane = withGrip(settled, true);
+export const gripRelease = probeGrip(settled);
+export const heldPlane = probeGrip(settled, true);
 
 // Ask each moving player to use TeamAI's stop request at the target.
-export const gripStops = withGrip({
+export const gripStops = probeGrip({
   ...settled,
   lineup(start, present) {
     const runners = start.players

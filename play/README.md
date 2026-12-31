@@ -1,5 +1,9 @@
 # Passing lane experiment
 
+[O9's high rim attempt](../Play.html#pincers) · [Catch practice](../Play.html#catches) · [Grip checks](../reports/grip.md)
+
+Follow the [checkout instructions](../SETUP.md#first-checkout) for the simulator fork and both arm worktrees. Keep the engine package tests in their [own worktree](../reports/gather.md).
+
 [Throwing motion](../Play.html#swing) compares O6's simulated swing to two CMU recordings. To refresh the sample data follow the [input instructions](../reports/swings.md#repeat-the-comparison) and run `python swings.py`, `node --test play/swing-poses.test.js`, `python -m pytest -q test_swings.py` and `npm run build`. The wrist peaks are retrospective measurements. Keep these samples out of player decisions and throw execution.
 
 Use **Compare O6’s pivot** in [Choose a slice](../Play.html#motion) to compare the opening steps. The [pivot tests](pivot.test.js) cover the first slide, the arm clock, order timing and unsupported throws. Run `node play/check-pivot.js` and `node --test play/pivot.test.js` for [the comparison](../reports/pivot.md).
@@ -52,15 +56,11 @@ validate a strategy. Freeze the 14 movement orders plus one release in
 
 ## Run or rebuild
 
-Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24, start with the [tested forks](../SETUP.md). Clone VTCS only if absent.
+Open [Play.html](../Play.html) directly in a browser. Pick any of the 18 switch times to replay a defensive variation. The export includes all 18 first events and both selected runs. The embedded reference contains only the selected player observations. No network is needed. To rebuild with Node 24, complete the [source and data checkout](../SETUP.md#first-checkout), including VTCS, UTAFrisbee and both arm worktrees. Run the following from the simulator root.
 
 ```sh
-git submodule update --init
-git clone --filter=blob:none --no-checkout https://github.com/shunsuke-iwashita/VTCS.git upstream/VTCS
-git -C upstream/VTCS sparse-checkout set --no-cone '/README*' '/LICENSE*' '/data/input/UltimateTrack/'
-git -C upstream/VTCS checkout
 npm ci
-npm test
+node --test --test-concurrency=2 play/*.test.js
 npm run possession
 npm run possession -- approach
 node play/check-contest.js

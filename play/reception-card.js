@@ -1,9 +1,9 @@
 ﻿import { extent, groups, max, mean } from "d3";
 
 export const engineLabels = {
-  disc: "Champion · disc",
+  disc: "Disc · contact only",
   lab: "Cutting Lab",
-  hard: "Hard contact only",
+  visual: "Visual spacing control",
   stopAll: "Stop all players",
   labDefense: "Combined · defense",
   headingDefense: "Heading · defense",
@@ -43,6 +43,7 @@ export function receptionCard(orders, scores, clip, frame) {
       ),
       gap: max(runs, (r) => r.gapP95),
       contact: runs.some((r) => r.contact != null),
+      cut: runs.some((r) => r.cutImpulses == null) ? null : runs.some((r) => r.cutImpulses > 0),
       shifted: runs.some((r) => r.shifts == null)
         ? null
         : runs.some((r) => r.shifts > 0),
@@ -53,9 +54,11 @@ export function receptionCard(orders, scores, clip, frame) {
       misses: series.filter((r) =>
         engine === "disc" ? r.discMiss : r.candidateMiss,
       ).length,
-      tally: results.length
+      tally: results.length && results.every((r) => r.review)
+        ? "Withheld"
+        : results.length
         ? ["win", "loss", "tie"]
-            .map((k) => results.filter((r) => r.result === k).length)
+            .map((k) => results.filter((r) => !r.review && r.result === k).length)
             .join(" / ")
         : "Reference",
     };
@@ -78,6 +81,7 @@ export function matchesCard(card, actors, variant, brake, replay) {
     Math.abs(replay.p95 - card.control.gapP95) < 1e-9 &&
     (replay.contact?.t ?? null) === card.control.contact &&
     replay.shifts === card.control.shifts &&
+    replay.cutExits.length === card.control.cutImpulses &&
     replay.simulated.cutter === card.control.entry
   );
 }

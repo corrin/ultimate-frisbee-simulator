@@ -144,6 +144,8 @@ def airborne(state, times, tdisc=True):
 def frispy_air(state, times, vacuum=False):
     if clearance(state[0][1], LAB * state[2]) <= 0:
         return np.empty((0, 3)), Rotation.from_quat(np.empty((0, 4))), 0.0
+    if len(times) == 1 and times[0] == 0:
+        return np.array([state[0]]), Rotation.from_quat([state[2].as_quat()]), None
     disc = frispy_state(*state)
     if vacuum:
         disc.air_density = 0
@@ -187,7 +189,7 @@ def ultrastar_passes():
         raise RuntimeError("UltraStar prediction failed")
 
 
-def ultrastar_air(state, times, worker=None):
+def ultrastar_air(state, times, worker=None, *, markers=False):
     position, velocity, attitude, omega = state
     initial = [
         *LAB.apply(position),
@@ -195,7 +197,7 @@ def ultrastar_air(state, times, worker=None):
         *(LAB * attitude).as_quat(),
         *omega.tolist(),
     ]
-    request = json.dumps([initial, times.tolist()], allow_nan=False)
+    request = json.dumps([initial, times.tolist(), markers], allow_nan=False)
     if worker is None:
         samples = json.loads(
             subprocess.check_output(

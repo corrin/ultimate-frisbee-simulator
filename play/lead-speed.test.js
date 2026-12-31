@@ -18,8 +18,12 @@ test("O6 reaches the run cap on the long approach and the requested speed in spr
     assert.ok(
       r.sprintInitialError < r.initialError && r.sprintInitialError > 3,
     );
-    assert.equal(r.contact, undefined);
-    assert.equal(r.sprintContact, undefined);
+    if (traffic === "team") {
+      assert.equal(r.first, "4/7");
+      assert.equal(r.sprintFirst, r.first);
+      assert.equal(r.contact, -151 * (1 / 120));
+    } else assert.equal(r.contact, undefined);
+    assert.equal(r.sprintContact, r.contact);
     assert.equal(r.entry, 1.8);
     assert.equal(r.sprintEntry, 1.8);
   }
@@ -56,7 +60,8 @@ test("the faster approach improves O10's path but worsens the defender gap", () 
   assert.ok(r.sprintP95 < r.p95);
   assert.ok(r.sprintGapError > r.gapError);
   assert.equal(r.sprintEntry, null);
-  assert.equal(r.sprintContact, undefined);
+  assert.equal(r.sprintContact, 21 * (1 / 120));
+  assert.equal(r.sprintFirst, "8/14");
 });
 
 test("the run controls reproduce every continuous approach", () => {

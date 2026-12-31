@@ -25,12 +25,14 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
   const approach = [];
   let contact, previous;
   const shifted = [];
+  const cutExits = [];
   for (let i = incoming ? -ticks * leadFrames : 0; i <= 18 * ticks; i++) {
     const players = runner.read();
     const hits = runner.takeHits();
     const t = i * dt;
     for (const p of runner.takePlants())
       if (p.shift > 0) shifted.push({ ...p, t });
+    for (const e of runner.takeCutExits?.() ?? []) cutExits.push({ ...e, t });
     contact ??=
       reviewContact(players, t, previous) ??
       (hits.length ? { ids: [hits[0].a, hits[0].b], t } : undefined);
@@ -66,6 +68,7 @@ export function runApproach(runner, routes, incoming, leadFrames = 5, onFrame) {
     frames,
     contact,
     shifted,
+    cutExits,
     shifts: shifted.length,
   };
 }

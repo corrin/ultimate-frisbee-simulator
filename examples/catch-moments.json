@@ -1,0 +1,105 @@
+{
+  "rate": 25,
+  "size": [320, 240],
+  "cases": [
+    {
+      "clip": "v_FrisbeeCatch_g08_c04",
+      "title": "Dropping clap",
+      "shirt": "red",
+      "attempt": "clap",
+      "note": "The receiver lowers both hands together. The palms approach from above and below.",
+      "observations": [
+        {"offset":-2,"box":[87,67,220,228],"disc":[99,130,30],"wrists":[[125,121],[119,141]]},
+        {"offset":0,"box":[90,64,229,226],"disc":[108,146,27],"wrists":[[119,142],[122,146]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g10_c06",
+      "title": "Chest clap",
+      "shirt": "white",
+      "attempt": "clap",
+      "note": "The receiver enters from the right. The back of the body is cropped.",
+      "observations": [
+        {"offset":-1,"box":[241,66,346,233],"disc":[258,120,29],"wrists":[[277,112],[274,131]]},
+        {"offset":0,"box":[236,62,345,239],"disc":[262,121,27],"wrists":[[276,120],[274,124]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g19_c06",
+      "title": "Overhead rim",
+      "shirt": "white",
+      "attempt": "highPair",
+      "note": "The two hands approach opposite edges overhead. The scoreboard hides the feet.",
+      "observations": [
+        {"offset":-2,"box":[169,67,227,209],"disc":[201,75,14],"wrists":[[191,85],[204,86]]},
+        {"offset":0,"box":[190,62,252,205],"disc":[216,73,15],"wrists":[[209,78],[220,77]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g22_c05",
+      "title": "Contested overhead",
+      "shirt": "black",
+      "attempt": "highPair",
+      "note": "Both hands hold the high disc. Another player obscures the shoulders and legs.",
+      "observations": [
+        {"offset":-2,"box":[139,19,224,231],"disc":[181,34,22],"wrists":[[171,38],[195,38]]},
+        {"offset":0,"box":[132,19,223,230],"disc":[172,41,21],"wrists":[[163,44],[182,46]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g05_c05",
+      "title": "Wide grab",
+      "shirt": "orange",
+      "attempt": "single",
+      "note": "The outside hand takes the high pass. The other arm extends away from the disc and leaves the frame.",
+      "observations": [
+        {"offset":-1,"box":[245,38,354,227],"disc":[231,51,25],"wrists":[[259,65]]},
+        {"offset":0,"box":[222,34,336,225],"disc":[232,53,25],"wrists":[[239,61]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g10_c05",
+      "title": "Reaching back",
+      "shirt": "white",
+      "attempt": "single",
+      "note": "One hand reaches above the head. The other arm moves behind the body. The frame cuts off the legs.",
+      "observations": [
+        {"offset":-1,"box":[106,78,202,226],"disc":[125,89,25],"wrists":[[149,102],[148,159]]},
+        {"offset":0,"box":[101,76,190,231],"disc":[120,89,22],"wrists":[[133,95],[150,163]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g20_c04",
+      "title": "Contested stretch",
+      "shirt": "red",
+      "attempt": "single",
+      "note": "One arm extends vertically to the rim. The opponent obscures the other wrist.",
+      "observations": [
+        {"offset":-1,"box":[157,40,234,194],"disc":[198,53,17],"wrists":[[191,58]]},
+        {"offset":0,"box":[154,32,230,183],"disc":[192,46,16],"wrists":[[190,50]]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g08_c02",
+      "title": "Layout",
+      "shirt": "white",
+      "attempt": "unresolved",
+      "note": "The receiver leaves the ground with arms extended. The hands overlap in this view.",
+      "observations": [
+        {"offset":-1,"box":[147,95,260,201],"disc":null,"wrists":[]},
+        {"offset":0,"box":[141,93,260,196],"disc":null,"wrists":[]}
+      ]
+    },
+    {
+      "clip": "v_FrisbeeCatch_g20_c06",
+      "title": "Low reach",
+      "shirt": "dark",
+      "attempt": "unresolved",
+      "note": "The receiver has already drawn the disc in at the completion label. The grip is unclear.",
+      "observations": [
+        {"offset":-7,"box":[72,60,172,172],"disc":null,"wrists":[]},
+        {"offset":0,"box":[80,66,161,166],"disc":null,"wrists":[]}
+      ]
+    }
+  ]
+}

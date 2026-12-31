@@ -15,24 +15,26 @@ test("all 22 receptions retain the champion and all six orders", () => {
   assert.ok(rows.every((r) => r.change === 0));
   assert.ok(scores.every((r) => !r.discUnstable && !r.candidateUnstable));
 });
-test("pacing the first leg cannot turn the O6 contact into an entry", () => {
+test("every O6 entry follows disputed contact regardless of first-leg pace", () => {
   const trio = rows.filter((r) => r.clip === 1 && r.frame === 113);
   assert.equal(trio.length, 6 * (paceTrials.size + 1));
   for (const r of trio) {
     assert.equal(r.recordedEntry, 1.6);
     assert.equal(r.recordedGap.toFixed(3), "0.640");
-    assert.equal(r.entry, null);
+    assert.equal(r.entry, r.engine === "disc" ? 1.8 : r.engine === "paceCutter" ? 1.7 : null);
+    if (r.entry !== null) assert.ok(r.contact < r.entry);
     assert.ok(r.contact != null);
     assert.equal(r.shifts, 0);
   }
 });
-test("the closest mean coverage still loses two recorded O12 entries", () => {
+test("the heading orders lose the O6 entry and two O12 entries", () => {
   const trial = scores.filter((r) => r.challenger === "paceHeading");
   assert.deepEqual(
     trial
       .filter((r) => !r.discMiss && r.candidateMiss)
       .map((r) => [r.clip, r.frame, r.id]),
     [
+      [1, 113, 6],
       [3, 43, 12],
       [3, 192, 12],
     ],

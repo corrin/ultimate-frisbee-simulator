@@ -1,5 +1,6 @@
 import { MathUtils } from "three";
 import { discNormal } from "../upstream/disc/src/sim/DiscPhysics.ts";
+import { releaseReadings } from "./observed-flight.js";
 
 // The rig supplies the held plane. Neither the hand's centre velocity nor
 // a throw command measures the disc's exit velocity or axial spin.
@@ -18,11 +19,15 @@ export function launchPass(disc, request, grip, keepPlane = false) {
   disc.release(request);
   // DiscPhysics stores spin about body +Z. Only the initial plate
   // orientation comes from hold(). Flight integrates the entire state.
-  if (keepPlane) disc.state.orient.copy(held);
+  if (keepPlane) {
+    disc.state.orient.copy(held);
+    releaseReadings(disc.state, disc.wind);
+  }
   const after = discNormal(disc.state);
   if (!disc.state.pos.equals(pos))
     throw Error("Disc left the hand at an offset");
   return {
+    ...(grip.gripReview && { gripReview: grip.gripReview }),
     plane: keepPlane ? "held" : "command",
     normalChange: before.equals(after)
       ? 0
@@ -38,6 +43,7 @@ export function releaseReview(attempt, at = Infinity) {
   if (!attempt || attempt.t > at || attempt.blocked) return;
   const { handoff } = attempt;
   if (!handoff) return "body-centre launch";
+  if (handoff.gripReview) return handoff.gripReview;
   if (handoff.normalChange > 0) return "disc angle jumps at release";
   return "unverified release speed and spin";
 }

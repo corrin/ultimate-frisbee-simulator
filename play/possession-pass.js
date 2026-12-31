@@ -10,7 +10,7 @@ import {
 } from "../upstream/disc/src/sim/AI.ts";
 import { Rng } from "../upstream/disc/src/sim/Rng.ts";
 import { laneRig } from "./lane-rig.js";
-import { seatDisc } from "./grip.js";
+import { seatDisc, watchCarry } from "./grip.js";
 import { leavingStance } from "./pivot-step.js";
 import { standing } from "./disc.js";
 import {
@@ -61,8 +61,8 @@ export function observeThrows(gesture) {
     grips = new Map(),
     normals = new Map(),
     held = [];
-  let plate, holder;
-  const interrupted = new Map();
+  let plate, holder, carry;
+  const interrupted = new Map(), transitions = [];
   function prepareHandler(p) {
     anim.add(laneRig(p), p, { id: p.id, handed: -1 });
     return (dt) => anim.update(dt);
@@ -92,12 +92,18 @@ export function observeThrows(gesture) {
       plate?.removeFromParent();
       plate = undefined;
       holder = carrier;
+      carry = carrier == null ? undefined : watchCarry(anim.get(carrier));
     }
     if (carrier != null) {
       plate ??= seatDisc(anim, carrier);
       const pos = plate.getWorldPosition(new Vector3()),
         normal = plate.getWorldDirection(new Vector3());
-      if (gesture) held.push({ t, pos, normal });
+      const carryFault = carry.observe(t, pos);
+      if (carryFault?.t === t) transitions.push(carryFault);
+      const gripFault = plate.userData.conflict;
+      if (gesture) held.push({ t, pos, normal, carryFault, gripFault });
+      if (fired && gripFault) throw Error(gripFault.kind);
+      if (fired && carryFault) throw Error("Release on a carry transition");
       if (fired) {
         grips.set(Math.round(t * 10), pos);
         normals.set(Math.round(t * 10), normal);
@@ -112,6 +118,7 @@ export function observeThrows(gesture) {
   }
   function releaseSupport(id) {
     if (interrupted.has(id)) return "Review interrupted step";
+    if (holder === id) return carry?.blocked() ?? plate.userData.conflict?.kind;
   }
   return {
     observe,
@@ -121,6 +128,7 @@ export function observeThrows(gesture) {
     samples,
     held,
     interrupted,
+    transitions,
     releaseSupport,
   };
 }

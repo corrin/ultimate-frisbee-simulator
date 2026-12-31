@@ -1,4 +1,4 @@
-import { lineup } from "./disc.js";
+import { lineup, separationControl } from "./disc.js";
 import { challengers, paceTrials } from "./contact-score.js";
 import {
   labContest,
@@ -127,15 +127,12 @@ export function compareContact(
           : ["labSpeed", "heading"].includes(engine)
             ? undefined
             : id;
+      // The registration study compares visual spacing with hard contact alone.
+      const create = engine === "visual" ? separationControl : lineup;
       const runner =
         engine === "lab"
           ? labContest(players, id)
-          : lineup(
-              { players, hardOnly: engine === "hard" },
-              arrival,
-              undefined,
-              stop,
-            );
+          : create({ players }, arrival, undefined, stop);
       const run = runApproach(runner, commands, incoming, routes[0].leadFrames);
       const tracks = starts.map((p) =>
         run.frames.map((frame) => frame.find((q) => q.id === p.id)),
@@ -173,6 +170,7 @@ export function compareContact(
         entry: actual.cutter,
         contact: run.contact?.t,
         shifts: engine === "lab" ? null : run.shifts,
+        cutImpulses: engine === "lab" ? null : run.cutExits.length,
       });
     }
   }

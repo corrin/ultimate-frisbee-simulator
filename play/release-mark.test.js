@@ -1,3 +1,4 @@
+import { aroundO11 } from "./lane-fixtures.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import play from "../examples/lane.json" with { type: "json" };
@@ -9,7 +10,7 @@ import { motionReplay } from "./motion-replay.js";
 import { passage } from "./recording.js";
 import { releaseMark } from "./release-mark.js";
 
-test("O6's held forehand stops for review even when the D5 mesh is disputed", () => {
+test("O6's held forehand stops before any D5 obstruction can be scored", () => {
   const frames = passage({ source: "2_5", start: 0, velocities: true });
   const { passes } = motionReplay(frames, {
     clip: 5,
@@ -20,31 +21,18 @@ test("O6's held forehand stops for review even when the D5 mesh is disputed", ()
     throws: "forehand",
   });
   const pass = passes[0];
-  assert.equal(pass.event.kind, RELEASE_REVIEW);
-  assert.deepEqual(pass.event.ids, [5]);
-  assert.equal(pass.path.length, 2);
-  assert.equal(pass.path.at(-1).t, pass.event.t);
+  assert.equal(pass.blocked, "Review carry transition");
+  assert.deepEqual(pass.path, []);
+  assert.equal(pass.event, undefined);
   const { rows, start } = releaseMark(frames);
+  assert.equal(start.blocked, pass.blocked);
+  assert.equal(start.carryAt, 2 / 120);
+  assert.ok(start.carryGap > 0.13);
   assert.equal(start.foot, "L");
   assert.equal(start.interruptedAt, 94 / 120);
   assert.ok(start.footGap > 0.44);
-  for (const hz of [120, 240]) {
-    const shots = rows.filter(
-      (s) => s.hz === hz && s.plane === "held" && s.type === "forehand",
-    );
-    const review = shots.find((s) => s.reach);
-    assert.equal(review.tick, 5);
-    assert.equal(review.reach, RELEASE_REVIEW);
-    assert.ok(Math.abs(review.t - pass.event.t) < 1e-10);
-    if (hz === 120)
-      for (const key of ["x", "y", "height"])
-        assert.equal(review[key], pass.event[key]);
-    assert.deepEqual(
-      shots.filter((s) => s.mesh).map((s) => s.tick),
-      [8, 9, 10],
-    );
-    assert.ok(shots[9].gap < 0.17);
-  }
+  assert.deepEqual(rows, []);
+  assert.throws(() => releaseMark(frames, "sprint", 14, 0, false, true, "rest"), /prepared stride/);
 });
 
 test("independent O6 and D5 starts retain the measured speeds and expose uncertainty at the mark", () => {
@@ -54,14 +42,14 @@ test("independent O6 and D5 starts retain the measured speeds and expose uncerta
     const team = releaseMark(frames, "sprint", 14, origin, true, false);
     assert.equal(pair.start.interruptedAt, undefined);
     assert.equal(pair.start.contact, undefined);
-    assert.equal(pair.start.blocked, undefined);
+    assert.equal(pair.start.blocked, "Review carry transition");
+    assert.equal(team.start.blocked, pair.start.blocked);
+    assert.equal(pair.start.carryAt, origin === 7 ? 88 / 120 : 147 / 120);
+    assert.ok(pair.start.carryGap > 0.15);
+    assert.equal(pair.start.carryGap, team.start.carryGap);
     assert.ok(pair.start.worstVelocity < 1e-9);
-    assert.equal(pair.rows[0].t, 1.4);
-    assert.equal(
-      pair.rows.some((p) => p.mesh),
-      origin === 11,
-    );
-    assert.deepEqual(pair.rows, team.rows);
+    assert.deepEqual(pair.rows, []);
+    assert.deepEqual(team.rows, []);
     if (origin === 7) assert.equal(team.start.players, "8/14");
     else {
       assert.equal(team.start.worstId, 9);
@@ -82,26 +70,20 @@ test("reaching the frame 11 sprint request cannot clear the mark or explain the 
       false,
       method,
     );
+    assert.equal(start.blocked, "Review carry transition");
+    assert.ok(start.carryGap > 0.15);
+    assert.ok(start.carryAt < 1.4);
+    assert.deepEqual(rows, []);
     if (method === "lastStep") {
       assert.ok(Math.abs(start.interruptedAt - 1.15) < 1e-10);
       continue;
     }
     assert.equal(start.interruptedAt, undefined);
     assert.equal(start.contact, undefined);
-    assert.equal(start.blocked, undefined);
     if (method === "stride3") assert.ok(start.worstRequest < 1e-9);
     else assert.ok(start.worstRequest > 0.42);
     assert.ok(start.handlerPositionError > 0.74);
-    for (const hz of [120, 240]) {
-      const held = rows.filter(
-        (r) => r.hz === hz && r.type === "forehand" && r.plane === "held",
-      );
-      assert.equal(held.find((r) => r.reach).tick, 12);
-      assert.equal(
-        held.find((r) => r.mesh).tick,
-        method === "positions" ? 14 : 15,
-      );
-    }
+    assert.ok(start.carryAt >= 1.225);
   }
 });
 
@@ -137,7 +119,7 @@ test("a lane pass into D8 cannot generate a catch draw or later control", () => 
   };
   const plan = {
     ...play,
-    moves: play.moves.filter((m) => m[1] !== 8),
+    moves: aroundO11.moves.filter((m) => m[1] !== 8),
     pass: { ...play.pass, aim: [48, pivot.y], power: 1 },
   };
   const trace = capturePass(setup, plan, heldPlane);
@@ -154,7 +136,7 @@ test("a lane pass into D8 cannot generate a catch draw or later control", () => 
     assert.equal(possessionReview(trace, r, t), RELEASE_REVIEW);
     assert.equal(
       possessionReview(trace, r, 1.24),
-      "unverified release speed and spin",
+      "Hand through disc",
     );
   }
   assert.deepEqual(control(trace, 0), {

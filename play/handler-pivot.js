@@ -88,10 +88,14 @@ export function pivotReview(trace, frame) {
   );
   const firstLock = earlier.find((s) => s.pivotOn);
   const off = firstLock && earlier.find((s) => s.t > firstLock.t && !s.pivotOn);
-  const pos = held[tick].pos;
+  const { pos, gripFault } = held[tick];
   const fault = trace.interrupted.get(opening.holder);
   const interrupted = fault?.t <= sample.t ? fault : undefined;
   return {
+    gripReview: gripFault?.kind,
+    handAcross: gripFault && gripFault.high - gripFault.low,
+    carryAt: held[tick].carryFault?.t,
+    carryGap: held[tick].carryFault?.gap,
     interruptedAt: interrupted?.t,
     interruptedFoot: interrupted?.side,
     interruptedGap: interrupted?.gap,

@@ -69,5 +69,8 @@ writeFileSync(
 );
 writeFileSync(
   compare ? "reports/release-approach.csv" : "reports/release-mark.csv",
-  csvFormat(rows) + "\n",
+  csvFormat(rows, rows.length ? undefined : [
+    ...Object.keys(starts[0]), "type", "plane", "hz", "review", "firstTick", "nearestTick",
+    "gap", "firstSweep", "firstMesh", "lastMesh", "overlapTicks",
+  ]) + "\n",
 );

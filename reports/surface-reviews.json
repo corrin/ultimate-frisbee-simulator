@@ -1,0 +1,10 @@
+{
+  "engine": "1bc984f0605408263a7de0c1ba53aad2f327fa76",
+  "checks": [
+    "pace",
+    "jump",
+    "sky",
+    "broadcast",
+    "broadcast-feet"
+  ]
+}

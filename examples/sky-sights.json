@@ -1,0 +1,52 @@
+{
+  "clip": 2, "pass": 4, "id": 9,
+  "height": 91, "width": 97,
+  "notes": [
+    "Rows give the uf3 exposure, image u,v and shadow u,v. Head pairs match the crown to the trailing rounded shadow edge.",
+    "A sideline player crosses the head shadow at 411. Raised hands add a second tip on approach. Keep the head separate from it. From 442 the two players' shadows merge.",
+    "Shoe rows match the centre of each visible shoe with its shadow. At 440, 442 and 444 record both in screen order. At 446 and 448 the shoes overlap.",
+    "Plants are approach and return exposures with apparent shoe contact at turf level. The crowded strides at 402, 408, 420, 423 and 426 are excluded.",
+    "From 433 to 436 the trailing shoe leaves the ground and passes the spectator. The foot and shadow come together at 449 to 451. The arms and disc overlap around 439."
+  ],
+  "head": [
+    [384,489,521,568,651],
+    [387,509,521,594,652],
+    [390,529,520,612,654],
+    [393,550,516,650,655],
+    [396,571,514,677,656],
+    [399,593,513,704,659],
+    [402,615,511,736,662],
+    [405,637,511,766,662],
+    [408,662,509,796,663],
+    [414,710,506,860,662],
+    [417,734,504,894,663],
+    [420,759,505,921,661],
+    [423,784,505,946,655],
+    [426,807,503,978,655],
+    [429,829,503,1000,653],
+    [430,836,501,1013,653],
+    [432,848,496,1040,656],
+    [434,861,489,1073,662],
+    [436,873,482,1105,668],
+    [438,887,477,1125,673],
+    [440,900,474,1159,675]
+  ],
+  "shoe": [
+    [434,897,554,950,598],
+    [436,921,548,984,600],
+    [438,932,547,994,599],
+    [440,902,556,944,593],
+    [440,936,549,994,597],
+    [442,922,555,964,592],
+    [442,943,552,994,593],
+    [444,939,555,980,588],
+    [444,953,555,996,589],
+    [446,960,557,993,585],
+    [448,976,565,997,581]
+  ],
+  "lastHeadOnly": [[442,914,473],[444,927,473],[446,940,477],[448,954,483],[450,968,490],[452,980,494]],
+  "takeoff": [433,436],
+  "landing": [449,451],
+  "plants": [384,387,390,396,399,405,411,414,429,430,432,450,451,452],
+  "trailingContact": [452,981,573]
+}

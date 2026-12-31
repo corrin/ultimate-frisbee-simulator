@@ -1,4 +1,4 @@
-import { withGrip } from "./hands.js";
+import { probeGrip } from "./hands.js";
 import { laneSpace, control } from "./control.js";
 import { capturePass, catchSeeds, contest } from "./contest.js";
 import { cover } from "./run.js";
@@ -39,7 +39,7 @@ for (const [name, plan] of Object.entries({
       const trace = capturePass(
         initial,
         plan,
-        grip ? withGrip({ ...settled, dt }) : { ...settled, dt },
+        grip ? probeGrip({ ...settled, dt }) : { ...settled, dt },
         space.sample,
       );
       const champion = contest(trace, catchSeeds(1)[0]);

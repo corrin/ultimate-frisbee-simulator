@@ -17,7 +17,7 @@ async function compare(label, world, options) {
       run.decisions.length,
       run.decisions.filter((d) => d.visual.disc).length,
       Math.round(performance.now() - t),
-      JSON.stringify(run.contact ?? run.touch ?? run.ground),
+      JSON.stringify(run.contact ?? run.shift ?? run.touch ?? run.ground),
     );
     if (ref) assert.deepEqual(ref, run);
     else ref = run;
@@ -57,7 +57,8 @@ for (const hz of [120, 240]) {
     order,
   );
   assert.deepEqual(full.contact.ids, [8, 14]);
-  assert.equal(full.decisions.length, 0);
+  assert.ok(full.decisions.length > 0 && full.contact.t < 0.8);
+  assert.ok(full.decisions.every((d) => d.delivered < full.contact.t));
   const alone = openPass(approach, openings.forehand);
   alone.start.players = alone.start.players.filter((p) => p.id === 10);
   const jump = await compare("O10/solo/" + hz, alone, order);
@@ -71,14 +72,24 @@ const contested = await compare(
   pair,
   jumpOptions("firstRight", 0.8, 240),
 );
-assert.deepEqual(contested.contact.ids, [9, 10]);
+assert.equal(contested.contact, undefined);
+assert.equal(contested.shift.kind, "Joint turn needs review");
+assert.equal(contested.shift.joint, "foot_R");
+assert.ok(contested.shift.angle > Math.PI / 2);
+assert.equal(contested.history.length, 157);
+assert.equal(contested.shift.id, 9);
 const start = entries.find((s) => s.clip === 5 && s.frame === 66);
 const hand = await compare(
-  "O6/thumb/120",
+  "O6/reach/120",
   openPass(
     airborneRequest(passage({ source: "2_5", start: 64, end: 66 })),
     start.fits.backhand.disc,
   ),
   { policy: "left", duration: 0.4 },
 );
-assert.deepEqual(hand.touch.ids, [6]);
+assert.equal(hand.touch, undefined);
+assert.equal(hand.shift.kind, "Joint turn needs review");
+assert.equal(hand.shift.joint, "shin_L");
+assert.ok(hand.shift.angle > Math.PI / 2);
+assert.equal(hand.shift.id, 6);
+assert.equal(hand.history.length, 27);

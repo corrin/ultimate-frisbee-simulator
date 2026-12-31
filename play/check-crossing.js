@@ -52,6 +52,7 @@ function checkCrossing({ clip, frame, ids }, leadFrames = 0, wide = false) {
       entry,
       contact,
       shifts,
+      cutImpulses,
     }) => {
       if (id !== ids[0] || defense !== ids[1] || third !== ids[2])
         throw Error("Unexpected crossing trio");
@@ -76,6 +77,7 @@ function checkCrossing({ clip, frame, ids }, leadFrames = 0, wide = false) {
         entry,
         contact,
         shifts,
+        cutImpulses,
       };
     },
   );
@@ -118,7 +120,7 @@ export function widthScreen() {
               t.change !== 0 ||
               t.entry !== r.entry ||
               t.contact !== r.contact ||
-              t.shifts !== r.shifts,
+              t.shifts !== r.shifts || t.cutImpulses !== r.cutImpulses,
           )
         )
           throw Error("Registration changes the width result");
@@ -136,6 +138,7 @@ export function widthScreen() {
           entry: r.entry,
           contact: r.contact,
           shifts: r.shifts,
+          cutImpulses: r.cutImpulses,
         };
       }),
     );

@@ -1,0 +1,415 @@
+<style>
+#physicsPanel{font-variant-numeric:tabular-nums;--gold:#ffdb86;--sky:#c9b2ff;--fault:#ff9e85;--muted:#b5ccda}
+#physicsPanel #physComparison[hidden],#physicsPanel [hidden]{display:none}
+#physComparison{color:#cbe2e6;font-variant-numeric:tabular-nums}
+#physicsPanel header{margin:22px 0 10px}
+#physicsPanel h1{margin-bottom:0}
+#physicsPanel select{background:#122430;color:white;padding:8px 10px;border:1px solid #4a6a7a;border-radius:7px;font:inherit}
+#physicsPanel .filters,#physicsPanel .transport,#physicsPanel .tools,#physicsPanel .legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#physicsPanel .filters{align-items:end}
+#physicsPanel label{font-size:14px;display:grid;gap:4px;color:var(--muted)}
+#physicsPanel article{grid-template-columns:minmax(0,2.4fr) minmax(303px,1fr);align-items:start}
+#physicsPanel section,#physicsPanel aside{min-width:0}
+#physicsPanel .tools{margin-bottom:12px;justify-content:space-between}
+#physicsPanel button{padding:8px 11px;font-size:14px}
+#physicsPanel button:disabled{cursor:default;opacity:.48}
+#physicsPanel button:focus-visible,#physicsPanel select:focus-visible{outline:2px solid var(--gold)}
+#physicsPanel .transport{margin:10px 0 2px}
+#physicsPanel .transport output{font:600 14px ui-monospace,monospace;margin-left:auto}
+#physGo{min-width:82px;background:#91ead3;color:#09202a;font-weight:700}
+#physScrub{width:100%;display:block;margin:1px 0 12px;cursor:pointer}
+#physicsPanel .stage{position:relative;overflow:hidden;border-radius:10px;background:#0a202a}
+#physField{margin:0;aspect-ratio:16/10}
+#physField .runner{cursor:pointer}
+#physStages{display:grid;gap:5px}
+#physStages figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#12202c}
+#physStages figure figcaption{position:absolute;top:8px;left:8px;color:white;background:#0d202ccc;padding:3px 8px;border-radius:5px;font-size:12px;pointer-events:none}
+#physStages canvas{display:block;width:100%;height:100%}
+#physStill,#physOtherStill{position:absolute;top:0;left:0;max-width:none;height:auto}
+#physStages .reticle{position:absolute;pointer-events:none;border:2px solid var(--gold);width:19px;height:19px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px #1820309c}
+#physStages #physPlate,#physStages #physOtherPlate{border-color:#fff}
+#physStages .shirt{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 12px));background:#0d1e29e8;border-radius:4px;padding:2px 6px;font-size:12px;line-height:1.2;font-weight:700}
+#physStages .shirt:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:currentColor}
+#physicsPanel .guides{display:flex;align-items:center}
+#physStatus{min-height:1.55em;font-size:14px;color:var(--muted)}
+#physCatch:not([hidden]){display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#ffdb86}
+#physSurvey{padding:10px 15px;margin:10px 0;border-radius:8px;background:#13353b;line-height:1.6;color:#cbeee7}
+#physNotice{border-left:3px solid var(--gold);padding:8px 14px;margin:0;color:#ffe4a9;background:#332e25;border-radius:0 6px 6px 0}
+#physicsPanel .legend{color:#c0d1db;font-size:13px;justify-content:space-between}
+#physicsPanel .trace{width:100%;background:#0e212e;margin:12px 0 2px;border-radius:6px;cursor:crosshair}
+#physicsPanel .sample{color:var(--gold)}
+#physicsPanel .measured{color:var(--sky)}
+#physicsPanel .error{color:var(--fault)}
+#physicsPanel a{color:#96dcef}
+#physicsPanel .totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+#physicsPanel .totals div{background:#132632;padding:11px;border-radius:8px}
+#physicsPanel .totals span{display:block;font-size:12px;color:var(--muted)}
+#physicsPanel .totals b{display:block;font-size:19px;margin:2px 0}
+#physicsPanel aside>div{margin:0;padding:8px 0}
+#physicsPanel aside p{margin:5px 0}
+#physRoster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#physRoster button{display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums;padding:7px 9px}
+#physRoster button[aria-pressed=false]{background:#102430}
+#physRoster button[aria-pressed=true] span{color:#10242b}
+#physRoster span{font-weight:650}
+#physRunner{display:block;font-size:19px;margin-top:7px}
+#physicsPanel .methods p{max-width:82ch}
+#physicsPanel .paired .monitor{grid-column:1/-1}
+#physicsPanel .paired .scoring{padding-top:0}
+#physicsPanel .paired section{display:contents}
+#physicsPanel .paired .monitor,#physicsPanel .paired .scoring{padding:14px 18px;background:#1b2b38;border-radius:14px}
+#physicsPanel .paired #physScrub{margin-bottom:0}
+#physicsPanel .paired #physStages{grid-template-columns:repeat(2,minmax(0,1fr))}
+#physicsPanel .paired aside{display:grid;grid-template-columns:minmax(300px,1fr) minmax(230px,1fr);gap:6px 18px}
+#physicsPanel .paired aside>small,#physicsPanel .paired aside>p:first-of-type{grid-column:1/-1}
+#physicsPanel .paired #physRoster{grid-row:span 3}
+#physicsPanel article.paired{grid-template-columns:minmax(350px,1fr) minmax(585px,1.35fr)}
+#physicsPanel table{white-space:nowrap}
+#physicsPanel td:first-child,#physicsPanel th:first-child{text-align:left}
+#physicsPanel #physProof tr[aria-current=true]{color:#8cead0}
+#physicsPanel #physStop{color:var(--gold)}
+#physicsPanel #physNothing{min-height:190px;display:grid;place-content:center;color:var(--muted)}
+#throwReview{margin:16px 0;background:#142835;border:1px solid #324754;border-radius:14px;padding:14px 18px}
+#throwReview>summary{font-size:18px;font-weight:700;cursor:pointer}
+#throwReview .filters{margin:14px 0}
+#throwReview .filters select{max-width:100%}
+#throwReview .filters label{min-width:0}
+#throwReview .filters input[type=checkbox]{width:auto;flex:none;margin:0}
+#throwReview .filters label.toggle{display:flex;gap:6px;align-items:center;padding-bottom:9px}
+#throwReview .filters label[hidden]{display:none}
+#throwReview #throwLimits{color:#c5d4e0}
+#throwReview #throwAudit td{white-space:nowrap}
+#throwReview #throwAudit button{text-align:left}
+#throwReview #throwAudit h3{font-size:16px}
+@media(max-width:530px){#throwReview #throwAudit :is(th,td){padding:6px 3px;font-size:12px}#throwReview #throwAudit button{font-size:12px;padding:6px 4px}}
+#throwLoadStatus{color:#ffdf9c}
+#throwReview .transfer{margin-top:18px;background:#10212d;border-radius:9px;padding:12px}
+#throwReview .transfer h3{margin:0}
+#throwReview .transfer table{white-space:normal;width:100%;font-variant-numeric:tabular-nums}
+#throwReview .transfer :is(th,td){padding:8px 6px}
+#throwReview .transfer .picked{background:#204055}
+#throwReview .transfer th{font-weight:500;text-align:left}
+#throwReview .transfer td{font-weight:650;text-align:left}
+#throwReview .transfer button{padding:6px 10px}
+#throwSecond{color:#87c9ff}
+#throwMovie{position:relative;overflow:hidden;aspect-ratio:3;background:#10212d;border-radius:9px;margin:12px 0 6px}
+#throwStill{position:absolute;max-width:none;height:auto}
+#throwLines{margin:0;background:transparent;position:absolute;inset:0;display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px #000)}
+#throwFrames{display:flex;align-items:center;gap:10px;margin-top:10px}
+#throwFrame{margin:0;min-width:50px;flex:1}
+#throwAt{display:block;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;color:#e3f4ff}
+#throwReview .plots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#throwReview .plots svg{width:100%;display:block;background:#0a202b;border-radius:9px}
+#throwReview .plots text{fill:#bfd1df;font-size:13px}
+#throwReview p{font-size:14px;line-height:1.55;margin:8px 0}
+#throwStart{background:#ffdb86;color:#142835;font-weight:700}
+#throwReview #throwReadout{font-size:16px;color:#ffdf9c;font-weight:600}
+#throwReview .figures{display:flex;gap:9px 24px;flex-wrap:wrap}
+#throwReview .figures small,#throwReview .figures b{display:block}
+#throwReview .figures b{font-size:19px}
+@media(max-width:830px){#throwReview .plots{grid-template-columns:1fr}}
+@media(max-width:1040px){#physicsPanel article.paired{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){#physicsPanel article{grid-template-columns:minmax(0,1fr)}#physicsPanel header{margin-top:12px}#modes{flex-wrap:nowrap;overflow:auto;white-space:nowrap;gap:6px;padding-bottom:4px}}
+@media(max-width:650px){#physicsPanel .paired #physStages{grid-template-columns:1fr}#physicsPanel .paired aside{display:block}#physicsPanel .paired .monitor,#physicsPanel .paired .scoring{padding:12px}}
+@media(max-width:510px){#physicsPanel .totals b{font-size:16px}#physicsPanel .totals div{padding:7px}#physicsPanel .totals{gap:5px}#physicsPanel select{max-width:100%}#physicsPanel .tools{gap:6px}#physicsPanel .transport output{display:block;width:100%;margin:2px auto;text-align:center}}
+#physStages #physPitch{aspect-ratio:16/10;background:#103d39}
+#physStages #physPitch svg{height:100%}
+#physicsPanel.angles #physStages #physPitch{aspect-ratio:16/9}
+#physicsPanel.angles #physStages{max-width:min(100%,max(735px,calc((100svh - 276px) * 1.77)));margin:auto}
+#physicsPanel.angles #physStages.estimates{max-width:100%}
+#physicsPanel.angles:not([hidden]){display:flex;flex-direction:column}
+#physicsPanel.angles #physContext{order:1}
+#physicsPanel.angles #physLayout{margin-top:0}
+#physicsPanel.angles .stage{background:#142731}
+#physicsPanel.angles .tools{margin:0 0 8px}
+#physEvents{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px 12px;flex-wrap:wrap}
+#physicsPanel #physEvents .filters{gap:5px;align-items:center}
+#physicsPanel #physEvents button{font-size:13px;padding:6px 9px}
+#physicsPanel #physEvents button[aria-current=true]{background:#ffdb86;color:#152635}
+#physicsPanel #physEvents label{display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:6px;font-size:13px}
+#physEvents input[type=checkbox]{width:auto;flex:none;margin:0;accent-color:#84f0d8}
+#physStages .wrist{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px;border:1.5px solid #0a1e29;border-radius:50%;pointer-events:none}
+#physStages .leftWrist{background:#66ffe1}
+#physStages .rightWrist{background:#ff9b68}
+#physCutIn{display:grid;place-items:center;height:100%;color:#b5ccda;text-align:center;padding:20px}
+#physReview{margin:12px 0 0;border-top:1px solid #365264;padding-top:13px}
+#physReview .analysis{display:flex;gap:10px 22px;align-items:start}
+#physReview .analysis>div:first-child{flex:1}
+#physReview small{color:#9ae4d6;font-weight:700;letter-spacing:.06em}
+#physicsPanel #physReview h2{margin:4px 0 6px;font-size:1.3rem;letter-spacing:-.02em}
+#physicsPanel #physReview p{margin:6px 0;font-size:15px;max-width:86ch}
+#physConfidence,#physMarks p{color:#bbceda}
+#physReview table{font-size:14px;margin:6px 0;width:100%}
+#physCompare{min-width:42%;max-width:100%;overflow:auto}
+#physCompare [aria-current=true]{color:#ffe09a;background:#293f46}
+#physMarks{margin-top:7px}
+#physMarks summary{font-size:14px;color:#a3dfef;cursor:pointer}
+#physMarks a{color:#90ebda}
+@media(max-width:940px){#physReview .analysis{display:block}#physCompare{margin-top:12px}}
+@media(max-width:650px){#physicsPanel.angles #physStages{grid-template-columns:repeat(2,minmax(0,1fr))}#physicsPanel.angles #physStages figure figcaption{top:2px;left:2px;font-size:10px;padding:1px 3px}#physicsPanel.angles #physStages .reticle{width:11px;height:11px}#physicsPanel.angles #physStages .wrist{width:4px;height:4px;border-width:1px}#physicsPanel.angles #physStages.estimates{grid-template-columns:1fr}#physicsPanel.angles #physCutIn{font-size:12px;padding:15px 7px 0}}
+#physEvents input[type=checkbox]{min-width:0;width:14px;height:14px}
+#physReview .analysis>div{min-width:0}
+#physicsPanel #physCompare table{table-layout:auto;white-space:normal}
+#physicsPanel #physCompare td,#physicsPanel #physCompare th{padding:8px 5px;font-weight:500;white-space:nowrap}
+#physicsPanel #physCompare th{color:#bcd0df;font-weight:650}
+#physicsPanel #physCompare thead{background:#142735}
+#physicsPanel #physCompare tr[aria-current=true] td:first-child{font-weight:700}
+#physicsPanel.angles .estimates~*{min-width:0}
+@media(min-width:1090px){
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(338px,28%);column-gap:17px;align-items:start}
+ #physicsPanel.angles .monitor .tools,#physicsPanel.angles #physEvents{grid-column:1/-1}
+ #physicsPanel.angles .monitor .stage,#physicsPanel.angles #physStatus,#physicsPanel.angles .transport,#physicsPanel.angles #physScrub{grid-column:1}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) #physReview{grid-column:2;grid-row:3 / span 4;border:0;margin:0;padding:0}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) .analysis{display:block}
+ #physicsPanel.angles .monitor:has(#physOther:not([hidden])) #physCompare{margin-top:18px}
+ #physicsPanel.angles #physStages{max-width:100%}
+ #physicsPanel.angles #physStatus{margin:8px 0 0;font-size:13px}
+ #physicsPanel.angles #physReview h2{font-size:1.55rem;line-height:1.15;margin:8px 0 12px}
+ #physicsPanel.angles #physReview p{line-height:1.47}
+}
+@media(max-width:650px){
+ #physicsPanel.angles header{margin:6px 0 9px}
+ #physicsPanel.angles header .filters{display:grid;grid-template-columns:minmax(0,1fr) 88px;width:100%;gap:5px}
+ #physicsPanel.angles header .filters label:first-child{grid-column:1/-1}
+ #physicsPanel.angles header .filters label{font-size:12px;gap:2px}
+ #physicsPanel.angles label select{padding:6px}
+ #physicsPanel.angles #physEvents .filters{gap:5px}
+ #physicsPanel.angles #physEvents button{font-size:12px;padding:6px}
+ #physicsPanel.angles #physEvents label{font-size:11px;margin-left:0}
+ #physicsPanel.angles .monitor .tools button{padding:7px 6px;font-size:12px}
+ #physicsPanel.angles #physStatus{margin:6px 0;font-size:12px}
+ #physicsPanel.angles .transport{margin:6px 0;gap:4px}
+ #physicsPanel.angles .transport button{padding:7px 5px;font-size:12px}
+ #physicsPanel.angles #physGo{min-width:54px}
+ #physicsPanel.angles #physPace{padding:6px 2px;font-size:12px}
+ #physicsPanel.angles #physCompare table{font-size:12px}
+ #physicsPanel.angles #physCompare td,#physicsPanel.angles #physCompare th{padding:7px 3px}
+}
+</style>
+<div id="physicsPanel" hidden>
+<header>
+  <div><small>UFA · Q2 &nbsp; / &nbsp; Scripted reconstruction</small><h1>All fourteen and the disc</h1></div>
+  <div class="filters">
+    <label>Throw<select id="physPlay">
+      <option value="5-2">Clip 5 · O10 to O6</option>
+      <option value="5-1">Clip 5 · O6 to O10</option>
+      <option value="2-4">Clip 2 · O12 to O9</option>
+      <option value="5-4">Clip 5 · O10 to O6 again</option>
+    </select></label>
+    <label>Running orders<select id="physMethod">
+      <option value="facing">With turn cues</option>
+      <option value="registered">Without turn cues</option>
+      <option value="chase" id="physEstimate" hidden>Camera estimate + turns</option>
+      <option value="opening" id="physOpening" hidden>Earlier release · camera + turns</option>
+      <option value="pace" hidden>Surface test · O9 runs</option>
+      <option value="jump" hidden>Surface test · O9 jumps</option>
+      <option value="sky" hidden>Surface test · camera route + jump</option>
+      <option value="pincer" hidden>High rim catch · field lines</option>
+      <option value="pincer-feet" hidden>High rim catch · lines and feet</option>
+      <option value="broadcast" hidden>Two cameras · field lines</option>
+      <option value="broadcast-feet" hidden>Two cameras · field lines and feet</option>
+    </select></label>
+    <label>Physics<select id="physHz"><option value="120">120 Hz</option><option value="240">240 Hz</option></select></label>
+  </div>
+</header>
+<div id="physContext">
+<p id="physNotice"></p>
+<p id="physSpace" hidden></p>
+<div id="physCatch" hidden>
+  <button type="button" id="physArrival">See O9 at the catch</button>
+  <button type="button" id="physRim" hidden>Inspect hand contact</button>
+  <span id="physLeap"></span>
+  <span id="physTurf"></span>
+</div>
+<p id="physSurvey" hidden></p>
+<div class="tools" id="physComparison" hidden>
+  <button id="physChase">D1 · Show camera estimate</button>
+  <span id="physSeparation"></span>
+  <label class="guides"><input id="physLabels" type="checkbox" checked> Locate selected runner</label>
+</div>
+</div>
+<article id="physLayout">
+<section>
+ <div class="monitor">
+  <div class="tools">
+    <div class="filters">
+      <button id="physMap" aria-pressed="true">Field</button>
+      <button id="physFilm" aria-pressed="false">Game camera</button>
+      <button id="physBroadcast" aria-pressed="false" hidden>Broadcast</button>
+      <button id="physAngles" aria-pressed="false" hidden>Compare angles</button>
+      <button id="physSide" aria-pressed="false">Sideline</button>
+    </div>
+    <label id="physZoomControls" hidden><select id="physZoom" aria-label="Camera framing"><option value="576">Follow player</option><option value="288">Close up</option><option value="960">Wide</option><option value="1920">Whole view</option></select></label>
+  </div>
+  <div id="physEvents" hidden>
+    <div class="filters" aria-label="O9 play moments">
+      <button id="physFree">First flight frame</button>
+      <button id="physGather">Gather</button>
+      <button id="physTakeoff">Ankle step</button>
+      <button id="physReach">Reach</button>
+      <button id="physWrist">Last paired sighting</button>
+      <button id="physBefore">Last clear pose</button>
+      <button id="physOverlap">Overlap</button>
+    </div>
+    <div class="filters" id="physOverlay">
+      <label><input type="checkbox" checked id="physGuides"> Wrist marks</label>
+      <label><input type="checkbox" checked id="physRings"> Disc rings</label>
+      <label><input type="checkbox" id="physBright"> Brighter rim</label>
+    </div>
+  </div>
+  <div class="stage">
+    <div id="physStages" hidden>
+      <figure id="physSource">
+        <img id="physStill" alt="Original game exposure"><i class="reticle" id="physPlate"></i>
+        <i class="wrist leftWrist" id="physHighLeft" hidden></i><i class="wrist rightWrist" id="physHighRight" hidden></i>
+        <span class="shirt" id="physFilmLabel" hidden></span><figcaption id="physSourceText"></figcaption>
+        <span id="physCutIn" hidden></span>
+      </figure>
+      <figure id="physModel"><canvas id="physScreen"></canvas><i class="reticle" id="physDisc"></i><span class="shirt" id="physSimLabel" hidden></span><figcaption id="physSimText"></figcaption></figure>
+      <figure id="physOther" hidden><img id="physOtherStill" alt="O9 from the sideline camera"><i class="reticle" id="physOtherPlate"></i>
+        <i class="wrist leftWrist" id="physLowLeft"></i><i class="wrist rightWrist" id="physLowRight"></i>
+        <figcaption id="physOtherText"></figcaption>
+      </figure>
+      <figure id="physPitch" hidden>
+        <svg id="physField" role="img" aria-label="All runners on the field with recorded tracks and simulated directions"></svg>
+        <figcaption id="physFieldText" hidden>Simulation · all 14</figcaption>
+      </figure>
+    </div>
+    <div id="physNothing" hidden>Outside the shared run</div>
+  </div>
+  <p id="physStatus" role="status"></p>
+  <div class="transport">
+    <button id="physGo">Play</button><button id="physBack" aria-label="Previous physics tick">−1 tick</button><button id="physNext" aria-label="Next physics tick">+1 tick</button>
+    <button id="physEarlier" aria-label="Previous camera frame">−1 frame</button><button id="physLater" aria-label="Next camera frame">+1 frame</button>
+    <select id="physPace" aria-label="Playback speed"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
+    <output id="physWhen" for="physScrub"></output>
+  </div>
+  <input id="physScrub" type="range" min="0" max="1" step="1" value="0" aria-label="Physics tick from release">
+  <div id="physReview" hidden>
+   <div class="analysis">
+    <div>
+      <small>O12 to O9 &nbsp; / &nbsp; <span id="physPeriod"></span></small>
+      <h2 id="physQuestion"></h2>
+      <p id="physReply"></p>
+      <p id="physConfidence"></p>
+    </div>
+    <div id="physCompare" hidden>
+      <small id="physCompareText"></small>
+      <table aria-label="Distances from O9’s wrists at the last paired sighting">
+        <thead><tr><th>Estimate</th><th>Left</th><th>Right</th><th>Span</th></tr></thead>
+        <tbody id="physArms"></tbody>
+      </table>
+      <p>Left and right measure wrist to disc centre. Span is the distance between wrists.</p>
+    </div>
+   </div>
+   <details id="physMarks">
+     <summary>How the two views were compared</summary>
+     <p id="physLimits"></p>
+     <p>The wrist marks are hand annotations. The two white ring positions come from two brightness cutoffs on the broadcast disc. Both use the same sideline sighting. The gold ring follows one free flight throughout. Distances run to the centre of the disc. A nearer wrist does not establish a catch.</p>
+     <p>The field shows the scripted trial, including players outside the camera crops. Coloured lines show velocity, white ticks show facing and violet rings show the reference tracks. Positions between observations are estimates. The two clocks use three other runners and may differ by a broadcast frame.</p>
+     <p><a href="reports/wrist-window.md">Method and results</a> · <a href="reports/wrist-window.csv">Paired sightings</a> · <a href="reports/wrist-sightlines.csv">Single-camera checks</a></p>
+   </details>
+  </div>
+ </div>
+ <div class="scoring">
+  <div class="legend"><span class="off">━ Largest player miss</span><span class="sample">━ Disc centre</span><span class="measured">● Sightline minimum</span><span style="color:#ff9d81">◇ Disc and shadow</span><span>┄ 10 cm test</span></div>
+  <svg id="physTrace" class="trace" role="img" aria-label="Peak miss in centimetres at every live tick through the end of the comparison"></svg>
+  <div class="legend"><span>Release</span><span>Shaded time is unscored</span><span id="physEnd"></span></div>
+  <div class="totals">
+    <div><span>Worst player</span><b id="physWorst"></b><span id="physWorstWho"></span></div>
+    <div><span>Disc centre</span><b id="physFlight"></b><span id="physHeight"></span></div>
+    <div><span>Lead error</span><b id="physLead"></b><span id="physPair"></span></div>
+  </div>
+  <p id="physStop"></p>
+ </div>
+</section>
+<aside>
+  <small>At the selected tick</small>
+  <p>Choose a runner for their position, facing and velocity. Distances compare the simulation with the selected 10 Hz positions.</p>
+  <div id="physRoster"></div>
+  <div>
+    <b id="physRunner"></b>
+    <p id="physKinematics"></p>
+    <p id="physShoulders"></p>
+    <button id="physSighting">Next shirt view</button>
+    <p id="physDelta"></p>
+    <p id="physVelocity"></p>
+      <button id="physStride" hidden>See worst interval</button>
+  </div>
+  <div>
+    <small>Coverage</small>
+    <p id="physSpan"></p><p id="physVelocityCount"></p><p id="physFirst"></p>
+    <p id="physEvidence"></p>
+    <button id="physJump">Go to first miss</button>
+  </div>
+  <p><button id="physDownload">Save live states · CSV</button></p>
+</aside>
+</article>
+<details id="throwReview" open>
+<summary>Replay one throw from the release point</summary>
+<p id="throwReadout"></p>
+<div class="filters">
+  <label>Measurements<select id="throwBasis">
+    <option value="lines">Disc and shadow</option>
+    <option value="archive">Team reference</option>
+  </select></label>
+  <label>Throw order<select id="throwChoice"></select></label>
+  <label id="throwSiteLabel">Release point<select id="throwSite">
+    <option value="shared">Same point · refit the order</option>
+    <option value="transfer">Same point · keep the order</option>
+    <option value="separate">Fit each point separately</option>
+  </select></label>
+  <label class="toggle" id="throwShadowLabel"><input id="throwShadow" type="checkbox" checked> Show shadow</label>
+  <button id="throwStart">Throw at ¼ speed</button>
+  <button id="throwSave">Save order · JSON</button>
+  <button id="throwLoad">Load order</button>
+  <input id="throwFile" type="file" accept=".json,application/json" hidden>
+</div>
+<p id="throwLoadStatus" role="status"></p>
+<p id="throwLimits"></p>
+<div id="throwNumbers" class="figures"></div>
+<div id="throwMovie" hidden>
+  <img id="throwStill" alt="Game camera at the selected disc exposure">
+  <svg id="throwLines" role="img" aria-label="White marks the visible disc, gold the game and dashed blue the TDisc model"></svg>
+</div>
+<div id="throwFrames">
+  <button id="throwPrev" aria-label="Previous throw exposure">−1 frame</button>
+  <input type="range" min="0" max="1" value="0" step="1" id="throwFrame" aria-label="Disc exposure since release">
+  <button id="throwNext" aria-label="Next throw exposure">+1 frame</button>
+</div>
+<output id="throwAt" for="throwFrame"></output>
+<div class="plots">
+  <svg id="throwHeight" viewBox="0 0 520 210" role="img" aria-label="Simulated height at each physics step and measured height at each paired exposure"></svg>
+  <svg id="throwError" viewBox="0 0 520 210" role="img" aria-label="Miss in centimetres at each camera exposure against the 10 centimetre test"></svg>
+</div>
+<div class="legend"><span id="throwObserved">○ Recording</span><span class="sample">━ Game</span><span id="throwSecond">┄ TDisc</span><span id="throwShadeKey">Dashed rings · shadow</span><span class="off">● Disc with shadow</span><span class="measured">◇ One sightline</span><span>┄ 10 cm test</span></div>
+<p id="throwOrigin"></p>
+<div class="transfer" id="throwAudit">
+  <h3>Can the first part of the flight predict the rest?</h3>
+  <p id="throwCutoff"></p>
+  <table><thead><tr><th>Order</th><th>Fitted part</th><th>Later frames</th></tr></thead><tbody id="throwTests"></tbody></table>
+  <p>In the local footage, a white ring marks the filmed disc. A dashed white ring marks its shadow on the grass. The gold rings follow the simulated throw. The error plot uses the largest distance to the camera line, the sunlight line or their estimated midpoint. The height plot uses only pairs. <a href="reports/sun-flight.md">How the two estimates differ</a>.</p>
+</div>
+<div class="transfer" id="throwTransfer">
+  <h3>Same launch, two flight models</h3>
+  <p>Pick a row to replay its release. Both models start with the same position, velocity, tilt and spin in that row. The table gives the worst miss against the team reference or the first landing. Choose <b>Disc and shadow</b> to include additional observations around the release.</p>
+  <table><thead><tr><th>Fitted for</th><th>Game · 120 Hz</th><th>TDisc · UltraStar</th></tr></thead><tbody id="throwCompare"></tbody></table>
+  <p id="throwCross"></p>
+</div>
+<p>Each order starts a free flight in still air. The panels above stop at the first disputed step. This isolated test removes players so you can see the whole arc. A fit cannot establish which grip was used or whether a hand could deliver the requested speed and spin.</p>
+</details>
+<details open><summary>Compare both physics rates</summary>
+<table><thead><tr><th>Clip · pass</th><th>Hz</th><th>Shared 3D time</th><th>Player peak</th><th>Disc peak</th><th>Stop</th></tr></thead>
+<tbody id="physProof"></tbody></table>
+<p>Peaks cover only the shared interval with the team’s depth estimates. The disc column excludes the additional release measurements in <b>Disc and shadow</b>. The first unresolved contact, possible touch or support fault ends scoring. The grey tail stays unscored even when the recorded play continues.</p>
+</details>
+<details class="methods"><summary>What this test can establish</summary>
+<p>An external coach sees the full recording and chooses a starting run, direction and speed orders, one throw and, on the two returns, a reach. The motor receives only the current request. A single throw order determines the flight from a fitted release point. This test does not establish hand release, control after contact or independent decision making.</p>
+<p>Field circles show the selected reference, solid dots show simulated centres and lines show 0.2 seconds of the current velocity. A small white tick shows the motor's facing. Disc distance includes height. A camera sighting without depth gives only a minimum miss.</p>
+<p>Switch running orders to compare the same moment. Seven runners receive extra turn cues based on estimates of shirt direction from eight photographs. Other photographs test how well the new cues work between those moments. The shirt estimate is uncertain, and it cannot tell us where a player is looking. Shoulder direction and the motor's facing can differ during a stride.</p>
+<p>For O12 to O9, the <b>D1</b> button switches between the published lineups and a second estimate for D1, D4 and O6. The same throw and the other eleven players’ orders stay in place. The camera estimate tests whether part of each cut was averaged with a straight run when the left camera lost sight of the player. Depth and true separation remain uncertain. <a href="reports/chase.md">See the two camera checks</a>.</p>
+<p>Use <b>Locate selected runner</b> in the game camera to follow one shirt. The simulation label follows the head of the 3D player. The recording label connects estimated head sightings, which can drift or switch players when shirts overlap.</p>
+<p>Position between track samples and between paired disc sightings is interpolated. The 10 cm maximum is a provisional engineering test. Camera timing, the definition of player position and view calibration remain uncertain. Velocity errors compare two displacement vectors over the same 100 ms interval. A small position error can hide a large velocity error.</p>
+<p><a href="WHOLE-PLAY.md">Experiment design and limits</a> &nbsp; <a href="reports/opening.md">Earlier release</a> &nbsp; <a href="reports/sweeps.md">Surface test</a> &nbsp; <a href="reports/reception.md">Two views of the catch</a> &nbsp; <a href="reports/sky.md">O9’s jump</a> &nbsp; <a href="reports/lineup-limits.md">Player spacing</a> &nbsp; <a href="reports/facing.md">Turn tests</a> &nbsp; <a id="physPassLink" href="reports/facing-play.csv">Pass measurements</a> &nbsp; <a id="physSpeedsLink" href="reports/facing-players.csv">All opening velocities</a></p>
+</details>
+</div>

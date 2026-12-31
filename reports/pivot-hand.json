@@ -1,0 +1,1108 @@
+[
+  {
+    "timing": "phase -6 at -6",
+    "peak": 1.0861181703362277,
+    "command": {
+      "face": -4.159363931664525,
+      "tilt": -0.9999999999000381,
+      "delay": -6,
+      "cue": 0,
+      "order": {
+        "heading": -2.988075630016573,
+        "power": 0.1259960890110068,
+        "angle": 0.4251574597201722,
+        "bank": -0.439649972250298,
+        "nose": -0.3331816842304256,
+        "spin": 0.955531030749133,
+        "type": "push",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 12.19313700394804,
+        "exitSpeed": 12.19313700394804,
+        "velocityChange": 0,
+        "spin": -11.178312298805084,
+        "spinChange": 0,
+        "tumble": 33.03723077169896,
+        "position": [
+          90.22275799953562,
+          0.9067560191587939,
+          42.05876052732344
+        ],
+        "normal": [
+          -0.8063456336812852,
+          0.21340102867033642,
+          0.5516037708406001
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.475269073502364,
+        "peak": 1.0861181703362277,
+        "rms": 0.7799943245601738
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 14.52404920928776,
+        "exitSpeed": 14.52404920928776,
+        "velocityChange": 0,
+        "spin": -12.713424168275541,
+        "spinChange": 0,
+        "tumble": 38.04785377663236,
+        "position": [
+          90.22271735019818,
+          0.9067105135142145,
+          42.05929967913959
+        ],
+        "normal": [
+          -0.8061985627548764,
+          0.21412025910412505,
+          0.5515400185418591
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.33988272001894027,
+        "peak": 1.0847371352523207,
+        "rms": 0.788965948684932
+      }
+    ],
+    "tried": 99,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 0.7844929618965348
+  },
+  {
+    "timing": "phase -6 at -8",
+    "peak": 1.075891627866628,
+    "command": {
+      "face": -4.127641014185507,
+      "tilt": -0.999999999900254,
+      "delay": -8,
+      "cue": -2,
+      "order": {
+        "heading": -2.988075630016573,
+        "power": 0.12590288970163424,
+        "angle": 0.4251574597201722,
+        "bank": -0.439649972250298,
+        "nose": -0.3331816842304256,
+        "spin": 0.955531030749133,
+        "type": "push",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 12.206478844760225,
+        "exitSpeed": 12.206478844760225,
+        "velocityChange": 0,
+        "spin": -11.176076054938607,
+        "spinChange": 0,
+        "tumble": 33.05757382972535,
+        "position": [
+          90.2195789279287,
+          0.906803039383692,
+          42.056495553914566
+        ],
+        "normal": [
+          -0.8240601107985179,
+          0.21299238743340101,
+          0.5249373073864674
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.37069213879627794,
+        "peak": 1.074561474299183,
+        "rms": 0.7696247553728887
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 14.5392759513213,
+        "exitSpeed": 14.5392759513213,
+        "velocityChange": 0,
+        "spin": -12.707687425290814,
+        "spinChange": 0,
+        "tumble": 38.078949168202584,
+        "position": [
+          90.21953850023209,
+          0.9067326846584471,
+          42.057031473977005
+        ],
+        "normal": [
+          -0.8239179468820758,
+          0.21363947663238828,
+          0.524897505071099
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.2615228187585467,
+        "peak": 1.075891627866628,
+        "rms": 0.8126018194923029
+      }
+    ],
+    "tried": 94,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 0.7914050736269574
+  },
+  {
+    "timing": "phase -5 at -5",
+    "peak": 2.133583040498455,
+    "command": {
+      "face": -4.360730196767817,
+      "tilt": -0.9999999998915652,
+      "delay": -5,
+      "cue": 0,
+      "order": {
+        "heading": -2.988075630016573,
+        "power": 0.0006285385916674491,
+        "angle": 0.4251574597201722,
+        "bank": -0.439649972250298,
+        "nose": -0.3331816842304256,
+        "spin": 0.955531030749133,
+        "type": "push",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 17.92054013293947,
+        "exitSpeed": 17.92054013293947,
+        "velocityChange": 0,
+        "spin": -18.415826816923186,
+        "spinChange": 0,
+        "tumble": 42.82284464988642,
+        "position": [
+          90.12437450418803,
+          0.9347711683707352,
+          42.08374543486053
+        ],
+        "normal": [
+          -0.8339465792967289,
+          0.3663697263171294,
+          0.41268187083708513
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.23700855780291222,
+        "peak": 1.8300850071962897,
+        "rms": 1.3243239101788882
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 18.590301233670353,
+        "exitSpeed": 18.590301233670353,
+        "velocityChange": 0,
+        "spin": -21.961696794957213,
+        "spinChange": 0,
+        "tumble": 42.779586807559504,
+        "position": [
+          90.124340935183,
+          0.934965572597325,
+          42.084275227199385
+        ],
+        "normal": [
+          -0.8336787294516336,
+          0.36705266668607683,
+          0.41261618477533035
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.36048935714284464,
+        "peak": 2.133583040498455,
+        "rms": 1.5623430748604117
+      }
+    ],
+    "tried": 27,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.4482316290282753
+  },
+  {
+    "timing": "phase -5 at -8",
+    "peak": 2.1927176812349907,
+    "command": {
+      "face": -4.358413185539895,
+      "tilt": -0.999999999898187,
+      "delay": -8,
+      "cue": -3,
+      "order": {
+        "heading": -2.988075630016573,
+        "power": 0.0006220328381596613,
+        "angle": 0.4251574597201722,
+        "bank": -0.439649972250298,
+        "nose": -0.3331816842304256,
+        "spin": 0.955531030749133,
+        "type": "push",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 17.99721571973894,
+        "exitSpeed": 17.99721571973894,
+        "velocityChange": 0,
+        "spin": -18.424888591051545,
+        "spinChange": 0,
+        "tumble": 42.86131706849684,
+        "position": [
+          90.12984309194763,
+          0.9384876265808404,
+          42.08927897715271
+        ],
+        "normal": [
+          -0.8343367958963098,
+          0.3685199178240836,
+          0.40996973202958564
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.29383903901443315,
+        "peak": 1.9183835909444629,
+        "rms": 1.450316925779004
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 18.689050297340433,
+        "exitSpeed": 18.689050297340433,
+        "velocityChange": 0,
+        "spin": -21.960842689311907,
+        "spinChange": 0,
+        "tumble": 42.82369920630724,
+        "position": [
+          90.12980637371929,
+          0.9386882721655639,
+          42.08980798605113
+        ],
+        "normal": [
+          -0.8340119841220028,
+          0.36924182015062645,
+          0.4099810832132782
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4755675222086003,
+        "peak": 2.1927176812349907,
+        "rms": 1.6732546090601543
+      }
+    ],
+    "tried": 78,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.5657586295374697
+  },
+  {
+    "timing": "phase -1 at -1",
+    "peak": 2.2453169276389486,
+    "command": {
+      "face": -3.5528092033658027,
+      "tilt": 0.9999999999011077,
+      "delay": -1,
+      "cue": 0,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.098717570193494,
+        "exitSpeed": 5.098717570193494,
+        "velocityChange": 0,
+        "spin": 23.157573591303425,
+        "spinChange": 0,
+        "tumble": 124.0347483321286,
+        "position": [
+          89.53794108692668,
+          1.0463513079584243,
+          41.861629653092926
+        ],
+        "normal": [
+          -0.830820712587004,
+          0.29652144960114474,
+          -0.4709691852582921
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.42271479725136785,
+        "peak": 2.1789894288000995,
+        "rms": 1.2535333156672854
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.100262738638404,
+        "exitSpeed": 5.100262738638404,
+        "velocityChange": 0,
+        "spin": 20.313368494571666,
+        "spinChange": 0,
+        "tumble": 123.68953305169835,
+        "position": [
+          89.53798147300999,
+          1.0464232568322058,
+          41.86212137335239
+        ],
+        "normal": [
+          -0.830733456139736,
+          0.2966488857858032,
+          -0.47104284668400564
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.45339173699489577,
+        "peak": 2.2453169276389486,
+        "rms": 1.3341212449050475
+      }
+    ],
+    "tried": 56,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.294454570387623
+  },
+  {
+    "timing": "phase -1 at -8",
+    "peak": 2.1633021352557575,
+    "command": {
+      "face": -3.5941739582557624,
+      "tilt": 0.999999999901071,
+      "delay": -8,
+      "cue": -7,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.138874063930163,
+        "exitSpeed": 5.138874063930163,
+        "velocityChange": 0,
+        "spin": 23.33923545644242,
+        "spinChange": 0,
+        "tumble": 124.07481545135187,
+        "position": [
+          89.55507398664962,
+          1.0550198303061233,
+          41.90920272232936
+        ],
+        "normal": [
+          -0.8494133944957397,
+          0.2888671904155453,
+          -0.4416476327941248
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.22936070384809903,
+        "peak": 2.122653303988261,
+        "rms": 1.1641552549003045
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.165745128405354,
+        "exitSpeed": 5.165745128405354,
+        "velocityChange": 0,
+        "spin": 20.491502641933902,
+        "spinChange": 0,
+        "tumble": 123.73977641527428,
+        "position": [
+          89.55508321965418,
+          1.054870491263364,
+          41.90961476639721
+        ],
+        "normal": [
+          -0.8493897922798371,
+          0.28862633507789115,
+          -0.44185044921366856
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.30422065349511823,
+        "peak": 2.1633021352557575,
+        "rms": 1.2363263354928302
+      }
+    ],
+    "tried": 47,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.2007831330729797
+  },
+  {
+    "timing": "phase -1 at 0",
+    "peak": 2.2575297942936334,
+    "command": {
+      "face": -3.552570505424265,
+      "tilt": 0.9999999999011392,
+      "delay": 0,
+      "cue": 1,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.093638369965329,
+        "exitSpeed": 5.093638369965329,
+        "velocityChange": 0,
+        "spin": 23.14814869002809,
+        "spinChange": 0,
+        "tumble": 124.02174405284939,
+        "position": [
+          89.53579625239482,
+          1.0453359558850086,
+          41.85987472688854
+        ],
+        "normal": [
+          -0.8308599777188685,
+          0.2975588316076404,
+          -0.47024508413942767
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.45605836449053966,
+        "peak": 2.185507286360489,
+        "rms": 1.2687430903288803
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.091933311318442,
+        "exitSpeed": 5.091933311318442,
+        "velocityChange": 0,
+        "spin": 20.305243126524953,
+        "spinChange": 0,
+        "tumble": 123.67508421347516,
+        "position": [
+          89.53583298692193,
+          1.045406939160063,
+          41.86038183237261
+        ],
+        "normal": [
+          -0.8307765850510496,
+          0.29771628244626974,
+          -0.4702927608387032
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4823162960519818,
+        "peak": 2.2575297942936334,
+        "rms": 1.3512828675408661
+      }
+    ],
+    "tried": 49,
+    "status": "Both `ftol` and `xtol` termination conditions are satisfied.",
+    "rms": 1.3106628890311083
+  },
+  {
+    "timing": "phase -1 at -1",
+    "peak": 2.2507678315205895,
+    "command": {
+      "face": -3.5290700536585033,
+      "tilt": 0.9988168168066873,
+      "delay": -1,
+      "cue": 0,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.104143085357745,
+        "exitSpeed": 5.104143085357745,
+        "velocityChange": 0,
+        "spin": 23.16785076925161,
+        "spinChange": 0,
+        "tumble": 124.02845152888337,
+        "position": [
+          89.53683114129672,
+          1.0433951253097422,
+          41.84069437408388
+        ],
+        "normal": [
+          -0.8193621025747181,
+          0.2956767981528011,
+          -0.4911425209635639
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.407865361932631,
+        "peak": 2.1979803885073044,
+        "rms": 1.2564379316587024
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.10705709669168,
+        "exitSpeed": 5.10705709669168,
+        "velocityChange": 0,
+        "spin": 20.322763995754627,
+        "spinChange": 0,
+        "tumble": 123.68395235915865,
+        "position": [
+          89.53687113973379,
+          1.043459856728059,
+          41.841186331017234
+        ],
+        "normal": [
+          -0.819275335445424,
+          0.29579539612073596,
+          -0.4912158470210066
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4373777682306563,
+        "peak": 2.2507678315205895,
+        "rms": 1.3286041467730434
+      }
+    ],
+    "tried": 85,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.2930246043547131
+  },
+  {
+    "timing": "phase -1 at -8",
+    "peak": 2.1695391187034825,
+    "command": {
+      "face": -3.5579343147755447,
+      "tilt": 0.9999944219835877,
+      "delay": -8,
+      "cue": -7,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.146082558247326,
+        "exitSpeed": 5.146082558247326,
+        "velocityChange": 0,
+        "spin": 23.340024542785887,
+        "spinChange": 0,
+        "tumble": 124.08343665119307,
+        "position": [
+          89.55235593636829,
+          1.050054385666512,
+          41.87729607662368
+        ],
+        "normal": [
+          -0.8334347542044536,
+          0.28668289617922466,
+          -0.47243986656764514
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.20318536717239458,
+        "peak": 2.1517718218887034,
+        "rms": 1.1687457061702977
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.1744964361567956,
+        "exitSpeed": 5.1744964361567956,
+        "velocityChange": 0,
+        "spin": 20.49148469024287,
+        "spinChange": 0,
+        "tumble": 123.74938784463856,
+        "position": [
+          89.55236644337491,
+          1.0498785800813855,
+          41.87770031086884
+        ],
+        "normal": [
+          -0.8334100091230695,
+          0.2863980309559458,
+          -0.472656243540739
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.27472919917804595,
+        "peak": 2.1695391187034825,
+        "rms": 1.224967437828074
+      }
+    ],
+    "tried": 80,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 1.197186649906894
+  },
+  {
+    "timing": "phase -1 at 0",
+    "peak": 2.2574815750801247,
+    "command": {
+      "face": -3.5534534440896914,
+      "tilt": 0.9995509509577881,
+      "delay": 0,
+      "cue": 1,
+      "order": {
+        "heading": -3.482286662663316,
+        "power": 1e-10,
+        "angle": 0.010312838884709723,
+        "bank": 1.0,
+        "nose": 0.8779950090752427,
+        "spin": 0.9999999999999997,
+        "type": "backhand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.093575312510964,
+        "exitSpeed": 5.093575312510964,
+        "velocityChange": 0,
+        "spin": 23.151650067763967,
+        "spinChange": 0,
+        "tumble": 124.01602749143069,
+        "position": [
+          89.53583134502321,
+          1.045443382265515,
+          41.86063488789983
+        ],
+        "normal": [
+          -0.8311419868548339,
+          0.2976458314037834,
+          -0.46969134198423423
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.45656930381057304,
+        "peak": 2.1849363158871706,
+        "rms": 1.2686969751381574
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 5.091808903355923,
+        "exitSpeed": 5.091808903355923,
+        "velocityChange": 0,
+        "spin": 20.30859490090975,
+        "spinChange": 0,
+        "tumble": 123.66947217905273,
+        "position": [
+          89.53586808809172,
+          1.045514540690737,
+          41.86114199372265
+        ],
+        "normal": [
+          -0.8310585761115555,
+          0.2978034303185171,
+          -0.46973903389217964
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4828716947705336,
+        "peak": 2.2574815750801247,
+        "rms": 1.351558726291815
+      }
+    ],
+    "tried": 59,
+    "status": "`ftol` termination condition is satisfied.",
+    "rms": 1.3107827824129106
+  },
+  {
+    "timing": "phase -6 at -6",
+    "peak": 1.086730301260999,
+    "command": {
+      "face": -4.157164214214907,
+      "tilt": -0.9999999999015448,
+      "delay": -6,
+      "cue": 0,
+      "order": {
+        "heading": -3.5392678945167115,
+        "power": 1e-10,
+        "angle": 0.26416044623968704,
+        "bank": 1.0,
+        "nose": 0.7256323551362336,
+        "spin": 0.9999999871566879,
+        "type": "forehand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 11.99498336750166,
+        "exitSpeed": 11.99498336750166,
+        "velocityChange": 0,
+        "spin": -10.982539462362926,
+        "spinChange": 0,
+        "tumble": 32.42264896142987,
+        "position": [
+          90.22023784758565,
+          0.9065797307143608,
+          42.056308790191515
+        ],
+        "normal": [
+          -0.8122167793855757,
+          0.21373763625349745,
+          0.5427892096691778
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4821239020903623,
+        "peak": 1.086730301260999,
+        "rms": 0.778892163349031
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 14.330767683548322,
+        "exitSpeed": 14.330767683548322,
+        "velocityChange": 0,
+        "spin": -12.506888778361787,
+        "spinChange": 0,
+        "tumble": 37.41910540401477,
+        "position": [
+          90.22019709804714,
+          0.9067638925785327,
+          42.05684763658111
+        ],
+        "normal": [
+          -0.8120697080780447,
+          0.21445617870860342,
+          0.5427258392924947
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.3434616585807484,
+        "peak": 1.0528879177623223,
+        "rms": 0.7654331566197377
+      }
+    ],
+    "tried": 109,
+    "status": "The maximum number of function evaluations is exceeded.",
+    "rms": 0.772191983699452
+  },
+  {
+    "timing": "phase -6 at -8",
+    "peak": 1.0792563587358226,
+    "command": {
+      "face": -4.124641617256981,
+      "tilt": -0.9999999999011394,
+      "delay": -8,
+      "cue": -2,
+      "order": {
+        "heading": -3.5392678945167115,
+        "power": 1e-10,
+        "angle": 0.26416044623968704,
+        "bank": 1.0,
+        "nose": 0.7256323551362336,
+        "spin": 0.9999999871566879,
+        "type": "forehand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 12.010532422089735,
+        "exitSpeed": 12.010532422089735,
+        "velocityChange": 0,
+        "spin": -10.979443687207297,
+        "spinChange": 0,
+        "tumble": 32.44411849422511,
+        "position": [
+          90.21696042722394,
+          0.906706021527068,
+          42.05379849073211
+        ],
+        "normal": [
+          -0.8300671512187944,
+          0.21327627969796736,
+          0.5152686221629548
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.3754604542368245,
+        "peak": 1.0792563587358226,
+        "rms": 0.7630737078013039
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 14.346278264504104,
+        "exitSpeed": 14.346278264504104,
+        "velocityChange": 0,
+        "spin": -12.50034645785231,
+        "spinChange": 0,
+        "tumble": 37.45144902888026,
+        "position": [
+          90.21692001346058,
+          0.9067718658098487,
+          42.05433417337346
+        ],
+        "normal": [
+          -0.8299254664925647,
+          0.21392289818128019,
+          0.5152287974296669
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.26022792473336764,
+        "peak": 1.041133391047144,
+        "rms": 0.7856713856135373
+      }
+    ],
+    "tried": 98,
+    "status": "`xtol` termination condition is satisfied.",
+    "rms": 0.7744549727742489
+  },
+  {
+    "timing": "phase -5 at -5",
+    "peak": 2.103756243243422,
+    "command": {
+      "face": -4.278434340427906,
+      "tilt": -0.990430593081393,
+      "delay": -5,
+      "cue": 0,
+      "order": {
+        "heading": -3.5392678945167115,
+        "power": 1e-10,
+        "angle": 0.26416044623968704,
+        "bank": 1.0,
+        "nose": 0.7256323551362336,
+        "spin": 0.9999999871566879,
+        "type": "forehand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 17.84782326109688,
+        "exitSpeed": 17.84782326109688,
+        "velocityChange": 0,
+        "spin": -18.385995754739014,
+        "spinChange": 0,
+        "tumble": 42.85877493301574,
+        "position": [
+          90.10422148749285,
+          0.9287929024926094,
+          42.058689204086754
+        ],
+        "normal": [
+          -0.866628502663226,
+          0.36286907784581135,
+          0.34246323994704275
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.3075891099504211,
+        "peak": 1.7306307058607238,
+        "rms": 1.2915708147189686
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 18.58427523861974,
+        "exitSpeed": 18.58427523861974,
+        "velocityChange": 0,
+        "spin": -21.933456710401586,
+        "spinChange": 0,
+        "tumble": 42.81794219389545,
+        "position": [
+          90.10418918972343,
+          0.9289764332420101,
+          42.05921761893245
+        ],
+        "normal": [
+          -0.8663798372910059,
+          0.36353045911838533,
+          0.34239097947928787
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4341392875902303,
+        "peak": 2.103756243243422,
+        "rms": 1.5742895702802173
+      }
+    ],
+    "tried": 181,
+    "status": "The maximum number of function evaluations is exceeded.",
+    "rms": 1.4398859018211982
+  },
+  {
+    "timing": "phase -5 at -8",
+    "peak": 2.192746595156473,
+    "command": {
+      "face": -4.35807902978076,
+      "tilt": -0.9999553932148777,
+      "delay": -8,
+      "cue": -3,
+      "order": {
+        "heading": -3.5392678945167115,
+        "power": 1e-10,
+        "angle": 0.26416044623968704,
+        "bank": 1.0,
+        "nose": 0.7256323551362336,
+        "spin": 0.9999999871566879,
+        "type": "forehand",
+        "hand": "R"
+      }
+    },
+    "clocks": [
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 17.995935547988097,
+        "exitSpeed": 17.995935547988097,
+        "velocityChange": 0,
+        "spin": -18.42347540849554,
+        "spinChange": 0,
+        "tumble": 42.85881131256881,
+        "position": [
+          90.12975353907916,
+          0.9384639009894113,
+          42.089174927325296
+        ],
+        "normal": [
+          -0.8344878317751241,
+          0.36850487079028305,
+          0.4096757483951048
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.29434179573357155,
+        "peak": 1.9176693299864205,
+        "rms": 1.4499521239229145
+      },
+      {
+        "plane": "held",
+        "normalChange": 0,
+        "handSpeed": 18.6875260583873,
+        "exitSpeed": 18.6875260583873,
+        "velocityChange": 0,
+        "spin": -21.959420058328554,
+        "spinChange": 0,
+        "tumble": 42.821399260838035,
+        "position": [
+          90.12971684159722,
+          0.9386644432267977,
+          42.08970391498662
+        ],
+        "normal": [
+          -0.834163200818051,
+          0.3692265464505111,
+          0.4096870901031816
+        ],
+        "gripReview": "Hand through disc",
+        "ground": null,
+        "seen": 15,
+        "expected": 15,
+        "first": 0.4762044905138139,
+        "peak": 2.192746595156473,
+        "rms": 1.6733982646052394
+      }
+    ],
+    "tried": 101,
+    "status": "`ftol` termination condition is satisfied.",
+    "rms": 1.5656664577189479
+  }
+]

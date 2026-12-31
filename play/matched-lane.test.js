@@ -70,17 +70,17 @@ test("matched poses follow the lane clock and cannot replace a different player 
     );
     const opposite = planted.filter((r) => r.plant !== r.toes);
     const [meanError, wins, drifting, elbow, comparable, opposed] = {
-      spring: ["3.659", 3, 12, "44.3", 390, 151],
-      constant: ["3.371", 4, 12, "57.2", 336, 151],
-      lane: ["5.415", 0, 13, "87.0", 222, 129],
+      spring: ["3.648", 4, 12, "44.3", 385, 135],
+      constant: ["3.383", 3, 12, "57.2", 320, 148],
+      lane: ["5.398", 0, 13, "87.0", 223, 130],
     }[query];
-    assert.equal(mean(result, (r) => r.base).toFixed(3), "2.234");
+    assert.equal(mean(result, (r) => r.base).toFixed(3), "2.223");
     assert.equal(mean(result, (r) => r.candidate).toFixed(3), meanError);
     assert.equal(result.filter((r) => r.candidate < r.base).length, wins);
     assert.equal(result.filter((r) => r.drift > 0.5).length, drifting);
     assert.equal(arms.length, 128);
     assert.equal(quantile(arms, 0.05).toFixed(1), elbow);
-    assert.equal(rows.filter((r) => r.plant && r.t > 0).length, 816);
+    assert.equal(rows.filter((r) => r.plant && r.t > 0).length, 814);
     assert.equal(planted.length, comparable);
     assert.equal(opposite.length, opposed);
   }

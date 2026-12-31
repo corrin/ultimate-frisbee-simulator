@@ -1,4 +1,5 @@
-import { withGrip } from "./hands.js";
+import { aroundO11 } from "./lane-fixtures.js";
+import { probeGrip } from "./hands.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reactive, cutterSight } from "./sight.js";
@@ -44,7 +45,7 @@ test("hidden release timing cannot affect a cutter before visual delivery", () =
 });
 
 test("the lane issues a single cut after the first visible flight sample", () => {
-  const a = run(start, play, engine);
+  const a = run(start, aroundO11, engine);
   const orders = a.log.filter((row) => row.order);
   assert.equal(orders.length, 1);
   assert.equal(orders[0].captured, 1.3);
@@ -54,7 +55,7 @@ test("the lane issues a single cut after the first visible flight sample", () =>
 
 test("D1 reacts to a visible reversal on the next upstream plant in either order", () => {
   const def = reactive("round", undefined, true);
-  const turn = { ...play, moves: [...play.moves, [0.6, 2, 47, 18, "sprint"]] };
+  const turn = { ...aroundO11, moves: [...aroundO11.moves, [0.6, 2, 47, 18, "sprint"]] };
   const result = run(start, turn, def);
   const reversed = run(
     { ...start, players: start.players.toReversed() },
@@ -101,7 +102,7 @@ test("a cut behind a teammate cannot change D1's actions", () => {
 });
 
 test("O2 can see the held grip without access to O7's future release time", () => {
-  const viewer = withGrip(reactive("round"));
+  const viewer = probeGrip(reactive("round"));
   const now = run(start, play, viewer);
   const late = run(start, { ...play, pass: { ...play.pass, at: 1.6 } }, viewer);
   assert.deepEqual(
@@ -118,7 +119,7 @@ test("O2 can see the held grip without access to O7's future release time", () =
     { x: 48.23, y: 23.4 },
   );
   for (const shape of ["round", "box"]) {
-    const trace = run(blocked, plan, withGrip(reactive(shape)));
+    const trace = run(blocked, plan, probeGrip(reactive(shape)));
     assert.equal(trace.log[0].visual.disc, false);
     assert.equal(trace.log[0].order, undefined);
     assert.ok(trace.log.find((r) => r.order).delivered > 0.2);

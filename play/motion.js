@@ -102,11 +102,20 @@ export function openingLineup(frame, opening) {
   return result;
 }
 
+// An unobserved run-in can begin at different instants. Only its duration
+// varies. The motor creates the stride, support phase and fatigue.
+export function cutApproach(player, ticks) {
+  if (!Number.isInteger(ticks) || ticks < 180 || ticks > 360)
+    throw Error("Run-in must be between 1.5 and 3 seconds");
+  return prepareLineup({ players: [player] }, "stride", ticks * standing.dt).start;
+}
+
 function prepareLineup(frame, opening, seconds, short) {
   const moving = ["entry", "short", "stride"].includes(opening);
   const holder = moving ? undefined : frame.holder;
   const players = frame.players
-    .map(({ id, team, x, y }) => ({ id, team, x, y }))
+    .map(({ id, team, x, y, stature }) =>
+      ({ id, team, x, y, ...(stature !== undefined && { stature }) }))
     .sort((a, b) => a.id - b.id);
   const start = { holder, players };
   if (opening === "rest") return { start };
@@ -122,9 +131,19 @@ function prepareLineup(frame, opening, seconds, short) {
       : { ...p, x: p.x - vx * seconds, y: p.y - vy * seconds };
   });
   const orders = approachOrders({ holder, players: lead }, start, seconds * 10);
-  if (moving) for (const order of orders) order.mode = "sprint";
-  const ticks = seconds / standing.dt;
-  if (!Number.isInteger(ticks)) throw Error("Incompatible opening clock");
+  if (moving) for (const order of orders) {
+    order.mode = "sprint";
+    const { approachFace } = frame.players.find((p) => p.id === order.id);
+    if (approachFace !== undefined) {
+      if (!Array.isArray(approachFace) || approachFace.length !== 2 ||
+          !approachFace.every(Number.isFinite) || !Math.hypot(...approachFace))
+        throw Error("Invalid approach facing");
+      [order.faceX, order.faceZ] = approachFace;
+    }
+  }
+  const ticks = Math.round(seconds / standing.dt);
+  if (Math.abs(seconds - ticks * standing.dt) > 1e-10)
+    throw Error("Incompatible opening clock");
   const preparation = opening === "stride" ? { orders, ticks } : undefined;
   if (opening === "approach" || moving) {
     // Estimate the distance each motor covers accelerating into the play.

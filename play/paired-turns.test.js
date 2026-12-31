@@ -33,6 +33,8 @@ test("the crossed routes reproduce both full-roster controls and the isolated pa
     )) {
       const pair = p.traffic === "pair";
       assert.equal(p.contact, pair ? r.pairContact : r.contact);
+      assert.equal(p.cutExits, pair ? r.pairCutExits : r.cutExits);
+      assert.equal(p.review, !!(r.tracking || p.contact != null || p.shifts || p.cutExits));
       assert.equal(p.entry, pair ? r.pairEntry : r.entry);
       assert.equal(
         p.gapError,
@@ -61,11 +63,12 @@ test("D12's bend brings contact and surrounding routes decide O6's disputed entr
   const turns = rows.filter((r) => r.variant === "turn");
   assert.deepEqual(
     turns.map((r) => r.entry),
-    [1.5, 1.5, null],
+    [1.8, null, 1.8],
   );
   for (const r of turns) {
     assert.equal(r.first, "6/12");
-    assert.equal(Math.round(r.contact * 120), 71);
+    assert.equal(Math.round(r.contact * 120), 72);
+    assert.ok(r.review);
   }
 });
 

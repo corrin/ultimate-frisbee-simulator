@@ -1,0 +1,13 @@
+{
+  "source": "2_5",
+  "frame": 17,
+  "inputBlob": "8fa4a4a6f0a25315e35ea08e3f9a0601c9d0eed6",
+  "simulator": "a5888a4df46a0822752860d1e229182fba140b45",
+  "disc": "5a1853074076aaf2768f99a95d404efb41d3d00c",
+  "seed": "0x10c05eed",
+  "opening": "stride3",
+  "players": [
+    { "id": 8, "team": 1, "x": 58.27, "y": 17.73, "vx": 6.6, "vy": 1.2 },
+    { "id": 14, "team": 0, "x": 57.81, "y": 18.3, "vx": 6.2, "vy": 1.7 }
+  ]
+}

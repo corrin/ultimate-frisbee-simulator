@@ -94,6 +94,8 @@ test("the viewer reproduces O6's recorded pivot comparisons and suppresses unsup
       "drift",
       "gripHeight",
       "firstRigLoss",
+      "carryAt",
+      "carryGap",
       "handSpeed",
       "heldUp",
     ])
@@ -113,7 +115,7 @@ const pivot = {
   targetZ: 31.3,
 };
 
-test("O6's hand is at the release key on the frame of the throw", () => {
+test("O6 reaches the release pose but cannot launch from either carry", () => {
   const source = passage({ source: "2_5", velocities: true, start: 0 });
   for (const frame of [13, 14, 15]) {
     const plan = scriptSlice(source, 0, 37, "sprint", [frame], "stride");
@@ -123,9 +125,19 @@ test("O6's hand is at the release key on the frame of the throw", () => {
       actor = animator.get(6);
       motion(time, animator);
     });
-    executeSlice({ ...plan, end: frame }, trace);
+    const { attempts } = executeSlice({ ...plan, end: frame }, trace);
     assert.equal(actor.throwing.relT, 0.075);
-    assert.ok(trace.grips.get(frame).equals(trace.held.at(-1).pos));
+    assert.equal(attempts[0].blocked, "Review carry transition");
+    assert.ok(!trace.grips.has(frame));
+    assert.ok(trace.held.at(-1).carryFault.gap > 0.13);
+
+    const still = scriptSlice(source, 0, 37, "sprint", [frame], "rest");
+    const stationary = observeThrows(motion);
+    const control = executeSlice({ ...still, end: frame }, stationary);
+    assert.equal(control.attempts[0].blocked, "Hand through disc");
+    assert.ok(!stationary.grips.has(frame));
+    assert.equal(stationary.held.at(-1).gripFault.kind, "Hand through disc");
+    assert.equal(stationary.held.at(-1).carryFault, undefined);
   }
   assert.throws(() => armMotion(6, "backhand", 2), /No time/);
 });
@@ -144,13 +156,18 @@ test("the arrival adapter passes the native O6 pivot to Locomotion unchanged", (
   assert.equal(lane.releaseBlock(6, { x: NaN, z: start.z }), "Invalid pivot");
 });
 
-test("even a small drag of an established pivot blocks the release for that possession", () => {
+test("O6 loses ground support one tick before dragging the pivot", () => {
   for (const arrival of [false, true]) {
     const team = opening(arrival);
     const lock = team.pivot(6);
     const attempt = { ...pivot, targetZ: 32 };
-    for (let tick = 2; tick <= 52; tick++) team.advance([attempt], standing.dt);
+    for (let tick = 2; tick < 52; tick++) team.advance([attempt], standing.dt);
     assert.equal(team.releaseBlock(6, lock), undefined);
+    team.advance([attempt], standing.dt);
+    assert.deepEqual(team.pivot(6), lock);
+    assert.equal(team.releaseBlock(6, lock), "Review airborne pivot");
+    team.replayPivot(6);
+    assert.equal(team.releaseBlock(6, lock), "Review airborne pivot");
     team.advance([attempt], standing.dt);
     const shift = team.pivot(6);
     assert.ok(Math.hypot(shift.x - lock.x, shift.z - lock.z) < 0.005);
