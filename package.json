@@ -22,7 +22,9 @@
     "test": "node --test play/*.test.js"
   },
   "dependencies": {
+    "@hackbuild/ik": "^0.1.4",
     "@hackbuild/organic": "0.1.5",
+    "@upf-gti/ikthree": "github:upf-gti/IK-threejs#main",
     "d3": "7.9.2",
     "esbuild": "0.28.2",
     "mediabunny": "1.66.8",
